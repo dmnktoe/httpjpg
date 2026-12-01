@@ -5,11 +5,13 @@ import { API_ERROR, jsonError } from "@/lib/api-error";
 import { authorizeFeedRequest } from "@/lib/feed/auth";
 import {
   buildPostContent,
+  externalUrls,
   parsePublishRequest,
   postName,
   postSlug,
   publishAssetIds,
 } from "@/lib/feed/publish";
+import { foreignUrlMessage } from "@/lib/feed/uploads";
 import {
   createPublishedStory,
   ensureFolder,
@@ -67,6 +69,10 @@ export async function POST(request: NextRequest) {
     return jsonError(API_ERROR.invalidBody, 400, { message: parsed.message });
   }
   const post = parsed.value;
+  const foreign = foreignUrlMessage(externalUrls(post.images));
+  if (foreign) {
+    return jsonError(API_ERROR.invalidBody, 400, { message: foreign });
+  }
   const date = post.date ?? new Date();
 
   const slug = postSlug(date, post.clientId);

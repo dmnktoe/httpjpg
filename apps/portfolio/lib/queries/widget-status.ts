@@ -74,10 +74,10 @@ async function readLetterboxd(username: string) {
   return result.ok ? { films: result.films } : null;
 }
 
-async function readDiscogs(username: string) {
+async function readDiscogs(username: string, token: string | undefined) {
   "use cache";
   cacheLife({ revalidate: WIDGET_MAX_AGE.discogs });
-  const result = await fetchDiscogsCollection(username);
+  const result = await fetchDiscogsCollection(username, token);
   return result.ok ? { releases: result.releases } : null;
 }
 
@@ -189,7 +189,8 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
 
   const letterboxdLoad =
     config?.letterboxd_enabled && letterboxdUser ? readLetterboxd(letterboxdUser) : null;
-  const discogsLoad = config?.discogs_enabled && discogsUser ? readDiscogs(discogsUser) : null;
+  const discogsLoad =
+    config?.discogs_enabled && discogsUser ? readDiscogs(discogsUser, env.DISCOGS_TOKEN) : null;
   const lastfmLoad =
     config?.lastfm_enabled && lastfmUser && lastfmApiKey
       ? readLastfm(lastfmUser, lastfmApiKey)

@@ -1,11 +1,21 @@
+import { env } from "@httpjpg/env";
 import { Box, Container, FeedAppBar, FeedProfile, Marquee, Section } from "@httpjpg/ui";
 import type { Metadata } from "next";
 
 import { FeedStream } from "@/components/ui/feed-stream";
 import { ThemeSync } from "@/components/ui/theme-sync";
+import { generatePostSchema } from "@/lib/feed/schema";
 import { toTickerItems } from "@/lib/feed/ticker";
-import { getAuthor } from "@/lib/queries/config";
-import { getFeedPage } from "@/lib/queries/feed";
+import { getAuthor, getSiteConfig, getSocialProfiles, type SiteAuthor } from "@/lib/queries/config";
+import { type FeedPage as FeedPageData, getFeedPage } from "@/lib/queries/feed";
+import {
+  generateBreadcrumbSchema,
+  generateProfilePageSchema,
+  JsonLd,
+  schemaIds,
+  toGraph,
+} from "@/lib/schema-org";
+import { STORYBLOK_SLUGS } from "@/lib/storyblok-slugs";
 
 export const instant = false;
 
@@ -18,10 +28,12 @@ export const metadata: Metadata = {
 export default async function FeedPage() {
   const [feed, author] = await Promise.all([getFeedPage(1), getAuthor()]);
   const ticker = toTickerItems(feed.posts);
+  const schema = await buildFeedSchema(feed, author);
 
   return (
     <>
       <ThemeSync theme="light" />
+      <JsonLd data={schema} />
       <Section pt={{ base: "8", md: "16" }} pb={{ base: "16", md: "24" }}>
         <Container size="md">
           <FeedAppBar back={{ href: "/", label: "home" }} css={{ mx: { base: "-4", md: "0" } }}>
@@ -77,4 +89,45 @@ export default async function FeedPage() {
       </Section>
     </>
   );
+}
+
+/** The feed as the author's profile, with the newest posts as its parts. */
+async function buildFeedSchema(feed: FeedPageData, author: SiteAuthor | null) {
+  const [site, sameAs] = await Promise.all([getSiteConfig(), getSocialProfiles()]);
+  const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const ids = schemaIds(base);
+  const url = `${base}/${STORYBLOK_SLUGS.FEED}`;
+  const isPartOf = site.name ? { "@id": ids.website } : undefined;
+  const posts = feed.posts.map((post) =>
+    generatePostSchema({
+      url: `${base}${post.href}`,
+      content: post.content,
+      author: author ? { id: ids.person, name: author.name } : undefined,
+      isPartOf,
+      brief: true,
+    }),
+  );
+
+  return toGraph([
+    generateProfilePageSchema({
+      url,
+      name: "feed",
+      personId: ids.person,
+      person: author
+        ? {
+            name: author.name,
+            url: author.url,
+            image: author.avatar,
+            sameAs,
+            postCount: feed.total,
+          }
+        : undefined,
+      hasPart: posts,
+      isPartOf,
+    }),
+    generateBreadcrumbSchema([
+      { name: site.name || "Home", url: `${base}/` },
+      { name: STORYBLOK_SLUGS.FEED, url },
+    ]),
+  ]);
 }

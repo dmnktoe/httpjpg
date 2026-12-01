@@ -54,7 +54,7 @@ describe("FeedPanel", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("is one link to the feed around a square stage", () => {
+  it("links the stage and status bar to the feed, not the bars", () => {
     const { container } = render(<FeedPanel items={ITEMS} href="/feed" />);
 
     const link = screen.getByRole("link", { name: "Open the feed" });
@@ -198,5 +198,81 @@ describe("FeedPanel", () => {
 
     expect(posts(container).map((post) => post.style.transform)).toContain("translateY(0%)");
     expect(screen.getByText("01 / 02")).toBeInTheDocument();
+  });
+
+  it("keeps the lights as decoration without handlers", () => {
+    render(<FeedPanel items={ITEMS} href="/feed" />);
+
+    expect(screen.queryByRole("button", { name: /Close/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enlarge/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Roll up the feed window" })).toBeInTheDocument();
+  });
+
+  it("closes through the red light", () => {
+    const onClose = vi.fn();
+    render(<FeedPanel items={ITEMS} href="/feed" onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the feed window" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("rolls up to its bars with the yellow light and stops stepping", () => {
+    const { container } = render(<FeedPanel items={ITEMS} href="/feed" interval={1000} />);
+    const frame = container.querySelector("[data-feed-panel-window]");
+
+    fireEvent.click(screen.getByRole("button", { name: "Roll up the feed window" }));
+
+    expect(frame).toHaveAttribute("data-minimized");
+    expect(screen.getByRole("button", { name: "Unroll the feed window" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    act(() => vi.advanceTimersByTime(3000));
+    expect(dots(container)).toEqual([true, false]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Unroll the feed window" }));
+    expect(frame).not.toHaveAttribute("data-minimized");
+  });
+
+  it("asks the caller to zoom with the green light", () => {
+    const onZoomChange = vi.fn();
+    const { rerender } = render(
+      <FeedPanel items={ITEMS} href="/feed" zoomed={false} onZoomChange={onZoomChange} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Enlarge the feed window" }));
+    expect(onZoomChange).toHaveBeenCalledWith(true);
+
+    rerender(<FeedPanel items={ITEMS} href="/feed" zoomed onZoomChange={onZoomChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Shrink the feed window" }));
+    expect(onZoomChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("steps with the arrows and then stops stepping on its own", () => {
+    const { container } = render(<FeedPanel items={ITEMS} href="/feed" interval={1000} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(dots(container)).toEqual([false, true]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("02 / 03")).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByText("02 / 03")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(screen.getByText("01 / 03")).toBeInTheDocument();
+    expect(dots(container)).toEqual([false, true]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(screen.getByText("03 / 03")).toBeInTheDocument();
+  });
+
+  it("has no arrows to press with a single picture", () => {
+    render(<FeedPanel items={[ITEMS[1] as FeedPanelItem]} href="/feed" />);
+
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
   });
 });

@@ -298,6 +298,7 @@ export function CommandPalette({
 
             <CommandPaletteFooter
               statusLabel={statusLabel(status, query, results.length)}
+              busy={status === "searching" || status === "answering"}
               canAsk={canAsk}
               onAsk={() => onAsk(query.trim())}
             />

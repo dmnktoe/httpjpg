@@ -4,14 +4,22 @@ import type { MouseEvent } from "react";
 
 import { Box } from "../box/box";
 import { Button } from "../button/button";
+import { Throbber } from "../throbber/throbber";
 
 interface CommandPaletteFooterProps {
   statusLabel: string;
+  /** Searching or answering: the label gets a throbber. */
+  busy?: boolean;
   canAsk: boolean;
   onAsk: () => void;
 }
 
-export function CommandPaletteFooter({ statusLabel, canAsk, onAsk }: CommandPaletteFooterProps) {
+export function CommandPaletteFooter({
+  statusLabel,
+  busy = false,
+  canAsk,
+  onAsk,
+}: CommandPaletteFooterProps) {
   return (
     <Box
       css={{
@@ -27,7 +35,11 @@ export function CommandPaletteFooter({ statusLabel, canAsk, onAsk }: CommandPale
         borderTop: "1px solid",
       }}
     >
-      <Box as="span" css={{ color: "pageMuted" }}>
+      <Box
+        as="span"
+        css={{ display: "inline-flex", alignItems: "center", gap: "2", color: "pageMuted" }}
+      >
+        {busy && <Throbber size="sm" />}
         {statusLabel}
       </Box>
       {/* Touch screens have no arrow keys; the hints would only be noise there. */}

@@ -10,13 +10,15 @@ export interface FetchWithTimeoutOptions extends Omit<RequestInit, "signal"> {
   label: string;
   timeoutMs?: number;
   hint?: string;
+  /** Reads the upstream's own explanation from an error body; `hint` is the fallback. */
+  describeError?: (response: Response) => Promise<string | null>;
 }
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
 export async function fetchWithTimeout(
   url: string,
-  { label, timeoutMs = DEFAULT_TIMEOUT_MS, hint, ...init }: FetchWithTimeoutOptions,
+  { label, timeoutMs = DEFAULT_TIMEOUT_MS, hint, describeError, ...init }: FetchWithTimeoutOptions,
 ): Promise<HttpResult> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -34,10 +36,11 @@ export async function fetchWithTimeout(
   }
 
   if (!response.ok) {
+    const note = (await describeError?.(response).catch(() => null)) ?? hint;
     return {
       ok: false,
       status: response.status,
-      message: hint ? `Status ${response.status}. ${hint}` : `Status ${response.status}.`,
+      message: note ? `Status ${response.status}. ${note}` : `Status ${response.status}.`,
     };
   }
 

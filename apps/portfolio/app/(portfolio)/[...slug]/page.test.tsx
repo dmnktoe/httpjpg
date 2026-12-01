@@ -288,6 +288,62 @@ describe("DynamicPage", () => {
     });
   });
 
+  it("marks a feed post as a social media posting under the feed", async () => {
+    getAuthor.mockResolvedValue({ name: "Domenik", avatar: "https://a.test/me.jpg" });
+    getSocialProfiles.mockResolvedValue(["https://github.com/dmnktoe"]);
+    readPageStory.mockResolvedValueOnce({
+      name: "harbour dump",
+      slug: "20261130-a",
+      first_published_at: "2026-11-30T14:06:00.000Z",
+      published_at: "2026-12-01T09:00:00.000Z",
+      content: {
+        component: "post",
+        caption: "harbour dump\nmore below",
+        date: "2026-11-30 14:05",
+        images: [
+          {
+            _uid: "i",
+            component: "post_image",
+            alt: "ferry",
+            image: { filename: "https://a.storyblok.com/f/1/ferry.jpg" },
+          },
+        ],
+        music: [
+          {
+            _uid: "m",
+            component: "music_player",
+            source: "mp3",
+            src: "https://a.test/track.mp3",
+            title: "Tide",
+          },
+        ],
+      },
+    });
+
+    render(await DynamicPage({ params: params(["feed", "20261130-a"]), searchParams: search() }));
+
+    expect(schemaNode("SocialMediaPosting")).toMatchObject({
+      url: "https://httpjpg.test/feed/20261130-a",
+      headline: "harbour dump",
+      text: "harbour dump\nmore below",
+      datePublished: "2026-11-30T14:05:00.000Z",
+      dateModified: "2026-12-01T09:00:00.000Z",
+      author: {
+        "@id": "https://httpjpg.test/#person",
+        name: "Domenik",
+        image: "https://a.test/me.jpg",
+        sameAs: ["https://github.com/dmnktoe"],
+      },
+      image: [{ contentUrl: "https://a.storyblok.com/f/1/ferry.jpg", caption: "ferry" }],
+      audio: [{ "@type": "MusicRecording", name: "Tide" }],
+    });
+    expect(schemaNode("BreadcrumbList")?.itemListElement).toMatchObject([
+      { position: 1 },
+      { position: 2, name: "feed", item: "https://httpjpg.test/feed" },
+      { position: 3, name: "harbour dump", item: "https://httpjpg.test/feed/20261130-a" },
+    ]);
+  });
+
   it("skips the ProfilePage when no author is configured", async () => {
     readPageStory.mockResolvedValueOnce({
       slug: "cv",

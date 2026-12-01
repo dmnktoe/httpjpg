@@ -7,6 +7,7 @@ import {
   FeedViewToggle,
   Link,
   Paragraph,
+  Throbber,
   useFeedEditor,
   useMediaQuery,
 } from "@httpjpg/ui";
@@ -122,7 +123,14 @@ export function FeedStream({ initial }: FeedStreamProps) {
             disabled={status === "loading"}
             onClick={handleLoadMore}
           >
-            {status === "loading" ? "[ loading … ]" : "[ load more ]"}
+            {status === "loading" ? (
+              <>
+                <Throbber size="sm" css={{ mr: "2" }} />
+                loading …
+              </>
+            ) : (
+              "[ load more ]"
+            )}
           </button>
           {status === "error" && (
             <Paragraph size="sm" color="muted" role="alert" css={{ fontFamily: "mono" }}>

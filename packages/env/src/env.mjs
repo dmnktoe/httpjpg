@@ -34,6 +34,12 @@ export const env = createEnv({
 
     FEED_PUBLISH_TOKEN: z.string().optional(),
 
+    R2_ACCOUNT_ID: z.string().optional(),
+    R2_ACCESS_KEY_ID: z.string().optional(),
+    R2_SECRET_ACCESS_KEY: z.string().optional(),
+    R2_BUCKET: z.string().optional(),
+    R2_PUBLIC_URL: z.string().url().optional(),
+
     SENTRY_DSN: z.string().url().optional(),
     SENTRY_ENABLE_IN_DEV: boolFromString,
 
@@ -50,6 +56,7 @@ export const env = createEnv({
     TWEETAPI_KEY: z.string().optional(),
 
     LASTFM_API_KEY: z.string().optional(),
+    DISCOGS_TOKEN: z.string().optional(),
     WAKATIME_API_KEY: z.string().optional(),
     UMAMI_API_URL: z.string().url().optional(),
     UMAMI_API_USERNAME: z.string().optional(),
@@ -99,6 +106,12 @@ export const env = createEnv({
 
     FEED_PUBLISH_TOKEN: process.env.FEED_PUBLISH_TOKEN,
 
+    R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
+    R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
+    R2_BUCKET: process.env.R2_BUCKET,
+    R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
+
     SENTRY_DSN: process.env.SENTRY_DSN,
     SENTRY_ENABLE_IN_DEV: process.env.SENTRY_ENABLE_IN_DEV,
 
@@ -115,6 +128,7 @@ export const env = createEnv({
     TWEETAPI_KEY: process.env.TWEETAPI_KEY,
 
     LASTFM_API_KEY: process.env.LASTFM_API_KEY,
+    DISCOGS_TOKEN: process.env.DISCOGS_TOKEN,
     WAKATIME_API_KEY: process.env.WAKATIME_API_KEY,
     UMAMI_API_URL: process.env.UMAMI_API_URL,
     UMAMI_API_USERNAME: process.env.UMAMI_API_USERNAME,

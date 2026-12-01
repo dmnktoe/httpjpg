@@ -82,7 +82,7 @@ beforeEach(() => {
   let assetId = 100;
   vi.mocked(uploadFile)
     .mockReset()
-    .mockImplementation(async () => ++assetId);
+    .mockImplementation(async () => ({ assetId: ++assetId }));
 });
 
 afterEach(() => {
@@ -90,6 +90,20 @@ afterEach(() => {
 });
 
 describe("ComposerEditor, a new post", () => {
+  it("names a video that went to the bucket by its URL", async () => {
+    vi.mocked(uploadFile).mockResolvedValueOnce({ url: "https://cdn.test/feed/clip.mp4" });
+    render(<ComposerEditor />);
+    addFiles(file("clip.mp4", "video/mp4"));
+    finishProbes();
+
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+
+    await waitFor(() => expect(publishPost).toHaveBeenCalled());
+    expect(publishBody().images).toEqual([
+      { url: "https://cdn.test/feed/clip.mp4", fit: "cover", alt: "" },
+    ]);
+  });
+
   it("uploads the files in order and publishes them with the details", async () => {
     render(<ComposerEditor />);
     addFiles(file("a.jpg", "image/jpeg"), file("clip.mp4", "video/mp4"), file("notes.pdf", ""));

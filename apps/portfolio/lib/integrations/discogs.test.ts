@@ -167,6 +167,30 @@ describe("fetchDiscogsCollection", () => {
     );
   });
 
+  it("signs the request when a token is set", async () => {
+    mockFetch.mockResolvedValueOnce(collectionResponse({ releases: [ITEM] }));
+
+    await fetchDiscogsCollection("dmnktoe", "tok");
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Discogs token=tok" }),
+      }),
+    );
+  });
+
+  it("asks for a token when Discogs refuses an anonymous request", async () => {
+    mockFetch.mockResolvedValueOnce(collectionResponse("", false, 401));
+
+    const result = await fetchDiscogsCollection("dmnktoe");
+
+    expect(result).toMatchObject({ ok: false, status: 401 });
+    if (!result.ok) {
+      expect(result.message).toContain("Set DISCOGS_TOKEN");
+    }
+  });
+
   it("returns parsed releases on success", async () => {
     mockFetch.mockResolvedValueOnce(collectionResponse({ releases: [ITEM] }));
 
@@ -178,7 +202,7 @@ describe("fetchDiscogsCollection", () => {
   it("surfaces a private collection as the upstream status", async () => {
     mockFetch.mockResolvedValueOnce(collectionResponse("", false, 404));
 
-    const result = await fetchDiscogsCollection("dmnktoe");
+    const result = await fetchDiscogsCollection("dmnktoe", "tok");
 
     expect(result).toMatchObject({ ok: false, status: 404 });
     if (!result.ok) {

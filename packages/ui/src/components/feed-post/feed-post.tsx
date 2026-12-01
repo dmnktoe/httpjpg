@@ -134,14 +134,14 @@ function FeedPostBadge() {
       data-feed-badge=""
       css={{
         position: "absolute",
-        top: "2",
-        left: "2",
+        right: "1.5",
+        bottom: "1.5",
         display: "none",
-        px: "2",
-        py: "1",
+        px: "1",
+        py: "0.5",
         color: "white",
         fontFamily: "mono",
-        fontSize: "sm",
+        fontSize: "xs",
         lineHeight: 1,
         bg: "rgba(0, 0, 0, 0.55)",
         pointerEvents: "none",
@@ -156,13 +156,16 @@ function FeedPostTile({ href, cover }: { href: string; cover?: string }) {
   return (
     <Link href={href} aria-label="Open the post" data-feed-tile="" css={TILE_CSS}>
       {cover ? (
-        <img
-          src={cover}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
+        <>
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+          <FeedPostBadge />
+        </>
       ) : (
         "♪ ♫ ♪"
       )}
@@ -171,6 +174,7 @@ function FeedPostTile({ href, cover }: { href: string; cover?: string }) {
 }
 
 const TILE_CSS = {
+  position: "relative",
   display: "none",
   justifyContent: "center",
   alignItems: "center",

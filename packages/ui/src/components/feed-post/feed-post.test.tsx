@@ -137,6 +137,7 @@ describe("FeedPost", () => {
 
     expect(tile).toHaveAttribute("href", "/feed/a");
     expect(tile?.querySelector("img")).toHaveAttribute("src", "/artwork.jpg");
+    expect(tile?.querySelector("[data-feed-badge]")).toHaveTextContent("♪");
   });
 
   it("draws notes on the tile when there is no artwork", () => {
@@ -147,6 +148,7 @@ describe("FeedPost", () => {
     );
 
     expect(container.querySelector("[data-feed-tile]")).toHaveTextContent("♪ ♫ ♪");
+    expect(container.querySelector("[data-feed-badge]")).toBeNull();
   });
 
   it("has no tile on the post's own page, where no grid can show it", () => {

@@ -92,10 +92,7 @@ function knownMediaRatio(item: DesktopMediaItem): number | undefined {
   return undefined;
 }
 
-/**
- * CSS aspect ratio for the media element. Videos of unknown size get none, so
- * `Video` takes its intrinsic-layout path and sizes itself from the metadata.
- */
+/** Unknown video sizes get none, so `Video` sizes itself from the metadata. */
 export function desktopMediaAspectRatio(
   item: DesktopMediaItem,
   kind: DesktopMediaKind,
@@ -106,21 +103,16 @@ export function desktopMediaAspectRatio(
   return kind === "video" ? undefined : IMAGE_FALLBACK_RATIO;
 }
 
-/** Numeric width / height the window is sized for; unknown sizes assume the usual shape per kind. */
 export function desktopMediaLayoutRatio(item: DesktopMediaItem, kind: DesktopMediaKind): number {
   return knownMediaRatio(item) ?? (kind === "video" ? 16 / 9 : 4 / 3);
 }
 
-/**
- * Window width as a CSS expression. The media takes its height from the width,
- * so the height cap is applied by narrowing the window — capping the height
- * itself would crop the media and a video's native controls.
- */
+/** Caps height by narrowing the window: capping it directly would crop a video's controls. */
 export function desktopMediaWindowWidth(frameWidth: number, ratio: number): string {
   return `min(${frameWidth}px, calc(100vw - ${2 * DESKTOP_MEDIA_VIEWPORT_MARGIN_PX}px), calc(${DESKTOP_MEDIA_BODY_MAX_HEIGHT} * ${roundRatio(ratio)} + ${CHROME_X}))`;
 }
 
-/** Window height as a CSS expression; pass no ratio when the media size is unknown to get the cap. */
+/** Without a ratio (unknown size) the window gets the full height cap. */
 export function desktopMediaWindowHeight(frameWidth: number, ratio?: number): string {
   if (ratio === undefined) {
     return DESKTOP_MEDIA_MAX_HEIGHT;
@@ -142,7 +134,6 @@ export const DESKTOP_MEDIA_MAX_HEIGHT = "min(72vh, 800px)";
 const CHROME_X = "2px";
 const CHROME_Y = "(2rem + 2px)";
 
-/** Tallest the media itself may get inside a window. */
 export const DESKTOP_MEDIA_BODY_MAX_HEIGHT = `(${DESKTOP_MEDIA_MAX_HEIGHT} - ${CHROME_Y})`;
 
 const IMAGE_FALLBACK_RATIO = "4/3";

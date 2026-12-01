@@ -9,7 +9,6 @@ interface StreamChunk {
 
 const SSE_DONE = "[DONE]";
 
-/** Turn a Groq SSE response body into its content deltas. Bad frames are skipped. */
 export async function* parseSseStream(
   body: ReadableStream<Uint8Array>,
 ): AsyncGenerator<string, void, undefined> {
@@ -61,7 +60,6 @@ function findBoundary(buffer: string): { index: number; length: number } | null 
   return lf === -1 ? null : { index: lf, length: 2 };
 }
 
-/** Content delta of one event, the `[DONE]` sentinel, or "" for anything else. */
 function readEvent(event: string): string {
   const payload = event
     .split(/\r?\n/)

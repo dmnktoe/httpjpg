@@ -14,7 +14,6 @@ export interface CommandPaletteResult {
   href: string;
   kind: "work" | "page";
   excerpt?: string;
-  /** Thumbnails from the page, shown in the palette's media strip. */
   media?: CommandPaletteMediaItem[];
 }
 
@@ -22,7 +21,7 @@ interface CommandPaletteResultItemProps {
   result: CommandPaletteResult;
   isActive: boolean;
   optionId: string;
-  /** Normalized query terms to mark, as `/api/search` ranked them. */
+  /** Normalized, as `/api/search` ranked them. */
   terms: string[];
   onSelect: (result: CommandPaletteResult) => void;
   onHover: () => void;

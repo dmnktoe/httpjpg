@@ -100,8 +100,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     return { ok: false, status: 502, message: "Malformed weather response." };
   }
 
-  // Open-Meteo reports is_day as 1/0 for the queried coordinates. Assume daylight when
-  // the field is absent so a partial payload never turns a sunny afternoon into a moon.
+  // Open-Meteo's is_day is 1/0; a missing field counts as day, so a partial payload shows no moon.
   const isDay = Number(data?.current?.is_day) !== 0;
 
   return {

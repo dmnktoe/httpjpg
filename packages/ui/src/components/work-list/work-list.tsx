@@ -18,7 +18,7 @@ import { WorkTagFilter } from "./work-tag-filter";
 export interface WorkListProps {
   works: WorkCardProps[];
   gap?: string | number;
-  /** `1` = stacked, anything else switches to grid. Drives the per-card `sizes` hint. */
+  /** `1` stacks; anything else is a grid. */
   columns?: number;
   columnsMd?: number;
   columnsLg?: number;
@@ -68,9 +68,7 @@ export const WorkList = forwardRef<HTMLDivElement, WorkListProps>(
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
     const availableTags = useMemo(() => collectWorkTags(works), [works]);
 
-    // Derived rather than reset in an effect: a Storyblok live edit can drop
-    // the tag that is currently selected, and a stale selection would leave
-    // the list empty with an active chip that no longer exists.
+    // Derived, not reset in an effect: a live edit can drop the selected tag and empty the list.
     const activeTag =
       selectedTag && availableTags.some(({ tag }) => tag === selectedTag) ? selectedTag : null;
     const visibleWorks = useMemo(() => filterWorksByTag(works, activeTag), [works, activeTag]);

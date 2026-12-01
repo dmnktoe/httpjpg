@@ -307,8 +307,7 @@ describe("Lightbox", () => {
     expect(follower.closest("[data-theme]")).toHaveAttribute("data-theme", "light");
   });
 
-  // The frame is portalled onto `document.body`, so these query the document
-  // rather than render()'s container.
+  // The frame is portalled onto `document.body`, so query the document, not the container.
   it("plays a video item instead of rendering an image", () => {
     setup({ items: [{ src: "/clip.mp4", alt: "A clip", video: { source: "native" } }] });
 

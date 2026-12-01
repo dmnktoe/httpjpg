@@ -2,10 +2,7 @@ import { Tag, TagButton } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
-/**
- * `Tag` is the static span a work card renders; `TagButton` is the same shape as
- * a button for the work-list filter. Both share a single `cva`.
- */
+/** `Tag` is the static span; `TagButton` is the same shape as a button for the work-list filter. */
 const meta = {
   title: "Display/Tag",
   component: Tag,

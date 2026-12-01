@@ -1,6 +1,6 @@
 import { extractPlainText, type StoryblokRichText } from "@httpjpg/storyblok-utils";
 
-/** Indexable text keys. An allowlist keeps blok plumbing out of the index. */
+/** An allowlist keeps blok plumbing out of the index. */
 const TEXT_KEYS = new Set([
   "title",
   "headline",
@@ -12,8 +12,7 @@ const TEXT_KEYS = new Set([
   "name",
   "quote",
   "value",
-  // Track credits: a music player's title already lands via `title`, and
-  // searching a page by the artist on it should work the same way.
+  // Track credits, so a page is found by the artist on it.
   "artist",
 ]);
 

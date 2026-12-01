@@ -21,7 +21,7 @@ export interface FeedPostImage {
   alt: string;
   /** `contain` shows the whole image with bars in the page colour. @default "cover" */
   fit?: "cover" | "contain";
-  /** `src` is a video file: it plays muted and looping in place, with controls where no link wraps it. */
+  /** `src` is a video: muted and looping, with controls where no link wraps it. */
   video?: boolean;
 }
 
@@ -29,7 +29,7 @@ interface FeedPostFrameProps {
   images: FeedPostImage[];
   ratio: string;
   sizes: string;
-  /** Makes every image a link, e.g. to the post's own page. Wins over `onImageClick`. */
+  /** Wins over `onImageClick`. */
   imageHref?: string;
   onImageClick?: (index: number) => void;
 }

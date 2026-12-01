@@ -32,7 +32,7 @@ interface SchemaMedia {
   recordings: MusicRecording[];
 }
 
-/** schema.org media nodes for a story; `collectStoryMedia` builds palette thumbnails instead. */
+/** For schema.org; palette thumbnails come from `collectStoryMedia`. */
 export function collectSchemaMedia(content: unknown, context: SchemaMediaContext): SchemaMedia {
   const media: SchemaMedia = { images: [], videos: [], recordings: [] };
   const seen = new Set<string>();

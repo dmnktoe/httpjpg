@@ -47,9 +47,7 @@ function Year({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Basic personal/things work link with decorative emoji prefix
- */
+/** Personal work link with decorative emoji prefix. */
 export const Basic: Story = {
   args: {
     variant: "projects",
@@ -58,9 +56,7 @@ export const Basic: Story = {
   },
 };
 
-/**
- * Personal work variant (default)
- */
+/** Personal work variant (default). */
 export const Personal: Story = {
   args: {
     variant: "projects",
@@ -69,9 +65,7 @@ export const Personal: Story = {
   },
 };
 
-/**
- * Client work variant with different decorative prefix
- */
+/** Client work variant with a different decorative prefix. */
 export const Client: Story = {
   args: {
     variant: "websites",
@@ -96,9 +90,7 @@ export const ClientExternal: Story = {
   },
 };
 
-/**
- * Long text overflow handling
- */
+/** Long text overflow handling. */
 export const LongText: Story = {
   args: {
     variant: "projects",
@@ -128,9 +120,7 @@ export const CustomStyles: Story = {
   },
 };
 
-/**
- * Storyblok integration example
- */
+/** Storyblok integration example. */
 export const StoryblokWork: Story = {
   args: {
     variant: "projects",
@@ -139,10 +129,7 @@ export const StoryblokWork: Story = {
   },
 };
 
-/**
- * With a leading year — mirrors the Header, where each recent-work link is
- * prefixed with an italic year before the title.
- */
+/** Leading italic year, as the Header renders each recent-work link. */
 export const WithYear = {
   render: () => (
     <Box css={{ display: "flex", flexDirection: "column", gap: "1", maxW: "md" }}>
@@ -158,9 +145,7 @@ export const WithYear = {
   ),
 };
 
-/**
- * Navigation list - Personal work
- */
+/** Navigation list: personal work. */
 export const ProjectsWorkList = {
   render: () => (
     <Box
@@ -190,9 +175,7 @@ export const ProjectsWorkList = {
   ),
 };
 
-/**
- * Navigation list - Client work
- */
+/** Navigation list: client work. */
 export const WebsitesWorkList = {
   render: () => (
     <Box

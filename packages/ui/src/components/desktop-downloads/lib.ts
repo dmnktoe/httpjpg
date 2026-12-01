@@ -21,10 +21,7 @@ export interface DesktopDownloadItem {
   kind?: DesktopFileKind;
 }
 
-/**
- * Optional image URLs per file kind. Leave a kind unset to keep the drawn
- * placeholder — swap in 32×32 XP glyphs later (pixelated rendering is already on).
- */
+/** Unset kinds keep the drawn placeholder; expects 32×32 XP glyphs (rendered pixelated). */
 export const DESKTOP_ICON_SRC: Partial<Record<DesktopFileKind, string>> = {};
 
 /** Icons are small: tight margins, and they may sit closer together than media windows. */
@@ -181,12 +178,7 @@ async function downloadViaObjectUrl(href: string, filename: string): Promise<boo
   return true;
 }
 
-/**
- * Start a file download. Same-origin URLs use the `download` attribute directly.
- * Cross-origin URLs are fetched as a blob first so the browser does not treat the
- * click as navigation (and open a new tab) when `Content-Disposition` is missing.
- * Falls back to a new-tab navigation only when the blob fetch fails.
- */
+/** Cross-origin files go through a blob, or a missing Content-Disposition opens a new tab. */
 export function triggerDownload(url: string, name: string): boolean {
   const href = url.trim();
   if (!href || !isSafeHref(href)) {

@@ -58,9 +58,7 @@ describe("TagButton", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  // TypeScript does not excess-property-check hyphenated JSX attributes, so
-  // omitting `aria-pressed` from the props cannot stop a caller on its own.
-  // Setting it after the spread is what actually keeps it truthful.
+  // TS does not excess-check hyphenated JSX attributes, so the prop type alone cannot stop this.
   it("ignores a caller trying to contradict the pressed state", () => {
     render(<TagButton aria-pressed="true">Print</TagButton>);
 

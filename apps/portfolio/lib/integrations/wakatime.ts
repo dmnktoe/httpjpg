@@ -3,9 +3,7 @@ import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
 export interface WakatimeWeek {
   /** Seconds coded in the last seven days. */
   totalSeconds: number;
-  /** The language with the most time, or `null` when WakaTime names none. */
   topLanguage: string | null;
-  /** The public profile, when WakaTime names the user. */
   profileUrl: string | null;
 }
 

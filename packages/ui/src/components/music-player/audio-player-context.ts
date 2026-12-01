@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect } from "react";
 
-/** One playable audio source. `src` is the identity — one queue entry per url. */
+/** `src` is the identity: one queue entry per url. */
 export interface AudioTrack {
   src: string;
   title?: string;
@@ -27,17 +27,12 @@ export interface AudioPlayerValue {
   seek: (time: number) => void;
   /** Unloads the track and empties the queue. */
   stop: () => void;
-  /** Adds a track to the page queue; the returned callback takes it out again. */
   registerTrack: (track: AudioTrack) => () => void;
 }
 
 export const AudioPlayerContext = createContext<AudioPlayerValue | null>(null);
 
-/**
- * Null outside an `AudioPlayerProvider` — the same seam the iOS app draws with
- * its `\.playAudioTrack` environment key, so a player component stays usable on
- * its own (Storybook, tests) without a page-wide engine behind it.
- */
+/** Null outside an `AudioPlayerProvider`, so players work alone in Storybook and tests. */
 export function useAudioPlayer(): AudioPlayerValue | null {
   return useContext(AudioPlayerContext);
 }

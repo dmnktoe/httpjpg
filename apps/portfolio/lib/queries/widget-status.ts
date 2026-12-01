@@ -72,8 +72,7 @@ export interface WidgetStatus {
   wakatime: WakatimeWeek | null;
 }
 
-// Failures collapse to null: only plain-JSON successes are cached, and a widget
-// that cannot load just leaves its line out.
+// Failures return null, so only plain-JSON successes are cached; the widget drops its line.
 async function readLetterboxd(username: string) {
   "use cache";
   cacheLife({ revalidate: WIDGET_MAX_AGE.letterboxd });
@@ -191,7 +190,7 @@ function readSetting(
   return value && validate(value) ? value : undefined;
 }
 
-/** Resolves one loader, keeping a thrown upstream from taking the envelope down. */
+/** A thrown loader must not take the whole envelope down. */
 async function settle<T>(label: string, loader: Promise<T | null> | null): Promise<T | null> {
   if (!loader) {
     return null;
@@ -204,7 +203,6 @@ async function settle<T>(label: string, loader: Promise<T | null> | null): Promi
   }
 }
 
-/** Every slow-moving footer widget in one read: one connection instead of five. */
 export async function getWidgetStatus(): Promise<WidgetStatus> {
   const config = await getConfig();
 
@@ -219,7 +217,6 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   // Optional: narrows the lookup, PSN_NPSSO alone is enough.
   const psnUser = readSetting(config?.psn_username, isPsnUsername);
 
-  // A switched-off widget never opens a request.
   const xApiKey = env.TWEETAPI_KEY;
   const lastfmApiKey = env.LASTFM_API_KEY;
   const steamApiKey = env.STEAM_API_KEY;

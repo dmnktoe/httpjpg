@@ -50,8 +50,7 @@ export const MP3Player = forwardRef<HTMLDivElement, MP3PlayerProps>(
       };
     }, []);
 
-    // Don't flip isPlaying here — play/pause event listeners do that, so the
-    // UI stays in sync even if play() rejects (autoplay policy, etc.).
+    // The play/pause listeners flip isPlaying, so the UI stays right if play() rejects.
     const togglePlay = async () => {
       const audio = audioRef.current;
       if (!audio) {

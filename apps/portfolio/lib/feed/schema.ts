@@ -27,7 +27,6 @@ export interface PostSchemaInput {
 
 const HEADLINE_LIMIT = 110;
 
-/** A feed post as a `SocialMediaPosting`: its date is what search results show as "1 day ago". */
 export function generatePostSchema({
   url,
   content,

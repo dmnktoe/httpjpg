@@ -1,11 +1,6 @@
 const CITATION = /\[(\d+(?:\s*,\s*\d+)*)\]/;
 
-/**
- * The 1-based index of the first source an answer cites, or null. Reading the
- * answer is what keeps the palette's "go to" offer honest: the model can only
- * point at a source it was already given, so there is no second model call and
- * no way to invent a link.
- */
+/** 1-based. Read from the answer, so the "go to" offer can only point at a source it was given. */
 export function firstCitedSource(text: string, sourceCount: number): number | null {
   if (sourceCount <= 0) {
     return null;

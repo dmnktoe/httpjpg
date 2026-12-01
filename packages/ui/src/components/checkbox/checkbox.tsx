@@ -5,7 +5,6 @@ import { useId } from "react";
 import { css, cx } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
-/** Tribal mark painted between the brackets when checked (U+25C6 BLACK DIAMOND). */
 const TRIBAL_MARK = "◆";
 
 export interface CheckboxProps {
@@ -13,11 +12,10 @@ export interface CheckboxProps {
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
   required?: boolean;
-  /** Inline label rendered to the right of the box. */
   label?: ReactNode;
-  /** Accessible name for the control, when no inline `label` text is rendered. */
+  /** Accessible name when there is no visible `label`. */
   ariaLabel?: string;
-  /** Glyph painted between the brackets when checked. @default "◆" */
+  /** Glyph shown when checked. @default "◆" */
   marker?: string;
   id?: string;
   name?: string;

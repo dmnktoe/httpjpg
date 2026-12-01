@@ -24,10 +24,7 @@ export type OutboundDestination =
   | "wakatime"
   | "external";
 
-/**
- * Ad-hoc events. Prefer the typed `track*` helpers below so names and
- * properties stay consistent.
- */
+/** Ad-hoc events; prefer the typed `track*` helpers so names and properties stay consistent. */
 export function trackEvent(name: string, data?: EventData): void {
   trackUmamiEvent(name, sanitizeEventData(data));
 }

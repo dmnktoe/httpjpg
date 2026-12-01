@@ -13,17 +13,10 @@ interface LockedStyles {
   bodyOverscrollBehavior: string;
 }
 
-// Reference-counted because the mobile menu and the command palette can both
-// be open at once. Only the first holder freezes the body and remembers where
-// the page was, and only the last one puts it back — otherwise whichever closed
-// first would hand scrolling back while the other still covered the page, and
-// would restore a scroll position captured after the body was already fixed.
+// Ref-counted: the menu and the palette can both be open; only the last holder restores scroll.
 let lockCount = 0;
 let previous: LockedStyles | null = null;
-// Where the page was when the lock went on, and where it is being held right
-// now. They differ only while the document is too short to reach the captured
-// offset; keeping both means a rotation that shortens the page can be undone
-// by one that lengthens it again.
+// Kept apart: a rotation can shorten the page below the captured offset, and another undo it.
 let capturedScrollY = 0;
 let heldScrollY = 0;
 const lockListeners = new Set<() => void>();
@@ -39,9 +32,7 @@ function acquire() {
   if (lockCount !== 1) {
     return;
   }
-  // Count first so `isBodyScrollLocked()` is already true when freeze mutates
-  // the body — that assignment fires a synthetic scroll to 0, and the header
-  // veil has to skip it rather than treat the jump as real.
+  // Count first: freeze fires a synthetic scroll to 0 that the header veil must skip.
   notifyLockListeners();
   freeze();
 }
@@ -80,9 +71,7 @@ function freeze() {
   body.style.width = "100%";
   body.style.overscrollBehavior = "none";
 
-  // Bound to the lock rather than to each holder: the listener is one shared
-  // function, so a second holder's `addEventListener` is a no-op and the first
-  // holder's cleanup would take the only registration with it.
+  // Bound to the lock, not each holder: one shared listener, so per-holder cleanup would drop it.
   window.addEventListener("resize", reclamp);
   window.addEventListener("orientationchange", reclamp);
 }
@@ -123,7 +112,6 @@ export function isBodyScrollLocked(): boolean {
   return lockCount > 0;
 }
 
-/** Subscribe to lock/unlock transitions. Used by the header veil. */
 export function subscribeBodyScrollLock(listener: () => void): () => void {
   lockListeners.add(listener);
   return () => {
@@ -131,7 +119,6 @@ export function subscribeBodyScrollLock(listener: () => void): () => void {
   };
 }
 
-/** Freeze background scrolling while an overlay is open. */
 export function useBodyScrollLock(isLocked: boolean) {
   useEffect(() => {
     if (!isLocked) {

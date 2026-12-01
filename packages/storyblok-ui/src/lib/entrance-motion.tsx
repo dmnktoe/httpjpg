@@ -13,10 +13,7 @@ export interface EntranceMotionProps {
   children: ReactNode;
 }
 
-/**
- * Plays the blok's entrance animation once it scrolls into view. Unset / `none`
- * renders `children` as-is: no wrapper element and no client boundary.
- */
+/** Unset / `none` renders `children` as-is: no wrapper element and no client boundary. */
 export function EntranceMotion({ blok, children }: EntranceMotionProps) {
   const animation = entranceAnimation(blok.animation);
   if (!animation) {

@@ -8,7 +8,6 @@ export interface FooterStatusLineSeparatorProps {
   css?: SystemStyleObject;
 }
 
-/** The `·` between a status line's fields. Decorative, so it stays out of the accessibility tree. */
 export function FooterStatusLineSeparator({ css: cssProp }: FooterStatusLineSeparatorProps) {
   return (
     <Box

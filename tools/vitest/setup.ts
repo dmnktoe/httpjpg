@@ -2,9 +2,7 @@ import "@testing-library/jest-dom/vitest";
 
 process.env.SKIP_ENV_VALIDATION = "true";
 
-// jsdom lacks IntersectionObserver, which several @httpjpg/ui components
-// (Image, ScrollClipImage, animate-in-view) rely on. Provide a no-op stub so
-// they can mount in tests. Individual tests may override it for assertions.
+// jsdom lacks IntersectionObserver; tests may override this no-op stub.
 if (!("IntersectionObserver" in globalThis)) {
   class IntersectionObserverStub {
     readonly root = null;
@@ -21,7 +19,7 @@ if (!("IntersectionObserver" in globalThis)) {
     IntersectionObserverStub as unknown as typeof globalThis.IntersectionObserver;
 }
 
-// jsdom lacks ResizeObserver, used by marquee/measurement components.
+// jsdom lacks ResizeObserver.
 if (!("ResizeObserver" in globalThis)) {
   class ResizeObserverStub {
     observe() {}
@@ -31,8 +29,7 @@ if (!("ResizeObserver" in globalThis)) {
   globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof globalThis.ResizeObserver;
 }
 
-// jsdom lacks matchMedia, used by reduced-motion and responsive hooks. Default
-// to a non-matching query; tests asserting on it can override per-file.
+// jsdom lacks matchMedia; it defaults to no match, and tests may override it.
 if (typeof globalThis.matchMedia !== "function") {
   globalThis.matchMedia = ((query: string) => ({
     matches: false,
@@ -46,8 +43,7 @@ if (typeof globalThis.matchMedia !== "function") {
   })) as unknown as typeof globalThis.matchMedia;
 }
 
-// jsdom does not implement media playback, so play()/pause()/load() — which
-// Video calls imperatively — throw "Not implemented". Stub them as no-ops.
+// jsdom throws "Not implemented" for media playback, which Video calls imperatively.
 if (typeof globalThis.HTMLMediaElement !== "undefined") {
   const media = globalThis.HTMLMediaElement.prototype;
   media.play = () => Promise.resolve();

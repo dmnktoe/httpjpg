@@ -7,7 +7,7 @@ import type { SystemStyleObject } from "styled-system/types";
 
 import { carryTrack, type GridTrack, trackLine } from "./lib";
 
-/** Where an item sits at one breakpoint. Unset fields carry over from the breakpoint below. */
+/** Unset fields carry over from the breakpoint below. */
 export interface GridPlacement {
   colSpan?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | "full";
   colStart?: number;
@@ -54,8 +54,7 @@ export const GridItem = forwardRef<HTMLDivElement, GridItemProps>(
       className={cx(
         css({
           boxSizing: "border-box",
-          // Fixed classes: placement arrives as variables, so every breakpoint is a plain
-          // media-query override and callers can still restyle the item.
+          // Fixed classes reading variables: callers can still restyle the item per breakpoint.
           gridColumn: {
             base: "var(--item-col)",
             md: "var(--item-col-md)",

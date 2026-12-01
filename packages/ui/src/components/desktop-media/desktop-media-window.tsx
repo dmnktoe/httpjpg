@@ -130,8 +130,7 @@ export function DesktopMediaWindow({
           pointerEvents: kind === "video" ? "auto" : "none",
           overflow: "hidden",
         })}
-        // Inline, and the media fills this box: a `<w>/<h>` ratio per asset is
-        // not statically extractable, so the components' own ratio class is dead.
+        // Inline: Panda cannot extract a per-asset ratio, so the media fills this box instead.
         style={aspectRatio ? { aspectRatio } : undefined}
       >
         {kind === "video" ? (

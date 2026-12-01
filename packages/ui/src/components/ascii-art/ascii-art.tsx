@@ -6,11 +6,10 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface AsciiArtProps {
-  /** Raw multi-line ASCII string. Whitespace is preserved. */
+  /** Whitespace is preserved. */
   children: string;
   /** Plain-text label for screen readers; the art itself is aria-hidden. */
   label?: string;
-  /** Render inline instead of as a centered block. */
   inline?: boolean;
   css?: SystemStyleObject;
   className?: string;

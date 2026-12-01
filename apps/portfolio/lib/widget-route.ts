@@ -15,7 +15,6 @@ export type WidgetSetting =
   | { status: "unavailable" };
 
 export interface WidgetSettingOptions {
-  /** Config field holding the setting, e.g. `discogs_username`. */
   field: keyof SbConfigStory;
   /** Rejects values the upstream would choke on (path traversal, injection, …). */
   validate: (value: string) => boolean;
@@ -59,21 +58,18 @@ export function widgetPayload(
   return NextResponse.json(data, { headers: widgetCacheHeaders(isDraft, maxAge) });
 }
 
-/** 503 — the config story could not be read, so we cannot tell if the widget is on. */
 export function widgetConfigUnavailable(): NextResponse<ApiErrorBody> {
   return jsonError(API_ERROR.configUnavailable, 503, {
     message: "Could not load the Storyblok config story",
   });
 }
 
-/** 501 — the editor has not filled the field in, so the widget stays off. */
 export function widgetNotConfigured(label: string, field: string): NextResponse<ApiErrorBody> {
   return jsonError(API_ERROR.notConfigured, 501, {
     message: `${label} is missing: set ${field} in the Storyblok config story`,
   });
 }
 
-/** 501 — a server env var the widget needs is not set. */
 export function widgetMissingEnv(label: string, variable: string): NextResponse<ApiErrorBody> {
   return jsonError(API_ERROR.notConfigured, 501, {
     message: `${label} is missing: set ${variable} to enable this widget`,
@@ -100,7 +96,6 @@ export interface WidgetRouteOptions {
   label: string;
 }
 
-/** Rate limit, draft mode and a reported last-resort 500 for every widget route. */
 export function widgetRoute(
   { route, label }: WidgetRouteOptions,
   handler: (context: WidgetRouteContext) => Promise<NextResponse>,

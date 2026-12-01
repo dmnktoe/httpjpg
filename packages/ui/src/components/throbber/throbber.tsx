@@ -10,13 +10,10 @@ export interface ThrobberProps {
   css?: SystemStyleObject;
 }
 
-/** `apps/portfolio/public/images/loader/battlelog.png`: 15 frames of 32×32 in one strip, white on clear. */
+/** 15 frames of 32×32 in one strip, white on clear. */
 export const THROBBER_SRC = "/images/loader/battlelog.png";
 
-/**
- * Battlelog's loading bars. The sprite is a mask, so the throbber takes the
- * text colour of wherever it sits, on a light page as on a dark one.
- */
+/** The sprite is a mask, so the throbber takes the surrounding text colour. */
 export function Throbber({ size = "md", label, css: cssProp }: ThrobberProps) {
   return (
     <Box

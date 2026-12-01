@@ -7,8 +7,7 @@ const { mockReducedMotion } = vi.hoisted(() => ({
 }));
 vi.mock("motion/react", () => ({ useReducedMotion: () => mockReducedMotion() }));
 
-// The cursor batches pointer moves through rAF; run the callback immediately so
-// the transform lands within the same act() block.
+// Run rAF callbacks at once so the transform lands within the same act() block.
 function stubRaf() {
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
     cb(0);

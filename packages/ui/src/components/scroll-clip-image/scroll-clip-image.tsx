@@ -18,56 +18,29 @@ import { ScrollClipImageProgress } from "./scroll-clip-image-progress";
 export interface ScrollClipImageProps {
   src: string;
   alt: string;
-  /** Optional href; when set, the image becomes a link wrapper. */
   href?: string;
-  /** Title for the link (tooltip). */
   title?: string;
   srcSet?: string;
   sizes?: string;
-  /** CSS aspect-ratio string. @default "16/9" */
+  /** @default "16/9" */
   aspectRatio?: string;
-  /**
-   * When `true`, the image pins at viewport center via a sticky container
-   * and the reveal plays out across `pinDistance` of extra scroll. When
-   * `false`, the reveal is driven by the element's travel from viewport
-   * entry to viewport center.
-   * @default false
-   */
+  /** Pin at viewport centre while the reveal plays over `pinDistance`. @default false */
   pin?: boolean;
-  /**
-   * Pin mode only: extra scroll distance over which the reveal plays out
-   * while the element is pinned. Any CSS length.
-   * @default "100vh"
-   */
+  /** Extra scroll the pinned reveal takes, any CSS length. @default "100vh" */
   pinDistance?: string;
-  /**
-   * Maximum `clip-path: inset()` percentage at the start of the reveal.
-   * @default 10
-   */
+  /** `clip-path: inset()` percentage at the start of the reveal. @default 10 */
   maxClipRatio?: number;
-  /**
-   * Maximum image scale at the start of the reveal.
-   * @default 1.1
-   */
+  /** Image scale at the start of the reveal. @default 1.1 */
   maxScale?: number;
-  /**
-   * Show ASCII corner brackets that retreat with the mask.
-   * @default true
-   */
+  /** ASCII corner brackets that retreat with the mask. @default true */
   brackets?: boolean;
-  /**
-   * Pin mode only: render a small `[ NN / 99 ]` progress label in the corner.
-   * Ignored when `pin` is `false`.
-   * @default true
-   */
+  /** `[ NN / 99 ]` label; pin mode only. @default true */
   showProgress?: boolean;
   copyright?: string;
-  /** Asset source/credit, shown as a second line below the copyright. */
   copyrightSource?: string;
   copyrightPosition?: CopyrightPosition;
   /** Slotted below the image (e.g. caption). */
   children?: ReactNode;
-  /** LCP hint. */
   fetchPriority?: "auto" | "high" | "low";
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   css?: SystemStyleObject;
@@ -115,8 +88,6 @@ export const ScrollClipImage = forwardRef<HTMLDivElement, ScrollClipImageProps>(
     }, []);
 
     useEffect(() => {
-      // In pin mode the tracker is the outer scroll wrapper; in non-pin
-      // mode the tracker is the mask element itself.
       const tracker = pin ? trackerRef.current : maskRef.current;
       const mask = maskRef.current;
       if (!tracker || !mask) {

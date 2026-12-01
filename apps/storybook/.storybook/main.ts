@@ -6,7 +6,6 @@ import { mergeConfig } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Resolve paths from the storybook working directory
 const rootPath = path.resolve(process.cwd(), "../..");
 const uiPackagePath = path.resolve(rootPath, "packages/ui");
 const tokensPackagePath = path.resolve(rootPath, "packages/tokens");

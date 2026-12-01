@@ -25,8 +25,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
       return;
     }
 
-    // Seed from the live element so a paused (no-autoplay) video shows the
-    // bar immediately instead of waiting for a play/pause event.
+    // Seeded from the element so a paused video shows the bar before any play/pause event.
     setIsPlaying(!video.paused);
     setIsMuted(video.muted);
     setVolume(video.volume);
@@ -63,8 +62,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
     return null;
   }
 
-  // Paused / not-yet-started: keep the bar visible so play is discoverable
-  // (autoplay off, blocked autoplay, touch). Playing: hide until hover.
+  // Paused or not started: keep the bar visible so play is discoverable (blocked autoplay, touch).
   const isVisible = !isPlaying || isHovered;
 
   const togglePlay = () => {
@@ -81,8 +79,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
     }
   };
 
-  // YouTube-style: click the picture to play/pause. Skip chrome so the play
-  // button and sliders do not toggle twice via bubble.
+  // Clicks on the chrome are skipped, or they would toggle twice via bubbling.
   const handleSurfaceClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     if (target.closest("button, input, a, label")) {
@@ -126,8 +123,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
 
   return (
     <Box
-      // Full-bleed hit area: hover reveals the bar; click toggles playback
-      // (only mounted when `show` — ambient controls-off videos stay inert).
+      // Only mounted when `show`, so ambient controls-off videos stay inert.
       css={{
         position: "absolute",
         inset: 0,
@@ -149,8 +145,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
           background: "linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent)",
           transition: "opacity 0.3s ease",
         }}
-        // Dynamic visibility stays inline so paused chrome is readable without
-        // hover, and so a faded-out pause button cannot steal clicks.
+        // Inline so paused chrome shows without hover and a faded-out button cannot steal clicks.
         style={{
           opacity: isVisible ? 1 : 0,
           pointerEvents: isVisible ? "auto" : "none",

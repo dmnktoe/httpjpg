@@ -31,7 +31,6 @@ test.describe("cookie consent", () => {
       media: true,
     });
 
-    // A decision the banner forgets on reload is a decision that was never made.
     await page.reload();
     await expect(banner(page)).toHaveCount(0);
   });
@@ -49,7 +48,6 @@ test.describe("cookie consent", () => {
     expect(cookie).toBeDefined();
     const stored = JSON.parse(decodeURIComponent(cookie?.value ?? "{}"));
     expect(stored.consent).toMatchObject({ analytics: false, media: false });
-    // Required categories stay on — the site cannot function without them.
     expect(stored.consent).toMatchObject({ preferences: true, monitoring: true });
 
     await page.reload();
@@ -64,7 +62,6 @@ test.describe("cookie consent", () => {
     const checkboxes = page.getByRole("checkbox");
     await expect(checkboxes).toHaveCount(4);
 
-    // Every "(Required)" category must be checked and non-interactive.
     const required = page.getByRole("checkbox", { name: /\(Required\)/ });
     const requiredCount = await required.count();
     expect(requiredCount).toBeGreaterThan(0);
@@ -79,8 +76,7 @@ test.describe("cookie consent", () => {
     const analytics = page.getByRole("checkbox", { name: /ᴀɴᴀʟʏᴛɪᴄꜱ/ });
     await expect(analytics).toBeChecked();
 
-    // The input itself is visually hidden behind a styled glyph, so toggle it
-    // the way a visitor does — through its text label.
+    // The input is visually hidden behind a glyph, so click its label as a visitor would.
     const mediaId = await optionalMedia.getAttribute("id");
     await page.locator(`label[for="${mediaId}"]`).last().click();
     await expect(optionalMedia).toBeChecked();

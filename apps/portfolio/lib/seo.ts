@@ -33,8 +33,7 @@ export function extractStoryMetadata(story: StoryShape): StoryMetadata {
     typeof desc === "string" ? desc : desc ? extractPlainText(desc, DESCRIPTION_LIMIT) : "";
 
   const firstImage = story.content?.images?.[0];
-  // Fall back to slug for stories where Storyblok didn't return full_slug,
-  // but keep the work/ prefix so the dynamic handler can resolve the story.
+  // Storyblok may omit full_slug; keep the work/ prefix so the catch-all still resolves it.
   const path =
     story.full_slug ||
     (story.slug && (story.content?.component === "work" ? `work/${story.slug}` : story.slug));

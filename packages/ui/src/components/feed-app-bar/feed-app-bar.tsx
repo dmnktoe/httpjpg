@@ -6,14 +6,12 @@ import { Link } from "../link/link";
 import { FeedAppBarStatus } from "./feed-app-bar-status";
 
 export interface FeedAppBarProps {
-  /** The title in the middle of the bar, set in the script face. */
+  /** The title in the middle of the bar. */
   children: ReactNode;
-  /** Draws a back button on the left. */
   back?: { href: string; label: string };
   css?: SystemStyleObject;
 }
 
-/** The status and navigation bar of a 2010 iPhone app, heading the feed. */
 export function FeedAppBar({ children, back, css: cssProp }: FeedAppBarProps) {
   return (
     <Box

@@ -8,7 +8,7 @@ import type { SystemStyleObject } from "styled-system/types";
 type PolymorphicRef<C extends ElementType> = ComponentPropsWithoutRef<C>["ref"];
 
 type BoxOwnProps<C extends ElementType = ElementType> = {
-  /** HTML element to render. @default "div" */
+  /** @default "div" */
   as?: C;
   children?: ReactNode;
   css?: SystemStyleObject;

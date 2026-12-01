@@ -50,8 +50,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    // Node 25+ defines its own `localStorage` global, undefined without --localstorage-file,
-    // and it shadows the one jsdom provides.
+    // Node 25+ defines its own `localStorage` global, which shadows the one jsdom provides.
     execArgv: ["--no-experimental-webstorage"],
     setupFiles: ["./tools/vitest/setup.ts"],
     include: [
@@ -98,8 +97,7 @@ export default defineConfig({
         "packages/storyblok-sync/scripts/validate-schema.ts",
         "packages/storyblok-sync/scripts/cleanup-duplicate-groups.ts",
         "packages/tokens/scripts/generate-css-vars.ts",
-        // Rolldown cannot parse this Next entry file (`import type` after a
-        // value import), so v8 records it as 0% and tanks the branch total.
+        // Rolldown can't parse this entry (`import type` after a value import), so v8 reports 0%.
         "apps/portfolio/app/layout.tsx",
       ],
     },

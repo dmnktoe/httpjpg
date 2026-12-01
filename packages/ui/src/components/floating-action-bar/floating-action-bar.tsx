@@ -13,10 +13,7 @@ const MOBILE_SIZE = 40;
 const DESKTOP_HEIGHT = 32;
 const BACKDROP_FILTER = "blur(20px) saturate(180%)";
 
-/**
- * One pill. `href` → link, `onClick` → button, `status` → `<output>`.
- * `label` shows from `sm` up; mobile shows only the glyph.
- */
+/** `href` → link, `onClick` → button, `status` → `<output>`; `label` shows from `sm` up. */
 export interface FloatingAction {
   /** Stable React key and accessible name. */
   ariaLabel: string;
@@ -24,19 +21,17 @@ export interface FloatingAction {
   glyph: string;
   href?: string;
   onClick?: () => void;
-  /** Toggle state for `onClick` pills (`aria-pressed`). Keep `ariaLabel` stable. */
+  /** `aria-pressed` for `onClick` pills; keep `ariaLabel` stable. */
   pressed?: boolean;
   /** Default: true when `href` is http(s). */
   external?: boolean;
-  /** Non-interactive status pill, rendered as `<output>`. */
   status?: boolean;
-  /** Tint this pill with the bar `accentColor`. */
   accented?: boolean;
 }
 
 export interface FloatingActionBarProps {
   actions?: FloatingAction[];
-  /** Applied only to pills with `accented`. Editor tools stay on the default glass. */
+  /** Tints only `accented` pills. */
   accentColor?: string | null;
   css?: SystemStyleObject;
   className?: string;
@@ -126,11 +121,6 @@ const labelClass = css({
   sm: { display: "inline" },
 });
 
-/**
- * Presentational: draws the `actions` it is given as glass pills, portalled to the
- * bottom center. Knows nothing about pages or draft — `PageActions` builds the list.
- * `accentColor` tints only `accented` pills.
- */
 export const FloatingActionBar = forwardRef<HTMLDivElement, FloatingActionBarProps>(
   function FloatingActionBar({ actions, accentColor, className, css: cssProp, style }, ref) {
     const mounted = useHasMounted();

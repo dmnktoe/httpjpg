@@ -309,8 +309,5 @@ function mix(hex: string, alpha: number): string {
   return `color-mix(in srgb, ${hex} ${alpha * 100}%, transparent)`;
 }
 
-/**
- * The neutral glow shown before a colour is extracted. It resolves through the
- * custom property above, so it follows the page theme wherever it is passed in.
- */
+/** Idle glow before extraction; resolves through `--np-idle-glow`, so it follows the page theme. */
 export const IDLE_GLOW = "var(--np-idle-glow)";

@@ -1,9 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/**
- * Device-local only: never sent anywhere, and a cleared or blocked store just
- * starts empty. Listed in `SITE_COOKIES`, so a rename has to change it there too.
- */
+/** Listed in `SITE_COOKIES`: a rename has to change it there too. */
 export const RECENT_SEARCHES_KEY = "httpjpg.recent-searches";
 const MAX_RECENT = 6;
 const NONE: string[] = [];
@@ -32,7 +29,6 @@ export function readRecentSearches(): string[] {
   return snapshot;
 }
 
-/** Moves `query` to the front, deduplicated case-insensitively. */
 export function rememberSearch(query: string): void {
   const trimmed = query.trim();
   if (!trimmed) {
@@ -53,7 +49,6 @@ export function clearRecentSearches(): void {
 
 function subscribe(onStoreChange: () => void): () => void {
   listeners.add(onStoreChange);
-  // Another tab's search shows up here too.
   window.addEventListener("storage", onStoreChange);
   return () => {
     listeners.delete(onStoreChange);

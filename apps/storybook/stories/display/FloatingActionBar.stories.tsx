@@ -2,10 +2,7 @@ import { Box, FloatingActionBar, type FloatingAction } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
 
-/**
- * Presentational glass pill row. Pages use `PageActions`, which builds the
- * actions; reach for `FloatingActionBar` directly only for a new kind of row.
- */
+/** Presentational pill row. Pages use `PageActions`; use this directly only for a new kind of row. */
 const meta = {
   title: "Display/FloatingActionBar",
   component: FloatingActionBar,

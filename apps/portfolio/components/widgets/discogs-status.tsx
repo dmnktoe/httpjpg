@@ -12,7 +12,6 @@ import type { DiscogsRelease } from "@/lib/integrations/discogs";
 
 export interface DiscogsStatusProps {
   release: DiscogsRelease | null;
-  /** False while the request is in flight, so the line holds instead of collapsing. */
   loaded: boolean;
 }
 

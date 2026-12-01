@@ -153,7 +153,6 @@ export function CommandPaletteAnswer({
   );
 }
 
-/** `[1, 3]` with each number linking to its source; numbers past the list stay plain. */
 function citationLinks(
   citation: string,
   sources: CommandPaletteSource[],

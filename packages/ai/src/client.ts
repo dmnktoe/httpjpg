@@ -16,7 +16,6 @@ export interface GroqClientOptions {
   apiKey: string | undefined;
   model?: GroqModel;
   baseUrl?: string;
-  /** Overridable for tests; defaults to the global `fetch`. */
   fetchImpl?: typeof fetch;
 }
 
@@ -28,9 +27,7 @@ export interface GroqCompletionOptions {
 }
 
 export interface GroqClient {
-  /** Resolves to the full answer text. */
   complete(messages: GroqMessage[], options?: GroqCompletionOptions): Promise<string>;
-  /** Yields answer text incrementally as Groq produces it. */
   stream(
     messages: GroqMessage[],
     options?: GroqCompletionOptions,
@@ -116,11 +113,7 @@ function parseRetryAfter(value: string | null): number | null {
   return Number.isNaN(date) ? null : Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
-/**
- * Groq reports failures as `{ error: { message } }`, but a gateway timeout or a
- * proxy in front of it can return HTML. Fall back to the status text rather
- * than letting a parse error mask the real failure.
- */
+/** A gateway or proxy in front of Groq can answer HTML, so fall back to the status text. */
 async function readErrorMessage(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { error?: { message?: string } };

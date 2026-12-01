@@ -15,13 +15,9 @@ export const CONSENT_CATEGORIES = [
   "media",
 ] as const satisfies readonly ConsentCategory[];
 
-/** Categories that are technically necessary and can't be turned off. */
 export const REQUIRED_CATEGORIES = new Set<ConsentCategory>(["preferences", "monitoring"]);
 
-/**
- * Privacy-friendly, self-hosted analytics may run until the visitor opts out.
- * Absence of a stored decision still allows these categories.
- */
+/** Self-hosted analytics may run until the visitor opts out, even with no stored decision. */
 export const OPT_OUT_CATEGORIES = new Set<ConsentCategory>(["analytics"]);
 
 export type ExternalVendor =
@@ -116,7 +112,6 @@ export interface SiteCookieInfo {
   duration: string;
 }
 
-/** Cookies / similar storage this site may set — linked to cookiedatabase.org where known. */
 export const SITE_COOKIES: readonly SiteCookieInfo[] = [
   {
     name: "httpjpg_consent",
@@ -183,11 +178,7 @@ export const SITE_COOKIES: readonly SiteCookieInfo[] = [
   },
 ];
 
-/**
- * Explicit Reject All / minimal choice: analytics off, media off.
- * Required categories stay on. Distinct from the implied pre-decision defaults
- * (see `impliedConsent` / `OPT_OUT_CATEGORIES`).
- */
+/** Explicit Reject All: analytics and media off. Not the implied defaults (`impliedConsent`). */
 export const DEFAULT_CONSENT_STATE: ConsentState = {
   analytics: false,
   monitoring: true,
@@ -203,7 +194,6 @@ export function impliedConsent(): ConsentState {
   };
 }
 
-/** Whether a category is allowed given stored consent (or implied defaults). */
 export function isCategoryAllowed(
   consent: ConsentState | null,
   category: ConsentCategory,

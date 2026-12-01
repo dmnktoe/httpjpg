@@ -33,9 +33,7 @@ const meta = {
     docs: { story: { inline: false, iframeHeight: 640 } },
   },
   tags: ["autodocs"],
-  // Controlled and presentational, same split as CommandPalette / AskWidget:
-  // these no-ops are enough for the static stories, and FromAThumbnail wires
-  // real state so navigation can actually be tried.
+  // Controlled: no-ops suffice for the static stories; FromAThumbnail wires real state.
   args: {
     open: true,
     items: ITEMS,
@@ -75,21 +73,12 @@ export const SingleImage: Story = {
   args: { items: [ITEMS[0]!] },
 };
 
-/**
- * The frame takes its colours from `pageBg` / `pageFg` / `pageBorder`, so it
- * follows the page. Portalled overlays land outside the element carrying
- * `data-theme`, which is why the lightbox restates it on its own portal root —
- * this story pins the value to show the dark end of that.
- */
+/** Pins `data-theme` to dark: the portal restates the page theme, since it lands outside it. */
 export const Dark: Story = {
   args: { theme: "dark" },
 };
 
-/**
- * A `video` item swaps the image for a player. It is bounded by width rather
- * than height, because an embed cannot be measured from the outside the way an
- * image can.
- */
+/** A `video` item is bounded by width, since an embed cannot be measured from outside. */
 export const WithVideo: Story = {
   args: {
     items: [
@@ -104,14 +93,7 @@ export const WithVideo: Story = {
   },
 };
 
-/**
- * The way it is actually used: a thumbnail with a `LightboxTrigger` over it,
- * and `useLightbox` holding the open/index state. Click a frame, then walk the
- * set with the arrow keys or a swipe.
- *
- * `cover` is the variant for stills. Anything with its own controls to press —
- * a video — takes `corner` instead, so the hit area does not swallow them.
- */
+/** Real use: `LightboxTrigger` over a thumbnail (`corner` for video), `useLightbox` holds state. */
 export const FromAThumbnail: Story = {
   args: { open: false },
   render: () => {

@@ -15,8 +15,7 @@ vi.mock("@httpjpg/env", () => ({
 
 import { WeatherTime } from "./weather-time-widget";
 
-// A visitor five hours behind Berlin: any leak of the browser's own zone renders 18:58:40
-// instead of the 00:58:40 the widget owes its owner.
+// Five hours behind Berlin: a leaked browser zone renders 18:58:40 instead of 00:58:40.
 const VISITOR_TIMEZONE = "America/New_York";
 const ORIGINAL_TZ = process.env.TZ;
 

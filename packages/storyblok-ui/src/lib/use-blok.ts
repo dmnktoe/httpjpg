@@ -17,11 +17,7 @@ export interface BlokStyle {
   style: CSSProperties;
 }
 
-/**
- * Every spacing class a blok can need, written out once so Panda generates exactly
- * these. The CMS value travels in the `--sb-*` variable next to the class, so no
- * value list has to be pre-generated and production hashing can't drift from it.
- */
+/** Every spacing class, written out once; values travel in `--sb-*` vars, so none are pre-generated. */
 const SPACING_BRIDGE = css.raw({
   mt: { base: "var(--sb-mt)", md: "var(--sb-mt-md)", lg: "var(--sb-mt-lg)" },
   mb: { base: "var(--sb-mb)", md: "var(--sb-mb-md)", lg: "var(--sb-mb-lg)" },
@@ -37,12 +33,7 @@ const WIDTH_BRIDGE = css.raw({
   width: { base: "var(--sb-w)", md: "var(--sb-w-md)", lg: "var(--sb-w-lg)" },
 }).width as Record<Breakpoint, string>;
 
-/**
- * Only the breakpoints the editor set get a class: `min-width` queries already
- * carry a value up to larger screens, and an unset variable would resolve to
- * nothing. An axis the editor set still replaces the component's own classes for
- * that axis, so a component with its own spacing passes it as `defaults`.
- */
+/** Only set breakpoints get a class (an unset var is nothing); a set axis replaces the component's own. */
 function bridge(
   classes: Record<Breakpoint, string>,
   varName: string,

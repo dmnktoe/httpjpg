@@ -11,7 +11,7 @@ interface AskDeltaEvent {
 interface AskErrorEvent {
   type: "error";
   error: string;
-  /** Seconds the model asked to wait, when a busy answer knows. */
+  /** Seconds, when the busy model said how long to wait. */
   retryAfter?: number;
 }
 
@@ -29,10 +29,7 @@ interface AskActionEvent {
 
 export type AskEvent = AskSourcesEvent | AskDeltaEvent | AskActionEvent | AskErrorEvent;
 
-/**
- * Re-validates the action the server derived: same-origin, site-relative, and
- * not protocol-relative. The palette turns this straight into a link.
- */
+/** Re-checked: same-origin, site-relative, not protocol-relative; the palette links it as is. */
 function toNavigateAction(value: unknown): AskNavigateAction | null {
   if (!value || typeof value !== "object") {
     return null;

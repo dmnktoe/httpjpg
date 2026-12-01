@@ -12,7 +12,6 @@ import type { LetterboxdFilm } from "@/lib/integrations/letterboxd";
 
 export interface LetterboxdStatusProps {
   film: LetterboxdFilm | null;
-  /** False while the request is in flight, so the line holds instead of collapsing. */
   loaded: boolean;
 }
 

@@ -23,6 +23,6 @@ describe("Throbber", () => {
     const className = container.querySelector("[data-throbber]")?.className ?? "";
     expect(className).toContain("jpg-bg_currentColor");
     expect(className).toContain("jpg-w_1rem");
-    expect(className).toContain("jpg-msk-s_1500%_100%");
+    expect(className).toContain("jpg-msk-s_3000%_100%");
   });
 });

@@ -142,7 +142,7 @@ export function FeedPanel({
         border: "1px solid rgba(0, 0, 0, 0.45)",
         borderRadius: "0.375rem 0.375rem 0.1875rem 0.1875rem",
         boxShadow: "0 1rem 2.75rem rgba(0, 0, 0, 0.5), 0 0.125rem 0.375rem rgba(0, 0, 0, 0.25)",
-        "&:hover [data-window-glyph], &:focus-within [data-window-glyph]": { opacity: 1 },
+        "&:hover [data-window-glyph], &:has(:focus-visible) [data-window-glyph]": { opacity: 1 },
         "&[data-minimized] [data-feed-panel-body]": { display: "none" },
         ...cssProp,
       }}

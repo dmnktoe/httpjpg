@@ -275,4 +275,12 @@ describe("FeedPanel", () => {
 
     expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
   });
+
+  it("shows the lights' glyphs on hover or keyboard focus, not after a click", () => {
+    const { container } = render(<FeedPanel items={ITEMS} href="/feed" />);
+
+    const className = container.querySelector("[data-feed-panel-window]")?.className ?? "";
+    expect(className).toContain(":has(:focus-visible)_[data-window-glyph]");
+    expect(className).not.toContain("focus-within");
+  });
 });

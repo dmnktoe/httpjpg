@@ -217,11 +217,21 @@ export const settingsBlocks: BlockDef[] = [
           description: "One-line footer status with the last fixture and the league position.",
           tooltip: true,
         }),
+        wakatime_enabled: field.boolean("WakaTime · Coding This Week", "false", {
+          description:
+            "One-line footer status with the time coded in the last 7 days and the top language. Needs WAKATIME_API_KEY.",
+          tooltip: true,
+        }),
       }),
       ...tabbed("Features", "features", {
         last_updated_badge_enabled: field.boolean("Last-Updated · Footer Badge", "false"),
         web_vitals_badge_enabled: field.boolean("Web Vitals · Footer Badge"),
         build_badge_enabled: field.boolean("Build · Footer Badge"),
+        visitors_counter_enabled: field.boolean("Visitors · Footer Counter", "false", {
+          description:
+            "Hit counter with every visitor so far and who is online, read from Umami. Needs UMAMI_API_USERNAME and UMAMI_API_PASSWORD.",
+          tooltip: true,
+        }),
         prev_next_work_enabled: field.boolean("Prev/Next · Work Navigation", "false"),
         related_work_enabled: field.boolean("Related Work · Tag Neighbours", "false"),
         rss_feed_enabled: field.boolean("RSS Feed · /work/feed.xml", "false"),

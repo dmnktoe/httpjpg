@@ -1,30 +1,7 @@
-/**
- * Oxlint JS plugin: sort Panda CSS style properties.
- *
- * Sorts the keys of Panda style objects — `css()` calls and the `css={{ … }}`
- * JSX prop — into a fixed, group-based order: Layout → Box model → Flex/Grid →
- * Sizing → Spacing → Color/Typography → Background → Border → Effects →
- * Transform/Transition → Interactivity. Recipe configs (`cva`/`sva`) are left
- * untouched; see `STYLE_FUNCTIONS`.
- *
- * The order is hardcoded (see `PROPERTY_ORDER`) rather than derived from the
- * Panda config, so the plugin has zero runtime dependencies and stays in the ox
- * toolchain. Shorthands are listed immediately before their longhands so the
- * autofix never changes the resolved cascade. Nested objects (conditions like
- * `_hover`, responsive keys like `md`, raw selectors) sort to the end and are
- * recursed into.
- *
- * Autofixable. Bails safely (no reorder) on spreads, computed keys, and objects
- * containing comments, so it never drops or detaches source.
- */
+/** The order is hardcoded, not read from the Panda config, so the plugin has no runtime deps. */
 
-/**
- * Property groups in cascade-safe order. Shorthands come before their longhands.
- * Duplicates across groups are ignored (first occurrence wins).
- * @type {string[]}
- */
+/** Cascade-safe order: a shorthand must precede its longhands. First occurrence wins. */
 const PROPERTY_ORDER = [
-  // Positioning
   "position",
   "inset",
   "insetInline",
@@ -40,13 +17,11 @@ const PROPERTY_ORDER = [
   "zIndex",
   "z",
 
-  // Display / box
   "boxSizing",
   "display",
   "visibility",
   "content",
 
-  // Flex
   "flex",
   "flexBasis",
   "flexDirection",
@@ -55,7 +30,6 @@ const PROPERTY_ORDER = [
   "flexShrink",
   "flexWrap",
   "order",
-  // Grid
   "grid",
   "gridArea",
   "gridTemplate",
@@ -71,7 +45,6 @@ const PROPERTY_ORDER = [
   "gridAutoColumns",
   "gridAutoRows",
   "gridAutoFlow",
-  // Alignment + gap (flex & grid)
   "placeContent",
   "placeItems",
   "placeSelf",
@@ -87,7 +60,6 @@ const PROPERTY_ORDER = [
   "rowGap",
   "columnGap",
 
-  // Sizing
   "boxSize",
   "aspectRatio",
   "w",
@@ -103,7 +75,6 @@ const PROPERTY_ORDER = [
   "maxH",
   "maxHeight",
 
-  // Margin
   "m",
   "margin",
   "mx",
@@ -122,7 +93,6 @@ const PROPERTY_ORDER = [
   "marginInlineEnd",
   "marginBlockStart",
   "marginBlockEnd",
-  // Padding
   "p",
   "padding",
   "px",
@@ -142,12 +112,10 @@ const PROPERTY_ORDER = [
   "paddingBlockStart",
   "paddingBlockEnd",
 
-  // Color
   "color",
   "textColor",
   "opacity",
 
-  // Typography
   "fontFamily",
   "fontSize",
   "fontWeight",
@@ -172,7 +140,6 @@ const PROPERTY_ORDER = [
   "overflowWrap",
   "writingMode",
 
-  // Background
   "bg",
   "background",
   "bgColor",
@@ -199,7 +166,6 @@ const PROPERTY_ORDER = [
   "bgBlendMode",
   "backgroundBlendMode",
 
-  // Border
   "border",
   "borderColor",
   "borderStyle",
@@ -252,7 +218,6 @@ const PROPERTY_ORDER = [
   "outlineWidth",
   "outlineOffset",
 
-  // Effects
   "shadow",
   "boxShadow",
   "shadowColor",
@@ -261,7 +226,6 @@ const PROPERTY_ORDER = [
   "backdropFilter",
   "backdropBlur",
 
-  // Tables / lists
   "tableLayout",
   "borderCollapse",
   "borderSpacing",
@@ -271,7 +235,6 @@ const PROPERTY_ORDER = [
   "listStylePosition",
   "listStyleImage",
 
-  // Transform
   "transform",
   "transformOrigin",
   "transformStyle",
@@ -287,7 +250,6 @@ const PROPERTY_ORDER = [
   "perspective",
   "perspectiveOrigin",
 
-  // Transition / animation
   "transition",
   "transitionProperty",
   "transitionDuration",
@@ -304,7 +266,6 @@ const PROPERTY_ORDER = [
   "animationFillMode",
   "animationPlayState",
 
-  // Interactivity / scroll / overflow
   "appearance",
   "cursor",
   "pointerEvents",
@@ -329,36 +290,19 @@ const PROPERTY_ORDER = [
   "objectPosition",
 ];
 
-/** property name → priority index (lower sorts first) */
 const ORDER_INDEX = new Map();
 for (let i = 0; i < PROPERTY_ORDER.length; i++) {
   const name = PROPERTY_ORDER[i];
   if (!ORDER_INDEX.has(name)) ORDER_INDEX.set(name, i);
 }
 
-/**
- * Functions whose object argument is an unambiguous Panda style object.
- *
- * Only `css()` is targeted. `cva`/`sva` recipe configs are deliberately
- * excluded: their top-level keys (`base`, `variants`, `compoundVariants`,
- * `defaultVariants`) and variant/selector keys (e.g. a variant literally named
- * `color`) collide with style-property names, so reordering them as a style
- * object would scramble recipe metadata. `cx` only joins class-name strings, so
- * it never receives a style object. Pattern functions are omitted for the same
- * collision reason and aren't used in this codebase.
- */
+/** Only `css()`: `cva`/`sva`/pattern keys (`variants`, a variant named `color`) collide with props. */
 const STYLE_FUNCTIONS = new Set(["css"]);
 
 const KNOWN_BASE = 0;
 const UNKNOWN_BASE = 1_000_000;
 const NESTED_BASE = 2_000_000;
 
-/**
- * Resolve a property's static key name, or null if it isn't a plain
- * identifier/string key (computed, spread, methods, etc.).
- * @param {any} prop
- * @returns {string | null}
- */
 function staticKeyName(prop) {
   if (prop.type !== "Property" || prop.computed || prop.method || prop.kind !== "init") return null;
   const key = prop.key;
@@ -367,12 +311,6 @@ function staticKeyName(prop) {
   return null;
 }
 
-/**
- * Decide whether an object literal's own keys can be reordered, and if so the
- * sorted property order.
- * @param {any} objNode
- * @returns {{ reorder: boolean, sorted?: any[] }}
- */
 function levelReorderInfo(objNode) {
   const props = objNode.properties;
   if (props.length < 2) return { reorder: false };
@@ -389,17 +327,7 @@ function levelReorderInfo(objNode) {
   return { reorder, sorted: sorted.map((entry) => entry.prop) };
 }
 
-/**
- * Priority for a single property:
- * - known style props by their group index — whether the value is a scalar or a
- *   responsive object (`{ base, md }`), since the responsive form is still that
- *   property, not a condition;
- * - unknown scalar props next (stable);
- * - unknown object-valued props last (conditions like `_hover`, responsive keys,
- *   raw selectors).
- * @param {any} prop
- * @returns {number}
- */
+/** A known prop ranks by group even with a responsive `{ base, md }` value; unknown objects go last. */
 function rankOf(prop) {
   const name = staticKeyName(prop);
   const index = name === null ? undefined : ORDER_INDEX.get(name);
@@ -408,14 +336,7 @@ function rankOf(prop) {
   return UNKNOWN_BASE;
 }
 
-/**
- * Collect the outermost object literals that need reordering within a style
- * subtree. Rebuilding an outermost node fixes all its descendants, so the
- * returned ranges never overlap.
- * @param {any} objNode
- * @param {boolean} ancestorReordered
- * @param {any[]} out
- */
+/** Only outermost out-of-order objects: rebuilding one fixes its descendants, so fixes never overlap. */
 function collectEmitPoints(objNode, ancestorReordered, out) {
   const info = levelReorderInfo(objNode);
   if (info.reorder && !ancestorReordered) out.push(objNode);
@@ -427,7 +348,6 @@ function collectEmitPoints(objNode, ancestorReordered, out) {
   }
 }
 
-/** Recurse into object/array values looking for nested style objects. */
 function descendValue(value, ancestorReordered, out) {
   if (!value) return;
   if (value.type === "ObjectExpression") collectEmitPoints(value, ancestorReordered, out);
@@ -436,13 +356,6 @@ function descendValue(value, ancestorReordered, out) {
   }
 }
 
-/**
- * Serialize an object literal with its keys sorted (recursively). Reuses the
- * original source text for values, so only the property order changes.
- * @param {any} objNode
- * @param {{ getText: (node: any) => string }} source
- * @returns {string}
- */
 function rebuild(objNode, source) {
   const props = objNode.properties;
   if (props.length === 0) return "{}";
@@ -471,13 +384,7 @@ function rebuildValue(value, source) {
   return source.getText(value);
 }
 
-/**
- * Process a single style-object root: report once with non-overlapping fixes
- * for every outermost out-of-order object. Bails entirely if the root contains
- * comments, so rebuilding can never drop them.
- * @param {any} rootObj
- * @param {any} context
- */
+/** Bails on any comment inside: rebuilding the object would drop it. */
 function processRoot(rootObj, context) {
   const source = context.sourceCode;
   if (source.getCommentsInside(rootObj).length > 0) return;

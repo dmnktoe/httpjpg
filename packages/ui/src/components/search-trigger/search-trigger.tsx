@@ -17,7 +17,7 @@ declare global {
 }
 
 export interface SearchTriggerProps {
-  /** Overrides the default `window` event, mirroring Footer's cookie hook. */
+  /** Replaces the default `window` event. */
   onTrigger?: () => void;
   /** Shown where there is no keyboard to press. */
   label?: string;
@@ -25,9 +25,7 @@ export interface SearchTriggerProps {
 }
 
 export function SearchTrigger({ onTrigger, label = "search", css: cssProp }: SearchTriggerProps) {
-  // Undefined means "not resolved yet", and renders nothing at all. The label
-  // and the shortcut are two different final states, so showing either one
-  // before the platform is known would swap the text under the reader's eyes.
+  // Undefined until the platform is known; rendering a guess would swap the text under the reader.
   const isCoarse = useSyncExternalStore(subscribePointer, getCoarseSnapshot, getServerUnknown);
   const isApple = useSyncExternalStore(subscribeNever, getAppleSnapshot, getServerUnknown);
 
@@ -61,9 +59,7 @@ export function SearchTrigger({ onTrigger, label = "search", css: cssProp }: Sea
         border: "none",
         cursor: "pointer",
         pointerEvents: "auto",
-        // Undecorated until hovered, like the nav links either side of it. The
-        // bullet separator stays outside the button, so it keeps the body text
-        // colour and the hover underline does not run through it.
+        // Undecorated until hovered, like the nav links; the bullet is outside, out of the underline.
         textDecoration: "none",
         animation: "fadeInUp 150ms ease-out",
         _motionReduce: { animation: "none" },

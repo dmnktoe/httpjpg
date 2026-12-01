@@ -11,10 +11,7 @@ const ITEMS = [
   { id: "brief", name: "Brief.docx", url: "https://example.com/brief.docx" },
 ];
 
-/**
- * Work-page downloads as Windows XP desktop icons. Drag to move; double-click
- * to download. Custom cursor becomes 👋 over a draggable icon.
- */
+/** Work-page downloads as XP desktop icons. Drag to move; double-click to download. */
 const meta = {
   title: "Widgets/DesktopDownloads",
   component: DesktopDownloads,

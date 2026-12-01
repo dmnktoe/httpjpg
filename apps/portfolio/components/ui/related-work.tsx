@@ -6,11 +6,7 @@ import { RelatedWorkGallery } from "./related-work-gallery";
 import { RelatedWorkLabel } from "./related-work-label";
 
 export interface RelatedWorkProps extends RelatedWorkData {
-  /**
-   * Draft mode or `pnpm dev`. An untagged story has nothing to show here and
-   * renders nothing at all in production, which looks identical to the feature
-   * being switched off — so while previewing, say which of the two it is.
-   */
+  /** Draft or `pnpm dev`: say why an untagged story shows nothing, or it looks switched off. */
   isPreview?: boolean;
 }
 

@@ -34,7 +34,7 @@ export function RelatedWorkRow({
           _hover: { "& [data-related-title]": { textDecoration: "underline" } },
         }}
       >
-        {/* Rendered even when the story carries no image, so the titles stay in one column. */}
+        {/* Kept without an image so the titles stay in one column. */}
         <Box css={{ flexShrink: 0, w: "10", h: "10", overflow: "hidden" }}>
           {square && (
             <Image
@@ -47,7 +47,7 @@ export function RelatedWorkRow({
             />
           )}
         </Box>
-        {/* Rendered even when the story carries no date, so the titles stay in one column. */}
+        {/* Kept without a date so the titles stay in one column. */}
         <Box as="span" css={{ flexShrink: 0, w: "10", opacity: 0.5, fontSize: "xs" }}>
           {year}
         </Box>

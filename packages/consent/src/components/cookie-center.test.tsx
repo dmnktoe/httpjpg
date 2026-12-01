@@ -74,7 +74,6 @@ describe("CookieCenter", () => {
     let checkboxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
     expect(checkboxes[MEDIA_INDEX].checked).toBe(false);
 
-    // Simulate the visitor pressing "Accept All" in the banner.
     act(() => {
       setConsent(FULL_CONSENT);
     });
@@ -86,11 +85,9 @@ describe("CookieCenter", () => {
   it("does not clobber unsaved edits when consent changes elsewhere", () => {
     render(<CookieCenter />);
 
-    // Toggle Media on but do not save.
     fireEvent.click(screen.getAllByRole("checkbox")[MEDIA_INDEX]);
     expect((screen.getAllByRole("checkbox")[MEDIA_INDEX] as HTMLInputElement).checked).toBe(true);
 
-    // An external Reject All must not wipe the in-progress edit.
     act(() => {
       setConsent(DEFAULT_CONSENT);
     });

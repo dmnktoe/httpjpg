@@ -154,8 +154,7 @@ describe("AudioPlayerProvider", () => {
     const { rerender } = renderQueue();
     fireEvent.click(screen.getByText("play /one.mp3"));
 
-    // What a client-side navigation does: the page's players go away while the
-    // provider in the root layout stays mounted.
+    // A client-side navigation: the page's players unmount, the root-layout provider stays.
     rerender(
       <AudioPlayerProvider>
         <Transport />

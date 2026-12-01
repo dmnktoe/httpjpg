@@ -7,10 +7,7 @@ import {
 } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * Classic glossy Cloudflare lockup for a footer status line. Default height
- * is 12px; width scales with the PNG.
- */
+/** Glossy Cloudflare lockup for a footer status line. 12px tall by default; width follows the PNG. */
 const meta = {
   title: "Widgets/CloudflareLogo",
   component: CloudflareLogo,

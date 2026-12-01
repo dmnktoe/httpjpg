@@ -14,7 +14,6 @@ const FLOATING_QUERY = "(min-width: 64rem)";
 const CLOSED_KEY = "httpjpg:feed-panel-closed";
 
 const closedListeners = new Set<() => void>();
-// Where storage is refused (private mode), the choice lasts until the next page load.
 let closedInMemory = false;
 
 export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {

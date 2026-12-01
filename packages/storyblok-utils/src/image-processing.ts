@@ -5,7 +5,6 @@ function isStoryblokAsset(src: string): boolean {
   return src.startsWith(STORYBLOK_CDN_HTTPS) || src.startsWith(STORYBLOK_CDN_PROTOCOL_RELATIVE);
 }
 
-/** External URLs pass through unchanged; Storyblok URLs route through the image service. */
 export function getProcessedImage(imageSrc = "", crop = "", focus = "", filters = ""): string {
   if (!imageSrc) {
     return "";
@@ -50,7 +49,6 @@ export interface ResponsiveImage {
   srcSet: string;
 }
 
-/** Returns `{ src, srcSet: "" }` for external URLs — the image service is Storyblok-only. */
 export function getResponsiveImage(
   imageSrc = "",
   options: ResponsiveImageOptions = {},

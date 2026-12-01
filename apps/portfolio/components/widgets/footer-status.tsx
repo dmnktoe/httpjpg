@@ -42,15 +42,6 @@ const STATUS_POLL_MS = 60_000;
 
 const VISIBLE_LINES = 3;
 
-/**
- * Owns the footer status stack's data so the individual lines stay
- * presentational, the way CommandPalette and AskWidget are split.
- *
- * The slow-moving widgets share one request to /api/status, polled every
- * minute so a game or a track that starts shows up without a reload; Discord
- * keeps a connection of its own because it changes faster. Nothing is
- * requested at all when the CMS has the relevant widgets switched off.
- */
 export function FooterStatus({
   discordEnabled = false,
   letterboxdEnabled = false,
@@ -137,6 +128,8 @@ export function FooterStatus({
         <LastfmStatus
           track={track}
           total={status.data?.lastfm?.total ?? null}
+          playCount={status.data?.lastfm?.playCount ?? null}
+          source={status.data?.lastfm?.source}
           loaded={status.loaded}
         />
       ),

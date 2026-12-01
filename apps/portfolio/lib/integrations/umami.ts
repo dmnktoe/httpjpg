@@ -37,7 +37,6 @@ export function isUmamiWebsiteId(value: unknown): value is string {
   return typeof value === "string" && WEBSITE_ID.test(value);
 }
 
-/** The API root: `UMAMI_API_URL`, or `/api` next to the tracking script. */
 export function umamiApiUrl(override: string | undefined, scriptSrc: string): string | null {
   if (override) {
     return override.replace(/\/+$/, "");

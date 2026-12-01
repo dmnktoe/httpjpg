@@ -4,9 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 import { OBJECT_FIT_OPTIONS } from "../shared/storybook-helpers";
 
-/**
- * Blur-up image with optional credit. `CopyrightLabel` prepends ©.
- */
+/** Blur-up image with optional credit. `CopyrightLabel` prepends ©. */
 const meta = {
   title: "Media/Image",
   component: Image,
@@ -76,9 +74,7 @@ export const Basic: Story = {
   },
 };
 
-/**
- * Image with inline copyright (bottom right)
- */
+/** Inline copyright (bottom right). */
 export const InlineCopyright: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill2,
@@ -99,10 +95,7 @@ export const BelowCopyright: Story = {
   },
 };
 
-/**
- * Copyright with an asset source line
- * The Storyblok asset `source` field renders on its own line below the © line.
- */
+/** The Storyblok asset `source` field renders on its own line below the © line. */
 export const CopyrightWithSource: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill3,
@@ -114,10 +107,7 @@ export const CopyrightWithSource: Story = {
   },
 };
 
-/**
- * Image with overlay copyright (gradient bottom)
- * Modern design with decorative ASCII elements
- */
+/** Overlay copyright on a bottom gradient, with decorative ASCII. */
 export const OverlayCopyright: Story = {
   args: {
     src: OPTIMIZED_IMAGES.landscape,
@@ -128,10 +118,7 @@ export const OverlayCopyright: Story = {
   },
 };
 
-/**
- * Image with blur-up loading
- * Progressive loading with decorative copyright
- */
+/** Progressive blur-up loading with decorative copyright. */
 export const BlurUpLoading: Story = {
   args: {
     src: OPTIMIZED_IMAGES.portrait,
@@ -145,10 +132,7 @@ export const BlurUpLoading: Story = {
   },
 };
 
-/**
- * Portrait image (9:16)
- * Vertical format with overlay copyright
- */
+/** Portrait (9:16) with overlay copyright. */
 export const Portrait: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill1,
@@ -159,10 +143,7 @@ export const Portrait: Story = {
   },
 };
 
-/**
- * Square image (1:1)
- * Perfect square with copyright below
- */
+/** Square (1:1) with copyright below. */
 export const Square: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill2,
@@ -173,9 +154,7 @@ export const Square: Story = {
   },
 };
 
-/**
- * Gallery with different copyright styles
- */
+/** Gallery with different copyright styles. */
 export const Gallery: Story = {
   args: {
     src: "",

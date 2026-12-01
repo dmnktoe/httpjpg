@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect } from "react";
 
 import type { LightboxItem } from "./lightbox";
 
-/** A page-queue entry. `id` is the blok `_uid` — one slot per mounted blok. */
+/** `id` is the blok `_uid`: one slot per mounted blok. */
 export interface LightboxEntry extends LightboxItem {
   id: string;
 }

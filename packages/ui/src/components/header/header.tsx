@@ -35,7 +35,7 @@ export interface WorkItem {
 export type NavClickSource = "desktop" | "mobile";
 export type NavClickKind = "menu" | "work" | "home" | "music";
 
-/** Payload for optional header nav analytics — no analytics dep in ui. */
+/** For the caller's analytics: `ui` has no analytics dependency. */
 export interface NavClickPayload {
   label: string;
   href: string;
@@ -50,11 +50,10 @@ export interface HeaderProps {
   nav: NavItem[];
   projectsWork?: WorkItem[];
   websitesWork?: WorkItem[];
-  /** Renders the search trigger next to the nav. @default false */
+  /** @default false */
   showSearch?: boolean;
-  /** Fades a theme-aware scrim in behind the header on scroll. @default true */
+  /** @default true */
   showScrollVeil?: boolean;
-  /** Fires when a header / mobile-menu link is activated. */
   onNavClick?: (payload: NavClickPayload) => void;
   children?: ReactNode;
 }
@@ -100,8 +99,7 @@ export function Header({
       <Box
         as="header"
         ref={headerRef}
-        // Pin while the menu is open so the close control stays on screen.
-        // Spacer above keeps header height in flow for scroll-lock restore.
+        // Fixed while the menu is open (close control on screen); the spacer keeps the flow for scroll-lock.
         css={{
           position: mobileMenuIsOpen ? "fixed" : "sticky",
           top: 0,

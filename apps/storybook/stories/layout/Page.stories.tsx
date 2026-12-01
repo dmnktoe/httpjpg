@@ -1,9 +1,7 @@
 import { Box, Headline, Page, Paragraph, Section } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * Full-page shell with header and footer slots. Used by Storyblok page bloks.
- */
+/** Full-page shell with header and footer slots. Used by Storyblok page bloks. */
 const meta = {
   title: "Layout/Page",
   component: Page,
@@ -34,9 +32,7 @@ const sampleWebsitesWork = [
   { id: "5", slug: "web-redesign", title: "Web Redesign" },
 ];
 
-/**
- * Default page with header and footer
- */
+/** Default page with header and footer. */
 export const Default: Story = {
   args: {
     children: null,

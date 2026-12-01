@@ -2,12 +2,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 
 import { env } from "@httpjpg/env";
 
-/**
- * Cloudflare R2 for the feed's videos: Storyblok stores videos only once the
- * space has a credit card on file, so they go to the bucket behind the site's
- * own CDN instead. The browser and the app upload straight to R2 with a
- * presigned PUT; the site never handles the bytes.
- */
+/** Feed videos: Storyblok stores them only with a credit card; clients PUT straight to R2. */
 export interface R2Config {
   accountId: string;
   accessKeyId: string;
@@ -18,11 +13,10 @@ export interface R2Config {
 }
 
 export interface SignedR2Upload {
-  /** Where the client PUTs the file. */
   uploadUrl: string;
   method: "PUT";
   headers: Record<string, string>;
-  /** Where the file is served once it is up. */
+  /** Public URL once uploaded. */
   url: string;
 }
 
@@ -49,7 +43,6 @@ export function r2Config(): R2Config | null {
     : null;
 }
 
-/** The content type R2 stores a video under, or `null` for anything that is not one. */
 export function videoContentType(filename: string): string | null {
   const extension = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase() ?? "";
   return VIDEO_TYPES[extension] ?? null;
@@ -70,7 +63,6 @@ export function signR2Upload(
   };
 }
 
-/** The bucket key behind a public URL of the feed's own uploads, or `null` for any other URL. */
 export function r2KeyOf(config: R2Config, url: string): string | null {
   const base = `${config.publicUrl}/`;
   if (!url.startsWith(base)) {

@@ -52,10 +52,7 @@ const meta = {
 
 export default meta;
 
-/**
- * Live Spotify poll. Needs the portfolio dev server and Spotify credentials.
- * Color extraction is internal — do not pass a glow from here.
- */
+/** Live Spotify poll (needs the dev server and credentials). Glow is extracted; don't pass one. */
 export const LiveData = {
   render: () => {
     const [data, setData] = useState<{

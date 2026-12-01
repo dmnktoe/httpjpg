@@ -1,6 +1,6 @@
 import { Box } from "../box/box";
 
-/** The iPhone OS status bar over the app bar: carrier, the keynote time, a full battery. */
+/** 9:41 is the time Apple's keynote shots show. */
 export function FeedAppBarStatus() {
   return (
     <Box

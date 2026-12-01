@@ -8,15 +8,7 @@ const THEME_MIRROR_ATTRIBUTE = "data-theme-mirror";
 
 const THEME_HOST_SELECTOR = `[data-theme]:not([${THEME_MIRROR_ATTRIBUTE}])`;
 
-/**
- * Reads the page's `data-theme` — the attribute Panda's `_pageDark` condition
- * (`[data-theme=dark] &`) keys off.
- *
- * Overlays portal into `document.body`, which puts them outside whichever
- * element carries the attribute: `<html>` in the app, a decorator `<div>` in
- * Storybook. Mirroring the value onto the portal root is what keeps `pageBg`
- * and friends resolving to the same theme as the page behind the overlay.
- */
+/** Reads `data-theme` (on `<html>`, or a Storybook decorator) for portals to restate. */
 export function usePageTheme(override?: PageTheme): PageTheme {
   const observed = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerTheme);
   return override ?? observed;

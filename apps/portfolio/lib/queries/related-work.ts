@@ -60,7 +60,6 @@ interface RelatedImageSource {
   focus?: string;
 }
 
-/** Featured image first, then the first body image. */
 function pickRelatedImage(document: SearchDocument): RelatedImageSource | undefined {
   if (document.featured?.source) {
     return document.featured;
@@ -68,7 +67,6 @@ function pickRelatedImage(document: SearchDocument): RelatedImageSource | undefi
   return document.media?.find((item) => item.kind === "image" && (item.source || item.thumb));
 }
 
-/** Falls back to the 200px thumbnail without a `source`. */
 function relatedImages(
   media: RelatedImageSource | undefined,
 ): Pick<RelatedWorkItem, "thumb" | "thumbSrcSet" | "square" | "squareSrcSet"> {

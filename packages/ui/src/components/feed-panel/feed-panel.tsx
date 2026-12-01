@@ -19,22 +19,18 @@ export interface FeedPanelImage {
 
 export interface FeedPanelItem {
   id: string;
-  /** Every image of the post; the panel slides through them before it moves on. */
   images: FeedPanelImage[];
-  /** One line under the frame. */
   caption?: string;
 }
 
 export interface FeedPanelProps {
-  /** Newest first; the panel cycles through them. */
+  /** Newest first. */
   items: FeedPanelItem[];
-  /** Where a click leads: the feed. */
   href: string;
   /** @default "feed" */
   label?: string;
   /** Milliseconds each image stays. @default 4000 */
   interval?: number;
-  /** `sizes` hint for the images. */
   sizes?: string;
   /** Red light: the caller hides the panel. Without it the light is decoration. */
   onClose?: () => void;
@@ -142,7 +138,7 @@ export function FeedPanel({
         border: "1px solid rgba(0, 0, 0, 0.45)",
         borderRadius: "0.375rem 0.375rem 0.1875rem 0.1875rem",
         boxShadow: "0 1rem 2.75rem rgba(0, 0, 0, 0.5), 0 0.125rem 0.375rem rgba(0, 0, 0, 0.25)",
-        "&:hover [data-window-glyph], &:focus-within [data-window-glyph]": { opacity: 1 },
+        "&:hover [data-window-glyph], &:has(:focus-visible) [data-window-glyph]": { opacity: 1 },
         "&[data-minimized] [data-feed-panel-body]": { display: "none" },
         ...cssProp,
       }}

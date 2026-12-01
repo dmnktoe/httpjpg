@@ -7,9 +7,8 @@ import { Box } from "../box/box";
 export type CopyrightPosition = "below" | "overlay" | "inline-black" | "inline-white";
 
 export interface CopyrightLabelProps {
-  /** Copyright text; the © symbol is prepended unless it is already present. */
+  /** © is prepended unless already present. */
   text?: string;
-  /** Asset source/credit, rendered on its own line below the copyright. */
   source?: string;
   position?: CopyrightPosition;
   css?: SystemStyleObject;
@@ -105,12 +104,7 @@ export function CopyrightLabel({
   );
 }
 
-/**
- * Vertical-rl keeps Latin letters on their side; the default `mixed`
- * orientation leaves © upright (Unicode VO=U), so the 180° flip that puts
- * the credit on the bottom edge stands the symbol on its head. `sideways`
- * rotates © with the rest of the string.
- */
+/** `sideways`: under `mixed` © stays upright (VO=U), and the 180° flip stands it on its head. */
 const INLINE_CREDIT_STYLES = {
   display: "block",
   position: "absolute",

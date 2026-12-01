@@ -8,16 +8,13 @@ import { PageActionsContext } from "./page-actions-context";
 
 export interface PageActionsProviderProps {
   children?: ReactNode;
-  /** Draft Mode is on. Draft tools also show whenever the page publishes an `editHref`. */
+  /** Draft tools also show whenever the page publishes an `editHref`. */
   draft?: boolean;
-  /** Rendered inside the Storyblok Visual Editor iframe. */
+  /** Inside the Storyblok Visual Editor iframe. */
   inEditor?: boolean;
 }
 
-/**
- * Owns the page's one `FloatingActionBar`: merges what `PageActions` publishes
- * with the draft tools. Mount once in the root layout.
- */
+/** Owns the page's one `FloatingActionBar`; mount once in the root layout. */
 export function PageActionsProvider({
   children,
   draft = false,

@@ -12,11 +12,7 @@ export interface AudioPlayerProviderProps extends PropsWithChildren {
   onSkip?: (direction: "next" | "previous", track: AudioTrack) => void;
 }
 
-/**
- * Owns the one `<audio>` element of the site. It is mounted in the root layout,
- * which App Router keeps alive across client navigations — that, and nothing
- * else, is what makes playback survive a page change.
- */
+/** Mount in the root layout: it survives client navigations, and so does playback. */
 export function AudioPlayerProvider({
   children,
   onPlay,
@@ -26,8 +22,7 @@ export function AudioPlayerProvider({
   const audioRef = useRef<HTMLAudioElement>(null);
   // Tracks whose blok is mounted right now, in mount order.
   const registryRef = useRef<AudioTrack[]>([]);
-  // The queue playback walks. Snapshotted from the registry when playback
-  // starts, so navigating away cannot empty it under the running track.
+  // Snapshotted from the registry on play, so navigating away cannot empty it under the track.
   const queueRef = useRef<AudioTrack[]>([]);
   const trackRef = useRef<AudioTrack | null>(null);
   const suppressPauseRef = useRef(false);
@@ -55,8 +50,7 @@ export function AudioPlayerProvider({
     };
   }, []);
 
-  // Swapping `src` on the element instead of rendering it keeps play() inside
-  // the click that asked for it, which is what autoplay policies look at.
+  // Swapping `src` keeps play() inside the click that asked for it, which autoplay policies check.
   const start = useCallback((next: AudioTrack) => {
     const audio = audioRef.current;
     if (!audio) {
@@ -211,8 +205,6 @@ export function AudioPlayerProvider({
     return () => audio.removeEventListener("ended", handleEnded);
   }, [hasNext, next]);
 
-  // Lock screen and headphone buttons, the web counterpart of the iOS app's
-  // MPRemoteCommandCenter wiring.
   useEffect(() => {
     const session = typeof navigator === "undefined" ? undefined : navigator.mediaSession;
     if (!session?.setActionHandler) {
@@ -304,8 +296,7 @@ function withPage(track: AudioTrack): AudioTrack {
   if (track.href || typeof window === "undefined") {
     return track;
   }
-  // Registration happens in an effect, so the router is already showing the
-  // page this blok sits on.
+  // Registered in an effect, so the router already shows this blok's page.
   return { ...track, href: window.location.pathname };
 }
 

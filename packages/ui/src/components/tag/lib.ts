@@ -1,10 +1,6 @@
 import { cva } from "styled-system/css";
 
-/**
- * One recipe behind every chip on the site. `Tag` renders it as a span,
- * `TagButton` as a button — the padding, radius and border must not drift
- * apart between the two, which is what happened when they were separate.
- */
+/** Shared by `Tag` and `TagButton` so padding, radius and border cannot drift apart. */
 export const tagRecipe = cva({
   base: {
     display: "inline-flex",

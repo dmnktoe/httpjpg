@@ -1,9 +1,7 @@
 import { Box, Center, Headline, Paragraph } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * Centers children on both axes. `inline` keeps it in flow.
- */
+/** Centers children on both axes. `inline` keeps it in flow. */
 const meta = {
   title: "Layout/Center",
   component: Center,
@@ -46,9 +44,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Basic center - Both horizontal and vertical
- */
+/** Centered both horizontally and vertically. */
 export const Basic: Story = {
   args: {
     horizontal: true,
@@ -108,9 +104,7 @@ export const VerticalOnly: Story = {
   },
 };
 
-/**
- * Using flexbox instead of grid
- */
+/** Using flexbox instead of grid. */
 export const WithFlex: Story = {
   args: {
     horizontal: true,

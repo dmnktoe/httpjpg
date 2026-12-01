@@ -2,9 +2,7 @@ import { Checkbox } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
-/**
- * ASCII checkbox: `‹ ›` empty, `‹◆›` checked. Controlled — drive `checked`.
- */
+/** ASCII checkbox: `‹ ›` empty, `‹◆›` checked. Controlled — drive `checked`. */
 const meta = {
   title: "Inputs/Checkbox",
   component: Checkbox,
@@ -52,9 +50,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/**
- * Interactive checkbox wired to local state so the controls toggle it live.
- */
+/** Wired to local state so the controls toggle it live. */
 export const Basic: Story = {
   args: {
     checked: false,

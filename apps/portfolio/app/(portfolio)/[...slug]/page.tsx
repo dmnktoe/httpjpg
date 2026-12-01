@@ -196,7 +196,6 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
   );
 }
 
-/** `/home` duplicates the root. */
 function canonicalPath(locale: AppLocale, slug: string): string {
   return slug === STORYBLOK_SLUGS.HOME ? "/" : localizedPath(locale, slug);
 }

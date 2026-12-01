@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { type BoxSize, clampToViewport, type ViewportPoint } from "./desktop-scatter";
 
 export interface DesktopDragOptions {
-  /** Pointer down anywhere on the item: select it and raise it. */
+  /** Fires on any pointer down on the item. */
   onSelect: () => void;
   /** Pointer downs inside this selector select but never drag (e.g. video controls). */
   noDragSelector?: string;
@@ -26,11 +26,7 @@ export interface DesktopDrag<T extends HTMLElement> {
   handlers: DesktopDragHandlers<T>;
 }
 
-/**
- * Pointer drag for an absolutely positioned desktop item (icon, media window).
- * Starts after a small threshold so clicks and double-clicks still land, and
- * re-clamps into the viewport on resize.
- */
+/** Starts after a small threshold so clicks and double-clicks still land. */
 export function useDesktopDrag<T extends HTMLElement>({
   onSelect,
   noDragSelector,

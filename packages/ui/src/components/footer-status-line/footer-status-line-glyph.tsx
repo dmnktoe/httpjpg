@@ -8,7 +8,6 @@ export interface FooterStatusLineGlyphProps extends HTMLAttributes<HTMLSpanEleme
   glyph: string;
 }
 
-/** Stands in for `FooterStatusLineThumb` when there is no image, at the same size. */
 export function FooterStatusLineGlyph({ glyph, ...props }: FooterStatusLineGlyphProps) {
   return (
     <Box

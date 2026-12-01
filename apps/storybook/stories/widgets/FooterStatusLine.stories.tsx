@@ -10,11 +10,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/**
- * One line of the footer's live status stack (Discord, Discogs, Last.fm, Letterboxd,
- * Steam, YouTube, GitHub, Reddit, X, PSN, Schalke 04, Cloudflare). Every widget renders
- * through this so the stack keeps one rhythm.
- */
+/** One line of the footer's live status stack; every widget renders through it for one rhythm. */
 const meta = {
   title: "Widgets/FooterStatusLine",
   component: FooterStatusLine,
@@ -38,11 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * One line of the footer's live status stack. The label sits at the lowest
- * opacity, the title at the highest, incidental detail in between — so the eye
- * lands on what changed rather than on the source name.
- */
+/** Label dimmest, title brightest, detail between, so the eye lands on what changed. */
 export const Playground: Story = {};
 
 /** Held while the request is in flight, so the footer does not jump when data lands. */

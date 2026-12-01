@@ -56,9 +56,7 @@ const SOURCES = [
 const ANSWER =
   "The portfolio is a brutalist, type-led site built on Next.js and Storyblok [1]. Most of the work listed is print and web design [1][2].";
 
-/**
- * Presentational search/ask overlay. The portfolio's `AskWidget` owns state.
- */
+/** Presentational search/ask overlay. The portfolio's `AskWidget` owns state. */
 const meta = {
   title: "Widgets/CommandPalette",
   component: CommandPalette,
@@ -67,8 +65,7 @@ const meta = {
     docs: { story: { inline: false, iframeHeight: 640 } },
   },
   tags: ["autodocs"],
-  // The palette is fully controlled. Stories that only need to look right take
-  // these no-ops; Playground swaps in real state so it can be typed into.
+  // Fully controlled: static stories take no-ops; Playground swaps in real state.
   args: {
     open: true,
     query: "",
@@ -100,10 +97,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Live palette: typing filters the fixture list and the autocomplete chips the
- * same way the real index does, so keyboard navigation can be tried out here.
- */
+/** Typing filters the fixtures and chips like the real index, so keyboard nav can be tried. */
 export const Playground: Story = {
   args: {
     query: "poster",
@@ -162,11 +156,7 @@ export const Searching: Story = {
   },
 };
 
-/**
- * Media strip: one thumbnail per matching page before a second from any of
- * them, so an image-heavy page cannot crowd the others out. Tracks without
- * artwork keep their slot as a glyph tile.
- */
+/** One thumbnail per matching page before a second from any; artless tracks get a glyph tile. */
 export const MediaStrip: Story = {
   args: {
     query: "poster",
@@ -174,10 +164,7 @@ export const MediaStrip: Story = {
   },
 };
 
-/**
- * The terms `/api/search` ranked on, marked where they start a word. The excerpt
- * opens near its first match, so the row shows why it matched.
- */
+/** Ranked terms marked where they start a word; the excerpt opens near the first match. */
 export const Highlighted: Story = {
   args: {
     query: "poster",
@@ -214,11 +201,7 @@ export const WithAnswer: Story = {
   },
 };
 
-/**
- * The closing action, derived from the first source the finished answer cites.
- * It is withheld while the answer is still streaming, and when the answer cites
- * nothing or cites something off-site.
- */
+/** Action from the first cited source; withheld while streaming or when uncited / off-site. */
 export const WithNavigateAction: Story = {
   args: {
     query: "what is this site?",
@@ -285,11 +268,7 @@ export const StreamingAnswer: Story = {
   },
 };
 
-/**
- * Toggle `open` in the controls to watch the enter and exit run: the backdrop
- * fades its blur in while the dialog lifts and scales up, and both leave faster
- * than they arrive. Reduced motion keeps the fade and drops the movement.
- */
+/** Toggle `open`: blur fades in as the dialog lifts; exit is faster. Reduced motion only fades. */
 export const OpenClose: Story = {
   args: {
     query: "poster",

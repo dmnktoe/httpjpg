@@ -22,14 +22,12 @@ export interface ComposerPost {
   music: ComposerPostMusic | null;
 }
 
-/** A Storyblok upload: a form POST to its storage, named by the asset id afterwards. */
 export interface SignedStoryblokUpload {
   id: number;
   uploadUrl: string;
   fields: Record<string, string>;
 }
 
-/** A video for the site's own bucket: a PUT, named by the URL it is served from. */
 export interface SignedBucketUpload {
   uploadUrl: string;
   method: "PUT";

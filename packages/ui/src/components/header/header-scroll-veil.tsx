@@ -48,12 +48,7 @@ export interface HeaderScrollVeilProps {
   height?: number;
 }
 
-/**
- * Frost + tint behind the sticky header. Lives as a `position: fixed` sibling
- * so `backdrop-filter` is not inside `position: sticky` (that pairing is what
- * made ⇝HELLO jump and then vanish). Blur layers stay mounted — toggling
- * `display` is what snapped the header at ~160px of scroll.
- */
+/** Fixed sibling, blur always mounted: backdrop-filter in a sticky parent, or toggled, jumps. */
 export function HeaderScrollVeil({ height = 0 }: HeaderScrollVeilProps) {
   const veilRef = useRef<HTMLDivElement>(null);
 

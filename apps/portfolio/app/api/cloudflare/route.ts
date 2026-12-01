@@ -16,7 +16,6 @@ import { widgetRoute } from "@/lib/widget-route";
 /** Browser-only: the colo is per visitor. */
 const EDGE_MAX_AGE = 60;
 
-/** Visitor colo plus yesterday's zone totals. Always 200, always `private`. */
 export const GET = widgetRoute(
   { route: "cloudflare", label: "Cloudflare" },
   async ({ isDraft }) => {

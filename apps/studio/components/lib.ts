@@ -347,7 +347,6 @@ export function deserializeGrid(grid: ExportedGrid): {
 
   const flowCols = settings.columnsLg ?? settings.columnsMd ?? settings.columns;
 
-  // Track auto-flow cursor for items without explicit colStart/rowStart.
   let cursorX = 0;
   let cursorY = 0;
   let rowMaxH = 1;

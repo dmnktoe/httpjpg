@@ -7,24 +7,15 @@ import { Box } from "../box/box";
 import { OVERLAY_PATTERNS, type OverlayPattern, pickPattern } from "./patterns";
 
 export interface ImageOverlayProps {
-  /**
-   * Pattern to render. `"random"` picks one deterministically from `seed`,
-   * `"none"` renders nothing.
-   * @default "random"
-   */
+  /** `"random"` picks one from `seed`; `"none"` renders nothing. @default "random" */
   pattern?: OverlayPattern;
-  /** Seed for the `"random"` picker so the same image gets the same pattern. */
   seed?: string;
-  /** Base font size for particles. @default "1rem" */
+  /** Particle font size. @default "1rem" */
   size?: string;
-  /** Color of the particles. Accepts any CSS color or a CSS variable. */
   color?: string;
-  /** Master opacity multiplier. @default 0.7 */
+  /** @default 0.7 */
   opacity?: number;
-  /**
-   * Push particles inward by this percentage so they sit on the image
-   * instead of hugging the edges. @default 0
-   */
+  /** Percentage the particles are pushed inward from the edges. @default 0 */
   inset?: number;
   css?: SystemStyleObject;
 }

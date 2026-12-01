@@ -30,8 +30,7 @@ async function readPublishedStory(slug: string, relations: string[], language?: 
   cacheTag(CMS_TAGS.story(slug), CMS_TAGS.stories);
   const story = await loadStory(slug, relations, language, false);
   if (!story) {
-    // Null is a missing slug or a failed fetch: hold it for seconds, not the hour.
-    // No throw: an error from a cache scope fails the page prerender.
+    // A miss or failed fetch is held for seconds, not the hour; throwing would fail the prerender.
     cacheLife("seconds");
     return story;
   }

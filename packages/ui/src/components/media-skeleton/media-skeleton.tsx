@@ -1,9 +1,6 @@
 import { css } from "styled-system/css";
 
-/**
- * `{colors.*}`, not `var(--jpg-colors-*)`: production hashes the vars.
- * `backgroundImage`, not `background`: the shorthand resets the 200% size.
- */
+/** `{colors.*}`: production hashes the vars. `backgroundImage`: `background` resets the size. */
 const skeletonClass = css({
   position: "absolute",
   inset: 0,

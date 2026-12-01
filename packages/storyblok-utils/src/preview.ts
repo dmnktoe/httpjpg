@@ -1,10 +1,4 @@
-/**
- * Validate a Storyblok Visual Editor preview-token URL.
- *
- * Token shape: `SHA1(spaceId:previewToken:timestamp)`. Tokens older than
- * `maxAgeSec` are rejected (default 1h). Pure function — safe in middleware
- * and route handlers.
- */
+/** Token is `SHA1(spaceId:previewToken:timestamp)`; one older than `maxAgeSec` is rejected. */
 export async function validateStoryblokPreviewToken(
   searchParams: URLSearchParams,
   previewToken: string | undefined,

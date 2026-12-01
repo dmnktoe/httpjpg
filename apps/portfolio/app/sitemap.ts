@@ -83,7 +83,6 @@ async function readSitemap(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     .flatMap((story) => {
       const lastModified = new Date(story.published_at || story.first_published_at);
       const images = storyImages(story);
-      // `/home` duplicates the root.
       if (story.full_slug === STORYBLOK_SLUGS.HOME) {
         home = {
           url: baseUrl,

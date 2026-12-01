@@ -1,8 +1,4 @@
-/**
- * Z-index scale. Named layers prevent ad-hoc magic numbers leaking into
- * components. Values are spaced in 20-step increments to leave room for
- * future insertions without renumbering the world.
- */
+/** Layers step by 20 to leave room for new ones without renumbering. */
 export const zIndex = {
   hide: -1,
   base: 0,

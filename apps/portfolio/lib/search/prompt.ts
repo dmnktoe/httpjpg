@@ -28,7 +28,6 @@ export function selectAskSources(documents: SearchDocument[], question: string):
   return { ranked, catalog };
 }
 
-/** Build the grounded chat messages. Sources are numbered so the model can cite them. */
 export function buildAskMessages(
   question: string,
   { ranked, catalog }: AskSources,

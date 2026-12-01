@@ -1,5 +1,3 @@
-/** Seeded viewport scatter + clamping shared by the work-page desktop widgets. */
-
 export interface ScatterPosition {
   /** Viewport % from the left. */
   left: number;
@@ -37,7 +35,6 @@ export function hashSeed(input: string): number {
   return hash >>> 0;
 }
 
-/** Seeded scatter in viewport percentages, with a light anti-overlap pass. */
 export function scatterPositions(
   ids: readonly string[],
   { marginX, marginY, right, bottom, minDist }: ScatterOptions,
@@ -68,7 +65,7 @@ export function scatterPositions(
   return positions;
 }
 
-/** Keep a box of `size` fully inside the viewport, `margin` px from every edge. */
+/** `margin` is in px from every edge. */
 export function clampToViewport(
   point: ViewportPoint,
   viewport: BoxSize,

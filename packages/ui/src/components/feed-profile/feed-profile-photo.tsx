@@ -6,7 +6,6 @@ export interface FeedProfilePhotoProps {
   src?: string;
 }
 
-/** The profile picture in a white photo frame, the way 2010 apps mounted it. */
 export function FeedProfilePhoto({ name, src }: FeedProfilePhotoProps) {
   return (
     <Box

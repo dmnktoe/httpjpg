@@ -11,7 +11,7 @@ export interface MiniPlayerProps {
   title?: string;
   artist?: string;
   artwork?: string;
-  /** Page the running track sits on; makes the record a link back to it. */
+  /** The running track's page; the record links back to it. */
   href?: string;
   isPlaying: boolean;
   currentTime: number;
@@ -25,11 +25,6 @@ export interface MiniPlayerProps {
   css?: SystemStyleObject;
 }
 
-/**
- * The page-wide player squeezed into a line of header copy: a record that spins
- * while audio runs, plus the four transport controls. Presentational and
- * fully controlled — `MiniPlayerSlot` is what wires it to the engine.
- */
 export function MiniPlayer({
   title,
   artist,
@@ -56,10 +51,7 @@ export function MiniPlayer({
       tabIndex={-1}
       css={{
         ...RECORD_STYLES,
-        // Written out rather than pulled from a helper: Panda extracts styles
-        // statically and cannot follow a function call. The record only turns
-        // from the breakpoint the desktop nav takes over at — on the phone it
-        // sits still next to the copy.
+        // Written out, not from a helper: Panda extracts statically and cannot follow a call.
         animationName: { base: "none", lg: "spin" },
         animationDuration: "3s",
         animationTimingFunction: "linear",
@@ -78,8 +70,7 @@ export function MiniPlayer({
   return (
     <Box
       as="span"
-      // The semantic alternatives the rule suggests are all block-level; this
-      // one lives inside a line of header copy.
+      // The suggested tags are all block-level; this sits inside a line of header copy.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="group"
       aria-label={`Now playing: ${label}`}
@@ -152,10 +143,7 @@ export function MiniPlayer({
   );
 }
 
-/**
- * Two drawn bars rather than a glyph pair: at this size the typographic
- * candidates are either too wide or read as a stray divider.
- */
+/** Drawn bars: at this size glyph pairs are too wide or read as a stray divider. */
 function PauseBars() {
   return (
     <Box as="span" aria-hidden="true" css={{ display: "inline-flex", gap: "2px" }}>

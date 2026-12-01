@@ -35,8 +35,7 @@ export async function POST(request: NextRequest) {
     return jsonError(API_ERROR.invalidBody, 400, { message: parsed.message });
   }
 
-  // Videos go to the site's own bucket when it is set up: Storyblok refuses
-  // them without a credit card on the space.
+  // Storyblok stores videos only with a credit card on the space, so they go to R2.
   const r2 = r2Config();
   if (r2 && videoContentType(parsed.value.filename)) {
     return NextResponse.json(signR2Upload(r2, parsed.value.filename), {
@@ -49,8 +48,7 @@ export async function POST(request: NextRequest) {
     const upload = await signAssetUpload(config, parsed.value);
     return NextResponse.json(upload, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Storyblok answers this one with a 429, but it is a plan limit, not a rate
-    // limit: no retry helps until the space has a card on file.
+    // Storyblok's 429 here is a plan limit, not a rate limit: no retry helps.
     if (error instanceof StoryblokMapiError && error.code === "credit_card_required") {
       console.warn("Feed asset refused: Storyblok wants a credit card for this file type");
       return jsonError(API_ERROR.uploadNotAllowed, 422, {

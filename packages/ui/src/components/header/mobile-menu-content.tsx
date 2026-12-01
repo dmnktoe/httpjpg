@@ -33,8 +33,7 @@ export function MobileMenuContent({
     }
   }, [isOpen]);
 
-  // Trap keyboard focus inside the panel while open; close on Escape. `mounted`
-  // is a dependency because the panel only exists once the portal has mounted.
+  // `mounted` is a dependency: the panel only exists once the portal has mounted.
   useEffect(() => {
     if (!isOpen || !mounted) {
       return;
@@ -74,8 +73,7 @@ export function MobileMenuContent({
       const last = focusable[focusable.length - 1];
       const active = document.activeElement;
 
-      // If focus has escaped the panel, pull it back in instead of letting Tab
-      // advance to background content (the backdrop is not inert).
+      // The backdrop is not inert, so Tab could otherwise reach background content.
       if (!active || !panel.contains(active)) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus();
@@ -142,8 +140,7 @@ export function MobileMenuContent({
       >
         <Box
           ref={panelRef}
-          // role over a native <dialog>, which the UA `dialog:not([open])` rule
-          // would hide; the ancestor owns visibility here.
+          // Not a native <dialog>: the UA hides it without [open], and the ancestor owns visibility.
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="dialog"
           aria-modal="true"

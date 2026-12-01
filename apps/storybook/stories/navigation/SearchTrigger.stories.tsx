@@ -21,11 +21,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Reads as an inline link. The shortcut resolves after mount — `⌘+𝙆` on Apple
- * platforms, `^+𝙆` elsewhere, and the word label on a coarse pointer, where
- * there is no keyboard to press.
- */
+/** Inline link. After mount the shortcut reads `⌘+𝙆` (Apple), `^+𝙆`, or a word on touch. */
 export const Playground: Story = {};
 
 export const CustomTouchLabel: Story = {

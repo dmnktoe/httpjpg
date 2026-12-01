@@ -110,15 +110,12 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
           mediaRef={inlineRef}
         />
         {lightbox && (
-          // Corner, not cover: the player underneath has its own controls to
-          // press, and an invisible full-size hit area would swallow them.
+          // Corner, not cover: a full-size hit area would swallow the player's own controls.
           <LightboxTrigger
             variant="corner"
             label="Play the video at full size"
             onClick={() => {
-              // Otherwise the copy behind the overlay keeps playing and the two
-              // soundtracks stack. Only reachable for native video — an embed
-              // is an iframe, and stopping it needs its own vendor API.
+              // Pause the inline copy, or two soundtracks stack; embeds are iframes and need a vendor API.
               inlineRef.current?.pause();
               if (gallery && lightboxItem) {
                 gallery.openAt(lightboxItem.id);

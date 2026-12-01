@@ -5,11 +5,7 @@ export interface RelatedDocument extends SearchDocument {
   sharedTags: string[];
 }
 
-/**
- * Inverse document frequency over the corpus. Two stories both tagged `web`
- * say nothing on a site where everything is web; two both tagged `glsl` say
- * a great deal.
- */
+/** Inverse document frequency: a tag every story shares says nothing, a rare one a great deal. */
 function tagWeights(documents: SearchDocument[]): Map<string, number> {
   const total = documents.length;
   const frequency = new Map<string, number>();
@@ -27,11 +23,7 @@ function tagWeights(documents: SearchDocument[]): Map<string, number> {
   return weights;
 }
 
-/**
- * Neighbours of `current`, scored by the rarity of the tags they share with
- * it. A story with no tags has no neighbours — padding the strip with recent
- * work would make it a second prev/next, which the page already carries.
- */
+/** No tags, no neighbours: padding with recent work would repeat the page's prev/next. */
 export function relatedDocuments(
   documents: SearchDocument[],
   current: SearchDocument,

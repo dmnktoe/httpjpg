@@ -10,14 +10,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Battlelog's loading bars at the sprite's own 32px.
- */
+/** Battlelog's loading bars at the sprite's own 32px. */
 export const Default: Story = {};
 
-/**
- * On a line of text, as in the feed's "load more" and the search palette.
- */
+/** On a line of text, as in the feed's "load more" and the search palette. */
 export const Inline: Story = {
   render: () => (
     <Box css={{ display: "inline-flex", alignItems: "center", gap: "2", fontFamily: "mono" }}>
@@ -27,9 +23,7 @@ export const Inline: Story = {
   ),
 };
 
-/**
- * The sprite is a mask, so it takes the text colour on a dark page too.
- */
+/** The sprite is a mask, so it takes the text colour on a dark page too. */
 export const OnDark: Story = {
   render: () => (
     <Box css={{ display: "inline-flex", p: "6", color: "white", bg: "black" }}>

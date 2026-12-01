@@ -24,7 +24,6 @@ describe("SbMusicPlayer", () => {
         }
       />,
     );
-    // The native mp3 branch renders an <audio> element, not the consent placeholder.
     expect(container.querySelector("audio")).not.toBeNull();
   });
 
@@ -41,7 +40,6 @@ describe("SbMusicPlayer", () => {
         }
       />,
     );
-    // Without consent the embed is gated behind the placeholder; no player renders.
     expect(container.querySelector("audio")).toBeNull();
     expect(container.textContent).toContain("Spotify");
   });

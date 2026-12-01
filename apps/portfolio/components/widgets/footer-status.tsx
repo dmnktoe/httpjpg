@@ -11,8 +11,8 @@ import { useWidgetData } from "@/lib/use-widget-data";
 import { DiscogsStatus } from "./discogs-status";
 import { type DiscordPresence, DiscordStatus } from "./discord-status";
 import { GithubStatus } from "./github-status";
-import { LastfmStatus } from "./lastfm-status";
 import { LetterboxdStatus } from "./letterboxd-status";
+import { ListenbrainzStatus } from "./listenbrainz-status";
 import { RedditStatus } from "./reddit-status";
 import { SchalkeStatus } from "./schalke-status";
 import { SteamStatus } from "./steam-status";
@@ -25,7 +25,7 @@ export interface FooterStatusProps {
   discordEnabled?: boolean;
   letterboxdEnabled?: boolean;
   discogsEnabled?: boolean;
-  lastfmEnabled?: boolean;
+  listenbrainzEnabled?: boolean;
   steamEnabled?: boolean;
   youtubeEnabled?: boolean;
   githubEnabled?: boolean;
@@ -55,7 +55,7 @@ export function FooterStatus({
   discordEnabled = false,
   letterboxdEnabled = false,
   discogsEnabled = false,
-  lastfmEnabled = false,
+  listenbrainzEnabled = false,
   steamEnabled = false,
   youtubeEnabled = false,
   githubEnabled = false,
@@ -68,7 +68,7 @@ export function FooterStatus({
   const wantsStatus =
     letterboxdEnabled ||
     discogsEnabled ||
-    lastfmEnabled ||
+    listenbrainzEnabled ||
     steamEnabled ||
     youtubeEnabled ||
     githubEnabled ||
@@ -88,7 +88,7 @@ export function FooterStatus({
   });
 
   const steam = status.data?.steam ? steamLine(status.data.steam) : null;
-  const track = status.data?.lastfm?.tracks?.[0] ?? null;
+  const track = status.data?.listenbrainz?.tracks?.[0] ?? null;
   const schalke = status.data?.schalke ?? null;
   const schalkeDate = schalke?.fixture?.playedAt ?? schalke?.upcoming?.kickoff ?? null;
 
@@ -128,17 +128,16 @@ export function FooterStatus({
       ),
     },
     {
-      key: "lastfm",
-      enabled: lastfmEnabled,
+      key: "listenbrainz",
+      enabled: listenbrainzEnabled,
       isLive: track?.nowPlaying ?? false,
-      date: track?.scrobbledAt ?? null,
+      date: track?.listenedAt ?? null,
       hasContent: Boolean(track),
       node: (
-        <LastfmStatus
+        <ListenbrainzStatus
           track={track}
-          total={status.data?.lastfm?.total ?? null}
-          playCount={status.data?.lastfm?.playCount ?? null}
-          source={status.data?.lastfm?.source}
+          total={status.data?.listenbrainz?.total ?? null}
+          playCount={status.data?.listenbrainz?.playCount ?? null}
           loaded={status.loaded}
         />
       ),

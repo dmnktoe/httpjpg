@@ -10,18 +10,20 @@ const STATUS_PAYLOAD = {
   discogs: {
     releases: [{ artist: "DJ Shadow", title: "Endtroducing.....", url: "https://d.test/r" }],
   },
-  lastfm: {
+  listenbrainz: {
     tracks: [
       {
         title: "Teardrop",
         artist: "Massive Attack",
-        url: "https://lfm.test/t",
+        url: "https://mb.test/t",
         image: null,
         nowPlaying: true,
-        loved: false,
+        listenedAt: null,
+        mbid: null,
       },
     ],
     total: 48213,
+    playCount: null,
   },
   steam: {
     profile: {
@@ -125,14 +127,14 @@ describe("FooterStatus", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/status", expect.anything());
   });
 
-  it("renders the latest scrobble with the lifetime count", async () => {
+  it("renders the latest listen with the lifetime count", async () => {
     mockFetch({ "/api/status": STATUS_PAYLOAD });
 
-    render(<FooterStatus lastfmEnabled />);
+    render(<FooterStatus listenbrainzEnabled />);
 
     await waitFor(() => expect(screen.getByText("Teardrop")).toBeInTheDocument());
     expect(screen.getByLabelText("now playing")).toBeInTheDocument();
-    expect(screen.getByLabelText("48213 scrobbles")).toBeInTheDocument();
+    expect(screen.getByLabelText("48213 listens")).toBeInTheDocument();
     expect(screen.queryByText("Stalker")).not.toBeInTheDocument();
   });
 
@@ -161,13 +163,16 @@ describe("FooterStatus", () => {
             { artist: "DJ Shadow", title: "Endtroducing.....", addedAt: "2026-11-20T10:00:00Z" },
           ],
         },
-        lastfm: { ...STATUS_PAYLOAD.lastfm, tracks: [{ ...STATUS_PAYLOAD.lastfm.tracks[0] }] },
+        listenbrainz: {
+          ...STATUS_PAYLOAD.listenbrainz,
+          tracks: [{ ...STATUS_PAYLOAD.listenbrainz.tracks[0] }],
+        },
         x: { ...STATUS_PAYLOAD.x, posts: [{ text: "Hello world", url: "https://x.test/p" }] },
       },
     });
 
     const { container } = render(
-      <FooterStatus letterboxdEnabled discogsEnabled lastfmEnabled xEnabled redditEnabled />,
+      <FooterStatus letterboxdEnabled discogsEnabled listenbrainzEnabled xEnabled redditEnabled />,
     );
 
     await waitFor(() => expect(screen.getByText("Stalker")).toBeInTheDocument());
@@ -242,7 +247,13 @@ describe("FooterStatus", () => {
     mockFetch({ "/api/status": STATUS_PAYLOAD });
 
     render(
-      <FooterStatus lastfmEnabled letterboxdEnabled discogsEnabled xEnabled trophiesEnabled />,
+      <FooterStatus
+        listenbrainzEnabled
+        letterboxdEnabled
+        discogsEnabled
+        xEnabled
+        trophiesEnabled
+      />,
     );
 
     await waitFor(() => expect(screen.getByText("Teardrop")).toBeInTheDocument());
@@ -273,7 +284,13 @@ describe("FooterStatus", () => {
     });
 
     render(
-      <FooterStatus lastfmEnabled letterboxdEnabled discogsEnabled xEnabled trophiesEnabled />,
+      <FooterStatus
+        listenbrainzEnabled
+        letterboxdEnabled
+        discogsEnabled
+        xEnabled
+        trophiesEnabled
+      />,
     );
 
     await waitFor(() => expect(screen.getByText("Teardrop")).toBeInTheDocument());

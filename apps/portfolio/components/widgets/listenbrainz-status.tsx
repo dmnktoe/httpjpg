@@ -9,43 +9,33 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 
-import type { LastfmScrobbles, LastfmTrack } from "@/lib/integrations/lastfm";
+import type { ListenbrainzTrack } from "@/lib/integrations/listenbrainz";
 
-export interface LastfmStatusProps {
-  track: LastfmTrack | null;
+export interface ListenbrainzStatusProps {
+  track: ListenbrainzTrack | null;
   total?: number | null;
   /** How often this track was played: `×12`. */
   playCount?: number | null;
-  source?: LastfmScrobbles["source"];
   loaded: boolean;
 }
 
-function formatScrobbleCount(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-export function LastfmStatus({
+export function ListenbrainzStatus({
   track,
   total = null,
   playCount = null,
-  source = "lastfm",
   loaded,
-}: LastfmStatusProps) {
-  const label = source === "listenbrainz" ? "listenbrainz" : "last.fm";
+}: ListenbrainzStatusProps) {
   if (!track) {
-    return loaded ? null : <FooterStatusLine label={label} loading />;
+    return loaded ? null : <FooterStatusLine label="listenbrainz" loading />;
   }
 
   return (
     <FooterStatusLine
-      label={label}
+      label="listenbrainz"
       href={track.url}
       onClick={() =>
         trackOutboundClick({
-          destination: source,
+          destination: "listenbrainz",
           href: track.url,
           label: `${track.artist} – ${track.title}`,
         })
@@ -65,11 +55,6 @@ export function LastfmStatus({
           ▶
         </FooterStatusLineText>
       )}
-      {track.loved && (
-        <FooterStatusLineText fixed aria-label="loved" css={{ color: "accent.500", opacity: 80 }}>
-          ♥
-        </FooterStatusLineText>
-      )}
       {playCount !== null && (
         <>
           <FooterStatusLineSeparator />
@@ -81,11 +66,18 @@ export function LastfmStatus({
       {total !== null && (
         <>
           <FooterStatusLineSeparator />
-          <FooterStatusLineText fixed dim aria-label={`${total} scrobbles`}>
-            {formatScrobbleCount(total)}
+          <FooterStatusLineText fixed dim aria-label={`${total} listens`}>
+            {formatListenCount(total)}
           </FooterStatusLineText>
         </>
       )}
     </FooterStatusLine>
   );
+}
+
+function formatListenCount(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
 }

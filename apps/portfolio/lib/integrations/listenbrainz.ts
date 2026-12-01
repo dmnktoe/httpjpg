@@ -1,11 +1,31 @@
 import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
-import type { LastfmScrobbles, LastfmTrack } from "./lastfm";
 import { PIXEL_GRID, pixelateEach } from "./pixelate";
+
+export interface ListenbrainzTrack {
+  title: string;
+  artist: string;
+  album: string | null;
+  url: string;
+  image: string | null;
+  nowPlaying: boolean;
+  listenedAt: string | null;
+  /** MusicBrainz recording. */
+  mbid: string | null;
+}
+
+export interface ListenbrainzListens {
+  tracks: ListenbrainzTrack[];
+  total: number | null;
+  /** All-time plays of the first track, as far as the daily stats know. */
+  playCount: number | null;
+}
 
 /** Plays per recording: by MusicBrainz id, and by `artist\ntitle` for listens without one. */
 export type ListenbrainzPlayCounts = Record<string, number>;
 
-export type ListenbrainzFetchResult = ({ ok: true } & LastfmScrobbles) | HttpFailure;
+export type ListenbrainzFetchResult =
+  | ({ ok: true } & Omit<ListenbrainzListens, "playCount">)
+  | HttpFailure;
 
 interface ListenbrainzMapping {
   recording_mbid?: string;
@@ -60,7 +80,7 @@ export function listenbrainzProfileUrl(username: string): string {
   return `https://listenbrainz.org/user/${encodeURIComponent(username)}/`;
 }
 
-export function toTrack(listen: ListenbrainzListen, username: string): LastfmTrack | null {
+export function toTrack(listen: ListenbrainzListen, username: string): ListenbrainzTrack | null {
   const meta = listen.track_metadata;
   const title = meta?.track_name?.trim();
   const artist = meta?.artist_name?.trim();
@@ -79,8 +99,7 @@ export function toTrack(listen: ListenbrainzListen, username: string): LastfmTra
         ? `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`
         : null,
     nowPlaying: listen.playing_now === true,
-    loved: false,
-    scrobbledAt:
+    listenedAt:
       typeof listen.listened_at === "number"
         ? new Date(listen.listened_at * 1000).toISOString()
         : null,
@@ -88,7 +107,7 @@ export function toTrack(listen: ListenbrainzListen, username: string): LastfmTra
   };
 }
 
-export async function fetchListenbrainzScrobbles(
+export async function fetchListenbrainzListens(
   username: string,
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
@@ -120,7 +139,7 @@ export async function fetchListenbrainzScrobbles(
   const playing = now?.ok ? (now.data?.payload?.listens ?? []) : [];
   const tracks = [...playing, ...(listens.data?.payload?.listens ?? [])]
     .map((listen) => toTrack(listen, username))
-    .filter((track): track is LastfmTrack => track !== null)
+    .filter((track): track is ListenbrainzTrack => track !== null)
     .slice(0, Math.max(1, limit));
   const total = count?.ok ? count.data?.payload?.count : undefined;
 
@@ -168,7 +187,7 @@ export async function fetchListenbrainzPlayCounts(
 
 /** How often the track was played, as far as the daily stats know. */
 export function playCountOf(
-  track: LastfmTrack | undefined,
+  track: ListenbrainzTrack | undefined,
   counts: ListenbrainzPlayCounts | null,
 ): number | null {
   if (!track || !counts) {

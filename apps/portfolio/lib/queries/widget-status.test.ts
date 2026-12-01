@@ -3,7 +3,6 @@ const mockEnv = vi.hoisted(() => ({
   PSN_NPSSO: "npsso" as string | undefined,
   TWEETAPI_KEY: "key" as string | undefined,
   TWEETAPI_API_URL: "https://api.tweetapi.test",
-  LASTFM_API_KEY: "lastfm-key" as string | undefined,
   STEAM_API_KEY: "steam-key" as string | undefined,
   YOUTUBE_API_KEY: "youtube-key" as string | undefined,
   GITHUB_API_TOKEN: undefined as string | undefined,
@@ -20,7 +19,6 @@ const {
   getConfig,
   fetchLetterboxdFilms,
   fetchDiscogsCollection,
-  fetchLastfmScrobbles,
   fetchSteamStatus,
   fetchYoutubeStatus,
   fetchGithubActivity,
@@ -28,14 +26,13 @@ const {
   fetchRecentTrophies,
   fetchSchalkeStatus,
   fetchWakatimeWeek,
-  fetchListenbrainzScrobbles,
+  fetchListenbrainzListens,
   fetchListenbrainzPlayCounts,
   isPlainUsername,
 } = vi.hoisted(() => ({
   getConfig: vi.fn(),
   fetchLetterboxdFilms: vi.fn(),
   fetchDiscogsCollection: vi.fn(),
-  fetchLastfmScrobbles: vi.fn(),
   fetchSteamStatus: vi.fn(),
   fetchYoutubeStatus: vi.fn(),
   fetchGithubActivity: vi.fn(),
@@ -43,7 +40,7 @@ const {
   fetchRecentTrophies: vi.fn(),
   fetchSchalkeStatus: vi.fn(),
   fetchWakatimeWeek: vi.fn(),
-  fetchListenbrainzScrobbles: vi.fn(),
+  fetchListenbrainzListens: vi.fn(),
   fetchListenbrainzPlayCounts: vi.fn(),
   // Stand-in validator: rejects whitespace and path separators.
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
@@ -58,10 +55,6 @@ vi.mock("../integrations/letterboxd", () => ({
 vi.mock("../integrations/discogs", () => ({
   fetchDiscogsCollection,
   isDiscogsUsername: isPlainUsername,
-}));
-vi.mock("../integrations/lastfm", () => ({
-  fetchLastfmScrobbles,
-  isLastfmUsername: isPlainUsername,
 }));
 vi.mock("../integrations/steam", () => ({ fetchSteamStatus, isSteamProfile: isPlainUsername }));
 vi.mock("../integrations/youtube", () => ({
@@ -80,7 +73,7 @@ vi.mock("../integrations/schalke", () => ({ fetchSchalkeStatus }));
 vi.mock("../integrations/wakatime", () => ({ fetchWakatimeWeek }));
 vi.mock("../integrations/listenbrainz", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../integrations/listenbrainz")>()),
-  fetchListenbrainzScrobbles,
+  fetchListenbrainzListens,
   fetchListenbrainzPlayCounts,
 }));
 vi.mock("../integrations/psn-trophies", () => ({
@@ -95,8 +88,8 @@ const ALL_ENABLED = {
   letterboxd_username: "user",
   discogs_enabled: true,
   discogs_username: "user",
-  lastfm_enabled: true,
-  lastfm_username: "user",
+  listenbrainz_enabled: true,
+  listenbrainz_username: "user",
   steam_enabled: true,
   steam_id: "76561197960435530",
   youtube_enabled: true,
@@ -118,7 +111,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockEnv.PSN_NPSSO = "npsso";
   mockEnv.TWEETAPI_KEY = "key";
-  mockEnv.LASTFM_API_KEY = "lastfm-key";
   mockEnv.STEAM_API_KEY = "steam-key";
   mockEnv.YOUTUBE_API_KEY = "youtube-key";
   mockEnv.GITHUB_API_TOKEN = undefined;
@@ -134,11 +126,12 @@ beforeEach(() => {
   fetchGithubActivity.mockResolvedValue({ ok: true, status: { profile: {}, activity: [] } });
   fetchLetterboxdFilms.mockResolvedValue({ ok: true, films: [{ title: "Stalker" }] });
   fetchDiscogsCollection.mockResolvedValue({ ok: true, releases: [{ title: "Endtroducing" }] });
-  fetchLastfmScrobbles.mockResolvedValue({
+  fetchListenbrainzListens.mockResolvedValue({
     ok: true,
-    tracks: [{ title: "Teardrop" }],
+    tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1" }],
     total: 42,
   });
+  fetchListenbrainzPlayCounts.mockResolvedValue(null);
   fetchXTimeline.mockResolvedValue({ ok: true, timeline: { profile: {}, posts: [] } });
   fetchRecentTrophies.mockResolvedValue({
     ok: true,
@@ -166,7 +159,11 @@ describe("getWidgetStatus", () => {
     await expect(getWidgetStatus()).resolves.toEqual({
       letterboxd: { films: [{ title: "Stalker" }] },
       discogs: { releases: [{ title: "Endtroducing" }] },
-      lastfm: { tracks: [{ title: "Teardrop" }], total: 42, playCount: null, source: "lastfm" },
+      listenbrainz: {
+        tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1" }],
+        total: 42,
+        playCount: null,
+      },
       steam: { profile: {}, games: [] },
       youtube: { channel: {}, videos: [] },
       github: { profile: {}, activity: [] },
@@ -188,38 +185,26 @@ describe("getWidgetStatus", () => {
     expect(fetchWakatimeWeek).toHaveBeenCalledWith("waka-key");
   });
 
-  it("reads the scrobble line from ListenBrainz when its username is set", async () => {
-    mockEnv.LASTFM_API_KEY = undefined;
-    getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, listenbrainz_username: "dom" });
-    fetchListenbrainzScrobbles.mockResolvedValueOnce({
-      ok: true,
-      tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1" }],
-      total: 48213,
-    });
+  it("counts the latest listen's plays from the daily stats", async () => {
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
     fetchListenbrainzPlayCounts.mockResolvedValueOnce({ "rec-1": 12 });
 
     const status = await getWidgetStatus();
 
-    expect(status.lastfm).toEqual({
-      tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1" }],
-      total: 48213,
-      playCount: 12,
-      source: "listenbrainz",
-    });
-    expect(fetchListenbrainzScrobbles).toHaveBeenCalledWith("dom");
-    expect(fetchLastfmScrobbles).not.toHaveBeenCalled();
+    expect(status.listenbrainz).toMatchObject({ total: 42, playCount: 12 });
+    expect(fetchListenbrainzListens).toHaveBeenCalledWith("user");
   });
 
   it("keeps the ListenBrainz line without play counts when the stats fail", async () => {
-    getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, listenbrainz_username: "dom" });
-    fetchListenbrainzScrobbles.mockResolvedValueOnce({
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    fetchListenbrainzListens.mockResolvedValueOnce({
       ok: true,
       tracks: [{ title: "Teardrop", artist: "Massive Attack" }],
       total: 1,
     });
     fetchListenbrainzPlayCounts.mockRejectedValueOnce(new Error("timeout"));
 
-    expect((await getWidgetStatus()).lastfm).toMatchObject({ playCount: null, total: 1 });
+    expect((await getWidgetStatus()).listenbrainz).toMatchObject({ playCount: null, total: 1 });
   });
 
   it("skips WakaTime without its key, and on a week it cannot read", async () => {
@@ -252,7 +237,7 @@ describe("getWidgetStatus", () => {
     await expect(getWidgetStatus()).resolves.toEqual({
       letterboxd: null,
       discogs: null,
-      lastfm: null,
+      listenbrainz: null,
       steam: null,
       youtube: null,
       github: null,
@@ -303,22 +288,13 @@ describe("getWidgetStatus", () => {
     expect(fetchDiscogsCollection).toHaveBeenCalledWith("user", "discogs-token");
   });
 
-  it("reads Last.fm with the configured username and server key", async () => {
-    getConfig.mockResolvedValueOnce(ALL_ENABLED);
-
-    await getWidgetStatus();
-
-    expect(fetchLastfmScrobbles).toHaveBeenCalledWith("user", "lastfm-key");
-  });
-
-  it("skips Last.fm without its server key", async () => {
-    mockEnv.LASTFM_API_KEY = undefined;
-    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+  it("skips ListenBrainz without a username", async () => {
+    getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, listenbrainz_username: "" });
 
     const status = await getWidgetStatus();
 
-    expect(status.lastfm).toBeNull();
-    expect(fetchLastfmScrobbles).not.toHaveBeenCalled();
+    expect(status.listenbrainz).toBeNull();
+    expect(fetchListenbrainzListens).not.toHaveBeenCalled();
   });
 
   it("passes each new widget its setting and server key", async () => {

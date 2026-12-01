@@ -32,7 +32,7 @@ const request = {} as NextRequest;
 const EMPTY = {
   letterboxd: null,
   discogs: null,
-  lastfm: null,
+  listenbrainz: null,
   steam: null,
   youtube: null,
   github: null,

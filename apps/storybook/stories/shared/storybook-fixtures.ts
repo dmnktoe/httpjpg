@@ -383,3 +383,43 @@ export const MOCK_RICHTEXT = {
     ],
   },
 } as const;
+
+export const MOCK_FEED_AUTHOR = { name: "httpjpg", avatarSrc: OPTIMIZED_IMAGES.portrait };
+
+export const MOCK_FEED_POSTS = [
+  {
+    id: "outlet-store",
+    caption: "outlet store, three angles",
+    date: "2 days ago",
+    dateTime: "2026-11-29",
+    images: [
+      { id: "outlet-1", src: OPTIMIZED_IMAGES.outletStore1, alt: "Outlet store, front" },
+      { id: "outlet-2", src: OPTIMIZED_IMAGES.outletStore2, alt: "Outlet store, aisle" },
+      { id: "outlet-3", src: OPTIMIZED_IMAGES.outletStore3, alt: "Outlet store, counter" },
+    ],
+  },
+  {
+    id: "klosterkirche",
+    caption: "klosterkirche nordshausen",
+    date: "Nov 12",
+    dateTime: "2026-11-12",
+    images: [
+      {
+        id: "kloster-portrait",
+        src: OPTIMIZED_IMAGES.portrait,
+        alt: "Klosterkirche, portrait",
+        fit: "contain" as const,
+      },
+    ],
+  },
+  {
+    id: "video-stills",
+    caption: "stills from the edit",
+    date: "Oct 30",
+    dateTime: "2026-10-30",
+    images: [
+      { id: "still-1", src: OPTIMIZED_IMAGES.videoStill1, alt: "Video still 1" },
+      { id: "still-2", src: OPTIMIZED_IMAGES.videoStill2, alt: "Video still 2" },
+    ],
+  },
+];

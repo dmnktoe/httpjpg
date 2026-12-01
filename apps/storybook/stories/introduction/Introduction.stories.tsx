@@ -246,7 +246,7 @@ export default function MyPage() {
                 {
                   cat: "Display",
                   items:
-                    "Accordion · Callout · CodeBlock · Stats · List · Tag · WorkCard · CopyrightLabel · Icon · Tooltip · ImagePreview · WorkList · Badges · AsciiArt · FloatingActionBar · PageActions",
+                    "Accordion · Callout · CodeBlock · Stats · List · Tag · WorkCard · CopyrightLabel · Icon · Tooltip · ImagePreview · WorkList · Badges · AsciiArt · FloatingActionBar · PageActions · Avatar · FeedPost · FeedGrid · FeedProfile · FeedViewToggle",
                 },
                 { cat: "Inputs", items: "Button · ButtonGroup · IconButton · Loading · Checkbox" },
                 {
@@ -260,7 +260,7 @@ export default function MyPage() {
                 {
                   cat: "Widgets",
                   items:
-                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter",
+                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter · FeedPanel · FloatingWidget",
                 },
                 {
                   cat: "Utilities",

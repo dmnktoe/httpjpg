@@ -57,6 +57,10 @@ export const env = createEnv({
 
     LASTFM_API_KEY: z.string().optional(),
     DISCOGS_TOKEN: z.string().optional(),
+    WAKATIME_API_KEY: z.string().optional(),
+    UMAMI_API_URL: z.string().url().optional(),
+    UMAMI_API_USERNAME: z.string().optional(),
+    UMAMI_API_PASSWORD: z.string().optional(),
     STEAM_API_KEY: z.string().optional(),
     YOUTUBE_API_KEY: z.string().optional(),
     GITHUB_API_TOKEN: z.string().optional(),
@@ -125,6 +129,10 @@ export const env = createEnv({
 
     LASTFM_API_KEY: process.env.LASTFM_API_KEY,
     DISCOGS_TOKEN: process.env.DISCOGS_TOKEN,
+    WAKATIME_API_KEY: process.env.WAKATIME_API_KEY,
+    UMAMI_API_URL: process.env.UMAMI_API_URL,
+    UMAMI_API_USERNAME: process.env.UMAMI_API_USERNAME,
+    UMAMI_API_PASSWORD: process.env.UMAMI_API_PASSWORD,
     STEAM_API_KEY: process.env.STEAM_API_KEY,
     YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY,
     GITHUB_API_TOKEN: process.env.GITHUB_API_TOKEN,

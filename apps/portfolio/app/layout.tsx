@@ -40,6 +40,7 @@ import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
+import { VisitorsCounter } from "@/components/widgets/visitors-counter";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
 import { toFeedPanelItems } from "@/lib/feed/panel";
@@ -220,6 +221,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                       redditEnabled={widgetConfig.redditEnabled}
                       xEnabled={widgetConfig.xEnabled}
                       schalkeEnabled={widgetConfig.schalkeEnabled}
+                      wakatimeEnabled={widgetConfig.wakatimeEnabled}
                       trophiesEnabled={widgetConfig.psnTrophyEnabled}
                     />
                     <WeatherTime />
@@ -232,6 +234,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                         commitSha={env.NEXT_PUBLIC_COMMIT_SHA}
                       />
                     )}
+                    {flags.visitorsCounterEnabled && <VisitorsCounter />}
                     <CloudflareStatus />
                     <AsciiArt
                       label="signoff"

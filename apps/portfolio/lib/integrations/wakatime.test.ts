@@ -1,0 +1,108 @@
+// @vitest-environment node
+import { beforeEach, type MockedFunction, vi } from "vitest";
+
+import { fetchWakatimeWeek, formatCodingTime, parseWakatimeStats } from "./wakatime";
+
+global.fetch = vi.fn() as MockedFunction<typeof fetch>;
+const mockFetch = global.fetch as MockedFunction<typeof fetch>;
+
+function jsonResponse(body: unknown, ok = true, status = 200): Response {
+  return { ok, status, json: async () => body } as Response;
+}
+
+const WEEK = {
+  data: {
+    username: "dmnktoe",
+    total_seconds: 87180.5,
+    languages: [
+      { name: "JSON", total_seconds: 90000 },
+      { name: "Swift", total_seconds: 20000 },
+      { name: "TypeScript", total_seconds: 50000 },
+    ],
+  },
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("parseWakatimeStats", () => {
+  it("reads the week's total, the top real language and the profile", () => {
+    expect(parseWakatimeStats(WEEK)).toEqual({
+      totalSeconds: 87180.5,
+      topLanguage: "TypeScript",
+      profileUrl: "https://wakatime.com/@dmnktoe",
+    });
+  });
+
+  it("tolerates a week without languages or a username", () => {
+    expect(parseWakatimeStats({ data: { total_seconds: 60, username: null } })).toEqual({
+      totalSeconds: 60,
+      topLanguage: null,
+      profileUrl: null,
+    });
+  });
+
+  it("has nothing while WakaTime still adds the week up", () => {
+    expect(parseWakatimeStats({ data: { is_up_to_date: false } })).toBeNull();
+    expect(parseWakatimeStats({})).toBeNull();
+  });
+});
+
+describe("fetchWakatimeWeek", () => {
+  it("asks for the last seven days with the key as basic auth", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse(WEEK));
+
+    const result = await fetchWakatimeWeek("waka_key");
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://wakatime.com/api/v1/users/current/stats/last_7_days",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: `Basic ${Buffer.from("waka_key").toString("base64")}`,
+        }),
+      }),
+    );
+    expect(result).toMatchObject({ ok: true, topLanguage: "TypeScript" });
+  });
+
+  it("is unavailable while the week is being added up", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({ data: { is_up_to_date: false } }, true, 202));
+
+    expect(await fetchWakatimeWeek("waka_key")).toEqual({
+      ok: false,
+      status: 503,
+      message: "WakaTime has not added up the week yet.",
+    });
+  });
+
+  it("names the key when WakaTime refuses it", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 401));
+
+    expect(await fetchWakatimeWeek("bad")).toEqual({
+      ok: false,
+      status: 401,
+      message: "Status 401. Check WAKATIME_API_KEY.",
+    });
+  });
+
+  it("reports a body that is not JSON", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("Unexpected token");
+      },
+    } as unknown as Response);
+
+    expect(await fetchWakatimeWeek("waka_key")).toMatchObject({ ok: false, status: 502 });
+  });
+});
+
+describe("formatCodingTime", () => {
+  it("writes hours and minutes, or minutes alone", () => {
+    expect(formatCodingTime(87180.5)).toBe("24h 13m");
+    expect(formatCodingTime(540)).toBe("9m");
+    expect(formatCodingTime(-5)).toBe("0m");
+  });
+});

@@ -14,6 +14,7 @@ export interface WidgetConfig {
   redditEnabled: boolean;
   xEnabled: boolean;
   schalkeEnabled: boolean;
+  wakatimeEnabled: boolean;
   spotifyEnabled: boolean;
   nostalgiaSlideshowEnabled: boolean;
   askEnabled: boolean;
@@ -36,6 +37,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     redditEnabled: config?.reddit_enabled ?? false,
     xEnabled: config?.x_enabled ?? false,
     schalkeEnabled: config?.schalke_enabled ?? false,
+    wakatimeEnabled: config?.wakatime_enabled ?? false,
     spotifyEnabled: config?.spotify_enabled ?? false,
     nostalgiaSlideshowEnabled: config?.nostalgia_slideshow_enabled ?? false,
     askEnabled: config?.ask_enabled ?? false,
@@ -62,6 +64,7 @@ export interface FeatureFlags {
   lastUpdatedBadgeEnabled: boolean;
   webVitalsBadgeEnabled: boolean;
   buildBadgeEnabled: boolean;
+  visitorsCounterEnabled: boolean;
   prevNextWorkEnabled: boolean;
   relatedWorkEnabled: boolean;
   rssFeedEnabled: boolean;
@@ -73,6 +76,7 @@ export async function getFeatureFlags(): Promise<FeatureFlags> {
     lastUpdatedBadgeEnabled: config?.last_updated_badge_enabled ?? false,
     webVitalsBadgeEnabled: config?.web_vitals_badge_enabled ?? false,
     buildBadgeEnabled: config?.build_badge_enabled ?? false,
+    visitorsCounterEnabled: config?.visitors_counter_enabled ?? false,
     prevNextWorkEnabled: config?.prev_next_work_enabled ?? false,
     relatedWorkEnabled: config?.related_work_enabled ?? false,
     rssFeedEnabled: config?.rss_feed_enabled ?? false,

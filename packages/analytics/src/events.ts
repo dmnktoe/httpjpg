@@ -20,6 +20,7 @@ export type OutboundDestination =
   | "schalke"
   | "cloudflare"
   | "github"
+  | "wakatime"
   | "external";
 
 /**

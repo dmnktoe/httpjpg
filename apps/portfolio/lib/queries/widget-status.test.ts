@@ -8,6 +8,7 @@ const mockEnv = vi.hoisted(() => ({
   YOUTUBE_API_KEY: "youtube-key" as string | undefined,
   GITHUB_API_TOKEN: undefined as string | undefined,
   DISCOGS_TOKEN: "discogs-token" as string | undefined,
+  WAKATIME_API_KEY: "waka-key" as string | undefined,
 }));
 
 vi.mock("@httpjpg/env", () => ({ env: mockEnv }));
@@ -26,6 +27,7 @@ const {
   fetchXTimeline,
   fetchRecentTrophies,
   fetchSchalkeStatus,
+  fetchWakatimeWeek,
   isPlainUsername,
 } = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -38,6 +40,7 @@ const {
   fetchXTimeline: vi.fn(),
   fetchRecentTrophies: vi.fn(),
   fetchSchalkeStatus: vi.fn(),
+  fetchWakatimeWeek: vi.fn(),
   // Stand-in validator: rejects whitespace and path separators.
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
@@ -70,6 +73,7 @@ vi.mock("../integrations/x-posts", () => ({
   isXUsername: isPlainUsername,
 }));
 vi.mock("../integrations/schalke", () => ({ fetchSchalkeStatus }));
+vi.mock("../integrations/wakatime", () => ({ fetchWakatimeWeek }));
 vi.mock("../integrations/psn-trophies", () => ({
   fetchRecentTrophies,
   isPsnUsername: isPlainUsername,
@@ -98,6 +102,7 @@ const ALL_ENABLED = {
   psn_trophy_enabled: true,
   psn_username: "player",
   schalke_enabled: true,
+  wakatime_enabled: true,
 };
 
 beforeEach(() => {
@@ -108,6 +113,13 @@ beforeEach(() => {
   mockEnv.STEAM_API_KEY = "steam-key";
   mockEnv.YOUTUBE_API_KEY = "youtube-key";
   mockEnv.GITHUB_API_TOKEN = undefined;
+  mockEnv.WAKATIME_API_KEY = "waka-key";
+  fetchWakatimeWeek.mockResolvedValue({
+    ok: true,
+    totalSeconds: 3600,
+    topLanguage: "TypeScript",
+    profileUrl: "https://wakatime.com/@user",
+  });
   fetchSteamStatus.mockResolvedValue({ ok: true, status: { profile: {}, games: [] } });
   fetchYoutubeStatus.mockResolvedValue({ ok: true, status: { channel: {}, videos: [] } });
   fetchGithubActivity.mockResolvedValue({ ok: true, status: { profile: {}, activity: [] } });
@@ -158,7 +170,25 @@ describe("getWidgetStatus", () => {
         standing: { position: 17 },
         url: "https://schalke04.de",
       },
+      wakatime: {
+        totalSeconds: 3600,
+        topLanguage: "TypeScript",
+        profileUrl: "https://wakatime.com/@user",
+      },
     });
+    expect(fetchWakatimeWeek).toHaveBeenCalledWith("waka-key");
+  });
+
+  it("skips WakaTime without its key, and on a week it cannot read", async () => {
+    mockEnv.WAKATIME_API_KEY = undefined;
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    expect((await getWidgetStatus()).wakatime).toBeNull();
+    expect(fetchWakatimeWeek).not.toHaveBeenCalled();
+
+    mockEnv.WAKATIME_API_KEY = "waka-key";
+    fetchWakatimeWeek.mockResolvedValueOnce({ ok: false, status: 401, message: "no" });
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    expect((await getWidgetStatus()).wakatime).toBeNull();
   });
 
   it("skips the upstreams the CMS has switched off", async () => {
@@ -187,6 +217,7 @@ describe("getWidgetStatus", () => {
       x: null,
       trophies: null,
       schalke: null,
+      wakatime: null,
     });
   });
 

@@ -79,6 +79,7 @@ export * from "./stack/stack";
 export * from "./stats/stats";
 export * from "./tag/tag";
 export * from "./tag/tag-button";
+export * from "./throbber/throbber";
 export * from "./tooltip/tooltip";
 export * from "./userbars/userbars";
 export * from "./video/video";

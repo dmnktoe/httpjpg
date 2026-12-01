@@ -4,6 +4,7 @@ import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
 import { Box } from "../box/box";
+import { Throbber } from "../throbber/throbber";
 
 const rainbowText = css({
   fontFamily: "sans",
@@ -38,13 +39,7 @@ export function Loading() {
       <Box as="span" className={rainbowText}>
         Loading...
       </Box>
-      <Box
-        as="span"
-        aria-hidden="true"
-        css={{ opacity: 0.7, fontFamily: "mono", fontSize: "xs", letterSpacing: "0.2em" }}
-      >
-        ▰▰▰▱▱▱▰▰▰▱▱▱
-      </Box>
+      <Throbber css={{ opacity: 0.7 }} />
     </Box>
   );
 }

@@ -39,7 +39,6 @@ interface ListedItem {
   image?: string;
 }
 
-/** Ids of the layout's WebSite and Person, so pages can reference them. */
 export function schemaIds(baseUrl: string): SchemaIds {
   const base = trimTrailingSlash(baseUrl);
   return { website: `${base}/#website`, person: `${base}/#person` };
@@ -158,7 +157,6 @@ export function generateCreativeWorkSchema({
   } as CreativeWork;
 }
 
-/** A feed post, which Google reads as a social media posting (author, date, media). */
 export function generateSocialMediaPostingSchema({
   url,
   headline,

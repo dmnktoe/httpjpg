@@ -6,10 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 const HOME_TIMEZONE = "Europe/Berlin";
 
-// The clock reads as "what time it is here", so it stays pinned to the site's home zone
-// for every visitor. Intl throws a RangeError on an empty or unknown zone and would take
-// the widget down with it; an unset zone silently resolves to the visitor's own. Both
-// fall back to the home zone rather than leaking whichever timezone the browser sits in.
+// Always the home zone: Intl throws on an unknown zone, and an unset one means the visitor's.
 function resolveTimezone(timezone: string | undefined): string {
   if (!timezone) {
     return HOME_TIMEZONE;

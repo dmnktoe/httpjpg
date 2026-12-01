@@ -15,7 +15,6 @@ import type { XPost, XProfile } from "@/lib/integrations/x-posts";
 export interface XStatusProps {
   profile: XProfile | null;
   post: XPost | null;
-  /** False while the request is in flight, so the line holds instead of collapsing. */
   loaded: boolean;
 }
 

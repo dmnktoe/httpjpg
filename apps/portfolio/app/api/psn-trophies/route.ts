@@ -19,8 +19,7 @@ export const GET = widgetRoute(
       return widgetMissingEnv("PSN", "PSN_NPSSO");
     }
 
-    // The username only narrows the lookup, so an unset or unreadable config
-    // still yields trophies for the account behind PSN_NPSSO.
+    // Optional: it only narrows the lookup; PSN_NPSSO alone names the account.
     const username = await resolveWidgetSetting({
       field: "psn_username",
       validate: isPsnUsername,
@@ -28,8 +27,6 @@ export const GET = widgetRoute(
 
     const result = await fetchRecentTrophies(env.PSN_NPSSO, settingValue(username));
     if (!result.ok) {
-      // PSN fails in ways worth telling apart, so the upstream error carries
-      // the reason alongside the shared code.
       if (result.reportable) {
         console.warn(`PSN trophy fetch failed (${result.reason}): ${result.message}`, result.error);
         captureServerException(result.error, {

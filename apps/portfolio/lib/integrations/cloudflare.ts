@@ -68,7 +68,6 @@ export function parseCfCountry(value: string | null | undefined): string | null 
   return COUNTRY.test(code) ? code : null;
 }
 
-/** Visitor colo and country from the request Cloudflare already stamped. */
 export function edgeFromHeaders(headers: { get(name: string): string | null }): CloudflareEdge {
   return {
     colo: coloFromCfRay(headers.get("cf-ray")),
@@ -142,10 +141,7 @@ function firstDaySum(zones: GraphqlZone[] | undefined): CloudflareAnalytics | nu
   return null;
 }
 
-/**
- * Yesterday's zone totals from the GraphQL Analytics API. Failures collapse
- * to null so the footer line can still show the visitor's colo.
- */
+/** Yesterday's zone totals; null on failure, so the line still shows the visitor's colo. */
 export async function fetchCloudflareAnalytics(
   token: string,
   zoneId: string,

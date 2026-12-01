@@ -106,7 +106,7 @@ function toUserbars(bloks: SbUserbarData[] | undefined): UserbarItem[] {
   return items;
 }
 
-/** Site identity from the CMS. A missing field drops its output; no code fallback. */
+/** CMS only: a missing field drops its output, there is no code fallback. */
 export interface SiteConfig {
   name?: string;
   /** Open Graph / schema.org locale, e.g. `de_DE`. */
@@ -149,7 +149,6 @@ export async function getAuthor(): Promise<SiteAuthor | null> {
   };
 }
 
-/** Profile URLs for the author's schema.org `sameAs`. */
 export async function getSocialProfiles(): Promise<string[]> {
   const config = await getConfig();
   return (

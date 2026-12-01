@@ -3,33 +3,17 @@
 import { useEffect, useState } from "react";
 
 export interface UseWidgetDataOptions {
-  /**
-   * Re-fetch interval in milliseconds. Omitted, the widget fetches once on
-   * mount. Polling pauses while the tab is hidden and catches up on return.
-   */
+  /** Omitted, fetch once on mount; polling pauses while the tab is hidden. */
   pollMs?: number;
-  /** Skips the request entirely, for a widget the CMS has switched off. */
   enabled?: boolean;
 }
 
 export interface WidgetData<T> {
   data: T | null;
-  /**
-   * True once the first request has settled, successfully or not. Widgets hold
-   * a placeholder until then and collapse afterwards, so an endpoint that is
-   * off (501) leaves no gap in the footer.
-   */
+  /** Settled, successfully or not, so a widget whose endpoint is off (501) can collapse. */
   loaded: boolean;
 }
 
-/**
- * Fetches one footer widget's JSON.
- *
- * Every status widget wants the same three things — one request on mount, the
- * response or nothing, and a flag saying whether the answer has arrived — plus
- * a couple that are easy to get subtly wrong: aborting in flight when the
- * widget unmounts, and not polling a tab nobody is looking at.
- */
 export function useWidgetData<T>(
   url: string,
   { pollMs, enabled = true }: UseWidgetDataOptions = {},
@@ -53,8 +37,7 @@ export function useWidgetData<T>(
     };
 
     async function run() {
-      // A hidden tab cannot show the answer, so skip the round trip and try
-      // again on the next tick; the visibility listener covers a fast return.
+      // Hidden tab: skip this round trip; the visibility listener catches a quick return.
       if (document.visibilityState === "hidden") {
         schedule();
         return;

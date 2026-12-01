@@ -340,7 +340,6 @@ describe("POST /api/ask", () => {
   });
 
   it("reports a permanent upstream failure in-band as ai_failed", async () => {
-    // Fails before producing anything, so the widget only ever sees the error.
     // oxlint-disable-next-line eslint/require-yield
     mockStream.mockImplementation(async function* failing() {
       throw new GroqApiError(400, "bad request");

@@ -91,7 +91,6 @@ export default async function FeedPage() {
   );
 }
 
-/** The feed as the author's profile, with the newest posts as its parts. */
 async function buildFeedSchema(feed: FeedPageData, author: SiteAuthor | null) {
   const [site, sameAs] = await Promise.all([getSiteConfig(), getSocialProfiles()]);
   const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");

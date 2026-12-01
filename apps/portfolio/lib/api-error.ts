@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 
-/**
- * Machine-readable codes for first-party JSON routes. Clients branch on
- * `error`; the human sentence lives in `message` and stays free to change.
- */
+/** Clients branch on these codes; the human `message` is free to change. */
 export const API_ERROR = {
   rateLimited: "rate_limited",
   forbidden: "forbidden",

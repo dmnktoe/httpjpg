@@ -34,10 +34,7 @@ export function firstSearchParam(value: string | string[] | undefined): string |
   return value;
 }
 
-/**
- * Map Storyblok Visual Editor `_storyblok_lang` onto an app locale.
- * `default` is the space's default language (English here).
- */
+/** `_storyblok_lang` is `default` for the space's default language (English). */
 export function localeFromStoryblokLang(raw: string | string[] | undefined): AppLocale {
   const value = firstSearchParam(raw);
   if (!value || value === "default") {
@@ -52,10 +49,7 @@ export interface LocaleSlug {
   slug: string;
 }
 
-/**
- * Peel a public locale prefix off a catch-all slug (`de/cv` → `{ de, cv }`).
- * Only known localized stories get a prefix so a future `/de` story stays reachable.
- */
+/** `de/cv` → `{ de, cv }`. Only localized slugs get a prefix, so a `/de` story still resolves. */
 export function splitLocaleSlug(segments: readonly string[] | undefined): LocaleSlug {
   const parts = segments?.filter(Boolean) ?? [];
   const prefix = parts[0];
@@ -98,7 +92,6 @@ export function resolvePageLocale(args: {
   return split;
 }
 
-/** `<html lang>` for a request path; non-localized routes keep the CMS site locale. */
 export function htmlLangForPath(pathname: string, fallback?: string): string {
   const trimmed = pathname.replace(/^\/+|\/+$/g, "");
   const { locale, slug } = splitLocaleSlug(trimmed ? trimmed.split("/") : []);

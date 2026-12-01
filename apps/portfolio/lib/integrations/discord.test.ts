@@ -89,7 +89,7 @@ describe("fetchDiscordPresence", () => {
   });
 
   it("surfaces a playing-game activity with platform and playtime", async () => {
-    const startedAt = Date.now() - 2 * 60 * 60 * 1000 - 30 * 60 * 1000; // 2h 30m ago
+    const startedAt = Date.now() - 2 * 60 * 60 * 1000 - 30 * 60 * 1000;
     mockFetch.mockResolvedValueOnce(
       lanyardResponse({
         discord_status: "online",

@@ -41,7 +41,6 @@ const {
   fetchRecentTrophies: vi.fn(),
   fetchSchalkeStatus: vi.fn(),
   fetchWakatimeWeek: vi.fn(),
-  // Stand-in validator: rejects whitespace and path separators.
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
 

@@ -10,7 +10,6 @@ import {
 import type { VisitorCount } from "@/lib/integrations/umami";
 import { useWidgetData } from "@/lib/use-widget-data";
 
-/** A classic hit counter: every visitor so far, in seven odometer digits. */
 export function VisitorsCounter() {
   const { data } = useWidgetData<VisitorCount>("/api/visitors");
 

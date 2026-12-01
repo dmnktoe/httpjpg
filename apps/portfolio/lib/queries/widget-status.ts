@@ -17,6 +17,12 @@ import {
   isLetterboxdUsername,
   type LetterboxdFilm,
 } from "../integrations/letterboxd";
+import {
+  fetchListenbrainzPlayCounts,
+  fetchListenbrainzScrobbles,
+  isListenbrainzUsername,
+  playCountOf,
+} from "../integrations/listenbrainz";
 import { fetchRecentTrophies, isPsnUsername, type PsnTrophy } from "../integrations/psn-trophies";
 import { readRedditKarma, type RedditKarma } from "../integrations/reddit";
 import { fetchSchalkeStatus, type SchalkeStatus } from "../integrations/schalke";
@@ -46,6 +52,7 @@ export const WIDGET_MAX_AGE = {
   schalke: 900,
   wakatime: 1800,
   visitors: 300,
+  listenbrainzStats: 3600,
 } as const;
 
 /** Edge window of the bundled envelope; each loader keeps its own upstream rate. */
@@ -84,7 +91,38 @@ async function readLastfm(username: string, apiKey: string) {
   "use cache";
   cacheLife({ revalidate: WIDGET_MAX_AGE.lastfm });
   const result = await fetchLastfmScrobbles(username, apiKey);
+  return result.ok
+    ? { tracks: result.tracks, total: result.total, playCount: null, source: "lastfm" as const }
+    : null;
+}
+
+async function readListenbrainz(username: string) {
+  "use cache";
+  cacheLife({ revalidate: WIDGET_MAX_AGE.lastfm });
+  const result = await fetchListenbrainzScrobbles(username);
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
+}
+
+async function readListenbrainzPlayCounts(username: string) {
+  "use cache";
+  cacheLife({ revalidate: WIDGET_MAX_AGE.listenbrainzStats });
+  return fetchListenbrainzPlayCounts(username);
+}
+
+/** The scrobble line from ListenBrainz: recent listens every minute, play counts once an hour. */
+export async function readListenbrainzScrobbles(username: string): Promise<LastfmScrobbles | null> {
+  const [scrobbles, counts] = await Promise.all([
+    readListenbrainz(username),
+    readListenbrainzPlayCounts(username).catch(() => null),
+  ]);
+  if (!scrobbles) {
+    return null;
+  }
+  return {
+    ...scrobbles,
+    playCount: playCountOf(scrobbles.tracks[0], counts),
+    source: "listenbrainz",
+  };
 }
 
 async function readSteam(steamId: string, apiKey: string) {
@@ -171,6 +209,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   const letterboxdUser = readSetting(config?.letterboxd_username, isLetterboxdUsername);
   const discogsUser = readSetting(config?.discogs_username, isDiscogsUsername);
   const lastfmUser = readSetting(config?.lastfm_username, isLastfmUsername);
+  const listenbrainzUser = readSetting(config?.listenbrainz_username, isListenbrainzUsername);
   const steamId = readSetting(config?.steam_id, isSteamProfile);
   const youtubeChannel = readSetting(config?.youtube_channel_id, isYoutubeChannelId);
   const githubUser = readSetting(config?.github_username, isGithubUsername);
@@ -188,10 +227,14 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     config?.letterboxd_enabled && letterboxdUser ? readLetterboxd(letterboxdUser) : null;
   const discogsLoad =
     config?.discogs_enabled && discogsUser ? readDiscogs(discogsUser, env.DISCOGS_TOKEN) : null;
-  const lastfmLoad =
-    config?.lastfm_enabled && lastfmUser && lastfmApiKey
-      ? readLastfm(lastfmUser, lastfmApiKey)
-      : null;
+  // Last.fm's read API wants Pro on the key's account since 1 Dec 2026; ListenBrainz is free.
+  const lastfmLoad = !config?.lastfm_enabled
+    ? null
+    : listenbrainzUser
+      ? readListenbrainzScrobbles(listenbrainzUser)
+      : lastfmUser && lastfmApiKey
+        ? readLastfm(lastfmUser, lastfmApiKey)
+        : null;
   const steamLoad =
     config?.steam_enabled && steamId && steamApiKey ? readSteam(steamId, steamApiKey) : null;
   const youtubeLoad =

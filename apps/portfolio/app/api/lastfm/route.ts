@@ -1,7 +1,8 @@
 import { env } from "@httpjpg/env";
 
 import { fetchLastfmScrobbles, isLastfmUsername } from "@/lib/integrations/lastfm";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isListenbrainzUsername } from "@/lib/integrations/listenbrainz";
+import { readListenbrainzScrobbles, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -15,6 +16,24 @@ import {
 export const GET = widgetRoute(
   { route: "lastfm", label: "Last.fm scrobbles" },
   async ({ isDraft }) => {
+    const listenbrainz = await resolveWidgetSetting({
+      field: "listenbrainz_username",
+      validate: isListenbrainzUsername,
+    });
+    if (listenbrainz.status === "unavailable") {
+      return widgetConfigUnavailable();
+    }
+    if (listenbrainz.status === "ok") {
+      const scrobbles = await readListenbrainzScrobbles(listenbrainz.value);
+      if (!scrobbles) {
+        return widgetUpstreamError("ListenBrainz", {
+          status: 502,
+          message: "ListenBrainz had no listens. Check listenbrainz_username in the config story.",
+        });
+      }
+      return widgetPayload(scrobbles, { isDraft, maxAge: WIDGET_MAX_AGE.lastfm });
+    }
+
     const apiKey = env.LASTFM_API_KEY;
     if (!apiKey) {
       return widgetMissingEnv("Last.fm", "LASTFM_API_KEY");
@@ -37,7 +56,7 @@ export const GET = widgetRoute(
     }
 
     return widgetPayload(
-      { tracks: result.tracks, total: result.total },
+      { tracks: result.tracks, total: result.total, playCount: null, source: "lastfm" },
       { isDraft, maxAge: WIDGET_MAX_AGE.lastfm },
     );
   },

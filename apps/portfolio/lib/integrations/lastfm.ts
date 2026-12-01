@@ -10,11 +10,16 @@ export interface LastfmTrack {
   nowPlaying: boolean;
   loved: boolean;
   scrobbledAt: string | null;
+  /** MusicBrainz recording, from ListenBrainz. */
+  mbid?: string | null;
 }
 
 export interface LastfmScrobbles {
   tracks: LastfmTrack[];
   total: number | null;
+  /** All-time plays of the first track, where the source knows them. */
+  playCount?: number | null;
+  source?: "lastfm" | "listenbrainz";
 }
 
 export type LastfmFetchResult =

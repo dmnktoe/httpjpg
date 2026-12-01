@@ -1,0 +1,182 @@
+import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
+import type { LastfmScrobbles, LastfmTrack } from "./lastfm";
+import { PIXEL_GRID, pixelateEach } from "./pixelate";
+
+/** Plays per recording: by MusicBrainz id, and by `artist\ntitle` for listens without one. */
+export type ListenbrainzPlayCounts = Record<string, number>;
+
+export type ListenbrainzFetchResult = ({ ok: true } & LastfmScrobbles) | HttpFailure;
+
+interface ListenbrainzMapping {
+  recording_mbid?: string;
+  caa_id?: number;
+  caa_release_mbid?: string;
+}
+
+interface ListenbrainzListen {
+  listened_at?: number;
+  playing_now?: boolean;
+  track_metadata?: {
+    track_name?: string;
+    artist_name?: string;
+    release_name?: string;
+    mbid_mapping?: ListenbrainzMapping;
+    additional_info?: { recording_mbid?: string };
+  };
+}
+
+interface ListenbrainzListensResponse {
+  payload?: { listens?: ListenbrainzListen[]; count?: number };
+}
+
+interface ListenbrainzCountResponse {
+  payload?: { count?: number };
+}
+
+interface ListenbrainzRecordingStat {
+  track_name?: string;
+  artist_name?: string;
+  recording_mbid?: string;
+  listen_count?: number;
+}
+
+interface ListenbrainzRecordingStatsResponse {
+  payload?: { recordings?: ListenbrainzRecordingStat[] };
+}
+
+const API_URL = "https://api.listenbrainz.org/1";
+const DEFAULT_LIMIT = 4;
+// The API's ceiling; the stats behind it are recomputed once a day.
+const STATS_LIMIT = 1000;
+const HINT = "Check listenbrainz_username in the Storyblok config story.";
+
+const LISTENBRAINZ_USERNAME = /^[\w.-]{1,64}$/;
+
+export function isListenbrainzUsername(value: unknown): value is string {
+  return typeof value === "string" && LISTENBRAINZ_USERNAME.test(value);
+}
+
+export function listenbrainzProfileUrl(username: string): string {
+  return `https://listenbrainz.org/user/${encodeURIComponent(username)}/`;
+}
+
+export function toTrack(listen: ListenbrainzListen, username: string): LastfmTrack | null {
+  const meta = listen.track_metadata;
+  const title = meta?.track_name?.trim();
+  const artist = meta?.artist_name?.trim();
+  if (!title || !artist) {
+    return null;
+  }
+  const mapping = meta?.mbid_mapping;
+  const mbid = mapping?.recording_mbid || meta?.additional_info?.recording_mbid || null;
+  return {
+    title,
+    artist,
+    album: meta?.release_name?.trim() || null,
+    url: mbid ? `https://musicbrainz.org/recording/${mbid}` : listenbrainzProfileUrl(username),
+    image:
+      mapping?.caa_release_mbid && mapping.caa_id
+        ? `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`
+        : null,
+    nowPlaying: listen.playing_now === true,
+    loved: false,
+    scrobbledAt:
+      typeof listen.listened_at === "number"
+        ? new Date(listen.listened_at * 1000).toISOString()
+        : null,
+    mbid,
+  };
+}
+
+export async function fetchListenbrainzScrobbles(
+  username: string,
+  limit = DEFAULT_LIMIT,
+): Promise<ListenbrainzFetchResult> {
+  const user = `${API_URL}/user/${encodeURIComponent(username)}`;
+  const request = { label: "ListenBrainz", hint: HINT, headers: { Accept: "application/json" } };
+  const [nowResult, listensResult, countResult] = await Promise.all([
+    fetchWithTimeout(`${user}/playing-now`, request),
+    fetchWithTimeout(`${user}/listens?count=${Math.max(1, limit)}`, request),
+    fetchWithTimeout(`${user}/listen-count`, request),
+  ]);
+  if (!listensResult.ok) {
+    return listensResult;
+  }
+
+  const listens = await readJson<ListenbrainzListensResponse>(
+    listensResult.response,
+    "ListenBrainz",
+  );
+  if (!listens.ok) {
+    return listens;
+  }
+  const now = nowResult.ok
+    ? await readJson<ListenbrainzListensResponse>(nowResult.response, "ListenBrainz")
+    : null;
+  const count = countResult.ok
+    ? await readJson<ListenbrainzCountResponse>(countResult.response, "ListenBrainz")
+    : null;
+
+  const playing = now?.ok ? (now.data?.payload?.listens ?? []) : [];
+  const tracks = [...playing, ...(listens.data?.payload?.listens ?? [])]
+    .map((listen) => toTrack(listen, username))
+    .filter((track): track is LastfmTrack => track !== null)
+    .slice(0, Math.max(1, limit));
+  const total = count?.ok ? count.data?.payload?.count : undefined;
+
+  return {
+    ok: true,
+    total: typeof total === "number" && Number.isFinite(total) ? total : null,
+    tracks: await pixelateEach(tracks, "image", {
+      width: PIXEL_GRID.thumb,
+      height: PIXEL_GRID.thumb,
+    }),
+  };
+}
+
+/** All-time plays of the most played recordings; `null` while ListenBrainz has no stats yet. */
+export async function fetchListenbrainzPlayCounts(
+  username: string,
+): Promise<ListenbrainzPlayCounts | null> {
+  const result = await fetchWithTimeout(
+    `${API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
+    { label: "ListenBrainz", headers: { Accept: "application/json" }, timeoutMs: 10_000 },
+  );
+  // 204: the stats have not been computed for this user yet.
+  if (!result.ok || result.response.status === 204) {
+    return null;
+  }
+  const body = await readJson<ListenbrainzRecordingStatsResponse>(result.response, "ListenBrainz");
+  if (!body.ok) {
+    return null;
+  }
+
+  const counts: ListenbrainzPlayCounts = {};
+  for (const stat of body.data?.payload?.recordings ?? []) {
+    if (typeof stat.listen_count !== "number") {
+      continue;
+    }
+    if (stat.recording_mbid) {
+      counts[stat.recording_mbid] = stat.listen_count;
+    }
+    if (stat.artist_name && stat.track_name) {
+      counts[nameKey(stat.artist_name, stat.track_name)] = stat.listen_count;
+    }
+  }
+  return counts;
+}
+
+/** How often the track was played, as far as the daily stats know. */
+export function playCountOf(
+  track: LastfmTrack | undefined,
+  counts: ListenbrainzPlayCounts | null,
+): number | null {
+  if (!track || !counts) {
+    return null;
+  }
+  return (track.mbid && counts[track.mbid]) || counts[nameKey(track.artist, track.title)] || null;
+}
+
+function nameKey(artist: string, title: string): string {
+  return `${artist.trim().toLowerCase()}\n${title.trim().toLowerCase()}`;
+}

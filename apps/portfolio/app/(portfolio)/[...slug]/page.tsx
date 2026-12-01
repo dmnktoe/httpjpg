@@ -1,5 +1,5 @@
 import { env } from "@httpjpg/env";
-import { imagePreset, workTagLabels } from "@httpjpg/storyblok-utils";
+import { imagePreset, type SbPostData, workTagLabels } from "@httpjpg/storyblok-utils";
 import { Box } from "@httpjpg/ui";
 import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import type { Metadata } from "next";
@@ -13,6 +13,7 @@ import { LocaleSync } from "@/components/ui/locale-sync";
 import { RelatedWork } from "@/components/ui/related-work";
 import { ThemeSync } from "@/components/ui/theme-sync";
 import { WorkNav } from "@/components/ui/work-nav";
+import { generatePostSchema } from "@/lib/feed/schema";
 import {
   type AppLocale,
   LOCALIZED_SLUGS,
@@ -228,9 +229,11 @@ async function buildPageSchema(
   const datePublished = story.first_published_at || undefined;
   const dateModified = story.published_at || undefined;
 
+  const isPost = story.content?.component === "post";
   const nodes: Thing[] = [
     generateBreadcrumbSchema([
       { name: site.name || "Home", url: `${base}/` },
+      ...(isPost ? [{ name: STORYBLOK_SLUGS.FEED, url: `${base}/${STORYBLOK_SLUGS.FEED}` }] : []),
       ...(slug === STORYBLOK_SLUGS.HOME ? [] : [{ name: meta.title, url }]),
     ]),
   ];
@@ -260,6 +263,25 @@ async function buildPageSchema(
         video: media.videos,
         audio: media.recordings,
         associatedMedia: media.images,
+      }),
+    );
+  } else if (isPost) {
+    nodes.unshift(
+      generatePostSchema({
+        url,
+        content: story.content as SbPostData,
+        publishedAt: datePublished,
+        modifiedAt: dateModified,
+        author: siteAuthor
+          ? {
+              ...siteAuthor,
+              id: ids.person,
+              image: siteAuthor.avatar,
+              sameAs: await getSocialProfiles(),
+            }
+          : undefined,
+        inLanguage,
+        isPartOf,
       }),
     );
   } else if (slug === STORYBLOK_SLUGS.CV && siteAuthor) {

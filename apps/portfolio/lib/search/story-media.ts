@@ -86,6 +86,13 @@ function collectFromBlok(blok: BlokLike): SearchMedia[] {
       const media = imageFromAsset(blok.image, uid, label);
       return media ? [media] : [];
     }
+    case "post_image": {
+      if (!isAsset(blok.image)) {
+        return [];
+      }
+      const media = imageFromAsset(blok.image, uid, text(blok.alt));
+      return media ? [media] : [];
+    }
     case "image_comparison": {
       const before = isAsset(blok.before)
         ? imageFromAsset(

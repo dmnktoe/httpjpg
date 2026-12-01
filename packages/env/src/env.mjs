@@ -56,6 +56,7 @@ export const env = createEnv({
     TWEETAPI_KEY: z.string().optional(),
 
     LASTFM_API_KEY: z.string().optional(),
+    DISCOGS_TOKEN: z.string().optional(),
     STEAM_API_KEY: z.string().optional(),
     YOUTUBE_API_KEY: z.string().optional(),
     GITHUB_API_TOKEN: z.string().optional(),
@@ -123,6 +124,7 @@ export const env = createEnv({
     TWEETAPI_KEY: process.env.TWEETAPI_KEY,
 
     LASTFM_API_KEY: process.env.LASTFM_API_KEY,
+    DISCOGS_TOKEN: process.env.DISCOGS_TOKEN,
     STEAM_API_KEY: process.env.STEAM_API_KEY,
     YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY,
     GITHUB_API_TOKEN: process.env.GITHUB_API_TOKEN,

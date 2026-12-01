@@ -55,6 +55,17 @@ const IMAGE_SIZES = ["extralarge", "large", "medium", "small"] as const;
 
 const LASTFM_USERNAME = /^[A-Za-z][\w-]{1,14}$/;
 
+const HINT = "Check LASTFM_API_KEY, the Last.fm username, and that recent listening is not hidden.";
+
+// Last.fm answers several of these with the same 403, so only the code tells them apart.
+const ERROR_HINTS: Record<number, string> = {
+  6: "Check lastfm_username in the Storyblok config story.",
+  10: "Check LASTFM_API_KEY.",
+  17: "The profile hides its recent listening: turn that off in Last.fm's privacy settings.",
+  26: "Last.fm suspended the API key: create a new one for LASTFM_API_KEY.",
+  29: "Last.fm rate-limits the API key.",
+};
+
 export function isLastfmUsername(value: unknown): value is string {
   return typeof value === "string" && LASTFM_USERNAME.test(value);
 }
@@ -67,6 +78,16 @@ function pickImage(images: LastfmImage[] | undefined): string | null {
     }
   }
   return null;
+}
+
+function describeError(code: number, message: string | undefined): string {
+  const hint = ERROR_HINTS[code];
+  return `Last.fm error ${code}: ${message ?? "unknown"}.${hint ? ` ${hint}` : ""}`;
+}
+
+async function readErrorBody(response: Response): Promise<string | null> {
+  const body = (await response.json()) as LastfmRecentTracksResponse | null;
+  return typeof body?.error === "number" ? describeError(body.error, body.message) : null;
 }
 
 function toIso(uts: string | undefined): string | null {
@@ -124,7 +145,8 @@ export async function fetchLastfmScrobbles(
 
   const result = await fetchWithTimeout(`${API_URL}?${params}`, {
     label: "Last.fm",
-    hint: "Check LASTFM_API_KEY, the Last.fm username, and that recent listening is not hidden.",
+    hint: HINT,
+    describeError: readErrorBody,
     headers: { Accept: "application/json" },
   });
   if (!result.ok) {
@@ -139,7 +161,7 @@ export async function fetchLastfmScrobbles(
     return {
       ok: false,
       status: 502,
-      message: `Last.fm error ${body.data.error}: ${body.data.message ?? "unknown"}.`,
+      message: describeError(body.data.error, body.data.message),
     };
   }
 

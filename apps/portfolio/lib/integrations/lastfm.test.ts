@@ -185,7 +185,8 @@ describe("fetchLastfmScrobbles", () => {
     expect(result).toEqual({
       ok: false,
       status: 502,
-      message: "Last.fm error 6: User not found.",
+      message:
+        "Last.fm error 6: User not found. Check lastfm_username in the Storyblok config story.",
     });
   });
 
@@ -195,6 +196,24 @@ describe("fetchLastfmScrobbles", () => {
     const result = await fetchLastfmScrobbles("dom", "bad");
 
     expect(result).toMatchObject({ ok: false, status: 403 });
+    if (!result.ok) {
+      expect(result.message).toContain("Check LASTFM_API_KEY, the Last.fm username");
+    }
+  });
+
+  it("says which of Last.fm's 403s it was", async () => {
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({ error: 17, message: "Login: User required to be logged in" }, false, 403),
+    );
+
+    const result = await fetchLastfmScrobbles("dom", "key");
+
+    expect(result).toEqual({
+      ok: false,
+      status: 403,
+      message:
+        "Status 403. Last.fm error 17: Login: User required to be logged in. The profile hides its recent listening: turn that off in Last.fm's privacy settings.",
+    });
   });
 
   it("reports a body that is not JSON", async () => {

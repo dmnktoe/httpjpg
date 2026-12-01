@@ -1,3 +1,5 @@
+import { env } from "@httpjpg/env";
+
 import { fetchDiscogsCollection, isDiscogsUsername } from "@/lib/integrations/discogs";
 import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 import {
@@ -23,7 +25,7 @@ export const GET = widgetRoute(
       return widgetNotConfigured("Discogs username", "discogs_username");
     }
 
-    const result = await fetchDiscogsCollection(username.value);
+    const result = await fetchDiscogsCollection(username.value, env.DISCOGS_TOKEN);
     if (!result.ok) {
       return widgetUpstreamError("Discogs", result);
     }

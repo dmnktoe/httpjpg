@@ -11,6 +11,11 @@ vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),
 }));
 
+const { env } = vi.hoisted(() => ({
+  env: { DISCOGS_TOKEN: "tok" } as Record<string, string | undefined>,
+}));
+vi.mock("@httpjpg/env", () => ({ env }));
+
 const { getConfig, enforceRateLimit, fetchDiscogsCollection, isDiscogsUsername } = vi.hoisted(
   () => ({
     getConfig: vi.fn(),
@@ -57,7 +62,7 @@ describe("GET /api/discogs", () => {
     await expect(response.json()).resolves.toEqual({
       releases: [{ title: "Endtroducing....." }],
     });
-    expect(fetchDiscogsCollection).toHaveBeenCalledWith("user");
+    expect(fetchDiscogsCollection).toHaveBeenCalledWith("user", "tok");
   });
 
   it("caches the response at the edge", async () => {

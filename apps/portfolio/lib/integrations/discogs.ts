@@ -48,6 +48,11 @@ interface DiscogsCollectionResponse {
 const DEFAULT_LIMIT = 4;
 const USER_AGENT = "httpjpg.com/1.0 (+https://www.httpjpg.com)";
 
+const TOKEN_HINT = "Check DISCOGS_TOKEN, the Discogs username, and that the collection is public.";
+// Discogs answers 401 to anonymous requests, even for a public collection.
+const NO_TOKEN_HINT =
+  "Set DISCOGS_TOKEN (a personal access token from discogs.com/settings/developers): Discogs refuses requests without one.";
+
 const DISCOGS_USERNAME = /^[A-Za-z0-9][\w.-]{1,31}$/;
 
 export function isDiscogsUsername(value: unknown): value is string {
@@ -113,6 +118,7 @@ export function parseCollection(
 
 export async function fetchDiscogsCollection(
   username: string,
+  token?: string,
   limit = DEFAULT_LIMIT,
 ): Promise<DiscogsFetchResult> {
   const url =
@@ -121,8 +127,12 @@ export async function fetchDiscogsCollection(
 
   const result = await fetchWithTimeout(url, {
     label: "Discogs",
-    hint: "Check the Discogs username and that the collection is public.",
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+    hint: token ? TOKEN_HINT : NO_TOKEN_HINT,
+    headers: {
+      "User-Agent": USER_AGENT,
+      Accept: "application/json",
+      ...(token && { Authorization: `Discogs token=${token}` }),
+    },
   });
   if (!result.ok) {
     return result;

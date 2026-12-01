@@ -80,6 +80,33 @@ describe("fetchWithTimeout", () => {
     });
   });
 
+  it("prefers the upstream's own explanation over the hint", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({ error: 10 }, false, 403));
+
+    const result = await fetchWithTimeout("https://example.test/data", {
+      label: "Example",
+      hint: "Check the key.",
+      describeError: async (response) =>
+        `code ${((await response.json()) as { error: number }).error}`,
+    });
+
+    expect(result).toEqual({ ok: false, status: 403, message: "Status 403. code 10" });
+  });
+
+  it("falls back to the hint when the error body says nothing", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse("", false, 403));
+
+    const result = await fetchWithTimeout("https://example.test/data", {
+      label: "Example",
+      hint: "Check the key.",
+      describeError: async () => {
+        throw new SyntaxError("Unexpected end of JSON input");
+      },
+    });
+
+    expect(result).toEqual({ ok: false, status: 403, message: "Status 403. Check the key." });
+  });
+
   it("reports an aborted request as a 504 naming the upstream", async () => {
     mockFetch.mockRejectedValueOnce(new DOMException("aborted", "AbortError"));
 

@@ -27,8 +27,10 @@ export interface AssetRequest {
   size?: string;
 }
 
+/** A picture or video: a Storyblok upload (`assetId`) or a file in the site's own bucket (`url`). */
 export interface PublishImage {
-  assetId: number;
+  assetId?: number;
+  url?: string;
   fit: ImageFit;
   alt?: string;
 }
@@ -143,6 +145,7 @@ export function parsePublishRequest(body: unknown): Parsed<PublishRequest> {
 export interface EditImage {
   uid?: string;
   assetId?: number;
+  url?: string;
   fit: ImageFit;
   alt?: string;
 }
@@ -216,6 +219,11 @@ export function parseEditRequest(body: unknown): Parsed<EditRequest> {
   };
 }
 
+/** The bucket URLs a publish or an edit adds; the route checks they are the site's own. */
+export function externalUrls(images: ReadonlyArray<{ url?: string }> | undefined): string[] {
+  return (images ?? []).flatMap((image) => (image.url ? [image.url] : []));
+}
+
 export function editAssetIds(request: EditRequest): number[] {
   const ids = (request.images ?? []).flatMap((image) => (image.assetId ? [image.assetId] : []));
   if (request.music?.assetId) {
@@ -232,8 +240,9 @@ export interface EditedPost {
   removed: PostAsset[];
 }
 
+/** A file a post shows: a Storyblok asset (`id`), or an external file such as a video in the bucket. */
 export interface PostAsset {
-  id: number;
+  id: number | null;
   filename: string;
 }
 
@@ -255,7 +264,7 @@ export function buildEditedContent(
       const file = isRecord(blok.image) ? { ...blok.image, alt } : blok.image;
       images.push({ ...blok, image: file, alt, fit: image.fit });
     } else {
-      images.push(imageBlok(image.assetId as number, assets, image.fit, image.alt));
+      images.push(imageBlok(image, assets));
     }
   }
   if (!request.images) {
@@ -274,7 +283,9 @@ export function buildEditedContent(
   }
 
   const kept = new Set(
-    images.flatMap((blok) => (isRecord(blok) ? blokAsset(blok) : [])).map((asset) => asset.id),
+    images
+      .flatMap((blok) => (isRecord(blok) ? blokAsset(blok) : []))
+      .map((asset) => asset.filename),
   );
   return {
     ok: true,
@@ -287,7 +298,9 @@ export function buildEditedContent(
         images,
         music,
       },
-      removed: [...current.values()].flatMap(blokAsset).filter((asset) => !kept.has(asset.id)),
+      removed: [...current.values()]
+        .flatMap(blokAsset)
+        .filter((asset) => !kept.has(asset.filename)),
     },
   };
 }
@@ -306,7 +319,7 @@ export function editedPostName(content: Record<string, unknown>, fallback: strin
 }
 
 export function publishAssetIds(request: PublishRequest): number[] {
-  const ids = request.images.map((image) => image.assetId);
+  const ids = request.images.flatMap((image) => (image.assetId ? [image.assetId] : []));
   if (request.music?.assetId) {
     ids.push(request.music.assetId);
   }
@@ -327,24 +340,22 @@ export function buildPostContent(
     caption: request.caption,
     date: storyblokDate(date),
     format: request.format,
-    images: request.images.map((image) => imageBlok(image.assetId, assets, image.fit, image.alt)),
+    images: request.images.map((image) => imageBlok(image, assets)),
     music: music ? [musicBlok(music, assets)] : [],
   };
 }
 
 function imageBlok(
-  assetId: number,
+  image: { assetId?: number; url?: string; fit: ImageFit; alt?: string },
   assets: ReadonlyMap<number, string>,
-  fit: ImageFit,
-  alt?: string,
 ): Record<string, unknown> {
-  return {
-    _uid: randomUUID(),
-    component: "post_image",
-    image: { id: assetId, filename: assets.get(assetId), fieldtype: "asset", alt: alt ?? "" },
-    alt: alt ?? "",
-    fit,
-  };
+  const alt = image.alt ?? "";
+  // An external file has no Storyblok id; the asset field keeps its URL, the way
+  // Storyblok stores an asset linked by URL.
+  const file = image.url
+    ? { id: null, filename: image.url, fieldtype: "asset", is_external_url: true, alt }
+    : { id: image.assetId, filename: assets.get(image.assetId as number), fieldtype: "asset", alt };
+  return { _uid: randomUUID(), component: "post_image", image: file, alt, fit: image.fit };
 }
 
 function musicBlok(
@@ -368,9 +379,10 @@ function postImageBloks(content: Record<string, unknown>): Record<string, unknow
 
 function blokAsset(blok: Record<string, unknown>): PostAsset[] {
   const image = blok.image;
-  return isRecord(image) && isAssetId(image.id) && typeof image.filename === "string"
-    ? [{ id: image.id, filename: image.filename }]
-    : [];
+  if (!isRecord(image) || typeof image.filename !== "string" || !image.filename) {
+    return [];
+  }
+  return [{ id: isAssetId(image.id) ? image.id : null, filename: image.filename }];
 }
 
 function parseEditImage(raw: unknown): Parsed<EditImage> {
@@ -379,14 +391,20 @@ function parseEditImage(raw: unknown): Parsed<EditImage> {
   }
   const hasUid = raw.uid !== undefined;
   const hasAsset = raw.assetId !== undefined;
-  if (hasUid === hasAsset) {
-    return fail("Each image names either the uid it has or the assetId of a signed upload");
+  const hasUrl = raw.url !== undefined;
+  if (Number(hasUid) + Number(hasAsset) + Number(hasUrl) !== 1) {
+    return fail(
+      "Each image names the uid it has, the assetId of a signed upload or the url of an uploaded video",
+    );
   }
   if (hasUid && (typeof raw.uid !== "string" || !BLOK_UID.test(raw.uid))) {
     return fail("uid must be the _uid of an image of the post");
   }
   if (hasAsset && !isAssetId(raw.assetId)) {
     return fail("assetId must be the id of a signed upload");
+  }
+  if (hasUrl && !isHttpsUrl(raw.url)) {
+    return fail("url must be the https URL of an uploaded video");
   }
   const fit = raw.fit === undefined ? "cover" : raw.fit;
   if (!isOneOf(IMAGE_FITS, fit)) {
@@ -399,7 +417,11 @@ function parseEditImage(raw: unknown): Parsed<EditImage> {
   return {
     ok: true,
     value: {
-      ...(hasUid ? { uid: raw.uid as string } : { assetId: raw.assetId as number }),
+      ...(hasUid
+        ? { uid: raw.uid as string }
+        : hasAsset
+          ? { assetId: raw.assetId as number }
+          : { url: raw.url as string }),
       fit,
       ...(alt ? { alt } : {}),
     },
@@ -428,8 +450,15 @@ function storyblokDate(date: Date): string {
 }
 
 function parseImage(raw: unknown): Parsed<PublishImage> {
-  if (!isRecord(raw) || !isAssetId(raw.assetId)) {
-    return fail("Each image needs the assetId of a signed upload");
+  if (!isRecord(raw)) {
+    return fail("Each image needs the assetId of a signed upload or the url of an uploaded video");
+  }
+  const hasAsset = raw.assetId !== undefined;
+  if (hasAsset === (raw.url !== undefined)) {
+    return fail("Each image needs the assetId of a signed upload or the url of an uploaded video");
+  }
+  if (hasAsset ? !isAssetId(raw.assetId) : !isHttpsUrl(raw.url)) {
+    return fail("Each image needs the assetId of a signed upload or the url of an uploaded video");
   }
   const fit = raw.fit === undefined ? "cover" : raw.fit;
   if (!isOneOf(IMAGE_FITS, fit)) {
@@ -439,7 +468,14 @@ function parseImage(raw: unknown): Parsed<PublishImage> {
   if (alt === null) {
     return fail(`alt must be a string of at most ${MAX_TEXT_LENGTH} characters`);
   }
-  return { ok: true, value: { assetId: raw.assetId, fit, ...(alt ? { alt } : {}) } };
+  return {
+    ok: true,
+    value: {
+      ...(hasAsset ? { assetId: raw.assetId as number } : { url: raw.url as string }),
+      fit,
+      ...(alt ? { alt } : {}),
+    },
+  };
 }
 
 function parseMusic(raw: unknown): Parsed<PublishMusic> {

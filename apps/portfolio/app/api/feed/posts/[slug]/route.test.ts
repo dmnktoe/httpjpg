@@ -20,6 +20,12 @@ vi.mock("@/lib/integrations/storyblok-mapi", () => ({
   isAssetUsedElsewhere: vi.fn(),
 }));
 
+vi.mock("@/lib/integrations/r2", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/integrations/r2")>()),
+  r2Config: vi.fn().mockReturnValue(null),
+  deleteR2Object: vi.fn(),
+}));
+
 vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),
 }));
@@ -28,6 +34,7 @@ import { captureServerException } from "@httpjpg/observability/sentry/server.ts"
 import { NextRequest, NextResponse } from "next/server";
 
 import { authorizeFeedRequest } from "@/lib/feed/auth";
+import { deleteR2Object, r2Config } from "@/lib/integrations/r2";
 import {
   deleteAsset,
   deleteStory,
@@ -87,6 +94,7 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(enforceRateLimit).mockResolvedValue(null);
   vi.mocked(authorizeFeedRequest).mockReturnValue(null);
+  vi.mocked(r2Config).mockReturnValue(null);
   vi.mocked(mapiConfig).mockReturnValue(CONFIG);
   vi.mocked(findStory).mockResolvedValue({ id: 12, fullSlug: `feed/${SLUG}` });
   vi.mocked(getStory).mockResolvedValue(structuredClone(STORY));
@@ -221,6 +229,63 @@ describe("PATCH /api/feed/posts/[slug]", () => {
 
     expect((await PATCH(request("PATCH", EDIT), context())).status).toBe(200);
     expect(captureServerException).toHaveBeenCalledOnce();
+  });
+});
+
+describe("bucket videos", () => {
+  const R2 = {
+    accountId: "acc",
+    accessKeyId: "id",
+    secretAccessKey: "secret",
+    bucket: "media",
+    publicUrl: "https://cdn.test",
+  };
+  const VIDEO = "https://cdn.test/feed/20261201-abc-post-1.mp4";
+  const LINKED = "https://cdn.test/feed-xml/old.mp4";
+
+  function withVideos() {
+    const story = structuredClone(STORY);
+    story.content.images.push(
+      {
+        _uid: "v1",
+        component: "post_image",
+        fit: "cover",
+        image: { id: null, filename: VIDEO, is_external_url: true } as never,
+      },
+      {
+        _uid: "v2",
+        component: "post_image",
+        fit: "cover",
+        image: { id: null, filename: LINKED, is_external_url: true } as never,
+      },
+    );
+    return story;
+  }
+
+  it("deletes the bucket's own video with the post, never a file it merely links", async () => {
+    vi.mocked(r2Config).mockReturnValue(R2);
+    vi.mocked(getStory).mockResolvedValue(withVideos());
+
+    const response = await DELETE(request("DELETE"), context());
+
+    expect(await response.json()).toEqual({ ok: true, assets: 3 });
+    expect(deleteR2Object).toHaveBeenCalledTimes(1);
+    expect(deleteR2Object).toHaveBeenCalledWith(R2, "feed/20261201-abc-post-1.mp4");
+  });
+
+  it("adds a bucket video in an edit and refuses one from anywhere else", async () => {
+    vi.mocked(r2Config).mockReturnValue(R2);
+
+    const added = await PATCH(
+      request("PATCH", { caption: "x", images: [{ uid: "u1" }, { url: VIDEO }] }),
+      context(),
+    );
+    expect(added.status).toBe(200);
+    const foreign = await PATCH(
+      request("PATCH", { caption: "x", images: [{ url: "https://evil.test/feed/a.mp4" }] }),
+      context(),
+    );
+    expect(foreign.status).toBe(400);
   });
 });
 

@@ -58,6 +58,9 @@ export function collectSchemaMedia(content: unknown, context: SchemaMediaContext
         addImage(blok.before, text(blok.beforeAlt) || text(blok.beforeLabel));
         addImage(blok.after, text(blok.afterAlt) || text(blok.afterLabel));
         return;
+      case "post_image":
+        addImage(blok.image, text(blok.alt));
+        return;
       case "slideshow":
         if (Array.isArray(blok.images)) {
           for (const asset of blok.images) {

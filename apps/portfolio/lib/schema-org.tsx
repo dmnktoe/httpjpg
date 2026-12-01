@@ -5,6 +5,7 @@ import type {
   Graph,
   Person,
   ProfilePage,
+  SocialMediaPosting,
   Thing,
   WebSite,
 } from "schema-dts";
@@ -13,6 +14,9 @@ interface SchemaAuthor {
   name: string;
   url?: string;
   sameAs?: string[];
+  image?: string;
+  /** Number of posts written, for a profile's `agentInteractionStatistic`. */
+  postCount?: number;
 }
 
 interface SchemaRef {
@@ -81,13 +85,25 @@ export function generatePersonSchema({
   name,
   url,
   sameAs,
+  image,
+  postCount,
 }: SchemaAuthor & { id?: string }): Person {
   return {
     "@type": "Person",
     ...(id ? { "@id": id } : {}),
     name,
     url,
+    ...(image ? { image } : {}),
     ...(sameAs?.length ? { sameAs } : {}),
+    ...(postCount !== undefined
+      ? {
+          agentInteractionStatistic: {
+            "@type": "InteractionCounter",
+            interactionType: { "@type": "WriteAction" },
+            userInteractionCount: postCount,
+          },
+        }
+      : {}),
   };
 }
 
@@ -142,6 +158,51 @@ export function generateCreativeWorkSchema({
   } as CreativeWork;
 }
 
+/** A feed post, which Google reads as a social media posting (author, date, media). */
+export function generateSocialMediaPostingSchema({
+  url,
+  headline,
+  text,
+  image,
+  video,
+  audio,
+  datePublished,
+  dateModified,
+  author,
+  inLanguage,
+  isPartOf,
+}: {
+  url: string;
+  headline?: string;
+  text?: string;
+  image?: Thing[];
+  video?: Thing[];
+  audio?: Thing[];
+  datePublished?: string;
+  dateModified?: string;
+  author?: SchemaAuthor & { id?: string };
+  inLanguage?: string;
+  isPartOf?: SchemaRef;
+}): SocialMediaPosting {
+  return {
+    "@type": "SocialMediaPosting",
+    "@id": `${url}#post`,
+    url,
+    mainEntityOfPage: url,
+    ...(headline ? { headline } : {}),
+    ...(text ? { text } : {}),
+    datePublished,
+    dateModified,
+    author: author ? generatePersonSchema(author) : undefined,
+    inLanguage,
+    isPartOf,
+    // schema-dts can't type mixed media lists.
+    ...(image?.length ? { image: image as SocialMediaPosting["image"] } : {}),
+    ...(video?.length ? { video: video as SocialMediaPosting["video"] } : {}),
+    ...(audio?.length ? { audio: audio as SocialMediaPosting["audio"] } : {}),
+  } as SocialMediaPosting;
+}
+
 export function generateBreadcrumbSchema(items: BreadcrumbItem[]): BreadcrumbList {
   return {
     "@type": "BreadcrumbList",
@@ -158,6 +219,8 @@ export function generateProfilePageSchema({
   url,
   name,
   personId,
+  person,
+  hasPart,
   dateCreated,
   dateModified,
   inLanguage,
@@ -166,6 +229,9 @@ export function generateProfilePageSchema({
   url: string;
   name: string;
   personId: string;
+  /** Inlines the person (e.g. with a post count) instead of only referencing it. */
+  person?: SchemaAuthor;
+  hasPart?: Thing[];
   dateCreated?: string;
   dateModified?: string;
   inLanguage?: string;
@@ -176,12 +242,14 @@ export function generateProfilePageSchema({
     "@id": `${url}#profile`,
     url,
     name,
-    mainEntity: { "@id": personId },
+    mainEntity: person ? generatePersonSchema({ ...person, id: personId }) : { "@id": personId },
     dateCreated,
     dateModified,
     inLanguage,
     isPartOf,
-  };
+    // schema-dts can't type mixed part lists.
+    ...(hasPart?.length ? { hasPart: hasPart as ProfilePage["hasPart"] } : {}),
+  } as ProfilePage;
 }
 
 export function generateCollectionPageSchema({

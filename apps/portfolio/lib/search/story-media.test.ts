@@ -62,6 +62,22 @@ describe("collectStoryMedia", () => {
     expect(media[0].label).toBe("Berlin, 2024");
   });
 
+  it("collects a post's pictures and skips its videos", () => {
+    const media = collectStoryMedia({
+      component: "post",
+      images: [
+        { component: "post_image", _uid: "p-1", alt: "ferry", image: IMAGE_BLOK.image },
+        {
+          component: "post_image",
+          _uid: "p-2",
+          image: { filename: "https://cdn.test/feed/clip.mp4", content_type: "video/mp4" },
+        },
+      ],
+    });
+
+    expect(media).toEqual([expect.objectContaining({ id: "p-1", kind: "image", label: "ferry" })]);
+  });
+
   it("labels a music player with its track and artist", () => {
     const media = collectStoryMedia(MUSIC_BLOK);
 

@@ -38,7 +38,7 @@ export function CommandPaletteFooter({
         as="span"
         css={{ display: "inline-flex", alignItems: "center", gap: "2", color: "pageMuted" }}
       >
-        {busy && <Throbber size="sm" />}
+        {busy && <Throbber size="sm" css={{ color: "pageFg" }} />}
         {statusLabel}
       </Box>
       {/* Touch screens have no arrow keys; the hints would only be noise there. */}

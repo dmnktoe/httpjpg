@@ -39,7 +39,7 @@ export function Loading() {
       <Box as="span" className={rainbowText}>
         Loading...
       </Box>
-      <Throbber css={{ opacity: 0.7 }} />
+      <Throbber />
     </Box>
   );
 }

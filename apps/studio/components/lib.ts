@@ -145,6 +145,17 @@ export function hiddenFieldForViewport(viewport: Viewport): "hiddenBase" | "hidd
   return "hiddenBase";
 }
 
+export type LayoutAxis = "w" | "h" | "x" | "y";
+
+export function layoutFieldForViewport<A extends LayoutAxis>(
+  axis: A,
+  viewport: Viewport,
+): A | `${A}Md` | `${A}Lg` {
+  if (viewport === "lg") return `${axis}Lg`;
+  if (viewport === "md") return `${axis}Md`;
+  return axis;
+}
+
 function labelize<T extends string>(values: readonly T[]): { value: T; label: string }[] {
   return values.map((v) => ({
     value: v,

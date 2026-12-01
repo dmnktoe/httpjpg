@@ -3,7 +3,7 @@ import { beforeEach, type MockedFunction, vi } from "vitest";
 
 import {
   fetchListenbrainzPlayCounts,
-  fetchListenbrainzScrobbles,
+  fetchListenbrainzListens,
   isListenbrainzUsername,
   playCountOf,
   toTrack,
@@ -67,8 +67,7 @@ describe("toTrack", () => {
       url: "https://musicbrainz.org/recording/rec-1",
       image: "https://coverartarchive.org/release/rel-1/42-250.jpg",
       nowPlaying: false,
-      loved: false,
-      scrobbledAt: new Date(1_764_600_000 * 1000).toISOString(),
+      listenedAt: new Date(1_764_600_000 * 1000).toISOString(),
       mbid: "rec-1",
     });
   });
@@ -78,14 +77,14 @@ describe("toTrack", () => {
       url: "https://listenbrainz.org/user/dom/",
       image: null,
       nowPlaying: true,
-      scrobbledAt: null,
+      listenedAt: null,
       mbid: null,
     });
     expect(toTrack({ track_metadata: { track_name: "x" } }, "dom")).toBeNull();
   });
 });
 
-describe("fetchListenbrainzScrobbles", () => {
+describe("fetchListenbrainzListens", () => {
   it("puts what is playing first and counts every listen", async () => {
     routeFetch({
       "/playing-now": jsonResponse({ payload: { listens: [PLAYING] } }),
@@ -93,7 +92,7 @@ describe("fetchListenbrainzScrobbles", () => {
       "/listen-count": jsonResponse({ payload: { count: 48213 } }),
     });
 
-    const result = await fetchListenbrainzScrobbles("dom");
+    const result = await fetchListenbrainzListens("dom");
 
     expect(result).toMatchObject({ ok: true, total: 48213 });
     expect(result.ok && result.tracks.map((track) => track.title)).toEqual(["Angel", "Teardrop"]);
@@ -106,7 +105,7 @@ describe("fetchListenbrainzScrobbles", () => {
   it("keeps the listens when the count and what is playing fail", async () => {
     routeFetch({ "/listens?count=4": jsonResponse({ payload: { listens: [LISTEN] } }) });
 
-    const result = await fetchListenbrainzScrobbles("dom");
+    const result = await fetchListenbrainzListens("dom");
 
     expect(result).toMatchObject({ ok: true, total: null });
     expect(result.ok && result.tracks).toHaveLength(1);
@@ -115,7 +114,7 @@ describe("fetchListenbrainzScrobbles", () => {
   it("names the config field when the user does not exist", async () => {
     routeFetch({});
 
-    const result = await fetchListenbrainzScrobbles("ghost");
+    const result = await fetchListenbrainzListens("ghost");
 
     expect(result).toMatchObject({ ok: false, status: 404 });
     expect(!result.ok && result.message).toContain("listenbrainz_username");

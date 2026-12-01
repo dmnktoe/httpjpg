@@ -174,19 +174,8 @@ export const settingsBlocks: BlockDef[] = [
         letterboxd_username: field.text("Letterboxd · Username"),
         discogs_enabled: field.boolean("Discogs · Latest Record"),
         discogs_username: field.text("Discogs · Username"),
-        lastfm_enabled: field.boolean("Scrobbles · Latest Track", "false", {
-          description: "Read from ListenBrainz when its username is set, else from Last.fm.",
-          tooltip: true,
-        }),
-        listenbrainz_username: field.text("ListenBrainz · Username", {
-          description:
-            "Free, no key. Last.fm's API wants a Pro account for the key since 1 Dec 2026.",
-          tooltip: true,
-        }),
-        lastfm_username: field.text("Last.fm · Username", {
-          description: "Needs LASTFM_API_KEY to be set.",
-          tooltip: true,
-        }),
+        listenbrainz_enabled: field.boolean("ListenBrainz · Latest Listen", "false"),
+        listenbrainz_username: field.text("ListenBrainz · Username"),
         steam_enabled: field.boolean("Steam · Recently Played", "false"),
         steam_id: field.text("Steam · Profile", {
           description:

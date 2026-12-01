@@ -20,6 +20,7 @@ import {
   hiddenFieldForViewport,
   type ItemSpacing,
   JUSTIFY_SELF_OPTIONS,
+  layoutFieldForViewport,
   type SpacingSet,
   type SpacingSide,
   type Viewport,
@@ -93,10 +94,10 @@ function InspectorBody({ item, viewport, onChange, onDataChange }: InspectorBody
   const h = effectiveH(item, viewport);
   const x = effectiveX(item, viewport);
   const y = effectiveY(item, viewport);
-  const wField = wFieldForViewport(viewport);
-  const hField = hFieldForViewport(viewport);
-  const xField = xFieldForViewport(viewport);
-  const yField = yFieldForViewport(viewport);
+  const wField = layoutFieldForViewport("w", viewport);
+  const hField = layoutFieldForViewport("h", viewport);
+  const xField = layoutFieldForViewport("x", viewport);
+  const yField = layoutFieldForViewport("y", viewport);
   const ownSpacing = item.spacing[viewport];
   const inheritedSpacing = inheritedSpacingForViewport(item.spacing, viewport);
   const hidden = effectiveHidden(item, viewport);
@@ -142,18 +143,7 @@ function InspectorBody({ item, viewport, onChange, onDataChange }: InspectorBody
   };
 
   const ownPos = (axis: "x" | "y"): number => {
-    const value =
-      viewport === "lg"
-        ? axis === "x"
-          ? item.xLg
-          : item.yLg
-        : viewport === "md"
-          ? axis === "x"
-            ? item.xMd
-            : item.yMd
-          : axis === "x"
-            ? item.x
-            : item.y;
+    const value = item[layoutFieldForViewport(axis, viewport)];
     return value != null ? value + 1 : 0;
   };
 
@@ -276,43 +266,8 @@ function InspectorBody({ item, viewport, onChange, onDataChange }: InspectorBody
   );
 }
 
-function wFieldForViewport(v: Viewport): "w" | "wMd" | "wLg" {
-  if (v === "lg") return "wLg";
-  if (v === "md") return "wMd";
-  return "w";
-}
-
-function hFieldForViewport(v: Viewport): "h" | "hMd" | "hLg" {
-  if (v === "lg") return "hLg";
-  if (v === "md") return "hMd";
-  return "h";
-}
-
-function xFieldForViewport(v: Viewport): "x" | "xMd" | "xLg" {
-  if (v === "lg") return "xLg";
-  if (v === "md") return "xMd";
-  return "x";
-}
-
-function yFieldForViewport(v: Viewport): "y" | "yMd" | "yLg" {
-  if (v === "lg") return "yLg";
-  if (v === "md") return "yMd";
-  return "y";
-}
-
 function ownSpan(item: BuilderItem, viewport: Viewport, axis: "w" | "h"): string {
-  const value =
-    viewport === "lg"
-      ? axis === "w"
-        ? item.wLg
-        : item.hLg
-      : viewport === "md"
-        ? axis === "w"
-          ? item.wMd
-          : item.hMd
-        : axis === "w"
-          ? item.w
-          : item.h;
+  const value = item[layoutFieldForViewport(axis, viewport)];
   if (value == null) return "";
   if (axis === "w" && value === GRID_COLS) return "full";
   return String(value);

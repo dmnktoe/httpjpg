@@ -8,19 +8,15 @@ import {
 } from "../integrations/discogs";
 import { fetchGithubActivity, type GithubStatus, isGithubUsername } from "../integrations/github";
 import {
-  fetchLastfmScrobbles,
-  isLastfmUsername,
-  type LastfmScrobbles,
-} from "../integrations/lastfm";
-import {
   fetchLetterboxdFilms,
   isLetterboxdUsername,
   type LetterboxdFilm,
 } from "../integrations/letterboxd";
 import {
+  fetchListenbrainzListens,
   fetchListenbrainzPlayCounts,
-  fetchListenbrainzScrobbles,
   isListenbrainzUsername,
+  type ListenbrainzListens,
   playCountOf,
 } from "../integrations/listenbrainz";
 import { fetchRecentTrophies, isPsnUsername, type PsnTrophy } from "../integrations/psn-trophies";
@@ -42,7 +38,7 @@ export const WIDGET_MAX_AGE = {
   weather: 900,
   letterboxd: 300,
   discogs: 900,
-  lastfm: 60,
+  listenbrainz: 60,
   steam: 60,
   youtube: 3600,
   github: 900,
@@ -61,7 +57,7 @@ export const WIDGET_STATUS_MAX_AGE = 60;
 export interface WidgetStatus {
   letterboxd: { films: LetterboxdFilm[] } | null;
   discogs: { releases: DiscogsRelease[] } | null;
-  lastfm: LastfmScrobbles | null;
+  listenbrainz: ListenbrainzListens | null;
   steam: SteamStatus | null;
   youtube: YoutubeStatus | null;
   github: GithubStatus | null;
@@ -87,19 +83,10 @@ async function readDiscogs(username: string, token: string | undefined) {
   return result.ok ? { releases: result.releases } : null;
 }
 
-async function readLastfm(username: string, apiKey: string) {
-  "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.lastfm });
-  const result = await fetchLastfmScrobbles(username, apiKey);
-  return result.ok
-    ? { tracks: result.tracks, total: result.total, playCount: null, source: "lastfm" as const }
-    : null;
-}
-
 async function readListenbrainz(username: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.lastfm });
-  const result = await fetchListenbrainzScrobbles(username);
+  cacheLife({ revalidate: WIDGET_MAX_AGE.listenbrainz });
+  const result = await fetchListenbrainzListens(username);
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
 
@@ -109,20 +96,18 @@ async function readListenbrainzPlayCounts(username: string) {
   return fetchListenbrainzPlayCounts(username);
 }
 
-/** The scrobble line from ListenBrainz: recent listens every minute, play counts once an hour. */
-export async function readListenbrainzScrobbles(username: string): Promise<LastfmScrobbles | null> {
-  const [scrobbles, counts] = await Promise.all([
+/** Recent listens every minute, play counts once an hour. */
+export async function readListenbrainzListens(
+  username: string,
+): Promise<ListenbrainzListens | null> {
+  const [listens, counts] = await Promise.all([
     readListenbrainz(username),
     readListenbrainzPlayCounts(username).catch(() => null),
   ]);
-  if (!scrobbles) {
+  if (!listens) {
     return null;
   }
-  return {
-    ...scrobbles,
-    playCount: playCountOf(scrobbles.tracks[0], counts),
-    source: "listenbrainz",
-  };
+  return { ...listens, playCount: playCountOf(listens.tracks[0], counts) };
 }
 
 async function readSteam(steamId: string, apiKey: string) {
@@ -208,7 +193,6 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
 
   const letterboxdUser = readSetting(config?.letterboxd_username, isLetterboxdUsername);
   const discogsUser = readSetting(config?.discogs_username, isDiscogsUsername);
-  const lastfmUser = readSetting(config?.lastfm_username, isLastfmUsername);
   const listenbrainzUser = readSetting(config?.listenbrainz_username, isListenbrainzUsername);
   const steamId = readSetting(config?.steam_id, isSteamProfile);
   const youtubeChannel = readSetting(config?.youtube_channel_id, isYoutubeChannelId);
@@ -218,7 +202,6 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   const psnUser = readSetting(config?.psn_username, isPsnUsername);
 
   const xApiKey = env.TWEETAPI_KEY;
-  const lastfmApiKey = env.LASTFM_API_KEY;
   const steamApiKey = env.STEAM_API_KEY;
   const youtubeApiKey = env.YOUTUBE_API_KEY;
   const npsso = env.PSN_NPSSO;
@@ -227,14 +210,10 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     config?.letterboxd_enabled && letterboxdUser ? readLetterboxd(letterboxdUser) : null;
   const discogsLoad =
     config?.discogs_enabled && discogsUser ? readDiscogs(discogsUser, env.DISCOGS_TOKEN) : null;
-  // Last.fm's read API wants Pro on the key's account since 1 Dec 2026; ListenBrainz is free.
-  const lastfmLoad = !config?.lastfm_enabled
-    ? null
-    : listenbrainzUser
-      ? readListenbrainzScrobbles(listenbrainzUser)
-      : lastfmUser && lastfmApiKey
-        ? readLastfm(lastfmUser, lastfmApiKey)
-        : null;
+  const listenbrainzLoad =
+    config?.listenbrainz_enabled && listenbrainzUser
+      ? readListenbrainzListens(listenbrainzUser)
+      : null;
   const steamLoad =
     config?.steam_enabled && steamId && steamApiKey ? readSteam(steamId, steamApiKey) : null;
   const youtubeLoad =
@@ -251,19 +230,29 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   const wakatimeLoad =
     config?.wakatime_enabled && wakatimeApiKey ? readWakatime(wakatimeApiKey) : null;
 
-  const [letterboxd, discogs, lastfm, steam, youtube, github, x, trophies, schalke, wakatime] =
-    await Promise.all([
-      settle("letterboxd", letterboxdLoad),
-      settle("discogs", discogsLoad),
-      settle("lastfm", lastfmLoad),
-      settle("steam", steamLoad),
-      settle("youtube", youtubeLoad),
-      settle("github", githubLoad),
-      settle("x", xLoad),
-      settle("psn-trophies", trophiesLoad),
-      settle("schalke", schalkeLoad),
-      settle("wakatime", wakatimeLoad),
-    ]);
+  const [
+    letterboxd,
+    discogs,
+    listenbrainz,
+    steam,
+    youtube,
+    github,
+    x,
+    trophies,
+    schalke,
+    wakatime,
+  ] = await Promise.all([
+    settle("letterboxd", letterboxdLoad),
+    settle("discogs", discogsLoad),
+    settle("listenbrainz", listenbrainzLoad),
+    settle("steam", steamLoad),
+    settle("youtube", youtubeLoad),
+    settle("github", githubLoad),
+    settle("x", xLoad),
+    settle("psn-trophies", trophiesLoad),
+    settle("schalke", schalkeLoad),
+    settle("wakatime", wakatimeLoad),
+  ]);
 
   const reddit = config?.reddit_enabled
     ? readRedditKarma(config.reddit_username, config.reddit_karma)
@@ -272,7 +261,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   return {
     letterboxd,
     discogs,
-    lastfm,
+    listenbrainz,
     steam,
     youtube,
     github,

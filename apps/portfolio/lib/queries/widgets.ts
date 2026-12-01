@@ -7,7 +7,7 @@ export interface WidgetConfig {
   discordEnabled: boolean;
   letterboxdEnabled: boolean;
   discogsEnabled: boolean;
-  lastfmEnabled: boolean;
+  listenbrainzEnabled: boolean;
   steamEnabled: boolean;
   youtubeEnabled: boolean;
   githubEnabled: boolean;
@@ -30,7 +30,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     discordEnabled: config?.discord_enabled ?? false,
     letterboxdEnabled: config?.letterboxd_enabled ?? false,
     discogsEnabled: config?.discogs_enabled ?? false,
-    lastfmEnabled: config?.lastfm_enabled ?? false,
+    listenbrainzEnabled: config?.listenbrainz_enabled ?? false,
     steamEnabled: config?.steam_enabled ?? false,
     youtubeEnabled: config?.youtube_enabled ?? false,
     githubEnabled: config?.github_enabled ?? false,

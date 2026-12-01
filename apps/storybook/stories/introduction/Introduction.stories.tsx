@@ -246,9 +246,12 @@ export default function MyPage() {
                 {
                   cat: "Display",
                   items:
-                    "Accordion · Callout · CodeBlock · Stats · List · Tag · WorkCard · CopyrightLabel · Icon · Tooltip · ImagePreview · WorkList · Badges · AsciiArt · FloatingActionBar · PageActions",
+                    "Accordion · Callout · CodeBlock · Stats · List · Tag · WorkCard · CopyrightLabel · Icon · Tooltip · ImagePreview · WorkList · Badges · AsciiArt · FloatingActionBar · PageActions · Avatar · FeedPost · FeedGrid · FeedProfile · FeedViewToggle · FeedAppBar",
                 },
-                { cat: "Inputs", items: "Button · ButtonGroup · IconButton · Loading · Checkbox" },
+                {
+                  cat: "Inputs",
+                  items: "Button · ButtonGroup · IconButton · Loading · Throbber · Checkbox",
+                },
                 {
                   cat: "Navigation",
                   items: "Header · Footer · NavLink · Link · SearchTrigger",
@@ -260,7 +263,7 @@ export default function MyPage() {
                 {
                   cat: "Widgets",
                   items:
-                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter",
+                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter · FeedPanel · FeedPanelTab · FloatingWidget",
                 },
                 {
                   cat: "Utilities",

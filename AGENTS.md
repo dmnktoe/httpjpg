@@ -31,11 +31,13 @@ When generating or updating code: read neighboring files first, prefer the exist
 │   │   │   ├── api/             # discord, spotify, draft, revalidate, search, ask, feed, …
 │   │   │   └── work/feed.xml/   # RSS feed
 │   │   ├── components/
+│   │   │   ├── feed/            # Web composer: sign-in, editor, stage, strip
 │   │   │   ├── providers/       # Consent, Storyblok live, registry init
 │   │   │   ├── ui/              # Layout shell (footer, theme sync, work-nav)
 │   │   │   └── widgets/         # Ask, Discord, Cloudflare, PSN, now-playing, weather, vitals
 │   │   ├── lib/
-│   │   │   ├── queries/         # Storyblok fetchers (config, work, widgets, search-index)
+│   │   │   ├── feed/            # Feed auth, publish, panel, ticker; compose/ for the web composer
+│   │   │   ├── queries/         # Storyblok fetchers (config, work, feed, widgets, search-index)
 │   │   │   ├── search/          # Ranking, autocomplete, ask prompt + NDJSON reader
 │   │   │   ├── integrations/    # Third-party adapters (discord/Lanyard, …)
 │   │   │   ├── page-theme.ts · seo.ts · schema-org.tsx · storyblok.ts · …
@@ -275,7 +277,7 @@ Audio outlives client navigations (like the iOS app's `AudioPlayerModel`; native
 
 ## Footer status widgets
 
-Live footer lines (Discord, Discogs, Last.fm, Letterboxd, Steam, YouTube, GitHub, Reddit, X, PSN, Schalke 04, WakaTime, Cloudflare) render through `FooterStatusLine` in `@httpjpg/ui`. Don't invent a second status row. The visitors counter (`visitors_counter_enabled`) sits with build and Cloudflare: Umami's all-time visitors as seven odometer digits, read through `/api/visitors` by a view-only Umami user (`UMAMI_API_USERNAME` / `UMAMI_API_PASSWORD`). The scrobble line (`lastfm_enabled`) reads ListenBrainz when `listenbrainz_username` is set, free and keyless, else Last.fm, whose read API wants Pro on the key's account since 1 Dec 2026. `/api/lastfm` keeps its shape for the app and adds `source` and `playCount` (`×12`, from ListenBrainz's daily all-time stats of the top 1000 recordings, held for an hour). Classic 350×19 userbars sit below the wave via `Userbars`, sourced from the config story — not a status line.
+Live footer lines (Discord, Discogs, ListenBrainz, Letterboxd, Steam, YouTube, GitHub, Reddit, X, PSN, Schalke 04, WakaTime, Cloudflare) render through `FooterStatusLine` in `@httpjpg/ui`. Don't invent a second status row. The visitors counter (`visitors_counter_enabled`) sits with build and Cloudflare: Umami's all-time visitors as seven odometer digits, read through `/api/visitors` by a view-only Umami user (`UMAMI_API_USERNAME` / `UMAMI_API_PASSWORD`). The ListenBrainz line (`listenbrainz_enabled`, `listenbrainz_username`, no key) shows the latest listen, `×12` plays of it (from the daily all-time stats of the top 1000 recordings, held for an hour) and every listen so far. Classic 350×19 userbars sit below the wave via `Userbars`, sourced from the config story — not a status line.
 
 ## Work accent
 

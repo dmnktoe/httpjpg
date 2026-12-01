@@ -10,7 +10,7 @@ export interface ThrobberProps {
   css?: SystemStyleObject;
 }
 
-/** 15 frames of 32×32 in one strip, white on clear. */
+/** 30 frames of 64×64 (2x, hard pixel edges) in one strip, white on clear. */
 export const THROBBER_SRC = "/images/loader/battlelog.png";
 
 /** The sprite is a mask, so the throbber takes the surrounding text colour. */
@@ -29,11 +29,11 @@ export function Throbber({ size = "md", label, css: cssProp }: ThrobberProps) {
         bg: "currentColor",
         maskImage: "url(/images/loader/battlelog.png)",
         maskRepeat: "no-repeat",
-        // 15 frames side by side; 0%…100% walks the strip one frame per step.
-        maskSize: "1500% 100%",
+        // 30 frames side by side; 0%…100% walks the strip one frame per step.
+        maskSize: "3000% 100%",
         maskPosition: "0% 0",
-        animation: "throbber 0.9s steps(15, jump-none) infinite",
-        _motionReduce: { animation: "none", maskPosition: "78.57% 0" },
+        animation: "throbber 0.8s steps(30, jump-none) infinite",
+        _motionReduce: { animation: "none", maskPosition: "75.86% 0" },
         ...cssProp,
       }}
     />

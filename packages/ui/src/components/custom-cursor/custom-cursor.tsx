@@ -168,7 +168,6 @@ export function CustomCursor({
     };
   }, [prefersReducedMotion]);
 
-  // Reduced motion: keep the native cursor rather than the animated custom one.
   if (prefersReducedMotion) {
     return null;
   }

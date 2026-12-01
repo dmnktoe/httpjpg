@@ -3,11 +3,7 @@
 import { CookieBanner } from "@httpjpg/consent";
 import { useSyncExternalStore } from "react";
 
-/**
- * Cookie banner entry point. Hidden inside iframes: CSP only allows framing by
- * Storyblok, and the Visual Editor often reloads without `_storyblok*` params
- * (so the server-side gate in `layout.tsx` alone is not enough).
- */
+/** Hidden in iframes: the Visual Editor reloads without `_storyblok*`, past the layout's gate. */
 export function ConsentProvider() {
   const showBanner = useSyncExternalStore(subscribeNever, getIsTopWindow, getServerFalse);
 

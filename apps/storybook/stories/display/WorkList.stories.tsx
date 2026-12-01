@@ -3,9 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_TAGGED_WORKS, OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/**
- * Work index. Optional tag filter; cards below the fold stay skeletons until in view.
- */
+/** Work index. Optional tag filter; cards below the fold stay skeletons until in view. */
 const meta = {
   title: "Display/WorkList",
   component: WorkList,
@@ -179,9 +177,7 @@ export const Single: Story = {
   },
 };
 
-/**
- * Minimal work list (no descriptions)
- */
+/** Minimal work list (no descriptions). */
 export const Minimal: Story = {
   args: {
     works: sampleWorks.map((work) => ({
@@ -242,20 +238,14 @@ export const WithASCIIDividers: Story = {
   },
 };
 
-/**
- * Empty work list (default ASCII art)
- */
+/** Empty work list (default ASCII art). */
 export const Empty: Story = {
   args: {
     works: [],
   },
 };
 
-/**
- * The tag filter, collapsed. It offers only the tags the listed works actually
- * carry, ordered most-used first, and filtering removes the non-matching cards
- * from the tree rather than hiding them with CSS.
- */
+/** Collapsed tag filter: only tags the works carry, most-used first; filtering removes cards. */
 export const WithTagFilter: Story = {
   args: {
     works: MOCK_TAGGED_WORKS,
@@ -263,9 +253,7 @@ export const WithTagFilter: Story = {
   },
 };
 
-/**
- * The same filter over a grid rather than a stack.
- */
+/** The same filter over a grid rather than a stack. */
 export const TagFilterInGrid: Story = {
   args: {
     works: MOCK_TAGGED_WORKS,
@@ -276,10 +264,7 @@ export const TagFilterInGrid: Story = {
   },
 };
 
-/**
- * Asked for, but no listed work carries a tag — the bar renders nothing rather
- * than an empty control. This is what an untagged space looks like.
- */
+/** No listed work carries a tag, so the filter bar renders nothing. */
 export const TagFilterWithoutTags: Story = {
   args: {
     works: sampleWorks.slice(0, 3),

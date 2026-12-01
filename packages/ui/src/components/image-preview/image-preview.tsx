@@ -11,7 +11,6 @@ export interface ImagePreviewProps {
 
 const DEFAULT_RATIO = 16 / 9;
 
-// Parses a "w:h" ratio attribute (e.g. "2:3") into a numeric aspect ratio.
 function parseRatio(value: string | null): number {
   if (!value) {
     return DEFAULT_RATIO;

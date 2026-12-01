@@ -4,9 +4,7 @@ import type { NextRequest, NextResponse } from "next/server";
 
 import { API_ERROR, type ApiErrorBody, jsonError } from "./api-error";
 
-// A single shared Arcjet client, created lazily and only when a key is present.
-// Without ARCJET_KEY (local dev, tests, previews) rate limiting is a no-op, so
-// the public routes keep working unprotected rather than erroring.
+// Without ARCJET_KEY (dev, tests, previews) limiting is a no-op rather than an error.
 let client: ReturnType<typeof arcjet> | null = null;
 
 function getClient() {
@@ -17,14 +15,8 @@ function getClient() {
     client = arcjet({
       key: env.ARCJET_KEY,
       rules: [
-        // Block common attacks (SQLi, path traversal, …) on these endpoints.
         shield({ mode: "LIVE" }),
-        // One shared per-IP budget covers every limited route. A single page
-        // load already fans out well past 60: the favicon proxy fires once per
-        // external link, the footer widgets poll every 10–30s, and search runs
-        // as the user types. 60/min throttled genuine visitors with 429s, so
-        // lift it to a ceiling that still catches scripted abuse (hundreds+/min)
-        // but clears real first-load bursts.
+        // Shared per-IP budget: one page load (favicons, widget polls, search) already passes 60.
         fixedWindow({ mode: "LIVE", window: "60s", max: 200 }),
       ],
     });
@@ -32,10 +24,7 @@ function getClient() {
   return client;
 }
 
-/**
- * Returns a 429/403 response when Arcjet denies the request, or `null` to let
- * the handler proceed. Fails open: any limiter error allows the request through.
- */
+/** Fails open: a limiter error lets the request through. */
 export async function enforceRateLimit(
   request: NextRequest,
 ): Promise<NextResponse<ApiErrorBody> | null> {

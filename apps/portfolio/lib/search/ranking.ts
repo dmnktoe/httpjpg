@@ -59,17 +59,10 @@ const WEIGHT = {
 
 const MIN_TOKEN_LENGTH = 2;
 
-/**
- * Below this length a token only matches a whole word. As a prefix or
- * substring, `app` pulls in every "happened" and "appearance", and `id` every
- * "provided", so a precise title query came back padded with unrelated work.
- */
+/** Shorter tokens match whole words only: else `app` hits "happened" and `id` hits "provided". */
 const MIN_PREFIX_LENGTH = 4;
 
-/**
- * Words that name no topic. Ask ranks the whole question, and "what is … about"
- * would otherwise count as a match on nearly every page. Spelled normalized.
- */
+/** Name no topic: else "what is … about" in a question matches nearly every page. Normalized. */
 const STOP_WORDS = new Set([
   "a",
   "an",
@@ -171,11 +164,7 @@ export function tokenize(value: string): string[] {
     .filter((token) => token.length >= MIN_TOKEN_LENGTH);
 }
 
-/**
- * The words a query is ranked on: tokenized, deduplicated, filler dropped. A
- * query of nothing but filler keeps it, so "the who" still finds something.
- * `/api/search` returns these so clients highlight what was actually matched.
- */
+/** Filler is dropped unless nothing else is left, so "the who" still finds something. */
 export function queryTerms(query: string): string[] {
   const tokens = [...new Set(tokenize(query))];
   if (asksForRecencyTokens(tokens)) {
@@ -192,7 +181,6 @@ export function asksForRecency(query: string): boolean {
   return asksForRecencyTokens(tokenize(query));
 }
 
-/** True when `token` starts a word of normalized `text` (or is one, if short). */
 export function matchesWord(text: string, token: string): boolean {
   const padded = ` ${text} `;
   return token.length >= MIN_PREFIX_LENGTH
@@ -296,14 +284,7 @@ function isTypoOf(token: string, words: string[]): boolean {
   return words.some((word) => word.length >= MIN_FUZZY_LENGTH && isWithinOneEdit(token, word));
 }
 
-/**
- * Every query term has to match, as in Algolia's default. When no document
- * matches them all, the best-covered ones stand in, so a typo or a half-typed
- * last word narrows the list instead of emptying it — and a lone shared word
- * like `app` no longer pads a precise query with unrelated work.
- *
- * Ties break on recency, then title.
- */
+/** Every term must match; failing that, the best-covered documents stand in. Ties: date, title. */
 export function rankDocuments(
   documents: SearchDocument[],
   query: string,

@@ -5,11 +5,7 @@ import type { ReactNode } from "react";
 const HREF = "https://example.com";
 const EDIT_HREF = "https://app.storyblok.com/#/me/spaces/1/stories/0/0/2";
 
-/**
- * The page's one pill row. `PageActionsProvider` sits in the root layout; work
- * pages publish their live URL + accent through `PageActions`. In draft the row
- * adds draft status · edit · exit · grid (`G` toggles the 12-column overlay).
- */
+/** The page's one pill row; in draft it adds status · edit · exit · grid (`G` toggles the overlay). */
 const meta = {
   title: "Display/PageActions",
   component: PageActions,

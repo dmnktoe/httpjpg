@@ -29,7 +29,7 @@ import { isPlainClick, parsePostDate, postDay, relativePostDate, rememberFeedOri
 
 export interface SbPostProps {
   blok: SbPostData;
-  /** Permalink of the post's story. With it the images and the date open the post, without it an image opens the lightbox. */
+  /** Post permalink: images and date open it; without one, an image opens the lightbox. */
   href?: string;
   /** `sizes` hint for the images. Defaults to the feed grid's columns. */
   sizes?: string;

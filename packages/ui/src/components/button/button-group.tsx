@@ -9,15 +9,15 @@ import { spacingVar } from "../../lib/spacing-var";
 
 export interface ButtonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "css"> {
   children: ReactNode;
-  /** Space between buttons. @default "3" */
+  /** @default "3" */
   gap?: string | number;
-  /** Stacking direction of the group. @default "row" */
+  /** @default "row" */
   direction?: "row" | "column";
-  /** Cross-axis alignment of buttons with differing heights. @default "center" */
+  /** @default "center" */
   align?: "start" | "center" | "end";
-  /** Main-axis distribution of the group. @default "start" */
+  /** @default "start" */
   justify?: "start" | "center" | "end" | "between";
-  /** Wrap onto multiple lines when the group overflows. @default true */
+  /** @default true */
   wrap?: boolean;
   /** Let the buttons fill the group instead of hugging their labels. @default false */
   stretch?: boolean;

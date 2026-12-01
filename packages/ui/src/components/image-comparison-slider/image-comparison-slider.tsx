@@ -26,24 +26,24 @@ export interface ImageComparisonSliderProps {
   beforeSrcSet?: string;
   afterSrcSet?: string;
   sizes?: string;
-  /** Label painted over the before side. @default "BEFORE" */
+  /** @default "BEFORE" */
   beforeLabel?: string;
-  /** Label painted over the after side. @default "AFTER" */
+  /** @default "AFTER" */
   afterLabel?: string;
   /** @default "horizontal" */
   orientation?: ComparisonOrientation;
-  /** Handle start position, 0–100. @default 50 */
+  /** 0–100. @default 50 */
   initialPosition?: number;
-  /** Paint `[ BEFORE ]` / `[ AFTER ]` in the corners. @default true */
+  /** @default true */
   showLabels?: boolean;
-  /** Paint `[ NNN / 100 ]` in the corner. @default true */
+  /** @default true */
   showPosition?: boolean;
   aspectRatio?: string;
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   fetchPriority?: "auto" | "high" | "low";
-  /** Accessible name for the slider. Defaults to “Compare {before} and {after}”. */
+  /** Accessible name. Defaults to “Compare {before} and {after}”. */
   label?: string;
-  /** Fires once on the first user interaction with the handle / range input. */
+  /** Fires once, on the first interaction. */
   onInteract?: () => void;
   css?: SystemStyleObject;
   className?: string;
@@ -99,8 +99,7 @@ export function ImageComparisonSlider({
     onInteract?.();
   }, [onInteract]);
 
-  // Follow a changed `initialPosition` (e.g. a live CMS edit) during render
-  // rather than in an effect, which would cascade an extra commit.
+  // Synced during render, not in an effect, which would cascade an extra commit.
   if (lastInitial !== initialPosition) {
     setLastInitial(initialPosition);
     setPosition(clampPosition(initialPosition));

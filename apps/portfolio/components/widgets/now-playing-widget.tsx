@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 const IDLE_ARTWORK =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23a3a3a3' width='100' height='100'/%3E%3Ctext x='50' y='50' font-family='monospace' font-size='40' text-anchor='middle' dy='.3em' fill='white'%3E♪%3C/text%3E%3C/svg%3E";
 
-// Brutalist ASCII faces whose eyes reuse the widget's glyph language: ⋄ (idle/premium), ╳ (error).
+// ASCII faces: ⋄ eyes for idle/premium, ╳ for an error.
 const PREMIUM_ARTWORK =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23a3a3a3' width='100' height='100'/%3E%3Ctext x='50' y='50' font-family='monospace' font-size='30' font-weight='bold' text-anchor='middle' dy='.35em' fill='%23ef4444'%3E⋄_⋄%3C/text%3E%3C/svg%3E";
 

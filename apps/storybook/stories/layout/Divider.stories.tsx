@@ -7,9 +7,7 @@ import {
   spacingArgType,
 } from "../shared/storybook-helpers";
 
-/**
- * Line, ASCII pattern, or slotted content. `overlap` lets the label sit on the rule.
- */
+/** Line, ASCII pattern, or slotted content. `overlap` lets the label sit on the rule. */
 const meta = {
   title: "Layout/Divider",
   component: Divider,
@@ -190,9 +188,7 @@ export const Vertical: Story = {
   ),
 };
 
-/**
- * Brutalist magazine-style dividers
- */
+/** Brutalist magazine-style dividers. */
 export const BrutalistStyle: Story = {
   args: {
     children: null,

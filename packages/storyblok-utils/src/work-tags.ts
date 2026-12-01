@@ -23,11 +23,7 @@ function tags(group: WorkTagGroup, entries: Record<string, string>): WorkTag[] {
   return Object.entries(entries).map(([value, label]) => ({ value, label, group }));
 }
 
-/**
- * The controlled vocabulary. Three spellings of "TypeScript" are three tags to
- * a ranker and one to a human, which is why an editor picks from this list
- * rather than typing. Adding an entry means running `sync:datasources`.
- */
+/** Picked, never typed: three spellings would be three tags. New entries need `sync:datasources`. */
 export const WORK_TAGS: readonly WorkTag[] = [
   ...tags("discipline", {
     frontend: "Frontend",
@@ -121,11 +117,7 @@ const GROUP_ORDER = new Map<WorkTagGroup, number>(
   (Object.keys(WORK_TAG_GROUPS) as WorkTagGroup[]).map((group, index) => [group, index]),
 );
 
-/**
- * Values outside the vocabulary are dropped rather than rendered as a raw
- * slug, which is what makes retiring a tag safe: stories still carrying it
- * simply stop showing it.
- */
+/** Unknown values are dropped, not shown as raw slugs: that is what makes retiring a tag safe. */
 export function resolveWorkTags(values: readonly string[] | undefined): WorkTag[] {
   if (!values?.length) {
     return [];

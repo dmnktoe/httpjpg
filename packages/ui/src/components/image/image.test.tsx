@@ -5,8 +5,6 @@ import { Image } from "./image";
 
 const BLUR = "data:image/png;base64,blur";
 
-// Captures the observer instances created during a render so tests can drive
-// the in-view transition by hand.
 function stubIntersectionObserver() {
   const instances: Array<{
     callback: IntersectionObserverCallback;

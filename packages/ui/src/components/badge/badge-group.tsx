@@ -9,18 +9,15 @@ import { spacingVar } from "../../lib/spacing-var";
 
 export interface BadgeGroupProps extends Omit<HTMLAttributes<HTMLElement>, "css"> {
   children: ReactNode;
-  /** Space between badges. @default "2" */
+  /** @default "2" */
   gap?: string | number;
-  /** Cross-axis alignment of badges with differing heights. @default "center" */
+  /** @default "center" */
   align?: "start" | "center" | "end";
-  /** Main-axis distribution of the row. @default "start" */
+  /** @default "start" */
   justify?: "start" | "center" | "end";
-  /** Wrap onto multiple lines when the row overflows. @default true */
+  /** @default true */
   wrap?: boolean;
-  /**
-   * Render inline-level (as a `<span>`) so the group flows next to surrounding
-   * inline content and stays valid inside a `<p>`. @default false
-   */
+  /** Renders a `<span>`, valid inside a `<p>`. @default false */
   inline?: boolean;
   css?: SystemStyleObject;
 }

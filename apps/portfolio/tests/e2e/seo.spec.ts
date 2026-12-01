@@ -11,13 +11,11 @@ test.describe("seo surface", () => {
     await expect(description).toHaveCount(1);
     expect((await description.getAttribute("content"))?.trim().length ?? 0).toBeGreaterThan(10);
 
-    // Open Graph is what link unfurls read; a relative URL breaks every one of them.
     await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute(
       "content",
       "website",
     );
-    // The locale itself is authored in the CMS; the head must still carry a
-    // well-formed one for unfurls to pick a language.
+    // The locale comes from the CMS, so assert its shape, not a value.
     await expect(page.locator('head meta[property="og:locale"]')).toHaveAttribute(
       "content",
       /^[a-z]{2}_[A-Z]{2}$/,
@@ -48,10 +46,8 @@ test.describe("seo surface", () => {
       expect(location).toMatch(/^https?:\/\//);
     }
 
-    // The site root must always be listed, even when Storyblok returns nothing.
     expect(locations.some((location) => new URL(location).pathname === "/")).toBe(true);
 
-    // Internal-only stories must never leak into the public sitemap.
     expect(locations.some((location) => location.includes("/config"))).toBe(false);
   });
 

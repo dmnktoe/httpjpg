@@ -23,9 +23,9 @@ type TriggerProps = HTMLAttributes<HTMLElement> & { tabIndex?: number };
 export type TooltipPlacement = "top" | "bottom";
 
 export interface TooltipProps {
-  /** Text rendered inside the ASCII frame. Kept to a single line. */
+  /** Kept to a single line. */
   label: string;
-  /** The single element the tooltip describes. It becomes the trigger. */
+  /** A single element; it becomes the trigger. */
   children: ReactElement<TriggerProps>;
   /** Preferred side. The bubble flips when that side has no room. */
   placement?: TooltipPlacement;

@@ -19,9 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Basic unordered list with default disc bullets
- */
+/** Unordered list with default disc bullets. */
 export const UnorderedBasic: Story = {
   render: () => (
     <UnorderedList>
@@ -34,9 +32,7 @@ export const UnorderedBasic: Story = {
   ),
 };
 
-/**
- * Unordered list with different bullet styles
- */
+/** Unordered list with different bullet styles. */
 export const UnorderedVariants: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
@@ -79,9 +75,7 @@ export const UnorderedVariants: Story = {
   ),
 };
 
-/**
- * Basic ordered list with decimal numbers
- */
+/** Ordered list with decimal numbers. */
 export const OrderedBasic: Story = {
   render: () => (
     <OrderedList>
@@ -94,9 +88,7 @@ export const OrderedBasic: Story = {
   ),
 };
 
-/**
- * Ordered list with different numbering styles
- */
+/** Ordered list with different numbering styles. */
 export const OrderedVariants: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
@@ -245,9 +237,7 @@ export const WithParagraphs: Story = {
   ),
 };
 
-/**
- * Mixed ordered and unordered nested lists
- */
+/** Mixed ordered and unordered nested lists. */
 export const MixedNested: Story = {
   render: () => (
     <OrderedList>

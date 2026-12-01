@@ -11,7 +11,6 @@ export interface ConsentCategoryListProps {
   onToggleExpansion: (category: ConsentCategory) => void;
 }
 
-/** Shared category list rendered by both CookieBanner and CookieCenter. */
 export function ConsentCategoryList({
   consent,
   expandedCategories,

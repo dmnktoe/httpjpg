@@ -32,7 +32,7 @@ export type {
 /** Wide enough for a three-sentence answer, narrow enough to stay scannable. */
 const MAX_WIDTH = "640px";
 
-/** Tab stops the trap cycles between. Result rows are reached with the arrows. */
+/** Result rows are left out: the arrows reach them. */
 const FOCUSABLE_SELECTOR = 'a[href], button, input, [tabindex]:not([tabindex="-1"])';
 
 /** Enter is a touch slower than exit, so dismissing feels immediate. */
@@ -47,11 +47,11 @@ export interface CommandPaletteProps {
   query: string;
   results: CommandPaletteResult[];
   suggestions?: string[];
-  /** Normalized terms the server ranked on; marked in titles and excerpts. */
+  /** Normalized terms the server ranked on. */
   highlightTerms?: string[];
-  /** Earlier queries, newest first, offered while the input is empty. */
+  /** Newest first; offered while the input is empty. */
   recents?: string[];
-  /** The answer text so far. Grows token by token while status is `answering`. */
+  /** Grows token by token while status is `answering`. */
   answer?: string;
   sources?: CommandPaletteSource[];
   action?: CommandPaletteAction;
@@ -178,8 +178,7 @@ export function CommandPalette({
     }
   };
 
-  // Reduced motion keeps the fade — it carries no movement — but drops the
-  // lift and the scale, which are the parts that read as motion.
+  // Reduced motion keeps the fade but drops the lift and scale, the parts that read as motion.
   const dialogEnter = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 };
   const dialogFrom = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 };
   const dialogExit = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.99 };

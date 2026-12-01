@@ -15,7 +15,6 @@ export interface WakatimeStatusProps {
   loaded: boolean;
 }
 
-/** Time coded in the last seven days and the language it went into. */
 export function WakatimeStatus({ week, loaded }: WakatimeStatusProps) {
   if (!week) {
     return loaded ? null : <FooterStatusLine label="wakatime" loading />;

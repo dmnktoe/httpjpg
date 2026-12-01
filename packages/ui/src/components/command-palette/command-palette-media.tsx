@@ -5,11 +5,10 @@ import type { MouseEvent } from "react";
 import { Box } from "../box/box";
 import type { CommandPaletteResult } from "./command-palette-result";
 
-/** A thumbnail one of the results shows on its page. */
 export interface CommandPaletteMediaItem {
   id: string;
   kind: "image" | "video" | "audio";
-  /** Thumbnail URL. Empty tiles fall back to the glyph for their kind. */
+  /** Empty falls back to the glyph for its kind. */
   thumb: string;
   label: string;
 }
@@ -21,7 +20,6 @@ const KIND_GLYPH = { image: "▣", video: "▶", audio: "♪" } as const;
 
 interface CommandPaletteMediaProps {
   results: CommandPaletteResult[];
-  /** Caps the strip so one image-heavy page cannot crowd out the rest. */
   limit?: number;
   onSelect: (result: CommandPaletteResult) => void;
 }
@@ -62,8 +60,7 @@ export function CommandPaletteMedia({ results, limit = 8, onSelect }: CommandPal
         css={{
           display: "flex",
           gap: "2",
-          // The strip scrolls sideways rather than wrapping: the palette's
-          // height belongs to the results, not to the thumbnails.
+          // Scrolls sideways rather than wrapping: the palette's height belongs to the results.
           overflowX: "auto",
           scrollbarWidth: "none",
           _scrollbar: { display: "none" },
@@ -167,10 +164,7 @@ interface FlatMedia {
   result: CommandPaletteResult;
 }
 
-/**
- * Interleave one thumbnail per result before taking a second from any of them,
- * so a page carrying a dozen images cannot fill the strip on its own.
- */
+/** One thumbnail per result before a second from any, so one page cannot fill the strip. */
 function flattenMedia(results: CommandPaletteResult[], limit: number): FlatMedia[] {
   const flattened: FlatMedia[] = [];
   const depth = Math.max(...results.map((result) => result.media?.length ?? 0), 0);

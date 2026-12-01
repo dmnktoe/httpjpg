@@ -14,18 +14,13 @@ interface AskBody {
   question?: unknown;
 }
 
-/**
- * A busy model gets one more try, but only before it said anything (the client
- * still shows "thinking", so the wait goes unnoticed) and only when the wait
- * it asked for is short. A longer one goes back to the client as `retryAfter`.
- */
+/** One retry: only before any delta and for a short wait; else the client gets `retryAfter`. */
 const RETRY_MAX_WAIT_SECONDS = 8;
 const RETRY_DEFAULT_WAIT_SECONDS = 2;
 
 const NO_MATCH_ANSWER =
   "I could not find anything about that on this site. Try a different wording, or browse the work list.";
 
-/** Slim source shape the widget renders as citation links. */
 interface AskSource {
   title: string;
   href: string;
@@ -39,12 +34,7 @@ interface AskNavigateAction {
   kind: "work" | "page";
 }
 
-/**
- * Derived from the finished answer rather than asked of the model: it can only
- * point at a source it was already handed, so there is no second call to pay
- * for and no way to invent a destination. External sources are skipped — the
- * offer is to navigate the site, not to leave it.
- */
+/** Read from the answer's citation, not asked of the model, so it cannot invent a destination. */
 function navigateAction(answer: string, sources: AskSource[]): AskNavigateAction | null {
   const cited = firstCitedSource(answer, sources.length);
   if (cited === null) {
@@ -101,8 +91,7 @@ export async function POST(request: NextRequest) {
     return jsonError(API_ERROR.retrievalFailed, 500);
   }
 
-  // With nothing retrieved the model can only say it does not know, so say it
-  // here instead: no request, no bill, no room to invent a source.
+  // Nothing retrieved: answer without a model call, so it has no room to invent a source.
   if (sources.length === 0) {
     return ndjson([
       { type: "sources", sources },
@@ -175,7 +164,6 @@ export async function POST(request: NextRequest) {
   return ndjsonResponse(stream);
 }
 
-/** Seconds to wait before the one retry, or `null` when the failure is final. */
 function retryDelay(error: unknown, { received, attempt }: { received: boolean; attempt: number }) {
   if (received || attempt > 0 || !(error instanceof GroqApiError) || !error.isTransient) {
     return null;
@@ -198,7 +186,6 @@ function pause(seconds: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-/** Sends a fixed set of NDJSON events, for answers that need no model call. */
 function ndjson(events: unknown[]): Response {
   const encoder = new TextEncoder();
   const body = events.map((event) => `${JSON.stringify(event)}\n`).join("");

@@ -16,11 +16,6 @@ const CLOUDFLARE_HREF = "https://www.cloudflare.com";
 /** Threat / cache extras drop below `md` so colo, country, and the lockup still fit. */
 const hideOnMobile = { display: { base: "none", md: "block" } } as const;
 
-/**
- * Theme-matched footer line under the live widgets. The lockup is always on;
- * colo and country sit to its left, blocked threats and cache ratio to its
- * right once /api/cloudflare lands. The whole row links out to Cloudflare.
- */
 export function CloudflareStatus() {
   const { data } = useWidgetData<CloudflareStatusPayload>("/api/cloudflare");
   const hasLocation = Boolean(data?.colo || data?.country);
@@ -59,7 +54,7 @@ export function CloudflareStatus() {
 interface CloudflareStatProps {
   children: string;
   hideOnMobile?: boolean;
-  /** Leading `·`. Off for the first field so the line does not start with a mark. */
+  /** Leading `·`; off for the first field. */
   separator?: boolean;
 }
 

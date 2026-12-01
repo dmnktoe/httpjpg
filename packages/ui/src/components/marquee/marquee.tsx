@@ -53,8 +53,7 @@ export function Marquee({
     [speed, direction, repeat, iosStyle, pauseDuration],
   );
 
-  // Reduced motion: render the content statically instead of scrolling it.
-  // Allow horizontal scroll so overflowing content stays reachable, not clipped.
+  // Reduced motion: static, but scrollable so overflowing content stays reachable.
   if (prefersReducedMotion) {
     return (
       <Box

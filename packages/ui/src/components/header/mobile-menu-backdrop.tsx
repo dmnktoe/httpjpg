@@ -45,7 +45,6 @@ const LATTICE_STYLE = {
   height: "100%",
 } as const satisfies CSSProperties;
 
-/** Full-viewport ASCII wash behind the mobile menu. */
 export function MobileMenuBackdrop() {
   return (
     <Box

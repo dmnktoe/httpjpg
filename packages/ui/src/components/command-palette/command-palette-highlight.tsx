@@ -10,7 +10,7 @@ interface CommandPaletteHighlightProps {
   terms: string[];
 }
 
-/** Marks the matched terms, highlighter-style; lime on black reads on both row states. */
+/** Lime on black reads on both row states. */
 export function CommandPaletteHighlight({ text, terms }: CommandPaletteHighlightProps) {
   const ranges = highlightRanges(text, terms);
   if (ranges.length === 0) {

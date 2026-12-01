@@ -3,9 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { extendedSpacingArgType } from "../shared/storybook-helpers";
 
-/**
- * Semantic `<section>` with token spacing. Prefer this over a padded `Box`.
- */
+/** Semantic `<section>` with token spacing. Prefer this over a padded `Box`. */
 const meta = {
   title: "Layout/Section",
   component: Section,
@@ -80,9 +78,7 @@ export const Basic: Story = {
   ),
 };
 
-/**
- * Large padding for hero sections
- */
+/** Large padding for hero sections. */
 export const LargePadding: Story = {
   args: {
     pt: 32,
@@ -135,9 +131,7 @@ export const WithHorizontalPadding: Story = {
   },
 };
 
-/**
- * Multiple sections with different backgrounds
- */
+/** Multiple sections with different backgrounds. */
 export const MultipleSections: Story = {
   args: {
     children: null,
@@ -319,9 +313,7 @@ export const BrutalistPortfolio: Story = {
   ),
 };
 
-/**
- * Fluid container - full width content
- */
+/** Fluid container: full-width content. */
 export const FluidContainer: Story = {
   args: {
     pt: 16,
@@ -370,9 +362,7 @@ export const WithoutContainer: Story = {
   },
 };
 
-/**
- * No padding - full bleed section
- */
+/** No padding: full-bleed section. */
 export const FullBleed: Story = {
   args: {
     pt: 0,

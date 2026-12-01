@@ -3,16 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 
 export interface UseParallaxOptions {
-  /** Travel as a fraction of the element's height; offset is bounded to `±height * speed`. @default 0.15 */
+  /** Fraction of the element's height; the offset stays within `±height * speed`. @default 0.15 */
   speed?: number;
-  /** Skip work entirely (e.g. for users who prefer reduced motion). */
   disabled?: boolean;
 }
 
-/**
- * Returns a ref to attach to the moving layer plus a translateY (in px) that
- * tracks the element's position in the viewport. Idle when offscreen.
- */
+/** translateY in px; idle while offscreen. */
 export function useParallax<T extends HTMLElement = HTMLDivElement>({
   speed = 0.15,
   disabled = false,

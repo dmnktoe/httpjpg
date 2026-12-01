@@ -3,14 +3,12 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface FeedPanelTabProps {
-  /** Brings the closed window back. */
   onOpen: () => void;
   /** @default "feed" */
   label?: string;
   css?: SystemStyleObject;
 }
 
-/** What is left of a closed `FeedPanel`: a small glossy tab that opens it again. */
 export function FeedPanelTab({ onOpen, label = "feed", css: cssProp }: FeedPanelTabProps) {
   return (
     <Box

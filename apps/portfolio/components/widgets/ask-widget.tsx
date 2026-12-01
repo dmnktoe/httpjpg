@@ -146,8 +146,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
           throw new Error(`Search failed with ${response.status}`);
         }
         const data = (await response.json()) as SearchResponse;
-        // A superseded search must not write its results, and must not report
-        // "idle" over a stream that started after it did.
+        // A superseded search must not write its results or report "idle" over a newer stream.
         if (controller.signal.aborted || searchAbort.current !== controller) {
           return;
         }
@@ -192,8 +191,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
   );
 
   const handleAsk = useCallback(async (question: string) => {
-    // Cmd+Enter can fire while a debounced search is still in flight, and its
-    // late "idle" would make a streaming answer look finished.
+    // A debounced search still in flight would report "idle" over the streaming answer.
     searchAbort.current?.abort();
 
     const controller = new AbortController();
@@ -275,8 +273,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
 
   const handleQueryChange = useCallback((value: string) => {
     setQuery(value);
-    // Searching from the first keystroke, not after the debounce: otherwise the
-    // palette reads "no matches" for a beat before the first response lands.
+    // Searching from the first keystroke, or the palette flashes "no matches" during the debounce.
     if (value.trim()) {
       setStatus("searching");
     }
@@ -320,7 +317,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
   );
 }
 
-/** "in 12 s" from a wait in seconds (number or header string), the fallback without one. */
 function waitHint(seconds: number | string | null | undefined, fallback: string): string {
   const value = Math.ceil(Number(seconds));
   return Number.isFinite(value) && value > 0 ? `in ${value} s` : fallback;

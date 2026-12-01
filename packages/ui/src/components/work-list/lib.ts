@@ -2,20 +2,10 @@ import type { WorkCardProps } from "../work-card/work-card";
 
 export interface WorkTagCount {
   tag: string;
-  /** How many works carry the tag — the filter surfaces it next to the chip. */
   count: number;
 }
 
-/**
- * Every tag the given works actually carry with its work count, most-used
- * first so the filters that narrow the list meaningfully sit at the front.
- * Ties break alphabetically, which keeps the order stable between server and
- * client.
- *
- * Labels are the key rather than the underlying vocabulary values: labels are
- * unique across the catalog, and it saves threading a second array through the
- * card just to filter on it.
- */
+/** Most-used first, ties alphabetical so server and client agree; labels are unique keys. */
 export function collectWorkTags(works: WorkCardProps[]): WorkTagCount[] {
   const counts = new Map<string, number>();
 

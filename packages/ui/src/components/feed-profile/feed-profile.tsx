@@ -12,7 +12,6 @@ export interface FeedProfileStat {
 export interface FeedProfileProps {
   name: string;
   avatarSrc?: string;
-  /** Short counters beside the picture, e.g. `{ value: "12", label: "posts" }`. */
   stats?: FeedProfileStat[];
   /** The line under the name. */
   children?: ReactNode;

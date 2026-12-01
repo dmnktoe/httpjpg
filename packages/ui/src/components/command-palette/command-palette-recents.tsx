@@ -10,7 +10,6 @@ interface CommandPaletteRecentsProps {
   onClear: () => void;
 }
 
-/** Shown on an empty query: the searches that led somewhere, one tap from running again. */
 export function CommandPaletteRecents({ recents, onSelect, onClear }: CommandPaletteRecentsProps) {
   if (recents.length === 0) {
     return null;

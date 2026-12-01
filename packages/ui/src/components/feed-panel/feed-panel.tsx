@@ -19,22 +19,18 @@ export interface FeedPanelImage {
 
 export interface FeedPanelItem {
   id: string;
-  /** Every image of the post; the panel slides through them before it moves on. */
   images: FeedPanelImage[];
-  /** One line under the frame. */
   caption?: string;
 }
 
 export interface FeedPanelProps {
-  /** Newest first; the panel cycles through them. */
+  /** Newest first. */
   items: FeedPanelItem[];
-  /** Where a click leads: the feed. */
   href: string;
   /** @default "feed" */
   label?: string;
   /** Milliseconds each image stays. @default 4000 */
   interval?: number;
-  /** `sizes` hint for the images. */
   sizes?: string;
   /** Red light: the caller hides the panel. Without it the light is decoration. */
   onClose?: () => void;

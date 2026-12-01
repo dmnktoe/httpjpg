@@ -19,7 +19,6 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "c
   aspectRatio?: string;
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   copyright?: string;
-  /** Asset source/credit, shown as a second line below the copyright. */
   copyrightSource?: string;
   copyrightPosition?: CopyrightPosition;
   blurOnLoad?: boolean;

@@ -39,7 +39,7 @@ async function resolveAppVersion(): Promise<string> {
     }).trim();
     if (tag) return tag;
   } catch {
-    // no local tags available — try GitHub API
+    // No local tags: fall back to the GitHub release.
   }
   const releaseTag = await fetchLatestReleaseTag();
   if (releaseTag) return releaseTag;

@@ -24,7 +24,6 @@ export interface FooterProps {
   showCookieSettings?: boolean;
   cookiePolicyHref?: string;
   widgets?: ReactNode;
-  /** Own section below the widgets (Cloudflare line + wave signoff). */
   userbars?: ReactNode;
   showVersion?: boolean;
   version?: string;

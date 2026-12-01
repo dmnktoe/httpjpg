@@ -35,11 +35,7 @@ function spacingSchema() {
   return { tab_spacing: field.tab("Spacing", keys), ...fields };
 }
 
-/**
- * Append the canonical Spacing tab (mt/mb/.../pl/pr × base/Md/Lg, 24 fields)
- * to a component schema. Every component that consumes `spacingStyle(blok)`
- * at runtime should wrap its own fields in this.
- */
+/** The 24-field Spacing tab; wrap the fields of every blok that reads `spacingStyle(blok)`. */
 export function withSpacing(
   schema: Record<string, StoryblokField>,
 ): Record<string, StoryblokField> {

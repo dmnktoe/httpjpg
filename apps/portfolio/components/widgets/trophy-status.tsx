@@ -13,7 +13,6 @@ import type { PsnTrophy } from "@/lib/integrations/psn-trophies";
 export interface TrophyStatusProps {
   trophy: PsnTrophy | null;
   avatar?: string | null;
-  /** False while the request is in flight, so the line holds instead of collapsing. */
   loaded: boolean;
 }
 

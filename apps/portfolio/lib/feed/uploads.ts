@@ -1,10 +1,6 @@
 import { r2Config, r2KeyOf } from "@/lib/integrations/r2";
 
-/**
- * A post may link a file by URL only when the feed uploaded it to its own
- * bucket: anything else would let the publish token pin arbitrary URLs on the
- * site. Returns the refusal, or `null` when every URL is the bucket's.
- */
+/** Only the bucket's own uploads: else the publish token could pin any URL on the site. */
 export function foreignUrlMessage(urls: string[]): string | null {
   if (!urls.length) {
     return null;

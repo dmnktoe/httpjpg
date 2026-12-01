@@ -4,11 +4,9 @@ test.describe("document accessibility", () => {
   test("home page exposes a sound document outline", async ({ page }) => {
     await page.goto("/");
 
-    // A declared language is what screen readers pick a voice from. Which one
-    // it is comes from the CMS, so assert the shape and not a fixed language.
+    // The language comes from the CMS, so assert its shape, not a value.
     await expect(page.locator("html")).toHaveAttribute("lang", /^[a-z]{2}$/);
 
-    // Exactly one top-level heading: more than one leaves the outline ambiguous.
     await expect(page.locator("h1")).toHaveCount(1);
     expect((await page.locator("h1").textContent())?.trim().length ?? 0).toBeGreaterThan(0);
 
@@ -16,11 +14,9 @@ test.describe("document accessibility", () => {
     await expect(page.locator("header")).toHaveCount(1);
     await expect(page.locator("footer")).toHaveCount(1);
 
-    // Every image needs an alt attribute — decorative ones carry an empty string.
     const missingAlt = await page.locator("img:not([alt])").count();
     expect(missingAlt).toBe(0);
 
-    // Links must carry a discernible name; an empty one is unusable by voice.
     const namelessLinks = await page.locator("a[href]").evaluateAll(
       (anchors) =>
         anchors.filter((anchor) => {

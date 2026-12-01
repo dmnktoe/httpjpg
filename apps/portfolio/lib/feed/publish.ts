@@ -27,7 +27,7 @@ export interface AssetRequest {
   size?: string;
 }
 
-/** A picture or video: a Storyblok upload (`assetId`) or a file in the site's own bucket (`url`). */
+/** Either a Storyblok upload (`assetId`) or a file in the site's own bucket (`url`). */
 export interface PublishImage {
   assetId?: number;
   url?: string;
@@ -219,7 +219,6 @@ export function parseEditRequest(body: unknown): Parsed<EditRequest> {
   };
 }
 
-/** The bucket URLs a publish or an edit adds; the route checks they are the site's own. */
 export function externalUrls(images: ReadonlyArray<{ url?: string }> | undefined): string[] {
   return (images ?? []).flatMap((image) => (image.url ? [image.url] : []));
 }
@@ -240,7 +239,7 @@ export interface EditedPost {
   removed: PostAsset[];
 }
 
-/** A file a post shows: a Storyblok asset (`id`), or an external file such as a video in the bucket. */
+/** `id` is null for an external file, such as a video in the bucket. */
 export interface PostAsset {
   id: number | null;
   filename: string;
@@ -350,8 +349,7 @@ function imageBlok(
   assets: ReadonlyMap<number, string>,
 ): Record<string, unknown> {
   const alt = image.alt ?? "";
-  // An external file has no Storyblok id; the asset field keeps its URL, the way
-  // Storyblok stores an asset linked by URL.
+  // Storyblok's shape for an asset linked by URL: no id, the URL as filename.
   const file = image.url
     ? { id: null, filename: image.url, fieldtype: "asset", is_external_url: true, alt }
     : { id: image.assetId, filename: assets.get(image.assetId as number), fieldtype: "asset", alt };

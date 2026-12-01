@@ -1,14 +1,6 @@
 import { type Token, token } from "styled-system/tokens";
 
-/**
- * Value for a custom property that a static class reads, e.g. `gap: var(--grid-gap)`.
- * Runtime values (CMS fields, props) can't get a class of their own without a
- * pre-generated list, so the class stays fixed and only the variable changes.
- *
- * Spacing keys (`"4"`, `24`, `"-2"`) resolve through the token map, which survives
- * production hashing. Anything else (`"1rem"`, `"10%"`) passes through; bare numbers
- * outside the scale become pixels.
- */
+/** Spacing keys go through the token map, which survives hashing; other bare numbers become px. */
 export function spacingVar(value: string | number | null | undefined): string | undefined {
   if (value === undefined || value === null || value === "") {
     return undefined;
@@ -23,17 +15,12 @@ export function spacingVar(value: string | number | null | undefined): string | 
   return typeof value === "number" ? `${value}px` : key;
 }
 
-/** A spacing value per breakpoint, as Panda writes it (`{ base: 4, md: 8 }`). */
 export type ResponsiveSpacing =
   | string
   | number
   | { base?: string | number; md?: string | number; lg?: string | number };
 
-/**
- * `--name`, `--name-md`, `--name-lg` for a class that reads all three, e.g.
- * `px: { base: "var(--x)", md: "var(--x-md)", lg: "var(--x-lg)" }`. Each breakpoint
- * falls back to the one below, so the class never meets an unset variable.
- */
+/** Each breakpoint falls back to the one below, so the class never meets an unset variable. */
 export function responsiveSpacingVars(
   name: string,
   value: ResponsiveSpacing,

@@ -2,7 +2,7 @@ import type { FloatingAction } from "../floating-action-bar/floating-action-bar"
 
 export const EXIT_DRAFT_HREF = "/api/exit-draft";
 
-/** Live URL pill for a work page. The only accented pill in the row. */
+/** The only accented pill in the row. */
 export function workPreviewAction(href: string, label = "preview"): FloatingAction {
   return {
     ariaLabel: `${label} — open external preview`,
@@ -21,7 +21,6 @@ export interface DraftActionsOptions {
   onToggleGrid: () => void;
 }
 
-/** Draft status · edit · exit · grid. Never accented. */
 export function draftActions({
   editHref,
   inEditor = false,

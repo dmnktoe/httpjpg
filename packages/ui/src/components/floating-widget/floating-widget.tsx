@@ -14,9 +14,9 @@ import { Box } from "../box/box";
 
 export interface FloatingWidgetProps extends Omit<HTMLAttributes<HTMLDivElement>, "css"> {
   children: ReactNode;
-  /** The media query from which the widget is `position: fixed` and can be dragged. @default "(min-width: 48rem)" */
+  /** From this query on it is fixed and draggable. @default "(min-width: 48rem)" */
   floatingQuery?: string;
-  /** Where it sits until it is dragged, e.g. `{ md: { position: "fixed", bottom: "6", left: "6" } }`. */
+  /** Where it sits until it is dragged. */
   css?: SystemStyleObject;
 }
 

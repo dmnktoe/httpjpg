@@ -18,11 +18,7 @@ export interface WorkStory {
 
 const BASE_URL = "/work";
 
-/**
- * Chips come from `content.tags`, the curated vocabulary — never from the
- * story's `tag_list`, which is the Projects/Websites taxonomy the header nav
- * sorts by and says nothing about what a work is.
- */
+/** Chips come from `content.tags`, never `tag_list` (the header nav's Projects/Websites axis). */
 export function toWorkCardProps(story: WorkStory) {
   const title = story.content?.title || story.name;
   const tags = workTagLabels(story.content?.tags);
@@ -48,10 +44,7 @@ export function parseCols(value: string | undefined): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-/**
- * Bridge `input` re-emits `work` as UUIDs after edits — cache resolved
- * objects so subsequent renders can rehydrate them by uuid.
- */
+/** The bridge re-emits `work` as UUIDs after edits, so resolved objects are cached by uuid. */
 export function resolveStories(
   items: Array<string | WorkStory> | undefined,
   cache: Map<string, WorkStory>,

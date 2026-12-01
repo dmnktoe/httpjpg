@@ -54,7 +54,6 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** `"title — artist"`, skipping either half when the editor left it empty. */
 function trackLabel(blok: BlokLike): string {
   return [text(blok.title), text(blok.artist)].filter(Boolean).join(" — ");
 }
@@ -141,8 +140,7 @@ function collectFromBlok(blok: BlokLike): SearchMedia[] {
         {
           id: uid,
           kind: "audio",
-          // Tracks without artwork still belong in the strip — the palette
-          // draws a glyph tile for them rather than dropping the track.
+          // Kept without artwork: the palette draws a glyph tile for the track.
           thumb: artwork ? imagePreset.thumb(artwork) : "",
           source: artwork || undefined,
           label: trackLabel(blok),
@@ -154,7 +152,6 @@ function collectFromBlok(blok: BlokLike): SearchMedia[] {
   }
 }
 
-/** Pull the thumbnails a story shows into the palette's media strip. */
 export function collectStoryMedia(content: unknown, limit = MAX_MEDIA_PER_STORY): SearchMedia[] {
   const collected: SearchMedia[] = [];
   const seen = new Set<string>();

@@ -10,13 +10,6 @@ export interface UseLightboxResult {
   setIndex: (index: number) => void;
 }
 
-/**
- * Owns the open/index state a `Lightbox` is driven by.
- *
- * `Lightbox` itself is controlled and presentational — same split as
- * `CommandPalette` / `AskWidget` — so it stays renderable in Storybook and
- * tests. This hook is the other half, for callers that just want a gallery.
- */
 export function useLightbox(): UseLightboxResult {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);

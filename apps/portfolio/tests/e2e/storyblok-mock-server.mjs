@@ -247,8 +247,7 @@ const server = createServer((req, res) => {
     return;
   }
   if (rest === "stories") {
-    // The RSS feed (the only list read with per_page=50) throws on an empty list;
-    // every other list read keeps answering [] so the other pages are unchanged.
+    // Only the RSS feed reads per_page=50 and throws on []; other list reads still answer [].
     if (searchParams.get("starts_with") === "work/" && searchParams.get("per_page") === "50") {
       const stories = isWorkListDown ? [] : [WORK_EXAMPLE];
       sendJson(res, 200, { stories }, { total: String(stories.length), "per-page": "50" });

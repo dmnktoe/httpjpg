@@ -46,7 +46,6 @@ export function prepareFile(file: File, name: string): PreparedFile {
   return { blob: file, filename: `${name}.${extension}` };
 }
 
-/** How a post names an uploaded file: a Storyblok asset, or a video in the site's bucket. */
 export type UploadedFile = { assetId: number } | { url: string };
 
 export async function uploadFile(prepared: PreparedFile): Promise<UploadedFile> {
@@ -57,8 +56,7 @@ export async function uploadFile(prepared: PreparedFile): Promise<UploadedFile> 
       : {}),
   });
   if ("method" in signed) {
-    // The bucket answers with CORS headers, so unlike Storyblok's storage its
-    // answer can be read and a refused upload reported right here.
+    // Unlike Storyblok's storage the bucket sends CORS headers, so a refusal can be read here.
     const response = await fetch(signed.uploadUrl, {
       method: signed.method,
       headers: signed.headers,

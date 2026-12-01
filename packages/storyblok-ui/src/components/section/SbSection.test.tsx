@@ -9,8 +9,7 @@ describe("SbSection", () => {
   });
 
   it("renders content bloks", () => {
-    // The Storyblok registry is uninitialised in unit tests, so child bloks
-    // render as empty slots — assert the Section wrapper itself is present.
+    // The registry is uninitialised in tests, so child bloks render empty: assert the wrapper.
     const { container } = render(
       <SbSection
         blok={

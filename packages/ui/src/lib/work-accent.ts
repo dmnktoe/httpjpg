@@ -1,13 +1,8 @@
-/**
- * Project Accent Color from a work page (`#RGB` / `#RRGGBB`). Same contract as
- * the iOS `Palette.named` / `onNamed` helpers — one hex in, a fill plus a
- * contrasting glyph colour out.
- */
+/** Same contract as the iOS `Palette.named` / `onNamed` helpers. */
 
 export interface WorkAccent {
   /** Normalised `#RRGGBB`. */
   hex: string;
-  /** Black or white glyph colour that contrasts with `hex`. */
   onHex: "#000000" | "#ffffff";
 }
 

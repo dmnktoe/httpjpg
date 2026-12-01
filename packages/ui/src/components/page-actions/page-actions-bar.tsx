@@ -10,7 +10,7 @@ interface PageActionsBarProps extends PageActionsProps {
   inEditor?: boolean;
 }
 
-/** Live URL (accented) + draft tools in one row. Draft content always gets the tools. */
+/** Draft content always gets the draft tools. */
 export function PageActionsBar({
   href,
   editHref,

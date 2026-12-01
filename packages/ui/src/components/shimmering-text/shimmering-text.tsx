@@ -8,33 +8,31 @@ import type { SystemStyleObject } from "styled-system/types";
 
 export interface ShimmeringTextProps {
   text: string;
-  /** Seconds one sweep takes. @default 2 */
+  /** In seconds. @default 2 */
   duration?: number;
-  /** Seconds before the first sweep. @default 0 */
+  /** In seconds. @default 0 */
   delay?: number;
-  /** Sweep forever instead of once. @default true */
+  /** @default true */
   repeat?: boolean;
-  /** Seconds between sweeps when repeating. @default 0.5 */
+  /** In seconds. @default 0.5 */
   repeatDelay?: number;
-  /** Wait until the text scrolls into view. @default true */
+  /** @default true */
   startOnView?: boolean;
-  /** Only trigger the in-view start once. @default false */
+  /** @default false */
   once?: boolean;
   inViewMargin?: UseInViewOptions["margin"];
   /** Highlight width, multiplied by the character count. @default 2 */
   spread?: number;
-  /** Text colour under the sweep. @default currentColor */
+  /** Base text colour. @default currentColor */
   color?: string;
   shimmerColor?: string;
   css?: SystemStyleObject;
 }
 
 const shimmerStyles = css({
-  // Inline, not inline-block: an inline-block breaks a surrounding underline
-  // and knocks the baseline out of the line of text it sits in.
+  // Inline, not inline-block: that breaks a surrounding underline and the baseline.
   display: "inline",
-  // The fill, not `color`: the base gradient paints `currentColor`, which has
-  // to stay the inherited text colour.
+  // The fill, not `color`: the base gradient paints `currentColor`, the inherited text colour.
   WebkitTextFillColor: "transparent",
   backgroundSize: "250% 100%, auto",
   backgroundRepeat: "no-repeat, padding-box",
@@ -59,9 +57,7 @@ export function ShimmeringText({
   const isInView = useInView(ref, { once, margin: inViewMargin });
   const prefersReducedMotion = useReducedMotion();
 
-  // Reduced motion gets the plain string. Painting it through a transparent
-  // background-clip and then not animating would leave a flat gradient, which
-  // is worse than no effect at all.
+  // Reduced motion gets the plain string: an unanimated clipped gradient looks worse than none.
   if (prefersReducedMotion) {
     return (
       <span ref={ref} className={cssProp && css(cssProp)} style={{ color }}>

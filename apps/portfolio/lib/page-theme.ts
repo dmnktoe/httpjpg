@@ -23,7 +23,6 @@ interface PageStoryContent extends PageScaleSource {
   accentColor?: unknown;
 }
 
-/** Light unless the story sets `content.isDark`. */
 export async function getPageTheme(): Promise<PageTheme> {
   try {
     const story = await loadCurrentStory();
@@ -33,7 +32,6 @@ export async function getPageTheme(): Promise<PageTheme> {
   }
 }
 
-/** Work-page accent color, else `null`. */
 export async function getPageAccent(): Promise<string | null> {
   try {
     const story = await loadCurrentStory();

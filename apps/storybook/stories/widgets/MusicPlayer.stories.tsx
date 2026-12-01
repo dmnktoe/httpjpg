@@ -3,10 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/**
- * Embed (Spotify / SoundCloud) or local MP3. Spotify and SoundCloud stay
- * out of the page-wide audio queue.
- */
+/** Embed (Spotify / SoundCloud) or local MP3. Embeds stay out of the page-wide audio queue. */
 const meta = {
   title: "Widgets/MusicPlayer",
   component: MusicPlayer,
@@ -57,12 +54,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Spotify track embed (compact size)
- *
- * Embeds a Spotify track player with ASCII decorations.
- * The compact player is the smaller variant.
- */
+/** Compact Spotify track embed with ASCII decorations. */
 export const SpotifyTrack: Story = {
   args: {
     source: "spotify",
@@ -72,11 +64,7 @@ export const SpotifyTrack: Story = {
   },
 };
 
-/**
- * Spotify track embed (normal size)
- *
- * Embeds a Spotify track player with full size display.
- */
+/** Full-size Spotify track embed. */
 export const SpotifyTrackFull: Story = {
   args: {
     source: "spotify",
@@ -86,11 +74,7 @@ export const SpotifyTrackFull: Story = {
   },
 };
 
-/**
- * Spotify album embed
- *
- * Embeds an entire Spotify album with track list.
- */
+/** Spotify album embed with track list. */
 export const SpotifyAlbum: Story = {
   args: {
     source: "spotify",
@@ -100,11 +84,7 @@ export const SpotifyAlbum: Story = {
   },
 };
 
-/**
- * SoundCloud embed
- *
- * Embeds a SoundCloud track with ASCII decorations.
- */
+/** SoundCloud track embed with ASCII decorations. */
 export const SoundCloudTrack: Story = {
   args: {
     source: "soundcloud",
@@ -113,12 +93,7 @@ export const SoundCloudTrack: Story = {
   },
 };
 
-/**
- * Custom MP3 player
- *
- * Custom HTML5 audio player with full controls, artwork, and track info.
- * Features play/pause, seek, volume control, and time display.
- */
+/** HTML5 MP3 player: play/pause, seek, volume, time, artwork and track info. */
 export const MP3Player: Story = {
   args: {
     source: "mp3",
@@ -133,9 +108,7 @@ export const MP3Player: Story = {
   },
 };
 
-/**
- * MP3 player without artwork — controls and track info only.
- */
+/** MP3 player without artwork — controls and track info only. */
 export const MinimalMP3: Story = {
   args: {
     source: "mp3",
@@ -149,11 +122,7 @@ export const MinimalMP3: Story = {
   },
 };
 
-/**
- * MP3 player without track info
- *
- * Ultra minimal player showing only controls.
- */
+/** MP3 player with controls only, no track info. */
 export const ControlsOnly: Story = {
   args: {
     source: "mp3",
@@ -165,11 +134,7 @@ export const ControlsOnly: Story = {
   },
 };
 
-/**
- * MP3 player with custom decoration
- *
- * Uses custom ASCII/kawaii decorations for a unique look.
- */
+/** MP3 player with custom ASCII/kawaii decoration. */
 export const CustomDecoration: Story = {
   args: {
     source: "mp3",
@@ -184,11 +149,7 @@ export const CustomDecoration: Story = {
   },
 };
 
-/**
- * MP3 player with header and footer
- *
- * Shows how to add custom header and footer content.
- */
+/** MP3 player with custom header and footer content. */
 export const WithHeaderFooter: Story = {
   args: {
     source: "mp3",

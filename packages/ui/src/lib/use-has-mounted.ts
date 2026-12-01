@@ -14,7 +14,7 @@ function getServerSnapshot() {
   return false;
 }
 
-/** True after hydration. Replaces `useEffect(() => setMounted(true), [])`. */
+/** True after hydration. */
 export function useHasMounted(): boolean {
   return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 }

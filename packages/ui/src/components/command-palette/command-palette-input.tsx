@@ -83,8 +83,7 @@ export function CommandPaletteInput({
           css={{
             flexShrink: 0,
             color: "pageMuted",
-            // The shared ghost variant fades on hover, which reads as the
-            // control disappearing. Here it sharpens instead.
+            // Sharpens on hover: the shared ghost variant's fade reads as the control disappearing.
             _hover: { color: "pageFg", opacity: 1 },
           }}
         />

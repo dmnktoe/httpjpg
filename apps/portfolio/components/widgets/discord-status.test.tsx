@@ -9,7 +9,6 @@ describe("DiscordStatus", () => {
   it("holds a loading line until the first response lands", () => {
     render(<DiscordStatus presence={null} loaded={false} />);
 
-    // Presence starts unknown, so the line must not claim "offline" first.
     expect(screen.getByText("loading ...")).toBeInTheDocument();
     expect(screen.queryByText("offline")).not.toBeInTheDocument();
   });

@@ -6,11 +6,9 @@ export interface OverlayParticle {
   bottom?: string;
   /** Multiplier for the base font size (defaults to 1). */
   scale?: number;
-  /** Animation delay so particles don't pulse in sync. */
   delay?: string;
   /** Tilt in degrees. */
   rotate?: number;
-  /** Opacity (0–1). */
   opacity?: number;
 }
 
@@ -127,11 +125,7 @@ const PATTERN_ROTATION: Array<Exclude<OverlayPattern, "none" | "random">> = [
   "runes",
 ];
 
-/**
- * Deterministically pick a pattern from a seed string. Same seed always
- * returns the same pattern, so each Storyblok image keeps its own flavor
- * across re-renders.
- */
+/** Same seed, same pattern, so each Storyblok image keeps its flavour across re-renders. */
 export function pickPattern(seed: string | undefined): Exclude<OverlayPattern, "none" | "random"> {
   if (!seed) {
     return PATTERN_ROTATION[0];

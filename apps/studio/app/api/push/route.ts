@@ -92,8 +92,7 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    // Preserve the existing entry's _uid so Storyblok treats this as an update,
-    // not a brand-new blok (avoids losing _editable references in the Visual Editor).
+    // Keep the entry's _uid so Storyblok updates the blok and Visual Editor `_editable` refs survive.
     const existing = body[idx] as { _uid?: string };
     body[idx] = existing?._uid ? { ...payload.grid, _uid: existing._uid } : payload.grid;
     appliedAt = idx;

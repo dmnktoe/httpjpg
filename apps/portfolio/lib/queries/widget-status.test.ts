@@ -42,7 +42,6 @@ const {
   fetchWakatimeWeek: vi.fn(),
   fetchListenbrainzListens: vi.fn(),
   fetchListenbrainzPlayCounts: vi.fn(),
-  // Stand-in validator: rejects whitespace and path separators.
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
 

@@ -236,6 +236,29 @@ describe("Inspector", () => {
     expect(screen.getByLabelText("Col Span")).toHaveValue("full");
   });
 
+  it("falls back to the raw type, clamps base positions to the first cell and clears alignment", () => {
+    const onChange = vi.fn();
+    render(
+      <Inspector
+        item={headline({ type: "unknown_blok", x: 2, y: 1, alignSelf: "center" })}
+        viewport="base"
+        onChange={onChange}
+        onDataChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("unknown_blok")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Col Start"), { target: { value: "0" } });
+    expect(onChange).toHaveBeenLastCalledWith({ x: 0 });
+
+    fireEvent.change(screen.getByLabelText("Row Start"), { target: { value: "0" } });
+    expect(onChange).toHaveBeenLastCalledWith({ y: 0 });
+
+    fireEvent.change(screen.getByLabelText("Align Self"), { target: { value: "" } });
+    expect(onChange).toHaveBeenLastCalledWith({ alignSelf: undefined });
+  });
+
   it("picks an asset from the media dialog", async () => {
     vi.stubGlobal(
       "fetch",

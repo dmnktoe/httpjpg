@@ -1,6 +1,7 @@
 import {
   Box,
   FooterStatusLine,
+  FooterStatusLineGlyph,
   FooterStatusLineSeparator,
   FooterStatusLineText,
   FooterStatusLineThumb,
@@ -66,7 +67,7 @@ export const TruncatedTitle: Story = {
   },
 };
 
-/** The shapes the thumb takes across the stack: sleeve, poster and avatar. */
+/** The shapes the thumb takes across the stack: sleeve, poster, avatar, and a glyph where there is no image. */
 export const WithThumbnails: Story = {
   render: () => (
     <Box css={{ display: "flex", flexDirection: "column", alignItems: "center", w: "26rem" }}>
@@ -95,6 +96,10 @@ export const WithThumbnails: Story = {
         <FooterStatusLineText maxWidth="260px">
           still thinking about that one build step
         </FooterStatusLineText>
+      </FooterStatusLine>
+      <FooterStatusLine label="last.fm">
+        <FooterStatusLineGlyph glyph="♪" />
+        <FooterStatusLineText>Boards of Canada — Roygbiv</FooterStatusLineText>
       </FooterStatusLine>
     </Box>
   ),

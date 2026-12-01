@@ -18,6 +18,7 @@ import {
   findGridsInBody,
   GRID_COLS,
   hiddenFieldForViewport,
+  layoutFieldForViewport,
   MARGIN_OPTIONS,
   nudgeItem,
   patchPosition,
@@ -222,6 +223,13 @@ describe("spacing / effective geometry", () => {
     expect(hiddenFieldForViewport("base")).toBe("hiddenBase");
     expect(hiddenFieldForViewport("md")).toBe("hiddenMd");
     expect(hiddenFieldForViewport("lg")).toBe("hiddenLg");
+  });
+
+  it("names the layout field each viewport writes", () => {
+    expect(layoutFieldForViewport("w", "base")).toBe("w");
+    expect(layoutFieldForViewport("h", "md")).toBe("hMd");
+    expect(layoutFieldForViewport("x", "lg")).toBe("xLg");
+    expect(layoutFieldForViewport("y", "md")).toBe("yMd");
   });
 
   it("falls columns back through lg → md → base", () => {

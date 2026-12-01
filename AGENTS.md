@@ -31,11 +31,13 @@ When generating or updating code: read neighboring files first, prefer the exist
 │   │   │   ├── api/             # discord, spotify, draft, revalidate, search, ask, feed, …
 │   │   │   └── work/feed.xml/   # RSS feed
 │   │   ├── components/
+│   │   │   ├── feed/            # Web composer: sign-in, editor, stage, strip
 │   │   │   ├── providers/       # Consent, Storyblok live, registry init
 │   │   │   ├── ui/              # Layout shell (footer, theme sync, work-nav)
 │   │   │   └── widgets/         # Ask, Discord, Cloudflare, PSN, now-playing, weather, vitals
 │   │   ├── lib/
-│   │   │   ├── queries/         # Storyblok fetchers (config, work, widgets, search-index)
+│   │   │   ├── feed/            # Feed auth, publish, panel, ticker; compose/ for the web composer
+│   │   │   ├── queries/         # Storyblok fetchers (config, work, feed, widgets, search-index)
 │   │   │   ├── search/          # Ranking, autocomplete, ask prompt + NDJSON reader
 │   │   │   ├── integrations/    # Third-party adapters (discord/Lanyard, …)
 │   │   │   ├── page-theme.ts · seo.ts · schema-org.tsx · storyblok.ts · …

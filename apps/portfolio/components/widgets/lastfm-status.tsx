@@ -9,11 +9,14 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 
-import type { LastfmTrack } from "@/lib/integrations/lastfm";
+import type { LastfmScrobbles, LastfmTrack } from "@/lib/integrations/lastfm";
 
 export interface LastfmStatusProps {
   track: LastfmTrack | null;
   total?: number | null;
+  /** How often this track was played: `×12`. */
+  playCount?: number | null;
+  source?: LastfmScrobbles["source"];
   loaded: boolean;
 }
 
@@ -24,18 +27,25 @@ function formatScrobbleCount(value: number): string {
   }).format(value);
 }
 
-export function LastfmStatus({ track, total = null, loaded }: LastfmStatusProps) {
+export function LastfmStatus({
+  track,
+  total = null,
+  playCount = null,
+  source = "lastfm",
+  loaded,
+}: LastfmStatusProps) {
+  const label = source === "listenbrainz" ? "listenbrainz" : "last.fm";
   if (!track) {
-    return loaded ? null : <FooterStatusLine label="last.fm" loading />;
+    return loaded ? null : <FooterStatusLine label={label} loading />;
   }
 
   return (
     <FooterStatusLine
-      label="last.fm"
+      label={label}
       href={track.url}
       onClick={() =>
         trackOutboundClick({
-          destination: "lastfm",
+          destination: source,
           href: track.url,
           label: `${track.artist} – ${track.title}`,
         })
@@ -59,6 +69,14 @@ export function LastfmStatus({ track, total = null, loaded }: LastfmStatusProps)
         <FooterStatusLineText fixed aria-label="loved" css={{ color: "accent.500", opacity: 80 }}>
           ♥
         </FooterStatusLineText>
+      )}
+      {playCount !== null && (
+        <>
+          <FooterStatusLineSeparator />
+          <FooterStatusLineText fixed dim aria-label={`played ${playCount} times`}>
+            {`×${playCount}`}
+          </FooterStatusLineText>
+        </>
       )}
       {total !== null && (
         <>

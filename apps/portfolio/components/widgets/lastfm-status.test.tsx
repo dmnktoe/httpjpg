@@ -92,4 +92,22 @@ describe("LastfmStatus", () => {
     expect(screen.getByLabelText("now playing")).toHaveClass("jpg-flex-sh_0");
     expect(screen.getByLabelText("1200 scrobbles")).toHaveClass("jpg-flex-sh_0");
   });
+
+  it("shows the track's plays and every scrobble: ×12 · 48.2K", () => {
+    render(<LastfmStatus track={track} total={48213} playCount={12} loaded />);
+
+    expect(screen.getByLabelText("played 12 times")).toHaveTextContent("×12");
+    expect(screen.getByLabelText("48213 scrobbles")).toHaveTextContent("48.2K");
+  });
+
+  it("names ListenBrainz as the source and reports the click under it", () => {
+    render(<LastfmStatus track={track} source="listenbrainz" loaded />);
+
+    expect(screen.getByText("listenbrainz:")).toBeInTheDocument();
+    expect(screen.queryByText(/×/)).not.toBeInTheDocument();
+    screen.getByRole("link").click();
+    expect(trackOutboundClick).toHaveBeenCalledWith(
+      expect.objectContaining({ destination: "listenbrainz" }),
+    );
+  });
 });

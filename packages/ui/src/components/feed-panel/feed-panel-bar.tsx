@@ -1,17 +1,54 @@
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { css } from "styled-system/css";
 
 import { Box } from "../box/box";
 
 export interface FeedPanelBarProps {
   label: string;
+  /** Red light; without it the light is decoration. */
+  onClose?: () => void;
+  /** Yellow light: rolls the window up to its bars. */
+  onMinimize?: () => void;
+  minimized?: boolean;
+  /** Green light; without it the light is decoration. */
+  onZoom?: () => void;
+  zoomed?: boolean;
+  /** The toolbar's arrows; without them the arrows are decoration. */
+  onBack?: () => void;
+  onForward?: () => void;
 }
 
-export function FeedPanelBar({ label }: FeedPanelBarProps) {
+export function FeedPanelBar({
+  label,
+  onClose,
+  onMinimize,
+  minimized = false,
+  onZoom,
+  zoomed = false,
+  onBack,
+  onForward,
+}: FeedPanelBarProps) {
+  const actions: Record<TrafficLightStyle["kind"], LightAction | undefined> = {
+    close: onClose && { label: `Close the ${label} window`, onClick: onClose },
+    minimize: onMinimize && {
+      label: minimized ? `Unroll the ${label} window` : `Roll up the ${label} window`,
+      onClick: onMinimize,
+      pressed: minimized,
+    },
+    zoom: onZoom && {
+      label: zoomed ? `Shrink the ${label} window` : `Enlarge the ${label} window`,
+      onClick: onZoom,
+      pressed: zoomed,
+    },
+  };
+  const arrowActions: Record<ArrowStyle["kind"], LightAction | undefined> = {
+    back: onBack && { label: "Previous", onClick: onBack },
+    forward: onForward && { label: "Next", onClick: onForward },
+  };
+
   return (
     <Box
       as="span"
-      aria-hidden="true"
       data-feed-panel-bar=""
       css={{
         display: "block",
@@ -35,11 +72,17 @@ export function FeedPanelBar({ label }: FeedPanelBarProps) {
       >
         <Box as="span" css={{ display: "flex", gap: "0.3125rem" }}>
           {TRAFFIC_LIGHTS.map((light) => (
-            <TrafficLight key={light.kind} light={light} />
+            <WindowButton key={light.kind} action={actions[light.kind]}>
+              <TrafficLight light={light} />
+            </WindowButton>
           ))}
         </Box>
         <Box as="span" css={{ display: "flex", alignItems: "center", gap: "1" }}>
-          <svg viewBox="0 0 16 13" style={{ width: "0.8125rem", height: "0.6875rem" }}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 13"
+            style={{ width: "0.8125rem", height: "0.6875rem" }}
+          >
             <path
               d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3.6l1.5 1.6h5.9A1.5 1.5 0 0 1 15 4.1v6.9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 11z"
               fill="#8fb6e3"
@@ -52,6 +95,7 @@ export function FeedPanelBar({ label }: FeedPanelBarProps) {
         </Box>
         <Box
           as="span"
+          aria-hidden="true"
           css={{
             justifySelf: "end",
             w: "1.375rem",
@@ -82,37 +126,52 @@ export function FeedPanelBar({ label }: FeedPanelBarProps) {
             boxShadow: "0 1px 0 rgba(255, 255, 255, 0.65)",
           }}
         >
-          {ARROWS.map((arrow) => (
-            <Box
-              as="span"
-              key={arrow.kind}
-              css={{
-                display: "grid",
-                placeItems: "center",
-                w: "1.25rem",
-                h: "1rem",
-                bg: "linear-gradient(to bottom, #fefefe 0%, #f1f1f1 45%, #dedede 55%, #d2d2d2 100%)",
-                border: "1px solid #858585",
-                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.95)",
-                "&:first-of-type": { borderRadius: "0.25rem 0 0 0.25rem" },
-                "&:last-of-type": { borderLeft: "none", borderRadius: "0 0.25rem 0.25rem 0" },
-              }}
-            >
-              <svg
-                viewBox="0 0 8 8"
-                style={{
-                  width: "0.4375rem",
-                  height: "0.4375rem",
-                  filter: "drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85))",
+          {ARROWS.map((arrow) => {
+            const action = arrowActions[arrow.kind];
+            return (
+              <Box
+                as={action ? "button" : "span"}
+                key={arrow.kind}
+                {...(action
+                  ? { type: "button", "aria-label": action.label, onClick: action.onClick }
+                  : { "aria-hidden": true })}
+                css={{
+                  display: "grid",
+                  placeItems: "center",
+                  w: "1.25rem",
+                  h: "1rem",
+                  p: "0",
+                  bg: "linear-gradient(to bottom, #fefefe 0%, #f1f1f1 45%, #dedede 55%, #d2d2d2 100%)",
+                  border: "1px solid #858585",
+                  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.95)",
+                  cursor: "inherit",
+                  "&:first-of-type": { borderRadius: "0.25rem 0 0 0.25rem" },
+                  "&:last-of-type": { borderLeft: "none", borderRadius: "0 0.25rem 0.25rem 0" },
+                  "&:is(button):active": {
+                    bg: "linear-gradient(to bottom, #c4c4c4 0%, #d0d0d0 45%, #dadada 55%, #e6e6e6 100%)",
+                    boxShadow: "inset 0 1px 2px rgba(0, 0, 0, 0.35)",
+                  },
+                  "&:focus-visible": { outline: "2px solid #5b9dd9", outlineOffset: "1px" },
                 }}
               >
-                <path d={arrow.path} fill="#5a5a5a" />
-              </svg>
-            </Box>
-          ))}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 8 8"
+                  style={{
+                    width: "0.4375rem",
+                    height: "0.4375rem",
+                    filter: "drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85))",
+                  }}
+                >
+                  <path d={arrow.path} fill="#5a5a5a" />
+                </svg>
+              </Box>
+            );
+          })}
         </Box>
         <Box
           as="span"
+          aria-hidden="true"
           css={{
             display: "flex",
             alignItems: "center",
@@ -135,6 +194,49 @@ export function FeedPanelBar({ label }: FeedPanelBarProps) {
   );
 }
 
+interface LightAction {
+  label: string;
+  onClick: () => void;
+  pressed?: boolean;
+}
+
+interface WindowButtonProps {
+  action: LightAction | undefined;
+  children: ReactNode;
+}
+
+function WindowButton({ action, children }: WindowButtonProps) {
+  if (!action) {
+    return (
+      <Box as="span" aria-hidden="true" css={{ display: "block" }}>
+        {children}
+      </Box>
+    );
+  }
+  return (
+    <Box
+      as="button"
+      type="button"
+      aria-label={action.label}
+      aria-pressed={action.pressed}
+      onClick={action.onClick}
+      css={{
+        display: "block",
+        p: "0",
+        lineHeight: "0",
+        bg: "transparent",
+        border: "none",
+        borderRadius: "full",
+        cursor: "inherit",
+        "&:active": { filter: "brightness(0.8)" },
+        "&:focus-visible": { outline: "2px solid #5b9dd9", outlineOffset: "1px" },
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
 interface TrafficLightProps {
   light: TrafficLightStyle;
 }
@@ -147,6 +249,7 @@ function TrafficLight({ light }: TrafficLightProps) {
 
   return (
     <svg
+      aria-hidden="true"
       viewBox="0 0 16 17"
       data-traffic-light={light.kind}
       style={{ display: "block", width: "0.75rem", height: "0.796875rem" }}
@@ -216,7 +319,12 @@ const TRAFFIC_LIGHTS: readonly TrafficLightStyle[] = [
   },
 ];
 
-const ARROWS = [
+interface ArrowStyle {
+  kind: "back" | "forward";
+  path: string;
+}
+
+const ARROWS: readonly ArrowStyle[] = [
   { kind: "back", path: "M6 0.8v6.4L1.2 4z" },
   { kind: "forward", path: "M2 0.8v6.4L6.8 4z" },
-] as const;
+];

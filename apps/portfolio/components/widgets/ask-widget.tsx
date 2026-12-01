@@ -219,6 +219,15 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
         signal: controller.signal,
       });
 
+      if (response.status === 429) {
+        setStatus("error");
+        setErrorMessage(
+          `Too many requests from here. Try again ${waitHint(response.headers.get("Retry-After"), "in a minute")}.`,
+        );
+        trackAskError({ reason: "rate_limited" });
+        return;
+      }
+
       if (!response.ok || !response.body) {
         setStatus("error");
         const reason =
@@ -243,7 +252,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
           setStatus("error");
           setErrorMessage(
             event.error === "ai_busy"
-              ? "The model is busy. Try again in a moment."
+              ? `The model is busy. Try again ${waitHint(event.retryAfter, "in a moment")}.`
               : "The answer failed. Try the search results instead.",
           );
           trackAskError({ reason: event.error === "ai_busy" ? "ai_busy" : "stream_error" });
@@ -309,4 +318,10 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
       onClearRecents={clearRecentSearches}
     />
   );
+}
+
+/** "in 12 s" from a wait in seconds (number or header string), the fallback without one. */
+function waitHint(seconds: number | string | null | undefined, fallback: string): string {
+  const value = Math.ceil(Number(seconds));
+  return Number.isFinite(value) && value > 0 ? `in ${value} s` : fallback;
 }

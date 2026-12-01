@@ -50,7 +50,18 @@ describe("enforceRateLimit", () => {
     const enforceRateLimit = await loadEnforce();
     const response = await enforceRateLimit(request);
     expect(response?.status).toBe(429);
+    expect(response?.headers.get("Retry-After")).toBeNull();
     await expect(response?.json()).resolves.toEqual({ error: "rate_limited" });
+  });
+
+  it("says when the window opens again", async () => {
+    mockProtect.mockResolvedValueOnce({
+      isDenied: () => true,
+      reason: { isRateLimit: () => true, reset: 41.2 },
+    });
+    const enforceRateLimit = await loadEnforce();
+    const response = await enforceRateLimit(request);
+    expect(response?.headers.get("Retry-After")).toBe("42");
   });
 
   it("returns 403 when denied for a non-rate-limit reason", async () => {

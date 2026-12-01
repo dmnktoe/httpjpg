@@ -11,6 +11,8 @@ interface AskDeltaEvent {
 interface AskErrorEvent {
   type: "error";
   error: string;
+  /** Seconds the model asked to wait, when a busy answer knows. */
+  retryAfter?: number;
 }
 
 export interface AskNavigateAction {
@@ -68,7 +70,12 @@ function toEvent(line: string): AskEvent | null {
       return action ? { type: "action", action } : null;
     }
     if (parsed.type === "error") {
-      return { type: "error", error: (parsed as AskErrorEvent).error || "ai_failed" };
+      const { error, retryAfter } = parsed as AskErrorEvent;
+      return {
+        type: "error",
+        error: error || "ai_failed",
+        ...(typeof retryAfter === "number" && Number.isFinite(retryAfter) && { retryAfter }),
+      };
     }
   } catch {}
   return null;

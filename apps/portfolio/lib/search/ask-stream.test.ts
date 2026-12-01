@@ -74,6 +74,18 @@ describe("readAskStream", () => {
     expect(events).toEqual([]);
   });
 
+  it("keeps how long a busy model asked to wait", async () => {
+    const events = await collect([
+      `${JSON.stringify({ type: "error", error: "ai_busy", retryAfter: 12 })}\n`,
+      `${JSON.stringify({ type: "error", error: "ai_busy", retryAfter: "soon" })}\n`,
+    ]);
+
+    expect(events).toEqual([
+      { type: "error", error: "ai_busy", retryAfter: 12 },
+      { type: "error", error: "ai_busy" },
+    ]);
+  });
+
   it("defaults a blank error code", async () => {
     const events = await collect([`${JSON.stringify({ type: "error" })}\n`]);
 

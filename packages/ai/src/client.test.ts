@@ -135,7 +135,34 @@ describe("createGroqClient", () => {
         name: "GroqApiError",
         status: 429,
         message: "rate limit reached",
+        retryAfter: null,
       });
+    });
+
+    it("carries how long Groq asked to wait", async () => {
+      fetchImpl.mockResolvedValue(
+        new Response(JSON.stringify({ error: { message: "rate limit reached" } }), {
+          status: 429,
+          headers: { "retry-after": "6.2" },
+        }),
+      );
+      const client = createGroqClient({ apiKey: "key", fetchImpl });
+
+      await expect(client.complete(MESSAGES)).rejects.toMatchObject({ retryAfter: 7 });
+    });
+
+    it("reads a retry-after given as a date", async () => {
+      vi.useFakeTimers({ now: new Date("2026-12-01T12:00:00Z") });
+      fetchImpl.mockResolvedValue(
+        new Response("{}", {
+          status: 429,
+          headers: { "retry-after": "Tue, 01 Dec 2026 12:00:30 GMT" },
+        }),
+      );
+      const client = createGroqClient({ apiKey: "key", fetchImpl });
+
+      await expect(client.complete(MESSAGES)).rejects.toMatchObject({ retryAfter: 30 });
+      vi.useRealTimers();
     });
 
     it("falls back to the status text when the error body is not JSON", async () => {

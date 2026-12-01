@@ -28,6 +28,8 @@ const {
   fetchRecentTrophies,
   fetchSchalkeStatus,
   fetchWakatimeWeek,
+  fetchListenbrainzScrobbles,
+  fetchListenbrainzPlayCounts,
   isPlainUsername,
 } = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -41,6 +43,8 @@ const {
   fetchRecentTrophies: vi.fn(),
   fetchSchalkeStatus: vi.fn(),
   fetchWakatimeWeek: vi.fn(),
+  fetchListenbrainzScrobbles: vi.fn(),
+  fetchListenbrainzPlayCounts: vi.fn(),
   // Stand-in validator: rejects whitespace and path separators.
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
@@ -74,6 +78,11 @@ vi.mock("../integrations/x-posts", () => ({
 }));
 vi.mock("../integrations/schalke", () => ({ fetchSchalkeStatus }));
 vi.mock("../integrations/wakatime", () => ({ fetchWakatimeWeek }));
+vi.mock("../integrations/listenbrainz", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../integrations/listenbrainz")>()),
+  fetchListenbrainzScrobbles,
+  fetchListenbrainzPlayCounts,
+}));
 vi.mock("../integrations/psn-trophies", () => ({
   fetchRecentTrophies,
   isPsnUsername: isPlainUsername,
@@ -157,7 +166,7 @@ describe("getWidgetStatus", () => {
     await expect(getWidgetStatus()).resolves.toEqual({
       letterboxd: { films: [{ title: "Stalker" }] },
       discogs: { releases: [{ title: "Endtroducing" }] },
-      lastfm: { tracks: [{ title: "Teardrop" }], total: 42 },
+      lastfm: { tracks: [{ title: "Teardrop" }], total: 42, playCount: null, source: "lastfm" },
       steam: { profile: {}, games: [] },
       youtube: { channel: {}, videos: [] },
       github: { profile: {}, activity: [] },
@@ -177,6 +186,40 @@ describe("getWidgetStatus", () => {
       },
     });
     expect(fetchWakatimeWeek).toHaveBeenCalledWith("waka-key");
+  });
+
+  it("reads the scrobble line from ListenBrainz when its username is set", async () => {
+    mockEnv.LASTFM_API_KEY = undefined;
+    getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, listenbrainz_username: "dom" });
+    fetchListenbrainzScrobbles.mockResolvedValueOnce({
+      ok: true,
+      tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1" }],
+      total: 48213,
+    });
+    fetchListenbrainzPlayCounts.mockResolvedValueOnce({ "rec-1": 12 });
+
+    const status = await getWidgetStatus();
+
+    expect(status.lastfm).toEqual({
+      tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1" }],
+      total: 48213,
+      playCount: 12,
+      source: "listenbrainz",
+    });
+    expect(fetchListenbrainzScrobbles).toHaveBeenCalledWith("dom");
+    expect(fetchLastfmScrobbles).not.toHaveBeenCalled();
+  });
+
+  it("keeps the ListenBrainz line without play counts when the stats fail", async () => {
+    getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, listenbrainz_username: "dom" });
+    fetchListenbrainzScrobbles.mockResolvedValueOnce({
+      ok: true,
+      tracks: [{ title: "Teardrop", artist: "Massive Attack" }],
+      total: 1,
+    });
+    fetchListenbrainzPlayCounts.mockRejectedValueOnce(new Error("timeout"));
+
+    expect((await getWidgetStatus()).lastfm).toMatchObject({ playCount: null, total: 1 });
   });
 
   it("skips WakaTime without its key, and on a week it cannot read", async () => {

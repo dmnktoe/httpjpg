@@ -137,6 +137,8 @@ export function FooterStatus({
         <LastfmStatus
           track={track}
           total={status.data?.lastfm?.total ?? null}
+          playCount={status.data?.lastfm?.playCount ?? null}
+          source={status.data?.lastfm?.source}
           loaded={status.loaded}
         />
       ),

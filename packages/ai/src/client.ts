@@ -76,7 +76,11 @@ export function createGroqClient(options: GroqClientOptions): GroqClient {
     });
 
     if (!response.ok) {
-      throw new GroqApiError(response.status, await readErrorMessage(response));
+      throw new GroqApiError(
+        response.status,
+        await readErrorMessage(response),
+        parseRetryAfter(response.headers.get("retry-after")),
+      );
     }
 
     return response;
@@ -97,6 +101,19 @@ export function createGroqClient(options: GroqClientOptions): GroqClient {
       yield* parseSseStream(response.body);
     },
   };
+}
+
+/** `retry-after` in seconds, either as a number or as an HTTP date. */
+function parseRetryAfter(value: string | null): number | null {
+  if (!value) {
+    return null;
+  }
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) {
+    return Math.max(0, Math.ceil(seconds));
+  }
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? null : Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
 /**

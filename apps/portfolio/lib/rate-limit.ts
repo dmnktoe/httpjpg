@@ -47,10 +47,17 @@ export async function enforceRateLimit(
   try {
     const decision = await aj.protect(request);
     if (decision.isDenied()) {
-      const isRateLimit = decision.reason.isRateLimit();
-      return isRateLimit
-        ? jsonError(API_ERROR.rateLimited, 429)
-        : jsonError(API_ERROR.forbidden, 403);
+      const { reason } = decision;
+      if (!reason.isRateLimit()) {
+        return jsonError(API_ERROR.forbidden, 403);
+      }
+      // The clients turn it into "try again in n s" instead of a bare failure.
+      const retryAfter = Number.isFinite(reason.reset)
+        ? Math.max(1, Math.ceil(reason.reset))
+        : null;
+      return jsonError(API_ERROR.rateLimited, 429, {
+        headers: retryAfter === null ? undefined : { "Retry-After": String(retryAfter) },
+      });
     }
   } catch (error) {
     console.error("Arcjet rate-limit check failed; allowing request:", error);

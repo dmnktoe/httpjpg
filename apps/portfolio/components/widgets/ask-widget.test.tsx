@@ -57,6 +57,7 @@ interface FetchRoutes {
   askBody?: ReadableStream<Uint8Array> | null;
   askOk?: boolean;
   askStatus?: number;
+  askHeaders?: Headers;
 }
 
 function mockFetch(routes: FetchRoutes = {}) {
@@ -65,6 +66,7 @@ function mockFetch(routes: FetchRoutes = {}) {
       return {
         ok: routes.askOk ?? true,
         status: routes.askStatus ?? 200,
+        headers: routes.askHeaders ?? new Headers(),
         body: routes.askBody === undefined ? ndjson([]) : routes.askBody,
       };
     }
@@ -265,6 +267,40 @@ describe("AskWidget", () => {
 
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/busy/i));
     expect(trackAskError).toHaveBeenCalledWith({ reason: "ai_busy" });
+  });
+
+  it("says how long a busy model asked to wait", async () => {
+    mockFetch({ askBody: ndjson([{ type: "error", error: "ai_busy", retryAfter: 12 }]) });
+    render(<AskWidget />);
+    openPalette();
+    await type("what is this?");
+    await waitFor(() => expect(screen.getByRole("button", { name: /ask/i })).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: /ask/i }));
+
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Try again in 12 s."));
+  });
+
+  it("explains a rate limit with the wait the server named", async () => {
+    mockFetch({
+      askOk: false,
+      askStatus: 429,
+      askBody: null,
+      askHeaders: new Headers({ "Retry-After": "41" }),
+    });
+    render(<AskWidget />);
+    openPalette();
+    await type("what is this?");
+    await waitFor(() => expect(screen.getByRole("button", { name: /ask/i })).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: /ask/i }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Too many requests from here. Try again in 41 s.",
+      ),
+    );
+    expect(trackAskError).toHaveBeenCalledWith({ reason: "rate_limited" });
   });
 
   it("explains a 503 as an unconfigured deployment", async () => {

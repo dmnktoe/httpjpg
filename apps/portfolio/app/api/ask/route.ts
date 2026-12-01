@@ -14,6 +14,14 @@ interface AskBody {
   question?: unknown;
 }
 
+/**
+ * A busy model gets one more try, but only before it said anything (the client
+ * still shows "thinking", so the wait goes unnoticed) and only when the wait
+ * it asked for is short. A longer one goes back to the client as `retryAfter`.
+ */
+const RETRY_MAX_WAIT_SECONDS = 8;
+const RETRY_DEFAULT_WAIT_SECONDS = 2;
+
 const NO_MATCH_ANSWER =
   "I could not find anything about that on this site. Try a different wording, or browse the work list.";
 
@@ -122,8 +130,21 @@ export async function POST(request: NextRequest) {
         }
       };
       try {
-        for await (const delta of client.stream(messages, { signal: request.signal })) {
-          sendText(cleaner.push(delta));
+        for (let attempt = 0; ; attempt += 1) {
+          let received = false;
+          try {
+            for await (const delta of client.stream(messages, { signal: request.signal })) {
+              received = true;
+              sendText(cleaner.push(delta));
+            }
+            break;
+          } catch (error) {
+            const delay = retryDelay(error, { received, attempt });
+            if (delay === null || request.signal.aborted) {
+              throw error;
+            }
+            await pause(delay, request.signal);
+          }
         }
         sendText(cleaner.flush());
 
@@ -139,9 +160,11 @@ export async function POST(request: NextRequest) {
         const isUpstream = error instanceof GroqApiError;
         console.error("Ask streaming failed:", error);
         captureServerException(error, { tags: { route: "ask", stage: "stream" } });
+        const isBusy = isUpstream && error.isTransient;
         send({
           type: "error",
-          error: isUpstream && error.isTransient ? "ai_busy" : "ai_failed",
+          error: isBusy ? "ai_busy" : "ai_failed",
+          ...(isBusy && error.retryAfter !== null && { retryAfter: error.retryAfter }),
         });
       }
 
@@ -150,6 +173,29 @@ export async function POST(request: NextRequest) {
   });
 
   return ndjsonResponse(stream);
+}
+
+/** Seconds to wait before the one retry, or `null` when the failure is final. */
+function retryDelay(error: unknown, { received, attempt }: { received: boolean; attempt: number }) {
+  if (received || attempt > 0 || !(error instanceof GroqApiError) || !error.isTransient) {
+    return null;
+  }
+  const wait = error.retryAfter ?? RETRY_DEFAULT_WAIT_SECONDS;
+  return wait <= RETRY_MAX_WAIT_SECONDS ? wait : null;
+}
+
+function pause(seconds: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, seconds * 1000);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
 }
 
 /** Sends a fixed set of NDJSON events, for answers that need no model call. */

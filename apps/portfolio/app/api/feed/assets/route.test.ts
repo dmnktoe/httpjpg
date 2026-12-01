@@ -9,7 +9,8 @@ vi.mock("@/lib/feed/auth", () => ({
   authorizeFeedRequest: vi.fn().mockReturnValue(null),
 }));
 
-vi.mock("@/lib/integrations/storyblok-mapi", () => ({
+vi.mock("@/lib/integrations/storyblok-mapi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/integrations/storyblok-mapi")>()),
   mapiConfig: vi.fn(),
   signAssetUpload: vi.fn(),
 }));
@@ -22,7 +23,7 @@ import { captureServerException } from "@httpjpg/observability/sentry/server.ts"
 import { NextRequest, NextResponse } from "next/server";
 
 import { authorizeFeedRequest } from "@/lib/feed/auth";
-import { mapiConfig, signAssetUpload } from "@/lib/integrations/storyblok-mapi";
+import { mapiConfig, signAssetUpload, StoryblokMapiError } from "@/lib/integrations/storyblok-mapi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 import { POST } from "./route";
@@ -110,5 +111,22 @@ describe("POST /api/feed/assets", () => {
     expect(captureServerException).toHaveBeenCalledWith(failure, {
       tags: { route: "feed-assets" },
     });
+  });
+
+  it("explains a file type the Storyblok plan refuses instead of reporting an outage", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(signAssetUpload).mockRejectedValue(
+      new StoryblokMapiError(429, "POST /assets/ failed (429)", "credit_card_required"),
+    );
+
+    const response = await POST(post({ filename: "clip.mp4" }));
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({
+      error: "upload_not_allowed",
+      message: "Storyblok only stores this file type once the space has a credit card on file.",
+    });
+    expect(captureServerException).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

@@ -96,6 +96,24 @@ describe("signAssetUpload", () => {
     expect(error).toBeInstanceOf(StoryblokMapiError);
     expect((error as StoryblokMapiError).status).toBe(401);
     expect((error as StoryblokMapiError).message).toContain("POST /assets/ failed (401)");
+    expect((error as StoryblokMapiError).code).toBeNull();
+  });
+
+  it("carries Storyblok's own error code", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: "This file type needs a credit card on your space. Add one to upload it.",
+          error_code: "credit_card_required",
+        }),
+        { status: 429 },
+      ),
+    );
+
+    const error = await signAssetUpload(CONFIG, { filename: "clip.mp4" }).catch((e: unknown) => e);
+
+    expect((error as StoryblokMapiError).status).toBe(429);
+    expect((error as StoryblokMapiError).code).toBe("credit_card_required");
   });
 });
 

@@ -15,6 +15,7 @@ export const API_ERROR = {
   upstream: "upstream_unavailable",
   invalidJson: "invalid_json",
   invalidBody: "invalid_body",
+  uploadNotAllowed: "upload_not_allowed",
   missingQuestion: "missing_question",
   questionTooLong: "question_too_long",
   aiUnavailable: "ai_unavailable",

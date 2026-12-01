@@ -299,6 +299,46 @@ describe("POST /api/ask", () => {
     });
   });
 
+  it("tries a busy model once more when it failed before saying anything", async () => {
+    // oxlint-disable-next-line eslint/require-yield
+    mockStream.mockImplementationOnce(async function* busy() {
+      throw new GroqApiError(429, "rate limited", 0);
+    });
+
+    const lines = await readLines(await POST(post({ question: "brutalist portfolio" })));
+
+    expect(mockStream).toHaveBeenCalledTimes(2);
+    expect(lines.filter((line) => line.type === "delta").map((line) => line.text)).toEqual([
+      "Hello",
+      " there",
+    ]);
+    expect(lines.some((line) => line.type === "error")).toBe(false);
+  });
+
+  it("gives up after one retry and passes the wait on", async () => {
+    // oxlint-disable-next-line eslint/require-yield
+    mockStream.mockImplementation(async function* busy() {
+      throw new GroqApiError(429, "rate limited", 0);
+    });
+
+    const lines = await readLines(await POST(post({ question: "brutalist portfolio" })));
+
+    expect(mockStream).toHaveBeenCalledTimes(2);
+    expect(lines.at(-1)).toEqual({ type: "error", error: "ai_busy", retryAfter: 0 });
+  });
+
+  it("does not sit out a long wait but tells the client how long it is", async () => {
+    // oxlint-disable-next-line eslint/require-yield
+    mockStream.mockImplementation(async function* busy() {
+      throw new GroqApiError(429, "rate limited", 40);
+    });
+
+    const lines = await readLines(await POST(post({ question: "brutalist portfolio" })));
+
+    expect(mockStream).toHaveBeenCalledTimes(1);
+    expect(lines.at(-1)).toEqual({ type: "error", error: "ai_busy", retryAfter: 40 });
+  });
+
   it("reports a permanent upstream failure in-band as ai_failed", async () => {
     // Fails before producing anything, so the widget only ever sees the error.
     // oxlint-disable-next-line eslint/require-yield

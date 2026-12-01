@@ -10,11 +10,14 @@ export interface MapiConfig {
 
 export class StoryblokMapiError extends Error {
   readonly status: number;
+  /** Storyblok's own `error_code`, e.g. `credit_card_required`. */
+  readonly code: string | null;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code: string | null = null) {
     super(message);
     this.name = "StoryblokMapiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -224,14 +227,24 @@ async function mapiRequest<T>(
     signal: AbortSignal.timeout(MAPI_TIMEOUT_MS),
   });
   if (!response.ok) {
-    const detail = (await response.text()).slice(0, 300);
+    const body = await response.text();
     throw new StoryblokMapiError(
       response.status,
-      `Storyblok ${init.method ?? "GET"} ${path} failed (${response.status}): ${detail}`,
+      `Storyblok ${init.method ?? "GET"} ${path} failed (${response.status}): ${body.slice(0, 300)}`,
+      errorCode(body),
     );
   }
   const text = await response.text();
   return (text ? JSON.parse(text) : {}) as T;
+}
+
+function errorCode(body: string): string | null {
+  try {
+    const parsed = JSON.parse(body) as { error_code?: unknown };
+    return typeof parsed.error_code === "string" ? parsed.error_code : null;
+  } catch {
+    return null;
+  }
 }
 
 function assetFilename(response: MapiAsset & { asset?: MapiAsset }): string | undefined {

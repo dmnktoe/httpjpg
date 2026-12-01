@@ -175,7 +175,7 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
           item.kind === "image"
             ? await prepareImage(item.file, name, bakedRect(item, format, media[0]))
             : prepareFile(item.file, name);
-        images.push({ assetId: await uploadFile(prepared), fit: item.fit, alt: item.alt });
+        images.push({ ...(await uploadFile(prepared)), fit: item.fit, alt: item.alt });
       }
       setOutcome({ kind: "working", step: post ? "saving" : "publishing" });
       const date = localInputToIso(values.date);
@@ -217,11 +217,10 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
     }
     setOutcome({ kind: "working", step: "uploading the track" });
     const track = musicFile
-      ? { assetId: await uploadFile(prepareFile(musicFile, "track")) }
+      ? await uploadFile(prepareFile(musicFile, "track"))
       : { src: values.musicUrl };
-    const artwork = artworkFile
-      ? { artworkAssetId: await uploadFile(await prepareImage(artworkFile, "artwork")) }
-      : {};
+    const art = artworkFile ? await uploadFile(await prepareImage(artworkFile, "artwork")) : null;
+    const artwork = art && "assetId" in art ? { artworkAssetId: art.assetId } : {};
     return { value: { ...details, ...track, ...artwork } };
   };
 

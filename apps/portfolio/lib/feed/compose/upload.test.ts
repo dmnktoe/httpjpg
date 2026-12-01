@@ -99,14 +99,14 @@ describe("uploadFile", () => {
       fields: { key: "f/1/a.jpg", policy: "p" },
     });
 
-    const id = await uploadFile({
+    const uploaded = await uploadFile({
       blob: new Blob(["x"]),
       filename: "post-1.jpg",
       width: 10,
       height: 20,
     });
 
-    expect(id).toBe(9);
+    expect(uploaded).toEqual({ assetId: 9 });
     expect(signUpload).toHaveBeenCalledWith({ filename: "post-1.jpg", width: 10, height: 20 });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://s3.test/bucket");
@@ -122,5 +122,42 @@ describe("uploadFile", () => {
     await uploadFile({ blob: new Blob(["x"]), filename: "track.mp3" });
 
     expect(signUpload).toHaveBeenLastCalledWith({ filename: "track.mp3" });
+  });
+
+  it("puts a video straight into the bucket and names it by its URL", async () => {
+    vi.mocked(signUpload).mockResolvedValue({
+      uploadUrl: "https://r2.test/bucket/feed/clip.mp4?X-Amz-Signature=s",
+      method: "PUT",
+      headers: { "Content-Type": "video/mp4" },
+      url: "https://cdn.test/feed/clip.mp4",
+    });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    const blob = new Blob(["x"]);
+
+    const uploaded = await uploadFile({ blob, filename: "post-1.mp4" });
+
+    expect(uploaded).toEqual({ url: "https://cdn.test/feed/clip.mp4" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://r2.test/bucket/feed/clip.mp4?X-Amz-Signature=s",
+      {
+        method: "PUT",
+        headers: { "Content-Type": "video/mp4" },
+        body: blob,
+      },
+    );
+  });
+
+  it("reports a bucket that refused the video", async () => {
+    vi.mocked(signUpload).mockResolvedValue({
+      uploadUrl: "https://r2.test/put",
+      method: "PUT",
+      headers: {},
+      url: "https://cdn.test/feed/clip.mp4",
+    });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }));
+
+    await expect(uploadFile({ blob: new Blob(["x"]), filename: "post-1.mp4" })).rejects.toThrow(
+      "the video bucket did not take the upload",
+    );
   });
 });

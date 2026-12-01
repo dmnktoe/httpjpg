@@ -17,6 +17,11 @@ vi.mock("@/lib/integrations/storyblok-mapi", () => ({
   createPublishedStory: vi.fn(),
 }));
 
+vi.mock("@/lib/integrations/r2", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/integrations/r2")>()),
+  r2Config: vi.fn().mockReturnValue(null),
+}));
+
 vi.mock("@/lib/queries/feed", () => ({
   getFeedPage: vi.fn(),
 }));
@@ -29,6 +34,7 @@ import { captureServerException } from "@httpjpg/observability/sentry/server.ts"
 import { NextRequest, NextResponse } from "next/server";
 
 import { authorizeFeedRequest } from "@/lib/feed/auth";
+import { r2Config } from "@/lib/integrations/r2";
 import {
   createPublishedStory,
   ensureFolder,
@@ -58,6 +64,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(enforceRateLimit).mockResolvedValue(null);
   vi.mocked(authorizeFeedRequest).mockReturnValue(null);
+  vi.mocked(r2Config).mockReturnValue(null);
   vi.mocked(mapiConfig).mockReturnValue(CONFIG);
   vi.mocked(finishAssetUpload).mockImplementation(
     async (_config, id) => `https://a.storyblok.com/f/42/800x800/abc/${id}.jpg`,
@@ -250,6 +257,49 @@ describe("POST /api/feed/posts", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "invalid_json" });
+  });
+
+  it("publishes a video from the bucket by its URL", async () => {
+    vi.mocked(r2Config).mockReturnValue({
+      accountId: "acc",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+      bucket: "media",
+      publicUrl: "https://cdn.test",
+    });
+    vi.mocked(findStory).mockResolvedValue(null);
+    vi.mocked(ensureFolder).mockResolvedValue(7);
+    vi.mocked(createPublishedStory).mockResolvedValue({ id: 1, fullSlug: "feed/x" });
+
+    const response = await POST(post({ images: [{ url: "https://cdn.test/feed/clip.mp4" }] }));
+
+    expect(response.status).toBe(201);
+    expect(finishAssetUpload).not.toHaveBeenCalled();
+    const [, story] = vi.mocked(createPublishedStory).mock.calls[0] as unknown as [
+      unknown,
+      { content: { images: Array<{ image: Record<string, unknown> }> } },
+    ];
+    expect(story.content.images[0]?.image).toMatchObject({
+      filename: "https://cdn.test/feed/clip.mp4",
+      is_external_url: true,
+    });
+  });
+
+  it("refuses a URL that is not one of the bucket's uploads", async () => {
+    const response = await POST(post({ images: [{ url: "https://cdn.test/feed/clip.mp4" }] }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ message: expect.stringMatching(/bucket/) });
+
+    vi.mocked(r2Config).mockReturnValue({
+      accountId: "acc",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+      bucket: "media",
+      publicUrl: "https://cdn.test",
+    });
+    const foreign = await POST(post({ images: [{ url: "https://evil.test/feed/x.mp4" }] }));
+    expect(foreign.status).toBe(400);
+    expect(createPublishedStory).not.toHaveBeenCalled();
   });
 
   it("rejects an empty post without touching Storyblok", async () => {

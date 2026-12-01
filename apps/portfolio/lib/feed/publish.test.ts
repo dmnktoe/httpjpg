@@ -4,6 +4,7 @@ import {
   buildPostContent,
   editAssetIds,
   editedPostName,
+  externalUrls,
   isPostSlug,
   MAX_CAPTION_LENGTH,
   MAX_IMAGES,
@@ -167,6 +168,34 @@ describe("parsePublishRequest", () => {
     ["an unreadable date", { images: [{ assetId: 1 }], date: "yesterday" }, "date"],
   ])("rejects %s", (_label, body, reason) => {
     expect(rejection(body)).toContain(reason);
+  });
+});
+
+describe("publishing a bucket video", () => {
+  it("reads an image named by its url and builds an external asset for it", () => {
+    const request = publish({
+      images: [{ url: "https://cdn.test/feed/clip.mp4" }, { assetId: 3 }],
+    });
+
+    expect(request.images).toEqual([
+      { url: "https://cdn.test/feed/clip.mp4", fit: "cover" },
+      { assetId: 3, fit: "cover" },
+    ]);
+    expect(publishAssetIds(request)).toEqual([3]);
+    expect(externalUrls(request.images)).toEqual(["https://cdn.test/feed/clip.mp4"]);
+    const content = buildPostContent(request, new Map([[3, "https://a.test/3.jpg"]]), DATE);
+    expect((content.images as Array<Record<string, unknown>>)[0]?.image).toEqual({
+      id: null,
+      filename: "https://cdn.test/feed/clip.mp4",
+      fieldtype: "asset",
+      is_external_url: true,
+      alt: "",
+    });
+  });
+
+  it("refuses an image with both an assetId and a url, or a url that is not https", () => {
+    expect(rejection({ images: [{ assetId: 1, url: "https://x/a.mp4" }] })).toMatch(/assetId/);
+    expect(rejection({ images: [{ url: "ftp://x/a.mp4" }] })).toMatch(/url of an uploaded video/);
   });
 });
 
@@ -375,8 +404,14 @@ describe("parseEditRequest", () => {
     ["images that are no list", { images: "x" }, /images/],
     ["too many images", { images: Array(MAX_IMAGES + 1).fill({ uid: "u" }) }, /images/],
     ["an image that is no object", { images: ["x"] }, /object/],
-    ["an image with neither id", { images: [{}] }, /either/],
-    ["an image with both ids", { images: [{ uid: "u", assetId: 1 }] }, /either/],
+    ["an image with neither id", { images: [{}] }, /uid it has, the assetId/],
+    ["an image with both ids", { images: [{ uid: "u", assetId: 1 }] }, /uid it has, the assetId/],
+    [
+      "an image with an id and a url",
+      { images: [{ assetId: 1, url: "https://x/a.mp4" }] },
+      /uid it has/,
+    ],
+    ["an image whose url is not https", { images: [{ url: "http://x/a.mp4" }] }, /url must be/],
     ["a uid that is none", { images: [{ uid: "../x" }] }, /uid/],
     ["an asset id that is none", { images: [{ assetId: -1 }] }, /assetId/],
     ["an unknown fit", { images: [{ uid: "u", fit: "stretch" }] }, /fit/],
@@ -551,6 +586,45 @@ describe("buildEditedContent", () => {
     ]);
     expect(postAssets({ images: [{ image: { id: "x" } }, { image: null }] })).toEqual([]);
     expect(postAssets({})).toEqual([]);
+  });
+
+  it("adds a bucket video by its URL and reports a dropped one without an id", () => {
+    const withVideo = {
+      ...existing,
+      images: [
+        ...existing.images,
+        {
+          _uid: "v1",
+          component: "post_image",
+          fit: "cover",
+          image: { id: null, filename: "https://cdn.test/feed/old.mp4", is_external_url: true },
+        },
+      ],
+    };
+
+    const result = build(
+      { images: [{ uid: "u1" }, { url: "https://cdn.test/feed/new.mp4", fit: "contain" }] },
+      withVideo,
+    );
+
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) {
+      return;
+    }
+    expect((result.value.content.images as Array<Record<string, unknown>>)[1]).toMatchObject({
+      component: "post_image",
+      fit: "contain",
+      image: {
+        id: null,
+        filename: "https://cdn.test/feed/new.mp4",
+        fieldtype: "asset",
+        is_external_url: true,
+      },
+    });
+    expect(result.value.removed).toEqual([
+      { id: 2, filename: B },
+      { id: null, filename: "https://cdn.test/feed/old.mp4" },
+    ]);
   });
 });
 

@@ -12,12 +12,12 @@ describe("orderStatusLines", () => {
       line("discord", null, true),
       line("psn", "2026-11-14T22:42:29Z"),
       line("discogs", "2020-07-08T21:36:57-07:00"),
-      line("lastfm", null, true),
+      line("listenbrainz", null, true),
     ]);
 
     expect(ordered.map((entry) => entry.key)).toEqual([
       "discord",
-      "lastfm",
+      "listenbrainz",
       "psn",
       "letterboxd",
       "discogs",

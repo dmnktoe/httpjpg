@@ -11,7 +11,6 @@ export type NavClickKind = "menu" | "work" | "home" | "music";
 export type OutboundDestination =
   | "letterboxd"
   | "discogs"
-  | "lastfm"
   | "listenbrainz"
   | "steam"
   | "youtube"

@@ -44,10 +44,7 @@ export async function extractVibrantColor(imageUrl: string): Promise<ExtractedCo
   });
 }
 
-/**
- * `Color.css()` has no alpha channel, so build one in the colour's own gamut:
- * `color(display-p3 …)` takes 0–1 components, `rgba()` takes 0–255.
- */
+/** `Color.css()` has no alpha: `color(display-p3 …)` takes 0–1 components, `rgba()` 0–255. */
 function cssWithAlpha(color: Color, alpha: number): string {
   if (color.gamut === "display-p3") {
     const { r, g, b } = color.rgb("display-p3");

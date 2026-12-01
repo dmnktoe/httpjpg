@@ -1,10 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import React from "react";
 
-/**
- * Mock Next.js Link component for Storybook
- * Renders a regular anchor tag without Next.js router dependency
- */
 interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string;
   children: ReactNode;

@@ -28,11 +28,7 @@ const IMAGES = [
   },
 ];
 
-/**
- * Work-page images and native videos as draggable windows, on the same desktop
- * as `DesktopDownloads`. Width comes from the CMS dropdown (240–720px). Video
- * controls never start a drag. Custom cursor becomes 👋 over a window.
- */
+/** Work-page media as draggable windows (240–720px wide from the CMS). Video controls never drag. */
 const meta = {
   title: "Widgets/DesktopMedia",
   component: DesktopMedia,

@@ -86,10 +86,7 @@ function toLine(value?: string | number): number | undefined {
   return Number.isInteger(n) && n !== 0 ? n : undefined;
 }
 
-/**
- * Storyblok sends number fields as strings and empty ones as `""`. `Number()` would
- * turn `""`, `" "` or `false` into `0`, and `z-index: 0` already creates a stacking context.
- */
+/** Storyblok sends numbers as strings and empty as `""`; `Number("")` is 0, and `z-index: 0` stacks. */
 function zIndexStyle(value: unknown): CSSProperties | undefined {
   if (typeof value === "number") {
     return Number.isInteger(value) ? { zIndex: value } : undefined;

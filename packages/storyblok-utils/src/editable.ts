@@ -1,12 +1,6 @@
 const NUMERIC_ID = /^\d+$/;
 
-/**
- * Visual Editor deep-link for the story behind a draft blok.
- *
- * Storyblok adds `_editable` only to draft payloads:
- * `<!--#storyblok#{"name":"page","space":"123","uid":"…","id":"456"}-->`, where
- * `id` is the story id. Published content, or a comment that does not parse, → null.
- */
+/** Drafts only: `<!--#storyblok#{"space":"123","id":"456",…}-->`, where `id` is the story. */
 export function storyblokEditHref(editable: unknown): string | null {
   if (typeof editable !== "string") {
     return null;

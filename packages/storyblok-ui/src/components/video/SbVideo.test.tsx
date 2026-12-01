@@ -104,7 +104,6 @@ describe("SbVideo", () => {
         }
       />,
     );
-    // No <video> element — the consent placeholder renders instead.
     expect(container.querySelector("video")).toBeNull();
     expect(container.firstChild).not.toBeNull();
   });

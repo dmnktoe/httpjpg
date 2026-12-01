@@ -1,8 +1,4 @@
-/**
- * Storyblok runtime payload types — the shapes Storyblok actually emits over
- * the wire. Kept framework-agnostic (no @storyblok/react import) so this
- * package stays a true leaf in the workspace graph.
- */
+// No @storyblok/react import, so this package stays a leaf in the workspace graph.
 
 export interface StoryblokBlokData {
   _uid: string;

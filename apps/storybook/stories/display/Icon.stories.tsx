@@ -1,9 +1,7 @@
 import { Box, ICON_NAMES, Icon } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * SVG icons from the set. Inherit `currentColor`; size follows font-size unless set.
- */
+/** SVG icons. Inherit `currentColor`; size follows font-size unless set. */
 const meta = {
   title: "Display/Icon",
   component: Icon,

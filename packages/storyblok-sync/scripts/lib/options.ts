@@ -40,10 +40,7 @@ const proseMaxWidthLabels: Record<string, string> = {
   "100ch": "Extra Wide (100ch)",
 };
 
-/**
- * Mirrors the `OverlayPattern` union exported by `@httpjpg/ui`. Kept in
- * lock-step manually since storyblok-sync doesn't depend on the UI package.
- */
+/** Mirrors `OverlayPattern` in `@httpjpg/ui` by hand: storyblok-sync doesn't depend on ui. */
 export const OVERLAY_PATTERN_OPTIONS = [
   { name: "None (off)", value: "none" },
   { name: "Random (per image)", value: "random" },
@@ -60,12 +57,7 @@ export const OVERLAY_PATTERN_OPTIONS = [
   { name: "Runes ᚲ", value: "runes" },
 ];
 
-/**
- * Static option lists derived from the token map. These used to live in
- * Storyblok datasources, but the free plan caps datasources at 10 and
- * design tokens never change at editor time — so we inline them as
- * `field.options(...)` instead. Same dropdown UX, zero datasource cost.
- */
+/** Inline options, not datasources: the free plan caps datasources at 10 and tokens never change. */
 export const inlineOptions = {
   width: CMS_OPTIONS.width.map((value) => ({ name: widthLabels[value], value })),
   imageWidth: CMS_OPTIONS.imageWidth.map((value) => ({ name: value, value })),

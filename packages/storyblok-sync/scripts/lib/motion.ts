@@ -2,10 +2,7 @@ import type { StoryblokField } from "../../src/index";
 import { field, tabbed } from "./fields";
 import { inlineOptions } from "./options";
 
-/**
- * Append the Motion tab (`animation` + `animationDelay`). Compose with spacing:
- * `withSpacing(withMotion(schema))`. Read at runtime by `EntranceMotion`.
- */
+/** Motion tab, read at runtime by `EntranceMotion`. Compose as `withSpacing(withMotion(schema))`. */
 export function withMotion(schema: Record<string, StoryblokField>): Record<string, StoryblokField> {
   return {
     ...schema,

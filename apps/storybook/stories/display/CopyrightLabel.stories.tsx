@@ -3,11 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 const POSITIONS = ["below", "overlay", "inline-black", "inline-white"] as const;
 
-/**
- * Credit line used by Image, Video, ScrollClipImage, and Lightbox.
- * Prepends © unless the string already starts with it. `source` is a second
- * line. Inline positions rotate the text onto the image's corner.
- */
+/** Media credit. Prepends © unless present; `source` is a second line; inline positions rotate it. */
 const meta = {
   title: "Display/CopyrightLabel",
   component: CopyrightLabel,

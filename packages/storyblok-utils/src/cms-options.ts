@@ -1,21 +1,4 @@
-/**
- * Single source of truth for every value Storyblok can emit.
- *
- * Storyblok values arrive at runtime. Panda CSS extracts classes at build time.
- * Anything not enumerated here will *not* have a class generated, so a runtime
- * Storyblok value would silently fail (no color, no spacing, no live update in
- * the Visual Editor).
- *
- * Wired into three places:
- *  1. `packages/ui/panda.config.ts` — drives `staticCss` so every class exists.
- *  2. `packages/storyblok-sync/scripts/sync-datasources.ts` — emits these as
- *     datasource entries; the `value` of each entry is exactly the string used
- *     at runtime.
- *  3. `packages/storyblok-ui` components — accept these values as-is, no
- *     runtime translation.
- *
- * Adding a new CMS option = add it here, run sync, rebuild. That's it.
- */
+/** Every value Storyblok can emit: anything missing here gets no Panda class and silently fails. */
 
 import { colors, spacing, typography } from "@httpjpg/tokens";
 
@@ -57,7 +40,7 @@ const spacingScale = Object.keys(spacing) as Array<keyof typeof spacing & string
 const negativeSpacingScale = spacingScale
   .filter((key) => key !== "0")
   .map((key) => `\u2212${key}` as const);
-/** Margins only; padding and gap stay positive. Positives first so a dropdown opens on `0`, not `−96`. */
+/** Margins only; positives first so a dropdown opens on `0`, not `−96`. */
 const marginScale = [...spacingScale, ...negativeSpacingScale];
 const fontSizeScale = Object.keys(typography.fontSize) as Array<
   keyof typeof typography.fontSize & string
@@ -142,10 +125,7 @@ const justifyContentScale = [
 const gridFlowScale = ["row", "column", "row-dense", "column-dense"] as const;
 const textAlignScale = ["left", "center", "right", "justify"] as const;
 
-/**
- * The complete CMS contract. Mutating this map *will* require a Panda rebuild
- * and a Storyblok sync.
- */
+/** Changing this map needs a Panda rebuild and a Storyblok sync. */
 export const CMS_OPTIONS = {
   colors: colorTokens,
   colorEntries,

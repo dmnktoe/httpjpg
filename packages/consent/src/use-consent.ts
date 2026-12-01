@@ -23,8 +23,7 @@ function subscribe(onStoreChange: () => void): () => void {
 let snapshotRaw: string | null = null;
 let snapshotValue: ConsentState | null = null;
 
-// useSyncExternalStore compares with Object.is, so return a stable reference
-// while the cookie is unchanged — re-parsing each call would loop forever.
+// useSyncExternalStore compares with Object.is: re-parsing on each call would loop forever.
 function getConsentSnapshot(): ConsentState | null {
   const raw = readConsentCookie();
   if (raw !== snapshotRaw) {
@@ -46,8 +45,7 @@ export function useConsentCategory(category: ConsentCategory): boolean {
   );
 }
 
-// `vendor` is nullable so callers with sources that need no third-party consent
-// (native video, local mp3) can pass null and get `true` without a sentinel.
+// `vendor` is nullable: local sources (native video, mp3) pass null and get `true`.
 export function useVendorConsent(vendor: ExternalVendor | null): boolean {
   return useSyncExternalStore(
     subscribe,

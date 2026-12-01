@@ -3,15 +3,13 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_TAGGED_WORK, OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/**
- * One work entry: media, title, date, tags. Headlines stay below page widgets.
- */
+/** One work entry: media, title, date, tags. Headlines stay below page widgets. */
 const meta = {
   title: "Display/WorkCard",
   component: WorkCard,
   parameters: {
     layout: "fullscreen",
-    // Prevent layout shift jitter in docs by using iframe
+    // An iframe keeps the docs page from jittering on layout shift.
     docs: {
       story: {
         inline: false,
@@ -185,9 +183,7 @@ export const NoDate: Story = {
   },
 };
 
-/**
- * Work card with multiple images (slideshow)
- */
+/** Multiple images render as a slideshow. */
 export const MultipleImages: Story = {
   args: {
     title: "Photo Series",
@@ -230,11 +226,7 @@ export const Minimal: Story = {
   },
 };
 
-/**
- * Tags come from the curated vocabulary in `@httpjpg/storyblok-utils`, resolved
- * to their labels. The card renders them as `Tag` chips in their authored
- * casing — `TypeScript`, not `typescript`.
- */
+/** Tags from the curated vocabulary, in authored casing: `TypeScript`, not `typescript`. */
 export const WithTags: Story = {
   args: MOCK_TAGGED_WORK,
 };

@@ -1,9 +1,7 @@
 import { Slideshow } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * Image/video carousel (Swiper). Reduced motion drops blur-up and loads every slide.
- */
+/** Image/video carousel (Swiper). Reduced motion drops blur-up and loads every slide. */
 const meta = {
   title: "Media/Slideshow",
   component: Slideshow,
@@ -109,9 +107,7 @@ const sampleImages = [
   },
 ];
 
-/**
- * Default slideshow with instant transitions
- */
+/** Default slideshow with instant transitions. */
 export const Default: Story = {
   args: {
     images: sampleImages,
@@ -127,9 +123,7 @@ export const SmoothSlide: Story = {
   },
 };
 
-/**
- * Single image (no navigation)
- */
+/** Single image (no navigation). */
 export const SingleImage: Story = {
   args: {
     images: [sampleImages[0]],
@@ -237,9 +231,7 @@ export const NoNavigation: Story = {
   },
 };
 
-/**
- * With copyright notices - showcasing all 4 position variants
- */
+/** Copyright notices in all 4 position variants. */
 export const WithCopyright: Story = {
   args: {
     images: [
@@ -272,10 +264,7 @@ export const WithCopyright: Story = {
   },
 };
 
-/**
- * Copyright with an asset source line - the Storyblok asset `source` field
- * renders on its own line below the © line.
- */
+/** The Storyblok asset `source` field renders on its own line below the © line. */
 export const WithCopyrightSource: Story = {
   args: {
     images: [
@@ -298,9 +287,7 @@ export const WithCopyrightSource: Story = {
   },
 };
 
-/**
- * Mixed content with video slide
- */
+/** Mixed content with a video slide. */
 export const WithVideo: Story = {
   args: {
     images: [

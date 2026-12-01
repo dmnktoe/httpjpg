@@ -107,9 +107,6 @@ const MOCK_WORK_ITEMS = [
   },
 ] as const;
 
-/**
- * Work items shaped for the Header component (derived from MOCK_WORK_ITEMS).
- */
 function toHeaderWork(items: typeof MOCK_WORK_ITEMS, tag: string) {
   return items
     .filter((w) => (w.tags as readonly string[]).includes(tag))
@@ -125,11 +122,7 @@ function toHeaderWork(items: typeof MOCK_WORK_ITEMS, tag: string) {
 export const MOCK_HEADER_PROJECTS_WORK = toHeaderWork(MOCK_WORK_ITEMS, "Projects");
 export const MOCK_HEADER_WEBSITES_WORK = toHeaderWork(MOCK_WORK_ITEMS, "Websites");
 
-/**
- * Work shaped the way the CMS delivers it: `tagValues` are what Storyblok
- * stores, and the labels are resolved through the same catalog the site uses,
- * so a story can never show a tag the vocabulary does not have.
- */
+/** CMS-shaped: labels resolve through the site's catalog, so no story shows an unknown tag. */
 const TAGGED_WORK_SOURCE = [
   {
     title: "Brand Identity",

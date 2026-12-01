@@ -72,7 +72,6 @@ export function assetAspectRatio(
   return dimensions ? `${dimensions.width}/${dimensions.height}` : undefined;
 }
 
-/** First non-video asset, or undefined. */
 export function firstImage<T extends Pick<ImageLike, "filename" | "content_type">>(
   assets: ReadonlyArray<T> | undefined,
 ): T | undefined {
@@ -82,7 +81,6 @@ export function firstImage<T extends Pick<ImageLike, "filename" | "content_type"
   return assets.find((asset) => Boolean(asset.filename) && !isVideoAsset(asset));
 }
 
-/** First non-video filename, or undefined. */
 export function firstImageFilename(
   assets: ReadonlyArray<Pick<ImageLike, "filename" | "content_type">> | undefined,
 ): string | undefined {

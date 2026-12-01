@@ -25,6 +25,7 @@ export * from "./feed-app-bar/feed-app-bar";
 export * from "./feed-author-provider/feed-author-provider";
 export * from "./feed-grid/feed-grid";
 export * from "./feed-panel/feed-panel";
+export * from "./feed-panel/feed-panel-dock";
 export * from "./feed-panel/feed-panel-tab";
 export * from "./feed-post/feed-post";
 export * from "./feed-profile/feed-profile";

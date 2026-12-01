@@ -1,19 +1,45 @@
-import type { FeedPanelItem } from "@httpjpg/ui";
-import { fireEvent, render, screen } from "@testing-library/react";
+import type { FeedPanelItem, GeniePlayback } from "@httpjpg/ui";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
-const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
+const { usePathname, playGenie } = vi.hoisted(() => ({
+  usePathname: vi.fn(),
+  playGenie: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({ usePathname }));
+vi.mock("@httpjpg/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@httpjpg/ui")>()),
+  playGenie,
+}));
 
 import { FeedPanelWidget } from "./feed-panel-widget";
 
 const ITEMS: FeedPanelItem[] = [{ id: "a", images: [{ id: "a1", src: "/a.jpg", alt: "Harbour" }] }];
+const MINIMIZED_KEY = "httpjpg:feed-panel-minimized";
 
 function stubViewport(isDesktop: boolean) {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn((query: string) => ({ matches: query.includes("min-width") ? isDesktop : false })),
+    vi.fn((query: string) => ({
+      matches: query.includes("min-width") ? isDesktop : false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
   );
+}
+
+function playback(finished: Promise<void> = Promise.resolve()): GeniePlayback {
+  return { finished, dispose: vi.fn() };
+}
+
+function dock(): HTMLElement | null {
+  return screen.queryByRole("button", { name: "Open the feed window again" });
+}
+
+async function click(name: string) {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
 }
 
 function panel(): HTMLElement {
@@ -33,6 +59,8 @@ function clickGoesThrough(): boolean {
 beforeEach(() => {
   usePathname.mockReturnValue("/");
   stubViewport(true);
+  playGenie.mockReset();
+  playGenie.mockImplementation(() => playback());
 });
 
 afterEach(() => {
@@ -109,6 +137,109 @@ describe("FeedPanelWidget", () => {
 
     expect(panel()).toBeNull();
     expect(screen.getByRole("button", { name: "Open the feed window again" })).toBeInTheDocument();
+  });
+
+  it("pours the window into a dock with the yellow light", async () => {
+    render(<FeedPanelWidget items={ITEMS} />);
+    const frame = document.querySelector("[data-feed-panel-window]");
+
+    await click("Minimize the feed window");
+
+    expect(playGenie).toHaveBeenCalledWith(frame, expect.anything(), { direction: "minimize" });
+    expect(dock()).toHaveFocus();
+    expect(dock()?.querySelector("img")).toHaveAttribute("src", "/a.jpg");
+    expect(panel()).toHaveAttribute("data-minimized");
+    expect(panel()).toHaveAttribute("aria-hidden", "true");
+    expect(panel()).toHaveAttribute("inert");
+    expect(screen.queryByRole("link", { name: "Open the feed" })).toBeNull();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+  });
+
+  it("keeps the slot empty until the genie has landed", async () => {
+    let land = () => {};
+    const minimize = playback(
+      new Promise<void>((resolve) => {
+        land = resolve;
+      }),
+    );
+    playGenie.mockReturnValue(minimize);
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    await click("Minimize the feed window");
+
+    expect(dock()).toHaveAttribute("data-empty");
+    expect(panel()).toHaveAttribute("data-minimized");
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
+    expect(minimize.dispose).not.toHaveBeenCalled();
+
+    await act(async () => land());
+
+    expect(dock()).not.toHaveAttribute("data-empty");
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+    expect(minimize.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it("brings the window back from the dock to where it was dragged", async () => {
+    render(<FeedPanelWidget items={ITEMS} />);
+    drag(panel(), [50, 50], [120, 90]);
+    const left = panel().style.left;
+
+    await click("Minimize the feed window");
+    await click("Open the feed window again");
+
+    expect(playGenie).toHaveBeenLastCalledWith(
+      document.querySelector("[data-feed-panel-window]"),
+      expect.anything(),
+      { direction: "restore" },
+    );
+    expect(dock()).toBeNull();
+    expect(panel()).not.toHaveAttribute("data-minimized");
+    expect(panel()).not.toHaveAttribute("inert");
+    expect(panel().style.left).toBe(left);
+    expect(screen.getByRole("button", { name: "Minimize the feed window" })).toHaveFocus();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
+  });
+
+  it("stays in the dock on the next page of the visit", () => {
+    window.sessionStorage.setItem(MINIMIZED_KEY, "1");
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    expect(dock()).toBeInTheDocument();
+    expect(dock()).not.toHaveAttribute("data-empty");
+    expect(panel()).toHaveAttribute("data-minimized");
+    expect(playGenie).not.toHaveBeenCalled();
+  });
+
+  it("rolls up where it stands in the page flow, for the visit", () => {
+    stubViewport(false);
+    const { unmount } = render(<FeedPanelWidget items={ITEMS} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Roll up the feed window" }));
+
+    expect(document.querySelector("[data-feed-panel-window]")).toHaveAttribute("data-rolled-up");
+    expect(dock()).toBeNull();
+    expect(playGenie).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+
+    unmount();
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    expect(screen.getByRole("button", { name: "Unroll the feed window" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("opens a closed window unrolled", () => {
+    stubViewport(false);
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Roll up the feed window" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the feed window" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open the feed window again" }));
+
+    expect(screen.getByRole("button", { name: "Roll up the feed window" })).toBeInTheDocument();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
   });
 
   it("grows with the green light", () => {

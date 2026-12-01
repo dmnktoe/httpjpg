@@ -7,9 +7,10 @@ export interface FeedPanelBarProps {
   label: string;
   /** Red light; without it the light is decoration. */
   onClose?: () => void;
-  /** Yellow light: rolls the window up to its bars. */
+  /** Yellow light: rolls the window up to its bars, or minimizes it into a dock. */
   onMinimize?: () => void;
-  minimized?: boolean;
+  minimizesToDock?: boolean;
+  rolledUp?: boolean;
   /** Green light; without it the light is decoration. */
   onZoom?: () => void;
   zoomed?: boolean;
@@ -22,7 +23,8 @@ export function FeedPanelBar({
   label,
   onClose,
   onMinimize,
-  minimized = false,
+  minimizesToDock = false,
+  rolledUp = false,
   onZoom,
   zoomed = false,
   onBack,
@@ -30,11 +32,15 @@ export function FeedPanelBar({
 }: FeedPanelBarProps) {
   const actions: Record<TrafficLightStyle["kind"], LightAction | undefined> = {
     close: onClose && { label: `Close the ${label} window`, onClick: onClose },
-    minimize: onMinimize && {
-      label: minimized ? `Unroll the ${label} window` : `Roll up the ${label} window`,
-      onClick: onMinimize,
-      pressed: minimized,
-    },
+    minimize:
+      onMinimize &&
+      (minimizesToDock
+        ? { label: `Minimize the ${label} window`, onClick: onMinimize }
+        : {
+            label: rolledUp ? `Unroll the ${label} window` : `Roll up the ${label} window`,
+            onClick: onMinimize,
+            pressed: rolledUp,
+          }),
     zoom: onZoom && {
       label: zoomed ? `Shrink the ${label} window` : `Enlarge the ${label} window`,
       onClick: onZoom,

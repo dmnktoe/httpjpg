@@ -17,6 +17,7 @@ import { RedditStatus } from "./reddit-status";
 import { SchalkeStatus } from "./schalke-status";
 import { SteamStatus } from "./steam-status";
 import { TrophyStatus } from "./trophy-status";
+import { WakatimeStatus } from "./wakatime-status";
 import { XStatus } from "./x-status";
 import { YoutubeStatus } from "./youtube-status";
 
@@ -32,6 +33,7 @@ export interface FooterStatusProps {
   xEnabled?: boolean;
   trophiesEnabled?: boolean;
   schalkeEnabled?: boolean;
+  wakatimeEnabled?: boolean;
 }
 
 /** Presence changes minute to minute, so it is the one line worth polling. */
@@ -61,6 +63,7 @@ export function FooterStatus({
   xEnabled = false,
   trophiesEnabled = false,
   schalkeEnabled = false,
+  wakatimeEnabled = false,
 }: FooterStatusProps) {
   const wantsStatus =
     letterboxdEnabled ||
@@ -72,7 +75,8 @@ export function FooterStatus({
     redditEnabled ||
     xEnabled ||
     trophiesEnabled ||
-    schalkeEnabled;
+    schalkeEnabled ||
+    wakatimeEnabled;
 
   const status = useWidgetData<WidgetStatus>("/api/status", {
     pollMs: STATUS_POLL_MS,
@@ -216,6 +220,14 @@ export function FooterStatus({
       date: schalkeDate,
       hasContent: Boolean(schalke && (schalke.fixture || schalke.upcoming || schalke.standing)),
       node: <SchalkeStatus status={status.data?.schalke ?? null} loaded={status.loaded} />,
+    },
+    {
+      key: "wakatime",
+      enabled: wakatimeEnabled,
+      isLive: false,
+      date: null,
+      hasContent: Boolean(status.data?.wakatime),
+      node: <WakatimeStatus week={status.data?.wakatime ?? null} loaded={status.loaded} />,
     },
   ];
 

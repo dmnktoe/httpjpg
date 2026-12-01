@@ -21,6 +21,7 @@ import { fetchRecentTrophies, isPsnUsername, type PsnTrophy } from "../integrati
 import { readRedditKarma, type RedditKarma } from "../integrations/reddit";
 import { fetchSchalkeStatus, type SchalkeStatus } from "../integrations/schalke";
 import { fetchSteamStatus, isSteamProfile, type SteamStatus } from "../integrations/steam";
+import { fetchWakatimeWeek, type WakatimeWeek } from "../integrations/wakatime";
 import { fetchXTimeline, isXUsername, type XTimeline } from "../integrations/x-posts";
 import {
   fetchYoutubeStatus,
@@ -43,6 +44,8 @@ export const WIDGET_MAX_AGE = {
   x: 3600,
   cloudflare: 900,
   schalke: 900,
+  wakatime: 1800,
+  visitors: 300,
 } as const;
 
 /** Edge window of the bundled envelope; each loader keeps its own upstream rate. */
@@ -59,6 +62,7 @@ export interface WidgetStatus {
   x: XTimeline | null;
   trophies: { trophies: PsnTrophy[]; avatar: string | null } | null;
   schalke: SchalkeStatus | null;
+  wakatime: WakatimeWeek | null;
 }
 
 // Failures collapse to null: only plain-JSON successes are cached, and a widget
@@ -130,6 +134,17 @@ async function readSchalke() {
   return { fixture, upcoming, standing, url };
 }
 
+async function readWakatime(apiKey: string) {
+  "use cache";
+  cacheLife({ revalidate: WIDGET_MAX_AGE.wakatime });
+  const result = await fetchWakatimeWeek(apiKey);
+  if (!result.ok) {
+    return null;
+  }
+  const { totalSeconds, topLanguage, profileUrl } = result;
+  return { totalSeconds, topLanguage, profileUrl };
+}
+
 /** Unlike `resolveWidgetSetting()`, no 501/503 split: the envelope has no status. */
 function readSetting(
   value: string | undefined,
@@ -191,8 +206,11 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     config?.x_enabled && xUser && xApiKey ? readX(xUser, env.TWEETAPI_API_URL, xApiKey) : null;
   const trophiesLoad = config?.psn_trophy_enabled && npsso ? readTrophies(npsso, psnUser) : null;
   const schalkeLoad = config?.schalke_enabled ? readSchalke() : null;
+  const wakatimeApiKey = env.WAKATIME_API_KEY;
+  const wakatimeLoad =
+    config?.wakatime_enabled && wakatimeApiKey ? readWakatime(wakatimeApiKey) : null;
 
-  const [letterboxd, discogs, lastfm, steam, youtube, github, x, trophies, schalke] =
+  const [letterboxd, discogs, lastfm, steam, youtube, github, x, trophies, schalke, wakatime] =
     await Promise.all([
       settle("letterboxd", letterboxdLoad),
       settle("discogs", discogsLoad),
@@ -203,11 +221,24 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
       settle("x", xLoad),
       settle("psn-trophies", trophiesLoad),
       settle("schalke", schalkeLoad),
+      settle("wakatime", wakatimeLoad),
     ]);
 
   const reddit = config?.reddit_enabled
     ? readRedditKarma(config.reddit_username, config.reddit_karma)
     : null;
 
-  return { letterboxd, discogs, lastfm, steam, youtube, github, reddit, x, trophies, schalke };
+  return {
+    letterboxd,
+    discogs,
+    lastfm,
+    steam,
+    youtube,
+    github,
+    reddit,
+    x,
+    trophies,
+    schalke,
+    wakatime,
+  };
 }

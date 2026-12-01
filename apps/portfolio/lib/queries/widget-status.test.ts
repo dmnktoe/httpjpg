@@ -7,6 +7,7 @@ const mockEnv = vi.hoisted(() => ({
   STEAM_API_KEY: "steam-key" as string | undefined,
   YOUTUBE_API_KEY: "youtube-key" as string | undefined,
   GITHUB_API_TOKEN: undefined as string | undefined,
+  DISCOGS_TOKEN: "discogs-token" as string | undefined,
 }));
 
 vi.mock("@httpjpg/env", () => ({ env: mockEnv }));
@@ -218,6 +219,14 @@ describe("getWidgetStatus", () => {
     expect(status.trophies).toBeNull();
     expect(fetchXTimeline).not.toHaveBeenCalled();
     expect(fetchRecentTrophies).not.toHaveBeenCalled();
+  });
+
+  it("reads Discogs with the configured username and server token", async () => {
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+
+    await getWidgetStatus();
+
+    expect(fetchDiscogsCollection).toHaveBeenCalledWith("user", "discogs-token");
   });
 
   it("reads Last.fm with the configured username and server key", async () => {

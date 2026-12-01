@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { API_ERROR, jsonError } from "@/lib/api-error";
 import { authorizeFeedRequest } from "@/lib/feed/auth";
 import { parseAssetRequest } from "@/lib/feed/publish";
+import { r2Config, signR2Upload, videoContentType } from "@/lib/integrations/r2";
 import { mapiConfig, signAssetUpload, StoryblokMapiError } from "@/lib/integrations/storyblok-mapi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -32,6 +33,16 @@ export async function POST(request: NextRequest) {
   const parsed = parseAssetRequest(body);
   if (!parsed.ok) {
     return jsonError(API_ERROR.invalidBody, 400, { message: parsed.message });
+  }
+
+  // Videos go to the site's own bucket when it is set up: Storyblok refuses
+  // them without a credit card on the space.
+  const r2 = r2Config();
+  if (r2 && videoContentType(parsed.value.filename)) {
+    return NextResponse.json(signR2Upload(r2, parsed.value.filename), {
+      status: 201,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   try {

@@ -15,6 +15,11 @@ vi.mock("@/lib/integrations/storyblok-mapi", async (importOriginal) => ({
   signAssetUpload: vi.fn(),
 }));
 
+vi.mock("@/lib/integrations/r2", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/integrations/r2")>()),
+  r2Config: vi.fn().mockReturnValue(null),
+}));
+
 vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),
 }));
@@ -23,6 +28,7 @@ import { captureServerException } from "@httpjpg/observability/sentry/server.ts"
 import { NextRequest, NextResponse } from "next/server";
 
 import { authorizeFeedRequest } from "@/lib/feed/auth";
+import { r2Config } from "@/lib/integrations/r2";
 import { mapiConfig, signAssetUpload, StoryblokMapiError } from "@/lib/integrations/storyblok-mapi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -39,6 +45,7 @@ function post(body: unknown): NextRequest {
 }
 
 beforeEach(() => {
+  vi.mocked(r2Config).mockReturnValue(null);
   vi.clearAllMocks();
   vi.mocked(enforceRateLimit).mockResolvedValue(null);
   vi.mocked(authorizeFeedRequest).mockReturnValue(null);
@@ -128,5 +135,29 @@ describe("POST /api/feed/assets", () => {
     });
     expect(captureServerException).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it("signs a video for the bucket when it is set up, and nothing else", async () => {
+    vi.mocked(r2Config).mockReturnValue({
+      accountId: "acc",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+      bucket: "media",
+      publicUrl: "https://cdn.test",
+    });
+
+    const video = await POST(post({ filename: "post-1.mp4" }));
+    expect(video.status).toBe(201);
+    expect(await video.json()).toMatchObject({
+      method: "PUT",
+      headers: { "Content-Type": "video/mp4" },
+      url: expect.stringMatching(/^https:\/\/cdn\.test\/feed\/.+-post-1\.mp4$/),
+      uploadUrl: expect.stringMatching(/^https:\/\/acc\.r2\.cloudflarestorage\.com\/media\/feed\//),
+    });
+    expect(signAssetUpload).not.toHaveBeenCalled();
+
+    const image = await POST(post({ filename: "post-1.jpg" }));
+    expect(await image.json()).toEqual(SIGNED);
+    expect(signAssetUpload).toHaveBeenCalledTimes(1);
   });
 });

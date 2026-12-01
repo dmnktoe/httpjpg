@@ -7,6 +7,7 @@ import {
   FeedViewToggle,
   Link,
   Paragraph,
+  Throbber,
   useFeedEditor,
   useMediaQuery,
 } from "@httpjpg/ui";
@@ -95,7 +96,11 @@ export function FeedStream({ initial }: FeedStreamProps) {
 
   return (
     <>
-      <FeedViewToggle view={view} onViewChange={setChosenView} css={{ mb: "6" }} />
+      <FeedViewToggle
+        view={view}
+        onViewChange={setChosenView}
+        css={{ mx: { base: "-4", md: "0" }, mb: "6" }}
+      />
       {composeLink}
       <FeedGrid view={view}>
         {posts.map((post) => (
@@ -118,7 +123,14 @@ export function FeedStream({ initial }: FeedStreamProps) {
             disabled={status === "loading"}
             onClick={handleLoadMore}
           >
-            {status === "loading" ? "[ loading … ]" : "[ load more ]"}
+            {status === "loading" ? (
+              <>
+                <Throbber size="sm" css={{ mr: "2" }} />
+                loading …
+              </>
+            ) : (
+              "[ load more ]"
+            )}
           </button>
           {status === "error" && (
             <Paragraph size="sm" color="muted" role="alert" css={{ fontFamily: "mono" }}>

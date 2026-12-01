@@ -7,11 +7,14 @@ import {
   buildEditedContent,
   editAssetIds,
   editedPostName,
+  externalUrls,
   isPostSlug,
   type PostAsset,
   parseEditRequest,
   postAssets,
 } from "@/lib/feed/publish";
+import { foreignUrlMessage } from "@/lib/feed/uploads";
+import { deleteR2Object, r2Config, r2KeyOf } from "@/lib/integrations/r2";
 import {
   deleteAsset,
   deleteStory,
@@ -61,6 +64,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const parsed = parseEditRequest(body);
   if (!parsed.ok) {
     return jsonError(API_ERROR.invalidBody, 400, { message: parsed.message });
+  }
+  const foreign = foreignUrlMessage(externalUrls(parsed.value.images));
+  if (foreign) {
+    return jsonError(API_ERROR.invalidBody, 400, { message: foreign });
   }
 
   try {
@@ -157,10 +164,20 @@ async function unusedAssets(
 }
 
 async function deleteAssets(config: MapiConfig, assets: PostAsset[]): Promise<number> {
+  const r2 = r2Config();
   let deleted = 0;
   for (const asset of assets) {
     try {
-      await deleteAsset(config, asset.id);
+      if (asset.id !== null) {
+        await deleteAsset(config, asset.id);
+      } else {
+        // Only the feed's own uploads are ours to delete; any other linked file stays.
+        const key = r2 ? r2KeyOf(r2, asset.filename) : null;
+        if (!r2 || !key) {
+          continue;
+        }
+        await deleteR2Object(r2, key);
+      }
       deleted += 1;
     } catch (error) {
       console.error("Feed asset cleanup failed:", error);

@@ -46,18 +46,34 @@ export function prepareFile(file: File, name: string): PreparedFile {
   return { blob: file, filename: `${name}.${extension}` };
 }
 
-export async function uploadFile(prepared: PreparedFile): Promise<number> {
+/** How a post names an uploaded file: a Storyblok asset, or a video in the site's bucket. */
+export type UploadedFile = { assetId: number } | { url: string };
+
+export async function uploadFile(prepared: PreparedFile): Promise<UploadedFile> {
   const signed = await signUpload({
     filename: prepared.filename,
     ...(prepared.width && prepared.height
       ? { width: prepared.width, height: prepared.height }
       : {}),
   });
+  if ("method" in signed) {
+    // The bucket answers with CORS headers, so unlike Storyblok's storage its
+    // answer can be read and a refused upload reported right here.
+    const response = await fetch(signed.uploadUrl, {
+      method: signed.method,
+      headers: signed.headers,
+      body: prepared.blob,
+    }).catch(() => null);
+    if (!response?.ok) {
+      throw new Error("the video bucket did not take the upload");
+    }
+    return { url: signed.url };
+  }
   const form = new FormData();
   for (const [key, value] of Object.entries(signed.fields)) {
     form.append(key, value);
   }
   form.append("file", prepared.blob, prepared.filename);
   await fetch(signed.uploadUrl, { method: "POST", body: form, mode: "no-cors" });
-  return signed.id;
+  return { assetId: signed.id };
 }

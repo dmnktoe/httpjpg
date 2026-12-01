@@ -172,6 +172,10 @@ export default defineConfig({
           "0%": { transform: "rotate(0deg)" },
           "100%": { transform: "rotate(360deg)" },
         },
+        throbber: {
+          "0%": { maskPosition: "0% 0" },
+          "100%": { maskPosition: "100% 0" },
+        },
       },
       tokens: {
         colors: toPandaTokens(colors),

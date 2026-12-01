@@ -37,6 +37,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.sessionStorage.clear();
 });
 
 describe("FeedPanelWidget", () => {
@@ -86,5 +87,37 @@ describe("FeedPanelWidget", () => {
 
     expect(panel().style.left).toBe("");
     expect(clickGoesThrough()).toBe(true);
+  });
+
+  it("closes for the visit and comes back from its tab", () => {
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the feed window" }));
+
+    expect(panel()).toBeNull();
+    expect(window.sessionStorage.getItem("httpjpg:feed-panel-closed")).toBe("1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Open the feed window again" }));
+
+    expect(panel()).not.toBeNull();
+    expect(window.sessionStorage.getItem("httpjpg:feed-panel-closed")).toBeNull();
+  });
+
+  it("stays closed on the next page of the visit", () => {
+    window.sessionStorage.setItem("httpjpg:feed-panel-closed", "1");
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    expect(panel()).toBeNull();
+    expect(screen.getByRole("button", { name: "Open the feed window again" })).toBeInTheDocument();
+  });
+
+  it("grows with the green light", () => {
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Enlarge the feed window" }));
+    expect(panel()).toHaveAttribute("data-zoomed");
+
+    fireEvent.click(screen.getByRole("button", { name: "Shrink the feed window" }));
+    expect(panel()).not.toHaveAttribute("data-zoomed");
   });
 });

@@ -9,8 +9,8 @@ describe("Loading", () => {
     expect(screen.getByText("Loading...").closest("[aria-live='polite']")).not.toBeNull();
   });
 
-  it("hides the decorative bar from assistive tech", () => {
-    render(<Loading />);
-    expect(screen.getByText("▰▰▰▱▱▱▰▰▰▱▱▱")).toHaveAttribute("aria-hidden", "true");
+  it("hides the decorative throbber from assistive tech", () => {
+    const { container } = render(<Loading />);
+    expect(container.querySelector("[data-throbber]")).toHaveAttribute("aria-hidden", "true");
   });
 });

@@ -133,7 +133,7 @@ describe("FeedStream", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "[ load more ]" }));
 
-    expect(screen.getByRole("button", { name: "[ loading … ]" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "loading …" })).toBeDisabled();
     resolve(ok(feed(["b"], 2, false)));
     await waitFor(() => expect(screen.getByAltText("photo b")).toBeInTheDocument());
   });

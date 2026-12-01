@@ -5,8 +5,12 @@ vi.mock("@/lib/queries/feed", () => ({
   getFeedPage: vi.fn(),
 }));
 
+vi.mock("@httpjpg/env", () => ({ env: { NEXT_PUBLIC_APP_URL: "https://httpjpg.test/" } }));
+
 vi.mock("@/lib/queries/config", () => ({
   getAuthor: vi.fn(),
+  getSiteConfig: vi.fn(async () => ({ name: "httpjpg" })),
+  getSocialProfiles: vi.fn(async () => ["https://github.com/httpjpg"]),
 }));
 
 vi.mock("@/components/ui/feed-stream", () => ({
@@ -22,7 +26,22 @@ import FeedPage, { instant, metadata } from "./page";
 
 function feed(caption?: string) {
   return {
-    posts: [{ id: "a", href: "/feed/a", content: { _uid: "a", component: "post", caption } }],
+    posts: [
+      {
+        id: "a",
+        href: "/feed/a",
+        content: {
+          _uid: "a",
+          component: "post",
+          caption,
+          date: "2026-11-30 14:05",
+          images: [
+            { _uid: "i", component: "post_image", image: { filename: "https://a.test/1.jpg" } },
+            { _uid: "j", component: "post_image", image: { filename: "https://a.test/2.jpg" } },
+          ],
+        },
+      },
+    ],
     page: 1,
     hasMore: true,
     total: 14,
@@ -40,15 +59,19 @@ describe("FeedPage", () => {
     render(await FeedPage());
 
     expect(getFeedPage).toHaveBeenCalledWith(1);
-    expect(screen.getByRole("heading", { level: 1, name: /feed/ })).toHaveTextContent("httpGR▲M");
+    expect(screen.getByRole("heading", { level: 1, name: /feed/ })).toHaveTextContent("httpgr▲m");
+    expect(screen.getByRole("link", { name: /home/ })).toHaveAttribute("href", "/");
     expect(screen.getByTestId("stream")).toHaveTextContent("1 posts");
   });
 
   it("introduces the author with every post counted", async () => {
     const { container } = render(await FeedPage());
 
-    expect(screen.getByText("httpjpg")).toBeInTheDocument();
-    expect(container.querySelector("[data-avatar] img")).toHaveAttribute("src", "/me.jpg");
+    expect(screen.getByText("httpjpg", { selector: "p" })).toBeInTheDocument();
+    expect(container.querySelector("[data-feed-profile-photo] img")).toHaveAttribute(
+      "src",
+      "/me.jpg",
+    );
     expect(screen.getAllByRole("definition")[0]).toHaveTextContent("14");
   });
 
@@ -57,7 +80,7 @@ describe("FeedPage", () => {
 
     const { container } = render(await FeedPage());
 
-    expect(container.querySelector("[data-avatar]")).toBeNull();
+    expect(container.querySelector("[data-feed-profile-photo]")).toBeNull();
   });
 
   it("runs the captions past in a strip, when there are any", async () => {
@@ -76,6 +99,35 @@ describe("FeedPage", () => {
     render(await FeedPage());
 
     expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("describes the feed as the author's profile with the newest posts", async () => {
+    const { container } = render(await FeedPage());
+
+    const script = container.querySelector('script[type="application/ld+json"]');
+    const graph = JSON.parse(script?.textContent ?? "{}")["@graph"];
+    const profile = graph.find((node: { "@type": string }) => node["@type"] === "ProfilePage");
+
+    expect(profile).toMatchObject({
+      url: "https://httpjpg.test/feed",
+      mainEntity: {
+        "@id": "https://httpjpg.test/#person",
+        name: "httpjpg",
+        image: "/me.jpg",
+        sameAs: ["https://github.com/httpjpg"],
+        agentInteractionStatistic: { userInteractionCount: 14 },
+      },
+      hasPart: [
+        {
+          "@type": "SocialMediaPosting",
+          url: "https://httpjpg.test/feed/a",
+          headline: "harbour dump",
+          datePublished: "2026-11-30T14:05:00.000Z",
+          author: { "@id": "https://httpjpg.test/#person", name: "httpjpg" },
+          image: [{ contentUrl: "https://a.test/1.jpg" }],
+        },
+      ],
+    });
   });
 
   it("is canonical at /feed and blocks like the root layout", () => {

@@ -47,8 +47,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
 
   const lines = code.split("\n");
 
-  // CodeBlock stays dark in both light/dark themes — terminal/editor convention.
-  // Four shades only: bg (950), header bg (900), border + muted (700), text (100).
+  // Dark in both themes, like a terminal or an editor.
   return (
     <div
       ref={ref}

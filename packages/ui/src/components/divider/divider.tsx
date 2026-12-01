@@ -28,22 +28,17 @@ const PRESETS: Record<DividerPreset, string> = {
 export interface DividerProps extends Omit<ComponentPropsWithoutRef<"div">, "css"> {
   orientation?: "horizontal" | "vertical";
   variant?: "solid" | "dashed" | "dotted" | "ascii" | "custom";
-  /** Shorthand for picking one of the built-in ASCII patterns. */
   preset?: DividerPreset;
-  /** Explicit pattern; overrides `preset`. */
+  /** Overrides `preset`. */
   pattern?: string;
   children?: ReactNode;
   thickness?: string;
-  /**
-   * Panda token path (`"neutral.300"`) or a raw CSS color.
-   * Storyblok `color-options` emit hex — those must pass through as-is.
-   */
+  /** Token path or raw CSS colour; Storyblok's hex must pass through as-is. */
   color?: string;
   spacing?: string | number;
   css?: SystemStyleObject;
 }
 
-/** Resolve a token path via Panda; leave hex / rgb / var() alone for the CMS. */
 function resolveDividerColor(color: string): string {
   if (
     color.startsWith("#") ||

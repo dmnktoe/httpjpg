@@ -56,16 +56,14 @@ export function DesktopMedia({ items }: DesktopMediaProps) {
   }
 
   return createPortal(
-    // The layer hangs off `document.body`, outside the page's `[data-theme]`;
-    // restating it keeps `pageBg` / `pageFg` on the windows in the page's theme.
+    // Portalled outside the page's `[data-theme]`; restated so `pageBg` / `pageFg` follow it.
     <div data-theme={theme} data-theme-mirror="">
       <section
         ref={layerRef}
         aria-label="Work media"
         data-desktop-media=""
         className={css({
-          // Windows are too large to share a phone screen with the page, and
-          // the fixed layer offers no way to dismiss them.
+          // Too large for a phone screen, and the fixed layer offers no way to dismiss them.
           display: { base: "none", md: "block" },
           position: "fixed",
           inset: "0",

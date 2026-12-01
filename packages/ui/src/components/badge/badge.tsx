@@ -8,12 +8,11 @@ import type { SystemStyleObject } from "styled-system/types";
 import { isExternalLink, isSafeHref } from "../../lib/is-external-link";
 
 export interface BadgeProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "css" | "height"> {
-  /** Badge image URL, e.g. a shields.io SVG. */
   src: string;
   alt: string;
-  /** Wrap the badge in a link. External URLs open in a new tab. */
+  /** External URLs open in a new tab. */
   href?: string;
-  /** Rendered height; width scales to preserve the badge's aspect ratio. @default "1.5em" */
+  /** Width follows the aspect ratio. @default "1.5em" */
   height?: string;
   css?: SystemStyleObject;
 }

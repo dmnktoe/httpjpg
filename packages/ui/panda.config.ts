@@ -49,11 +49,7 @@ export default defineConfig({
 
   exclude: ["./node_modules/**", "./styled-system/**", "./.next/**", "./dist/**", "./.turbo/**"],
 
-  /**
-   * Finite CMS enums (colours, type, alignment, decoration) get every class up front.
-   * Open scales (spacing, widths, ratios, columns) don't: components keep a fixed
-   * class like `gap: var(--grid-gap)` and pass the value as a variable instead.
-   */
+  /** Finite CMS enums only; open scales keep a fixed class and pass the value as a variable. */
   staticCss: {
     css: [
       {

@@ -6,19 +6,14 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface LightboxTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "css"> {
-  /**
-   * `cover` stretches an invisible hit area over the whole parent — right for a
-   * still, wrong for anything with its own controls to press. `corner` is a
-   * small visible chip instead. @default "cover"
-   */
+  /** `corner` (a visible chip) for media with its own controls. @default "cover" */
   variant?: "cover" | "corner";
-  /** Defaults to a generic label; pass the image's alt text where there is one. */
+  /** Pass the image's alt text where there is one. */
   label?: string;
   css?: SystemStyleObject;
 }
 
-// Spread into each variant rather than set on the base: a variant's own
-// `_focusVisible` replaces the key wholesale, so a shared one would be dropped.
+// Spread per variant: a variant's own `_focusVisible` replaces a shared one wholesale.
 const FOCUS_RING: SystemStyleObject = {
   outline: "2px solid",
   outlineColor: "primary.500",
@@ -49,14 +44,7 @@ const VARIANT_STYLES: Record<NonNullable<LightboxTriggerProps["variant"]>, Syste
   },
 };
 
-/**
- * Opens a `Lightbox` from the thing it enlarges.
- *
- * The `cover` variant is a sibling of the image rather than a wrapper around
- * it: `<button>` takes phrasing content, and the things worth making zoomable —
- * an image plus its ASCII overlay and credit — are not that. Overlaying keeps
- * the markup valid and leaves the parent's layout alone.
- */
+/** `cover` is a sibling, not a wrapper: a `<button>` cannot hold the image, overlay and credit. */
 export function LightboxTrigger({
   variant = "cover",
   label = "Open at full size",

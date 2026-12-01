@@ -31,11 +31,9 @@ export interface LightboxItem {
   srcSet?: string;
   sizes?: string;
   caption?: string;
-  /** Credit line; the © symbol is prepended by `CopyrightLabel`. */
+  /** © is prepended by `CopyrightLabel`. */
   copyright?: string;
-  /** Asset source (Storyblok `source`); shown under the credit. */
   copyrightSource?: string;
-  /** Renders a player in place of the image. */
   video?: LightboxVideo;
   /** Natural pixel size. With both, the frame is its final size before the file arrives. */
   width?: number;
@@ -47,7 +45,7 @@ export interface LightboxItem {
 export interface LightboxProps {
   open: boolean;
   items: LightboxItem[];
-  /** Index of the visible item. Out-of-range values are clamped. */
+  /** Out-of-range values are clamped. */
   index: number;
   onClose: () => void;
   onIndexChange: (index: number) => void;
@@ -55,14 +53,13 @@ export interface LightboxProps {
   theme?: PageTheme;
 }
 
-/** Tab stops the trap cycles between. */
 const FOCUSABLE_SELECTOR = 'a[href], button, [tabindex]:not([tabindex="-1"])';
 
 /** Enter is a touch slower than exit, so dismissing feels immediate. */
 const ENTER_TRANSITION = { duration: 0.18, ease: [0.16, 1, 0.3, 1] } as const;
 const EXIT_TRANSITION = { duration: 0.12, ease: "easeIn" } as const;
 
-/** Horizontal travel that counts as a swipe rather than a tap. */
+/** Horizontal px that make a swipe rather than a tap. */
 const SWIPE_THRESHOLD = 48;
 
 export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: LightboxProps) {
@@ -85,16 +82,12 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus({ preventScroll: true });
     return () => {
-      // Cleanup runs before the scroll lock thaws. Without preventScroll the
-      // opener can scroll into view after the page is restored, which on
-      // mobile leaves the sticky greeting off-screen.
+      // preventScroll: the opener would scroll into view once the lock thaws, hiding the greeting.
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open, isMounted]);
 
-  // Warm the neighbours so a prev/next lands on a decoded image instead of a
-  // blank frame. Browsers dedupe against the cache, so this costs one request
-  // per image at most.
+  // Warm the neighbours so prev/next lands on a decoded image; the browser cache dedupes them.
   useEffect(() => {
     if (!open || count < 2) {
       return;
@@ -174,8 +167,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     }
   };
 
-  // Reduced motion keeps the fade — it carries no movement — but drops the
-  // scale, which is the part that reads as motion.
+  // Reduced motion keeps the fade but drops the scale, the part that reads as motion.
   const frameFrom = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 };
   const frameEnter = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 };
   const frameExit = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.99 };
@@ -216,8 +208,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
             animate={frameEnter}
             exit={{ ...frameExit, transition: EXIT_TRANSITION }}
             transition={ENTER_TRANSITION}
-            // minW/minH 0: the full rendition is 2560px; without this the
-            // frame cannot shrink and the photo paints over the chrome.
+            // minW/minH 0: otherwise the 2560px rendition stops the frame shrinking and paints over the chrome.
             className={css({
               display: "flex",
               flexDirection: "column",
@@ -260,9 +251,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
               }}
             >
               {item.video ? (
-                // Width-bounded rather than height-bounded: the player derives
-                // its own height from the aspect ratio, and an embed cannot be
-                // measured from here to bound it the way an image is.
+                // Width-bounded: the player takes its height from the ratio, and an embed cannot be measured.
                 <Box key={item.src} css={{ w: "full", minW: "0", maxW: "min(1100px, 100%)" }}>
                   <Video
                     src={item.src}
@@ -315,9 +304,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
   );
 
   return createPortal(
-    // Panda's `_pageDark` condition matches `[data-theme=dark] &`, and this
-    // subtree hangs off `document.body` — outside whatever carries the page's
-    // attribute. Restating it here is what keeps the frame in the page's theme.
+    // Portalled outside the page's `[data-theme]`; restated so `_pageDark` matches here too.
     <div data-theme={resolvedTheme} data-theme-mirror="">
       {lightbox}
     </div>,

@@ -29,7 +29,6 @@ export interface VideoProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, 
   aspectRatio?: string;
   objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
   copyright?: string;
-  /** Asset source/credit, shown as a second line below the copyright. */
   copyrightSource?: string;
   copyrightPosition?: CopyrightPosition;
   mediaWidth?: number;
@@ -92,9 +91,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     const ownVideoRef = useRef<HTMLVideoElement>(null);
     const videoRef = mediaRef ?? ownVideoRef;
     const [isLoading, setIsLoading] = useState(true);
-    // Native `poster` is discarded once the browser thinks it has a frame —
-    // often a blank black canvas after preload=metadata. Keep our own overlay
-    // until playback actually starts so paused videos show the cover art.
+    // The native poster goes once a (often black) frame exists; ours stays until playback starts.
     const [hasPlayed, setHasPlayed] = useState(false);
     const prefersReducedMotion = useReducedMotion();
     const shouldAutoPlay = autoPlay && !prefersReducedMotion;
@@ -114,8 +111,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     useEffect(() => {
       const video = videoRef.current;
       if (!video) return;
-      // React sets the `muted` DOM property unreliably, which can block
-      // autoplay; assign it imperatively so muted autoplay is honored.
+      // React sets `muted` unreliably, which can block autoplay.
       video.muted = muted;
       if (video.readyState >= 2) {
         handleReady();
@@ -123,8 +119,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
 
       const handlePlaying = () => {
         setHasPlayed(true);
-        // Poster drops on `playing`; reveal the element too so a stuck
-        // preload=metadata load (readyState < 2) does not leave a black hole.
+        // Also reveal the element: a stuck preload=metadata load (readyState < 2) would stay black.
         setIsLoading(false);
       };
       video.addEventListener("playing", handlePlaying);
@@ -227,12 +222,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
             {...props}
           />
           {showPosterOverlay && (
-            // Decorative stand-in for the native poster; alt stays empty so
-            // screen readers announce the play control, not a duplicate image.
-            // Always absolute so it covers the <video> in both layout modes.
-            // Visible immediately — do not gate on isLoading. preload=metadata
-            // often never reaches readyState >= 2 until play, so waiting would
-            // paint the page background (black) instead of the cover art.
+            // Decorative (empty alt); not gated on isLoading: preload=metadata often stays below readyState 2.
             // oxlint-disable-next-line next/no-img-element -- CMS poster URL, not next/image
             <img
               src={resolvedPoster}

@@ -24,11 +24,11 @@ export interface WorkCardProps {
   /** Marks the card's first slide as the LCP image. */
   priority?: boolean;
   sizes?: string;
-  /** Display labels from the curated vocabulary. Rendered as inline chips. */
+  /** Display labels from the curated vocabulary. */
   tags?: string[];
-  /** ASCII sparkle overlay on each slide. @default "random" */
+  /** @default "random" */
   overlay?: OverlayPattern;
-  /** Pushes the overlay particles inward over the image. @default 6 */
+  /** @default 6 */
   overlayInset?: number;
   css?: SystemStyleObject;
 }

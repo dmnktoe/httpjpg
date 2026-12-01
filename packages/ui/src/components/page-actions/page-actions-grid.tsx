@@ -6,7 +6,6 @@ import { css } from "styled-system/css";
 
 import { useHasMounted } from "../../lib/use-has-mounted";
 
-/** Portalled 12-column overlay with `[ 01 ]` … `[ 12 ]` labels. */
 export function PageActionsGrid() {
   const mounted = useHasMounted();
   if (!mounted) {
@@ -15,7 +14,7 @@ export function PageActionsGrid() {
   return createPortal(<GridColumns />, document.body);
 }
 
-/** Overlay toggle: `G` flips it, `Escape` closes it. Off (and closed) while `enabled` is false. */
+/** `G` toggles, `Escape` closes; off and closed while `enabled` is false. */
 export function useGridShortcut(enabled: boolean): [open: boolean, toggle: () => void] {
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((current) => !current), []);

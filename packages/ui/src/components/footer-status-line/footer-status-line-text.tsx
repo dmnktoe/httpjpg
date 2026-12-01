@@ -11,22 +11,17 @@ export interface FooterStatusLineTextProps extends Omit<
   HTMLAttributes<HTMLSpanElement>,
   "css" | "children"
 > {
-  /** Caps the run before it pushes the rest of the line out of view. */
   maxWidth?: string;
   /** Detail that should not shrink, like a year or a rating. */
   fixed?: boolean;
-  /** Lower for incidental detail, so the line reads title first. */
   dim?: boolean;
-  /** Something happening right now: a text child gets the search trigger's sweep, in lime. */
+  /** Text children get the search trigger's lime sweep. */
   live?: boolean;
   children: ReactNode;
   css?: SystemStyleObject;
 }
 
-/**
- * A run of text inside a status line. Titles are long and arbitrary, so the
- * default truncates rather than wrapping the footer onto a second row.
- */
+/** Truncates by default: wrapping would push the footer onto a second row. */
 export function FooterStatusLineText({
   maxWidth = "200px",
   fixed = false,

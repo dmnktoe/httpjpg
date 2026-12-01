@@ -10,9 +10,8 @@ import {
 } from "./lightbox-context";
 
 export interface LightboxProviderProps extends PropsWithChildren {
-  /** Fires once when the gallery opens on an item. */
   onOpen?: (item: LightboxEntry, index: number, count: number) => void;
-  /** Fires when the visible index changes while open (not on the initial open). */
+  /** Not called for the initial open. */
   onNavigate?: (item: LightboxEntry, index: number, count: number) => void;
   onClose?: (item: LightboxEntry | undefined, index: number) => void;
 }

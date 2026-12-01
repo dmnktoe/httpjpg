@@ -13,19 +13,18 @@ export interface BadgeItem {
 }
 
 export interface BadgesProps {
-  /** The badges to render, in order. */
   items: BadgeItem[];
-  /** Space between badges. @default "2" */
+  /** @default "2" */
   gap?: string | number;
-  /** Cross-axis alignment of badges with differing heights. @default "center" */
+  /** @default "center" */
   align?: "start" | "center" | "end";
-  /** Main-axis distribution of the row. @default "start" */
+  /** @default "start" */
   justify?: "start" | "center" | "end";
-  /** Wrap onto multiple lines when the row overflows. @default true */
+  /** @default true */
   wrap?: boolean;
-  /** Render inline-level so the row flows next to surrounding inline content. @default false */
+  /** Renders a `<span>`, valid inside a `<p>`. @default false */
   inline?: boolean;
-  /** Height of every badge. @default "1.5em" */
+  /** @default "1.5em" */
   height?: string;
   className?: string;
   css?: SystemStyleObject;

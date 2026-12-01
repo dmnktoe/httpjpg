@@ -237,8 +237,7 @@ describe("VideoControls", () => {
     setup();
     const overlay = hoverOverlay();
 
-    // inset: 0 expands the hit area beyond the bottom bar; without it, the
-    // center of the video never receives mouseenter and the bar stays hidden.
+    // Without inset: 0 the video's centre never gets mouseenter and the bar stays hidden.
     expect(overlay.className).toMatch(/inset_0/);
   });
 

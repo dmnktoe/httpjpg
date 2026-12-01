@@ -11,7 +11,7 @@ export interface AudioTrackRowProps {
   artwork?: string;
   showArtwork?: boolean;
   showInfo?: boolean;
-  /** True while this row's track is the one loaded in the page-wide player. */
+  /** This row's track is the one loaded in the page-wide player. */
   isActive: boolean;
   isPlaying: boolean;
   currentTime: number;
@@ -20,11 +20,6 @@ export interface AudioTrackRowProps {
   onSeek: (time: number) => void;
 }
 
-/**
- * The in-page face of a track, mirroring the iOS blok: metadata and one button
- * that hands playback to the page-wide player. Transport and progress only show
- * up once this row owns the engine.
- */
 export function AudioTrackRow({
   title,
   artist,

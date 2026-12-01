@@ -59,8 +59,7 @@ export const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     const embedUrl = embedUrlFor(source, src);
     const player = useAudioPlayer();
     const track = useMemo(() => ({ src, title, artist, artwork }), [src, title, artist, artwork]);
-    // mp3 is the only source the site itself plays; the embeds bring their own
-    // transport, so only mp3 joins the page queue.
+    // Embeds bring their own transport, so only mp3 joins the page queue.
     const isQueued = source === "mp3" && Boolean(player);
     const isActive = player?.track?.src === src;
     const hasAutoPlayed = useRef(false);
@@ -121,8 +120,7 @@ export const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
       }
 
       if (source === "mp3") {
-        // With a page-wide player mounted the blok hands its track over instead
-        // of opening a second audio element, so playback outlives this page.
+        // Hands the track to the page-wide player, so playback outlives this page.
         if (player) {
           return (
             <AudioTrackRow

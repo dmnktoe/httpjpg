@@ -3,7 +3,6 @@ import { createRef } from "react";
 
 import { GridItem } from "./grid-item";
 
-/** Placement lives in variables that fixed classes read, one per breakpoint. */
 function placement(id = "item") {
   const style = screen.getByTestId(id).style;
   const read = (name: string) => style.getPropertyValue(name);

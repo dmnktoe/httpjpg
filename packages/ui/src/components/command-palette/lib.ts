@@ -1,7 +1,4 @@
-/**
- * Below this length a term only marks a whole word. Same rule the server ranks
- * by, so the marker never lights up a hit the ranking did not count.
- */
+/** Shorter terms only mark whole words, the same rule the server ranks by. */
 const MIN_PREFIX_LENGTH = 4;
 
 /** Long enough to read why a row matched; the row clips the rest anyway. */
@@ -21,11 +18,7 @@ export interface AnswerSegment {
   isCitation: boolean;
 }
 
-/**
- * Where each term starts a word in `text`, overlaps merged, in order. Terms
- * arrive normalized from `/api/search` (lowercase, no diacritics), so the text
- * is folded the same way before matching.
- */
+/** Terms arrive lowercased and without diacritics, so the text is folded the same way. */
 export function highlightRanges(text: string, terms: string[]): TextRange[] {
   if (!text || terms.length === 0) {
     return [];
@@ -52,7 +45,6 @@ export function highlightRanges(text: string, terms: string[]): TextRange[] {
   return merge(found);
 }
 
-/** Starts a long excerpt near its first match, so the row shows *why* it matched. */
 export function snippetAround(text: string, terms: string[], lead = 32): string {
   const collapsed = text.replace(/\s+/g, " ").trim();
   const first = highlightRanges(collapsed, terms)[0];
@@ -64,10 +56,7 @@ export function snippetAround(text: string, terms: string[], lead = 32): string 
   return `…${collapsed.slice(start, start + MAX_SNIPPET_LENGTH)}`;
 }
 
-/**
- * The 1-based source numbers an answer cites, ascending. The server sends every
- * document it retrieved; the ones the answer never cites were context only.
- */
+/** Uncited sources were context only: the server sends every document it retrieved. */
 export function citedSourceNumbers(answer: string, sourceCount: number): number[] {
   const cited = new Set<number>();
   for (const match of answer.matchAll(CITATION)) {
@@ -81,7 +70,6 @@ export function citedSourceNumbers(answer: string, sourceCount: number): number[
   return [...cited].sort((a, b) => a - b);
 }
 
-/** Prose and `[n]` citations in order, so citations can be set apart. */
 export function splitCitations(answer: string): AnswerSegment[] {
   return answer
     .split(CITATION_SPLIT)

@@ -8,13 +8,12 @@ import { TagButton } from "../tag/tag-button";
 import type { WorkTagCount } from "./lib";
 
 export interface WorkTagFilterProps {
-  /** Tags to offer with their work counts, already deduplicated and ordered by the caller. */
+  /** Deduplicated and ordered by the caller. */
   tags: WorkTagCount[];
   active: string | null;
-  /** Total works behind the "all" chip. Omitted, the chip carries no count. */
+  /** Count on the "all" chip; omitted, it shows none. */
   totalCount?: number;
   onChange: (tag: string | null) => void;
-  /** Opens the panel on first render instead of hiding it behind the toggle. */
   defaultExpanded?: boolean;
 }
 
@@ -68,8 +67,7 @@ export function WorkTagFilter({
     return null;
   }
 
-  // Collapsed with a filter on would otherwise hide the reason the list is
-  // short, so the toggle line reports it.
+  // Collapsed, the toggle line names the active filter: the reason the list is short.
   const summary = active ? `#${active}` : `${tags.length} tags`;
 
   return (

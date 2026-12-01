@@ -18,23 +18,21 @@ export interface FeedPostAuthor {
 
 export interface FeedPostProps {
   images: FeedPostImage[];
-  /** CSS aspect ratio shared by every image of the post, e.g. `4/5`. @default "1/1" */
+  /** CSS aspect ratio for every image. @default "1/1" */
   ratio?: string;
   caption?: string;
   /** Preformatted date label; `dateTime` is the machine-readable value. */
   date?: string;
   dateTime?: string;
-  /** Permalink. The date and every image link to it, and `onImageClick` is ignored. */
+  /** Permalink for the date and images; `onImageClick` is then ignored. */
   href?: string;
-  /** `sizes` hint for every image. */
   sizes?: string;
-  /** Who posted it: an avatar and a name above the frame, the name again before the caption. */
   author?: FeedPostAuthor;
-  /** Stands in for the frame where a grid squares the post down to a tile and it has no image of its own. */
+  /** Grid tile image for a post without images of its own. */
   cover?: string;
-  /** Makes each image a button, e.g. to open a lightbox. Only without `href`. */
+  /** Only without `href`. */
   onImageClick?: (index: number) => void;
-  /** Rendered between the frame and the caption: the post's music player. */
+  /** The music player, between the frame and the caption. */
   children?: ReactNode;
   css?: SystemStyleObject;
 }

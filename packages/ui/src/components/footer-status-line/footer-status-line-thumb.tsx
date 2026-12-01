@@ -8,28 +8,19 @@ export type FooterStatusLineThumbShape = "square" | "rounded" | "circle";
 
 export interface FooterStatusLineThumbProps extends HTMLAttributes<HTMLSpanElement> {
   src: string;
-  /**
-   * Empty by default: these sit beside text that already names the thing, so
-   * announcing them again is noise.
-   */
+  /** Empty by default: the text beside it already names the thing. */
   alt?: string;
   /** Width token. The height matches unless `aspect` is `auto`. */
   size?: string;
-  /** `auto` lets a poster or record sleeve keep its own proportions. */
   aspect?: "square" | "auto";
   shape?: FooterStatusLineThumbShape;
-  /** `contain` keeps badge art whole where `cover` would crop it. */
   fit?: "cover" | "contain";
   pixelated?: boolean;
 }
 
 const RADIUS = { square: "none", rounded: "sm", circle: "full" } as const;
 
-/**
- * The small image at the head of a status line — an avatar, a film poster, a
- * record sleeve. Wrapped rather than used raw so the sizes stay on the token
- * scale instead of drifting per widget.
- */
+/** Keeps status-line image sizes on the token scale instead of drifting per widget. */
 export function FooterStatusLineThumb({
   src,
   alt = "",

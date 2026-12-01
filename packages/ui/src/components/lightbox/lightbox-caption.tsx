@@ -9,13 +9,7 @@ export interface LightboxCaptionProps {
   copyrightSource?: string;
 }
 
-/**
- * Caption and credit, below the frame rather than over the image.
- *
- * The `inline-*` copyright positions rotate the credit into the image's corner,
- * which works on a cropped thumbnail but fights a contained full-size view — so
- * the lightbox always renders the `below` variant and lets it read straight.
- */
+/** Always the `below` credit: the rotated `inline-*` ones fight a contained full-size view. */
 export function LightboxCaption({ caption, copyright, copyrightSource }: LightboxCaptionProps) {
   if (!caption && !copyright && !copyrightSource) {
     return null;

@@ -8,7 +8,6 @@ import { Throbber } from "../throbber/throbber";
 
 interface CommandPaletteFooterProps {
   statusLabel: string;
-  /** Searching or answering: the label gets a throbber. */
   busy?: boolean;
   canAsk: boolean;
   onAsk: () => void;
@@ -59,8 +58,7 @@ export function CommandPaletteFooter({
       {canAsk && (
         <Button
           size="sm"
-          // mousedown only guards the input's focus; Enter and Space dispatch
-          // click, so the action itself has to hang off onClick.
+          // mousedown only keeps the input's focus; Enter and Space fire click, so act in onClick.
           onMouseDown={(event: MouseEvent) => event.preventDefault()}
           onClick={onAsk}
           css={{ flexShrink: 0, fontFamily: "mono" }}

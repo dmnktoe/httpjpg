@@ -13,7 +13,7 @@ export interface HeadlineProps extends Omit<HTMLAttributes<HTMLHeadingElement>, 
   level?: HeadlineLevel;
   align?: "left" | "center" | "right" | "justify";
   children: ReactNode;
-  /** Override the HTML tag; defaults to `h{level}`. */
+  /** Defaults to `h{level}`. */
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   marginTop?: string;
   marginBottom?: string;

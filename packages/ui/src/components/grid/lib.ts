@@ -7,19 +7,13 @@ export function gridTemplate(columns: GridColumns): string {
     : `repeat(${columns}, minmax(0, 1fr))`;
 }
 
-/** One axis of a grid item at one breakpoint: grid lines plus a span. */
 export interface GridTrack {
   start?: number;
   end?: number;
   span?: number | "full";
 }
 
-/**
- * The track a larger breakpoint ends up with. Whatever it doesn't set carries
- * over from the breakpoint below — a new start keeps the width, a new span keeps
- * the start — so placement cascades the way spacing does. `"full"` always starts
- * at line 1 unless the breakpoint sets its own start.
- */
+/** Unset fields carry over from below: a new start keeps the width, a new span the start. */
 export function carryTrack(below: GridTrack, own: GridTrack): GridTrack {
   if (own.start === undefined && own.end === undefined && own.span === undefined) {
     return below;
@@ -42,7 +36,6 @@ export function carryTrack(below: GridTrack, own: GridTrack): GridTrack {
   return { start, end: below.end };
 }
 
-/** `grid-column` / `grid-row` value for a track; an explicit end wins over the span. */
 export function trackLine({ start, end, span }: GridTrack): string {
   if (end !== undefined) {
     const from = start ?? (span === "full" ? 1 : span ? `span ${span}` : "auto");

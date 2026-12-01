@@ -17,7 +17,7 @@ export interface TagButtonProps extends Omit<
   /** Drives both the pressed state and the active styling. */
   isActive?: boolean;
   showMarker?: boolean;
-  /** Rendered after the label in decorative digits, with the plain number kept for screen readers. */
+  /** Shown in decorative digits; screen readers get the plain number. */
   count?: number;
   css?: SystemStyleObject;
 }
@@ -49,8 +49,7 @@ export const TagButton = forwardRef<HTMLButtonElement, TagButtonProps>(function 
         className,
       )}
       {...props}
-      // After the spread: `isActive` drives the styling, so a caller-supplied
-      // `aria-pressed` could only ever disagree with what is on screen.
+      // After the spread, so a caller's `aria-pressed` cannot contradict what is on screen.
       aria-pressed={isActive}
     >
       {showMarker && <TagMarker />}

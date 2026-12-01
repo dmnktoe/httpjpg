@@ -15,17 +15,12 @@ export interface CloudflareLogoProps extends Omit<
   ImgHTMLAttributes<HTMLImageElement>,
   "css" | "src" | "alt" | "height" | "width"
 > {
-  /** Public URL of the classic lockup PNG. */
   src?: string;
-  /** Rendered height; width scales with the lockup. @default "12px" */
+  /** Width follows the lockup. @default "12px" */
   height?: string;
   css?: SystemStyleObject;
 }
 
-/**
- * Classic Cloudflare lockup (glossy cloud + wordmark) from the site's
- * footer image, scaled to sit on a status line.
- */
 export const CloudflareLogo = forwardRef<HTMLImageElement, CloudflareLogoProps>(
   function CloudflareLogo(
     { src = CLOUDFLARE_LOGO_SRC, height = "12px", css: cssProp, style, ...props },

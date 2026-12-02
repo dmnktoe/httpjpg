@@ -222,4 +222,49 @@ describe("Dock", () => {
 
     expect(button.style.width).toBe("2.5rem");
   });
+
+  it("opens room for a window that joins later instead of jumping wider", async () => {
+    const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);
+
+    rerender(
+      <LazyMotionProvider>
+        <Dock items={ITEMS} onOpen={() => {}} />
+      </LazyMotionProvider>,
+    );
+    const joining = screen.getByRole("button", { name: "Open Windowlicker again" });
+
+    expect(Number.parseFloat(joining.style.width)).toBeLessThan(0.5);
+    await waitFor(() => expect(joining.style.width).toBe("2.5rem"));
+    expect(joining.style.marginLeft).toBe("0.25rem");
+  });
+
+  it("closes the gap of a window that leaves before it is gone", async () => {
+    const { rerender } = render(<Dock items={ITEMS} onOpen={() => {}} />);
+    const leaving = screen.getByRole("button", { name: "Open Windowlicker again" });
+
+    rerender(
+      <LazyMotionProvider>
+        <Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />
+      </LazyMotionProvider>,
+    );
+
+    expect(leaving).toBeInTheDocument();
+    expect(leaving).toHaveAttribute("inert");
+    await waitFor(() => expect(leaving).not.toBeInTheDocument());
+  });
+
+  it("adds and drops windows at once for visitors who asked for less motion", () => {
+    mockReducedMotion.mockReturnValue(true);
+    const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);
+
+    rerender(
+      <LazyMotionProvider>
+        <Dock items={ITEMS} onOpen={() => {}} />
+      </LazyMotionProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: "Open Windowlicker again" }).style.width).toBe(
+      "2.5rem",
+    );
+  });
 });

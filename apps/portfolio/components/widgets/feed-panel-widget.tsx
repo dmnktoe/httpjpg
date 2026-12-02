@@ -29,12 +29,14 @@ const FEED_PATH = "/feed";
 const FLOATING_QUERY = "(min-width: 64rem)";
 const ZOOMED_SIZES = "(min-width: 768px) 384px, 100vw";
 const closedFlag = createVisitFlag("httpjpg:feed-panel-closed");
-const minimizedFlag = createVisitFlag("httpjpg:feed-panel-minimized");
+const minimizedFlag = createVisitFlag("httpjpg:feed-panel-minimized", true);
+const rolledUpFlag = createVisitFlag("httpjpg:feed-panel-rolled-up");
 
 export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
   const pathname = usePathname();
   const closed = useVisitFlag(closedFlag);
   const minimized = useVisitFlag(minimizedFlag);
+  const rolledUp = useVisitFlag(rolledUpFlag);
   const floating = useMediaQuery(FLOATING_QUERY) === true;
   const [zoomed, setZoomed] = useState(false);
   const [shown, setShown] = useState<FeedPanelImage>();
@@ -90,6 +92,7 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
         data-feed-panel=""
         data-zoomed={zoomed || undefined}
         data-minimized={dock.hidden || undefined}
+        data-docked={minimized || undefined}
         aria-hidden={dock.hidden || undefined}
         inert={dock.hidden || undefined}
         floatingQuery={FLOATING_QUERY}
@@ -110,6 +113,7 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
             userSelect: "none",
             touchAction: "none",
             "&[data-zoomed]": { w: "96" },
+            "&[data-docked]": { visibility: "hidden" },
           },
         }}
       >
@@ -119,11 +123,12 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
           sizes={sizes}
           onClose={() => {
             minimizedFlag.write(false);
+            rolledUpFlag.write(false);
             closedFlag.write(true);
           }}
           onMinimize={docks ? dock.minimize : undefined}
-          rolledUp={minimized && !docks}
-          onRollUpChange={minimizedFlag.write}
+          rolledUp={rolledUp && !docks}
+          onRollUpChange={rolledUpFlag.write}
           zoomed={zoomed}
           onZoomChange={setZoomed}
           onImageChange={setShown}

@@ -19,6 +19,7 @@ import { FeedPanelWidget } from "./feed-panel-widget";
 
 const ITEMS: FeedPanelItem[] = [{ id: "a", images: [{ id: "a1", src: "/a.jpg", alt: "Harbour" }] }];
 const MINIMIZED_KEY = "httpjpg:feed-panel-minimized";
+const ROLLED_UP_KEY = "httpjpg:feed-panel-rolled-up";
 
 function stubViewport(isDesktop: boolean) {
   vi.stubGlobal(
@@ -75,6 +76,7 @@ beforeAll(() =>
 );
 
 beforeEach(() => {
+  window.sessionStorage.setItem(MINIMIZED_KEY, "0");
   usePathname.mockReturnValue("/");
   stubViewport(true);
   playGenie.mockReset();
@@ -149,6 +151,28 @@ describe("FeedPanelWidget", () => {
     expect(window.sessionStorage.getItem("httpjpg:feed-panel-closed")).toBeNull();
   });
 
+  it("starts in the dock on a visit's first page", async () => {
+    window.sessionStorage.clear();
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    expect(panel()).toHaveAttribute("data-docked");
+    expect(
+      await screen.findByRole("button", { name: "Open the feed window again" }),
+    ).not.toHaveAttribute("data-empty");
+    expect(panel()).toHaveAttribute("data-minimized");
+    expect(playGenie).not.toHaveBeenCalled();
+  });
+
+  it("starts open where it sits in the page flow on a phone", () => {
+    window.sessionStorage.clear();
+    stubViewport(false);
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    expect(panel()).not.toHaveAttribute("data-minimized");
+    expect(screen.getByRole("button", { name: "Roll up the feed window" })).toBeInTheDocument();
+    expect(dock()).toBeNull();
+  });
+
   it("stays closed on the next page of the visit", () => {
     window.sessionStorage.setItem("httpjpg:feed-panel-closed", "1");
     render(<FeedPanelWidget items={ITEMS} />);
@@ -173,7 +197,7 @@ describe("FeedPanelWidget", () => {
     expect(panel()).toHaveAttribute("aria-hidden", "true");
     expect(panel()).toHaveAttribute("inert");
     expect(screen.queryByRole("link", { name: "Open the feed" })).toBeNull();
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
   });
 
   it("keeps the slot empty until the genie has landed", async () => {
@@ -190,13 +214,13 @@ describe("FeedPanelWidget", () => {
 
     await waitFor(() => expect(dock()).toHaveAttribute("data-empty"));
     expect(panel()).toHaveAttribute("data-minimized");
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("0");
     expect(minimize.dispose).not.toHaveBeenCalled();
 
     await act(async () => land());
 
     expect(dock()).not.toHaveAttribute("data-empty");
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
     expect(minimize.dispose).toHaveBeenCalledTimes(1);
   });
 
@@ -219,7 +243,7 @@ describe("FeedPanelWidget", () => {
     expect(panel()).not.toHaveAttribute("inert");
     expect(panel().style.left).toBe(left);
     expect(screen.getByRole("button", { name: "Minimize the feed window" })).toHaveFocus();
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("0");
   });
 
   it("stays in the dock on the next page of the visit", async () => {
@@ -252,7 +276,7 @@ describe("FeedPanelWidget", () => {
     expect(document.querySelector("[data-feed-panel-window]")).toHaveAttribute("data-rolled-up");
     expect(dock()).toBeNull();
     expect(playGenie).not.toHaveBeenCalled();
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+    expect(window.sessionStorage.getItem(ROLLED_UP_KEY)).toBe("1");
 
     unmount();
     render(<FeedPanelWidget items={ITEMS} />);
@@ -272,7 +296,8 @@ describe("FeedPanelWidget", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open the feed window again" }));
 
     expect(screen.getByRole("button", { name: "Roll up the feed window" })).toBeInTheDocument();
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(ROLLED_UP_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("0");
   });
 
   it("grows with the green light", () => {

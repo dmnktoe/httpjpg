@@ -115,12 +115,36 @@ describe("fetchWithTimeout", () => {
     expect(result).toEqual({ ok: false, status: 504, message: "Weather request timed out." });
   });
 
-  it("re-throws network errors that are not the timeout", async () => {
-    mockFetch.mockRejectedValueOnce(new TypeError("network down"));
+  it("reports an unreachable upstream as a 502 with the socket's error code", async () => {
+    mockFetch.mockRejectedValueOnce(
+      new TypeError("fetch failed", {
+        cause: Object.assign(new Error("socket"), { code: "ECONNRESET" }),
+      }),
+    );
 
-    await expect(
-      fetchWithTimeout("https://example.test/data", { label: "Example" }),
-    ).rejects.toThrow("network down");
+    const result = await fetchWithTimeout("https://example.test/data", { label: "ListenBrainz" });
+
+    expect(result).toEqual({
+      ok: false,
+      status: 502,
+      message: "ListenBrainz could not be reached (ECONNRESET).",
+    });
+  });
+
+  it("reports an unreachable upstream without a code", async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    const result = await fetchWithTimeout("https://example.test/data", { label: "Example" });
+
+    expect(result).toEqual({ ok: false, status: 502, message: "Example could not be reached." });
+  });
+
+  it("re-throws errors that are neither the timeout nor the network", async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError("Failed to parse URL from nope"));
+
+    await expect(fetchWithTimeout("nope", { label: "Example" })).rejects.toThrow(
+      "Failed to parse URL",
+    );
   });
 
   it("aborts the request once the timeout elapses", async () => {

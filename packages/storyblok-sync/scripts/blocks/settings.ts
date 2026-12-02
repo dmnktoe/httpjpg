@@ -158,6 +158,11 @@ export const settingsBlocks: BlockDef[] = [
             "Square panel cycling through the newest feed posts: draggable on desktop, a block above the footer on a phone. Hidden on the feed itself.",
           tooltip: true,
         }),
+        terminal_enabled: field.boolean("Terminal · Dock Shell", "false", {
+          description:
+            "A bash window from lg up that starts in the dock: ls, cd, cat and open the work, find and ask.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

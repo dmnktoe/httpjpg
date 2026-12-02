@@ -24,7 +24,7 @@ function clickGoesThrough(detail = 1): boolean {
   return fireEvent.click(screen.getByRole("link", { name: "inside" }), { detail });
 }
 
-function renderWidget(props: { floatingQuery?: string } = {}) {
+function renderWidget(props: { floatingQuery?: string; noDragSelector?: string } = {}) {
   return render(
     <FloatingWidget data-testid="widget" css={{ mt: "4" }} style={{ opacity: 0.5 }} {...props}>
       <a href="/feed">inside</a>
@@ -141,6 +141,18 @@ describe("FloatingWidget", () => {
 
     expect(window.matchMedia).toHaveBeenCalledWith("(min-width: 64rem)");
     expect(widget().style.left).toBe("");
+    expect(clickGoesThrough()).toBe(true);
+  });
+
+  it("never drags from inside its no-drag selector, so text there can be selected", () => {
+    renderWidget({ noDragSelector: "a" });
+    const capture = vi.fn();
+    widget().setPointerCapture = capture;
+
+    drag(screen.getByRole("link", { name: "inside" }), [50, 50], [120, 90]);
+
+    expect(widget().style.left).toBe("");
+    expect(capture).not.toHaveBeenCalled();
     expect(clickGoesThrough()).toBe(true);
   });
 });

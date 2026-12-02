@@ -18,6 +18,7 @@ export interface FloatingWidgetProps extends Omit<HTMLAttributes<HTMLDivElement>
   floatingQuery?: string;
   /** Where it sits until it is dragged. */
   css?: SystemStyleObject;
+  noDragSelector?: string;
 }
 
 const DRAG_THRESHOLD_PX = 4;
@@ -26,16 +27,21 @@ export function FloatingWidget({
   children,
   floatingQuery = "(min-width: 48rem)",
   css: cssProp,
+  noDragSelector,
   style,
   ...props
 }: FloatingWidgetProps) {
-  const { offset, handlers } = useDesktopDrag<HTMLDivElement>({ onSelect: noop });
+  const { offset, handlers } = useDesktopDrag<HTMLDivElement>({ onSelect: noop, noDragSelector });
   const pressRef = useRef<{ x: number; y: number } | null>(null);
   const draggedRef = useRef(false);
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     draggedRef.current = false;
     pressRef.current = null;
+    const origin = event.target;
+    if (noDragSelector && origin instanceof Element && origin.closest(noDragSelector)) {
+      return;
+    }
     if (window.matchMedia?.(floatingQuery).matches) {
       pressRef.current = { x: event.clientX, y: event.clientY };
       handlers.onPointerDown(event);

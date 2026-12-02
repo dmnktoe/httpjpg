@@ -38,24 +38,24 @@ describe("resolveWorkTags", () => {
   });
 
   it("drops values outside the vocabulary rather than rendering a raw slug", () => {
-    expect(workTagLabels(["typescript", "cobol", "react"])).toEqual(["TypeScript", "React"]);
+    expect(workTagLabels(["development", "cobol", "typescript"])).toEqual(["Development"]);
   });
 
   it("deduplicates repeated values", () => {
-    expect(workTagLabels(["react", "react"])).toEqual(["React"]);
+    expect(workTagLabels(["web", "web"])).toEqual(["Web"]);
   });
 
   it("orders by group first, then by catalog position, not by input order", () => {
-    expect(workTagLabels(["vercel", "typescript", "frontend", "react"])).toEqual([
-      "Frontend",
-      "TypeScript",
-      "React",
-      "Vercel",
+    expect(workTagLabels(["client-work", "ios", "branding", "development"])).toEqual([
+      "Development",
+      "Branding",
+      "iOS",
+      "Client Work",
     ]);
   });
 
   it("keeps the authored casing on the label", () => {
-    expect(workTagLabels(["ios", "macos", "next-js"])).toEqual(["Next.js", "iOS", "macOS"]);
+    expect(workTagLabels(["ios", "ui-design"])).toEqual(["UI Design", "iOS"]);
   });
 });
 
@@ -64,7 +64,7 @@ describe("workTagDatasourceEntries", () => {
     const entries = workTagDatasourceEntries();
 
     expect(entries).toHaveLength(WORK_TAGS.length);
-    expect(entries).toContainEqual({ name: "Language · TypeScript", value: "typescript" });
+    expect(entries).toContainEqual({ name: "Discipline · Development", value: "development" });
     expect(entries).toContainEqual({ name: "Kind · Open Source", value: "open-source" });
   });
 

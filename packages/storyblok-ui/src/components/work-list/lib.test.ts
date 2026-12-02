@@ -30,11 +30,11 @@ describe("toWorkCardProps", () => {
       name: "Name",
       slug: "s",
       full_slug: "work/s",
-      content: { title: "Real Title", date: "2024-01-01", tags: ["typescript", "react"] },
+      content: { title: "Real Title", date: "2024-01-01", tags: ["development", "web"] },
     };
     const props = toWorkCardProps(story);
     expect(props.title).toBe("Real Title");
-    expect(props.tags).toEqual(["TypeScript", "React"]);
+    expect(props.tags).toEqual(["Development", "Web"]);
     expect(props.date).toBe("2024-01-01");
   });
 

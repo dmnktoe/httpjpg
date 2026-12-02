@@ -216,7 +216,7 @@ describe("generateMetadata", () => {
   it("describes a work page as an article and hides it when asked", async () => {
     readPageStory.mockResolvedValueOnce({
       ...workStory,
-      content: { ...workStory.content, tags: ["typescript"], noindex: true },
+      content: { ...workStory.content, tags: ["development"], noindex: true },
     });
 
     const metadata = await generateMetadata({ params: params(["work", "some-project"]) });
@@ -226,7 +226,7 @@ describe("generateMetadata", () => {
         type: "article",
         publishedTime: "2024-01-01",
         modifiedTime: "2024-02-01",
-        tags: ["TypeScript"],
+        tags: ["Development"],
         title: "Some Project ㋡httpjpg.com",
       }),
     );
@@ -439,7 +439,7 @@ describe("DynamicPage", () => {
       ...workStory,
       content: {
         ...workStory.content,
-        tags: ["typescript", "not-a-tag"],
+        tags: ["development", "not-a-tag"],
         body: [
           {
             component: "video",
@@ -454,7 +454,7 @@ describe("DynamicPage", () => {
     render(await DynamicPage({ params: params(["work", "some-project"]), searchParams: search() }));
 
     const schema = schemaNode("CreativeWork");
-    expect(schema?.keywords).toBe("TypeScript");
+    expect(schema?.keywords).toBe("Development");
     expect(schema?.video).toEqual([
       expect.objectContaining({
         "@type": "VideoObject",

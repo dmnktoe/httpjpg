@@ -1,0 +1,332 @@
+"use client";
+
+import {
+  m,
+  type MotionValue,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { type FocusEvent, type PointerEvent, type ReactNode, type RefObject, useRef } from "react";
+import { css } from "styled-system/css";
+import type { SystemStyleObject } from "styled-system/types";
+
+import { Box } from "../box/box";
+import { DOCK_SLOT_REM, dockMagnification } from "./lib";
+
+export interface DockItem {
+  id: string;
+  /** Shown in the bubble above the item. */
+  label: string;
+  /** The button's accessible name. @default `Open ${label} again` */
+  openLabel?: string;
+  /**
+   * The minimized window's miniature, drawn in a `2.5rem` square. An element marked
+   * `data-dock-target` inside it is where a window lands; otherwise the whole square.
+   */
+  content: ReactNode;
+  /** Leaves the slot empty while its window pours in or out. */
+  empty?: boolean;
+}
+
+export interface DockProps {
+  items: DockItem[];
+  /** Fires once the item's bounce has played. */
+  onOpen: (id: string) => void;
+  /** @default "Dock" */
+  label?: string;
+  css?: SystemStyleObject;
+}
+
+const WINDOW_FONT =
+  '"Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif';
+
+/** A Snow Leopard dock: a glass shelf whose items grow under the pointer, labelled and lit. */
+export function Dock({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
+  const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
+  // The slot's edge in pixels; read on entry because a scaled page changes what `1rem` is.
+  const unitRef = useRef(16 * DOCK_SLOT_REM);
+
+  if (!items.length) {
+    return null;
+  }
+
+  const measureUnit = () => {
+    const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    unitRef.current = (rootSize || 16) * DOCK_SLOT_REM;
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") {
+      pointerX.set(event.clientX);
+    }
+  };
+
+  return (
+    <Box
+      as="fieldset"
+      aria-label={label}
+      data-dock=""
+      onPointerEnter={measureUnit}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => pointerX.set(Number.POSITIVE_INFINITY)}
+      css={{
+        position: "relative",
+        display: "flex",
+        gap: "0.5rem",
+        alignItems: "flex-end",
+        minW: "0",
+        m: "0",
+        px: "0.875rem",
+        pt: "0",
+        pb: "0.4375rem",
+        border: "none",
+        fontFamily: WINDOW_FONT,
+        lineHeight: "none",
+        ...cssProp,
+      }}
+    >
+      <Box
+        as="span"
+        aria-hidden="true"
+        data-dock-shelf=""
+        css={{
+          position: "absolute",
+          right: "0",
+          bottom: "0",
+          left: "0",
+          h: "1rem",
+          animation: "fadeInUp 0.25s ease-out",
+          pointerEvents: "none",
+        }}
+      >
+        <Box
+          as="span"
+          css={{
+            position: "absolute",
+            inset: "0",
+            bg: "linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%, rgba(214, 221, 231, 0.7) 45%, rgba(160, 170, 186, 0.8) 100%)",
+            borderTop: "1px solid rgba(255, 255, 255, 0.95)",
+            boxShadow: "inset 0 1px 0 rgba(120, 130, 146, 0.35)",
+            backdropFilter: "blur(6px)",
+            clipPath: "polygon(0.875rem 0, calc(100% - 0.875rem) 0, 100% 100%, 0 100%)",
+          }}
+        />
+        <Box
+          as="span"
+          css={{
+            position: "absolute",
+            right: "0",
+            bottom: "0",
+            left: "0",
+            h: "0.1875rem",
+            bg: "linear-gradient(to bottom, #ffffff 0%, #d4d9e1 45%, #8e97a4 100%)",
+          }}
+        />
+      </Box>
+      {items.map((item) => (
+        <DockSlot key={item.id} item={item} pointerX={pointerX} unitRef={unitRef} onOpen={onOpen} />
+      ))}
+    </Box>
+  );
+}
+
+interface DockSlotProps {
+  item: DockItem;
+  pointerX: MotionValue<number>;
+  unitRef: RefObject<number>;
+  onOpen: (id: string) => void;
+}
+
+function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
+  const reduced = useReducedMotion();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const bounceRef = useRef<HTMLSpanElement>(null);
+  const echoRef = useRef<HTMLSpanElement>(null);
+  const bouncingRef = useRef(false);
+  const target = useTransform(pointerX, (x) => {
+    const box = buttonRef.current?.getBoundingClientRect();
+    if (reduced || !box || !Number.isFinite(x)) {
+      return 1;
+    }
+    return dockMagnification((x - (box.left + box.width / 2)) / unitRef.current);
+  });
+  const scale = useSpring(target, SPRING);
+  const size = useTransform(scale, (value) => `${DOCK_SLOT_REM * value}rem`);
+  const mirrored = useTransform(scale, (value) => -value);
+
+  const handleClick = () => {
+    if (bouncingRef.current) {
+      return;
+    }
+    const bounce = reduced ? undefined : bounceRef.current?.animate?.(BOUNCE, BOUNCE_TIMING);
+    if (!bounce) {
+      onOpen(item.id);
+      return;
+    }
+    bouncingRef.current = true;
+    echoRef.current?.animate?.(BOUNCE_ECHO, BOUNCE_TIMING);
+    bounce.finished
+      .then(() => onOpen(item.id), noop)
+      .finally(() => {
+        bouncingRef.current = false;
+      });
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLButtonElement>) => {
+    if (!isFocusVisible(event.currentTarget)) {
+      return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    pointerX.set(box.left + box.width / 2);
+  };
+
+  return (
+    <m.button
+      ref={buttonRef}
+      type="button"
+      aria-label={item.openLabel ?? `Open ${item.label} again`}
+      data-dock-item={item.id}
+      data-empty={item.empty || undefined}
+      onClick={handleClick}
+      onFocus={handleFocus}
+      onBlur={() => pointerX.set(Number.POSITIVE_INFINITY)}
+      className={ITEM_CLASS}
+      style={{ width: size, height: size }}
+    >
+      <span aria-hidden="true" data-dock-label="" className={LABEL_CLASS}>
+        {item.label}
+      </span>
+      <span aria-hidden="true" data-dock-reflection="" className={REFLECTION_CLASS}>
+        <m.span className={MIRROR_CLASS} style={{ scaleX: scale, scaleY: mirrored }}>
+          <span ref={echoRef} className={CONTENT_CLASS}>
+            {item.content}
+          </span>
+        </m.span>
+      </span>
+      <m.span data-dock-slot="" className={SLOT_CLASS} style={{ scale }}>
+        <span ref={bounceRef} className={CONTENT_CLASS}>
+          {item.content}
+        </span>
+      </m.span>
+      <span aria-hidden="true" data-dock-light="" className={LIGHT_CLASS} />
+    </m.button>
+  );
+}
+
+function isFocusVisible(element: Element): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
+function noop() {}
+
+const SPRING = { stiffness: 420, damping: 30, mass: 0.5 };
+
+const BOUNCE_TIMING: KeyframeAnimationOptions = { duration: 560 };
+
+// Up eases out, down eases in: a hop, then a smaller one, as an app bounces on launch.
+const BOUNCE: Keyframe[] = [
+  { transform: "translateY(0)", easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" },
+  { transform: "translateY(-0.875rem)", offset: 0.38, easing: "cubic-bezier(0.6, 0, 0.75, 0.4)" },
+  { transform: "translateY(0)", offset: 0.7, easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" },
+  { transform: "translateY(-0.25rem)", offset: 0.85, easing: "cubic-bezier(0.6, 0, 0.75, 0.4)" },
+  { transform: "translateY(0)" },
+];
+
+const BOUNCE_ECHO: Keyframe[] = BOUNCE.map((frame) => ({
+  ...frame,
+  transform: String(frame.transform).replace("-", ""),
+}));
+
+const ITEM_CLASS = css({
+  position: "relative",
+  display: "block",
+  flexShrink: 0,
+  p: "0",
+  bg: "transparent",
+  border: "none",
+  cursor: "pointer",
+  "&:focus-visible": {
+    outline: "2px solid #5b9dd9",
+    outlineOffset: "2px",
+    borderRadius: "0.375rem",
+  },
+  // One bubble at a time: a focused item keeps quiet while the pointer is on the dock.
+  "&:hover [data-dock-label], [data-dock]:not(:hover) &:focus-visible [data-dock-label]": {
+    opacity: 1,
+  },
+  "&:active [data-dock-slot]": { filter: "brightness(0.7)" },
+  "&[data-empty] [data-dock-slot], &[data-empty] [data-dock-reflection], &[data-empty] [data-dock-label]":
+    { opacity: 0, transition: "none" },
+});
+
+const SLOT_CLASS = css({
+  position: "absolute",
+  bottom: "0",
+  left: "calc(50% - 1.25rem)",
+  display: "block",
+  w: "2.5rem",
+  h: "2.5rem",
+  transformOrigin: "50% 100%",
+  transition: "opacity 0.12s",
+});
+
+const CONTENT_CLASS = css({ display: "block", w: "full", h: "full" });
+
+const REFLECTION_CLASS = css({
+  position: "absolute",
+  top: "100%",
+  right: "0",
+  left: "0",
+  h: "0.25rem",
+  opacity: 0.45,
+  transition: "opacity 0.12s",
+  pointerEvents: "none",
+  overflow: "hidden",
+  maskImage: "linear-gradient(to bottom, black, transparent)",
+});
+
+const MIRROR_CLASS = css({
+  position: "absolute",
+  top: "0",
+  left: "calc(50% - 1.25rem)",
+  display: "block",
+  w: "2.5rem",
+  h: "2.5rem",
+  transformOrigin: "50% 0",
+});
+
+const LIGHT_CLASS = css({
+  position: "absolute",
+  bottom: "-0.3125rem",
+  left: "calc(50% - 0.25rem)",
+  w: "0.5rem",
+  h: "0.25rem",
+  bg: "radial-gradient(ellipse at center, #ffffff 0%, #dff4ff 30%, rgba(110, 190, 255, 0.8) 60%, transparent 76%)",
+  borderRadius: "full",
+  boxShadow: "0 0 0.375rem 0.0625rem rgba(130, 200, 255, 0.9)",
+  pointerEvents: "none",
+});
+
+const LABEL_CLASS = css({
+  position: "absolute",
+  bottom: "calc(100% + 0.5rem)",
+  left: "50%",
+  px: "2",
+  py: "1",
+  color: "white",
+  opacity: 0,
+  fontSize: "0.6875rem",
+  whiteSpace: "nowrap",
+  bg: "rgba(0, 0, 0, 0.72)",
+  borderRadius: "full",
+  transform: "translateX(-50%)",
+  transition: "opacity 0.15s",
+  pointerEvents: "none",
+  textShadow: "0 1px 1px rgba(0, 0, 0, 0.6)",
+});

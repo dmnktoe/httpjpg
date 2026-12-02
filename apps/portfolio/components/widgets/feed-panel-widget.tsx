@@ -3,85 +3,62 @@
 import {
   Box,
   FeedPanel,
-  FeedPanelDock,
   type FeedPanelImage,
   type FeedPanelItem,
   FeedPanelTab,
   FloatingWidget,
-  playGenie,
   useMediaQuery,
 } from "@httpjpg/ui";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
+import { lazy, useRef, useState } from "react";
+
+import { useDockItem } from "@/components/providers/dock-provider";
+import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
 export interface FeedPanelWidgetProps {
   items: FeedPanelItem[];
 }
 
-interface VisitFlag {
-  subscribe: (listener: () => void) => () => void;
-  read: () => boolean;
-  write: (value: boolean) => void;
-}
-
-type Genie = "minimize" | "restore";
+const FeedPanelMiniature = lazy(() =>
+  import("@/components/providers/dock-tiles").then((tiles) => ({
+    default: tiles.FeedPanelMiniature,
+  })),
+);
 
 const FEED_PATH = "/feed";
 const FLOATING_QUERY = "(min-width: 64rem)";
 const ZOOMED_SIZES = "(min-width: 768px) 384px, 100vw";
-// A closed or minimized window stays so for the visit, across client navigations and reloads.
 const closedFlag = createVisitFlag("httpjpg:feed-panel-closed");
 const minimizedFlag = createVisitFlag("httpjpg:feed-panel-minimized");
 
 export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
   const pathname = usePathname();
-  const closed = useSyncExternalStore(closedFlag.subscribe, closedFlag.read, readServerFlag);
-  const minimized = useSyncExternalStore(
-    minimizedFlag.subscribe,
-    minimizedFlag.read,
-    readServerFlag,
-  );
+  const closed = useVisitFlag(closedFlag);
+  const minimized = useVisitFlag(minimizedFlag);
   const floating = useMediaQuery(FLOATING_QUERY) === true;
   const [zoomed, setZoomed] = useState(false);
   const [shown, setShown] = useState<FeedPanelImage>();
-  const [genie, setGenie] = useState<Genie | null>(null);
   const asideRef = useRef<HTMLElement>(null);
+  const visible =
+    items.length > 0 && pathname !== FEED_PATH && !pathname?.startsWith(`${FEED_PATH}/`);
+  const sizes = zoomed ? ZOOMED_SIZES : undefined;
+  // From `lg` up the yellow light pours the window into the dock at the bottom of the screen; in
+  // the page flow there is no screen edge to pour it into, so it rolls up where it stands.
+  const dock = useDockItem({
+    id: "feed",
+    label: "feed",
+    openLabel: "Open the feed window again",
+    tile: <FeedPanelMiniature image={shown ?? items[0]?.images[0]} sizes={sizes} />,
+    minimized,
+    enabled: floating && visible && !closed,
+    getWindow: () => asideRef.current?.querySelector<HTMLElement>("[data-feed-panel-window]"),
+    getFocusTarget: () =>
+      asideRef.current?.querySelector('[data-traffic-light="minimize"]')?.closest("button"),
+    setMinimized: minimizedFlag.write,
+  });
+  const docks = floating && dock.minimize !== undefined;
 
-  useLayoutEffect(() => {
-    if (!genie) {
-      return;
-    }
-    const aside = asideRef.current;
-    const frame = aside?.querySelector<HTMLElement>("[data-feed-panel-window]");
-    const slot = aside?.querySelector<HTMLElement>("[data-feed-panel-dock-window]");
-    const settle = () => {
-      // Commit the real window (or dock) before the cleanup takes the overlay's last frame away.
-      flushSync(() => {
-        minimizedFlag.write(genie === "minimize");
-        setGenie(null);
-      });
-      const focusTarget =
-        genie === "minimize"
-          ? aside?.querySelector<HTMLElement>("[data-feed-panel-dock]")
-          : frame?.querySelector('[data-traffic-light="minimize"]')?.closest("button");
-      focusTarget?.focus({ preventScroll: true });
-    };
-    let active = true;
-    const playback =
-      frame && slot ? playGenie(frame, slot.getBoundingClientRect(), { direction: genie }) : null;
-    (playback?.finished ?? Promise.resolve()).then(() => {
-      if (active) {
-        settle();
-      }
-    });
-    return () => {
-      active = false;
-      playback?.dispose();
-    };
-  }, [genie]);
-
-  if (!items.length || pathname === FEED_PATH || pathname?.startsWith(`${FEED_PATH}/`)) {
+  if (!visible) {
     return null;
   }
 
@@ -104,11 +81,6 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
     );
   }
 
-  // From `lg` up the yellow light pours the window into a dock at the bottom of the screen; in
-  // the page flow there is no screen edge to pour it into, so it rolls up where it stands.
-  const docked = floating && (minimized || genie !== null);
-  const sizes = zoomed ? ZOOMED_SIZES : undefined;
-
   return (
     <Box
       as="aside"
@@ -119,9 +91,9 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
       <FloatingWidget
         data-feed-panel=""
         data-zoomed={zoomed || undefined}
-        data-minimized={docked || undefined}
-        aria-hidden={docked || undefined}
-        inert={docked || undefined}
+        data-minimized={dock.hidden || undefined}
+        aria-hidden={dock.hidden || undefined}
+        inert={dock.hidden || undefined}
         floatingQuery={FLOATING_QUERY}
         css={{
           w: "full",
@@ -151,66 +123,14 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
             minimizedFlag.write(false);
             closedFlag.write(true);
           }}
-          onMinimize={floating ? () => setGenie((current) => current ?? "minimize") : undefined}
-          rolledUp={minimized && !floating}
+          onMinimize={docks ? dock.minimize : undefined}
+          rolledUp={minimized && !docks}
           onRollUpChange={minimizedFlag.write}
           zoomed={zoomed}
           onZoomChange={setZoomed}
           onImageChange={setShown}
         />
       </FloatingWidget>
-      {docked && (
-        <FeedPanelDock
-          image={shown ?? items[0]?.images[0]}
-          sizes={sizes}
-          empty={genie !== null}
-          onOpen={() => setGenie((current) => current ?? "restore")}
-          css={{
-            position: "fixed",
-            bottom: "0",
-            left: "50%",
-            zIndex: "widget",
-            transform: "translateX(-50%)",
-          }}
-        />
-      )}
     </Box>
   );
-}
-
-function createVisitFlag(key: string): VisitFlag {
-  const listeners = new Set<() => void>();
-  let inMemory = false;
-  return {
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    read() {
-      try {
-        return window.sessionStorage.getItem(key) === "1";
-      } catch {
-        return inMemory;
-      }
-    },
-    write(value) {
-      inMemory = value;
-      try {
-        if (value) {
-          window.sessionStorage.setItem(key, "1");
-        } else {
-          window.sessionStorage.removeItem(key);
-        }
-      } catch {
-        // Quota or private-mode failures fall back to `inMemory`.
-      }
-      for (const listener of listeners) {
-        listener();
-      }
-    },
-  };
-}
-
-function readServerFlag(): boolean {
-  return false;
 }

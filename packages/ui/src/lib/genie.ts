@@ -19,6 +19,8 @@ export interface GenieOptions {
   duration?: number;
   /** Horizontal slices of the snapshot; more is smoother. @default 24 */
   slices?: number;
+  /** Pixels copied around the element's box, for a glow or shadow that reaches past it. @default 0 */
+  bleed?: number;
 }
 
 export interface GeniePlayback {
@@ -44,6 +46,14 @@ const FADE_KEYFRAMES: Keyframe[] = [
   { opacity: 0, transform: "scale(0.92)" },
 ];
 
+const ROOT_RESET: Partial<CSSStyleDeclaration> = {
+  position: "absolute",
+  right: "auto",
+  bottom: "auto",
+  margin: "0",
+  transform: "none",
+};
+
 const OVERLAY_CLASS = css({
   position: "fixed",
   inset: "0",
@@ -62,15 +72,21 @@ const LAYER_CLASS = css({ position: "absolute", margin: "0", willChange: "transf
 export function playGenie(
   element: HTMLElement,
   target: GenieRect,
-  { direction, duration = 560, slices = 24 }: GenieOptions,
+  { direction, duration = 560, slices = 24, bleed = 0 }: GenieOptions,
 ): GeniePlayback {
-  const source = toRect(element.getBoundingClientRect());
-  if (typeof element.animate !== "function" || !source.width || !source.height) {
+  const box = toRect(element.getBoundingClientRect());
+  if (typeof element.animate !== "function" || !box.width || !box.height) {
     return { finished: Promise.resolve(), dispose: noop };
   }
 
+  const source = {
+    left: box.left - bleed,
+    top: box.top - bleed,
+    width: box.width + bleed * 2,
+    height: box.height + bleed * 2,
+  };
   const reduced = prefersReducedMotion();
-  const snapshot = snapshotOf(element);
+  const snapshot = snapshotOf(element, box, bleed);
   const overlay = document.createElement("div");
   overlay.className = OVERLAY_CLASS;
   overlay.setAttribute("aria-hidden", "true");
@@ -181,8 +197,15 @@ export function genieFrame(
   });
 }
 
-function snapshotOf(element: HTMLElement): HTMLElement {
+function snapshotOf(element: HTMLElement, box: GenieRect, bleed: number): HTMLElement {
   const copy = element.cloneNode(true) as HTMLElement;
+  // A fixed or dragged original would place its copy by its own offsets; the layer places it.
+  Object.assign(copy.style, ROOT_RESET, {
+    top: `${bleed}px`,
+    left: `${bleed}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+  });
   const originals = element.querySelectorAll("img");
   copy.querySelectorAll("img").forEach((image, index) => {
     const original = originals[index];

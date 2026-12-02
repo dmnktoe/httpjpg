@@ -22,6 +22,10 @@
       "types": "./src/components/index.ts",
       "import": "./src/components/index.ts"
     },
+    "./dock": {
+      "types": "./src/components/dock/dock.tsx",
+      "import": "./src/components/dock/dock.tsx"
+    },
     "./css": {
       "types": "./styled-system/css/index.d.ts",
       "import": "./styled-system/css/index.mjs"

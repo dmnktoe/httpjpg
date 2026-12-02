@@ -22,6 +22,7 @@ import type { CSSProperties, PropsWithChildren } from "react";
 
 import { ConsentGate } from "@/components/providers/consent-gate";
 import { ConsentProvider } from "@/components/providers/consent-provider";
+import { DockProvider } from "@/components/providers/dock-provider";
 import { StoryblokProvider } from "@/components/providers/storyblok-provider";
 import { TrackedHeader } from "@/components/providers/tracked-header";
 import {
@@ -159,98 +160,103 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         <ScrollToTop />
         <TrackedAudioPlayerProvider>
           <LazyMotionProvider>
-            <StoryblokProvider>
-              <CustomCursorWrapper
-                cursorEnabled={interfaceConfig.customCursorEnabled}
-                trailEnabled={interfaceConfig.mouseTrailEnabled}
-              />
-              <ImagePreview />
-              {widgetConfig.nostalgiaSlideshowEnabled && <NostalgiaSlideshow />}
-              {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
-              {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
-              {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
-              <TrackedHeader
-                nav={navigation}
-                projectsWork={projectsWork}
-                websitesWork={websitesWork}
-                showSearch={widgetConfig.askEnabled}
-                showScrollVeil={interfaceConfig.headerScrollVeilEnabled}
-              />
-              <PageActionsProvider draft={draft.isEnabled} inEditor={inStoryblokEditor}>
-                <TrackedLightboxProvider>
-                  <Box as="main" css={{ w: "full", minH: "100dvh", color: "pageFg", bg: "pageBg" }}>
-                    <FeedAuthorProvider author={feedAuthor}>{children}</FeedAuthorProvider>
-                  </Box>
-                </TrackedLightboxProvider>
-              </PageActionsProvider>
-              {feedPanelItems.length > 0 && <FeedPanelWidget items={feedPanelItems} />}
-              <Footer
-                backgroundImage={footerConfig.backgroundImage}
-                footerLinks={footerConfig.footerLinks}
-                copyrightText={footerConfig.copyrightText}
-                showCookieSettings
-                cookiePolicyHref="/cookie-policy"
-                showVersion={Boolean(lastUpdated || version)}
-                version={version}
-                versionHref={
-                  version && site.repositoryUrl
-                    ? `${site.repositoryUrl}/releases/tag/${version}`
-                    : undefined
-                }
-                lastUpdated={
-                  lastUpdated ? `last updated ${formatLastUpdated(lastUpdated)}` : undefined
-                }
-                widgets={
-                  <Box
-                    css={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: "0",
-                      w: "full",
-                    }}
-                  >
-                    <FooterStatus
-                      discordEnabled={widgetConfig.discordEnabled}
-                      letterboxdEnabled={widgetConfig.letterboxdEnabled}
-                      discogsEnabled={widgetConfig.discogsEnabled}
-                      listenbrainzEnabled={widgetConfig.listenbrainzEnabled}
-                      steamEnabled={widgetConfig.steamEnabled}
-                      youtubeEnabled={widgetConfig.youtubeEnabled}
-                      githubEnabled={widgetConfig.githubEnabled}
-                      redditEnabled={widgetConfig.redditEnabled}
-                      xEnabled={widgetConfig.xEnabled}
-                      schalkeEnabled={widgetConfig.schalkeEnabled}
-                      wakatimeEnabled={widgetConfig.wakatimeEnabled}
-                      trophiesEnabled={widgetConfig.psnTrophyEnabled}
-                    />
-                    <WeatherTime />
-                    {flags.webVitalsBadgeEnabled && <WebVitalsBadge />}
-                    {flags.buildBadgeEnabled && (
-                      <BuildBadge
-                        repositoryUrl={site.repositoryUrl}
-                        version={version}
-                        buildTime={env.NEXT_PUBLIC_BUILD_TIME}
-                        commitSha={env.NEXT_PUBLIC_COMMIT_SHA}
-                      />
-                    )}
-                    {flags.visitorsCounterEnabled && <VisitorsCounter />}
-                    <CloudflareStatus />
-                    <AsciiArt
-                      label="signoff"
-                      css={{ my: "5", opacity: 0.3, fontSize: "xs", letterSpacing: "0.2em" }}
+            <DockProvider>
+              <StoryblokProvider>
+                <CustomCursorWrapper
+                  cursorEnabled={interfaceConfig.customCursorEnabled}
+                  trailEnabled={interfaceConfig.mouseTrailEnabled}
+                />
+                <ImagePreview />
+                {widgetConfig.nostalgiaSlideshowEnabled && <NostalgiaSlideshow />}
+                {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
+                {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
+                {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
+                <TrackedHeader
+                  nav={navigation}
+                  projectsWork={projectsWork}
+                  websitesWork={websitesWork}
+                  showSearch={widgetConfig.askEnabled}
+                  showScrollVeil={interfaceConfig.headerScrollVeilEnabled}
+                />
+                <PageActionsProvider draft={draft.isEnabled} inEditor={inStoryblokEditor}>
+                  <TrackedLightboxProvider>
+                    <Box
+                      as="main"
+                      css={{ w: "full", minH: "100dvh", color: "pageFg", bg: "pageBg" }}
                     >
-                      {ASCII_DIVIDER_WAVE}
-                    </AsciiArt>
-                  </Box>
-                }
-                userbars={
-                  footerConfig.userbars.length > 0 ? (
-                    <Userbars items={footerConfig.userbars} />
-                  ) : undefined
-                }
-              />
-            </StoryblokProvider>
+                      <FeedAuthorProvider author={feedAuthor}>{children}</FeedAuthorProvider>
+                    </Box>
+                  </TrackedLightboxProvider>
+                </PageActionsProvider>
+                {feedPanelItems.length > 0 && <FeedPanelWidget items={feedPanelItems} />}
+                <Footer
+                  backgroundImage={footerConfig.backgroundImage}
+                  footerLinks={footerConfig.footerLinks}
+                  copyrightText={footerConfig.copyrightText}
+                  showCookieSettings
+                  cookiePolicyHref="/cookie-policy"
+                  showVersion={Boolean(lastUpdated || version)}
+                  version={version}
+                  versionHref={
+                    version && site.repositoryUrl
+                      ? `${site.repositoryUrl}/releases/tag/${version}`
+                      : undefined
+                  }
+                  lastUpdated={
+                    lastUpdated ? `last updated ${formatLastUpdated(lastUpdated)}` : undefined
+                  }
+                  widgets={
+                    <Box
+                      css={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "0",
+                        w: "full",
+                      }}
+                    >
+                      <FooterStatus
+                        discordEnabled={widgetConfig.discordEnabled}
+                        letterboxdEnabled={widgetConfig.letterboxdEnabled}
+                        discogsEnabled={widgetConfig.discogsEnabled}
+                        listenbrainzEnabled={widgetConfig.listenbrainzEnabled}
+                        steamEnabled={widgetConfig.steamEnabled}
+                        youtubeEnabled={widgetConfig.youtubeEnabled}
+                        githubEnabled={widgetConfig.githubEnabled}
+                        redditEnabled={widgetConfig.redditEnabled}
+                        xEnabled={widgetConfig.xEnabled}
+                        schalkeEnabled={widgetConfig.schalkeEnabled}
+                        wakatimeEnabled={widgetConfig.wakatimeEnabled}
+                        trophiesEnabled={widgetConfig.psnTrophyEnabled}
+                      />
+                      <WeatherTime />
+                      {flags.webVitalsBadgeEnabled && <WebVitalsBadge />}
+                      {flags.buildBadgeEnabled && (
+                        <BuildBadge
+                          repositoryUrl={site.repositoryUrl}
+                          version={version}
+                          buildTime={env.NEXT_PUBLIC_BUILD_TIME}
+                          commitSha={env.NEXT_PUBLIC_COMMIT_SHA}
+                        />
+                      )}
+                      {flags.visitorsCounterEnabled && <VisitorsCounter />}
+                      <CloudflareStatus />
+                      <AsciiArt
+                        label="signoff"
+                        css={{ my: "5", opacity: 0.3, fontSize: "xs", letterSpacing: "0.2em" }}
+                      >
+                        {ASCII_DIVIDER_WAVE}
+                      </AsciiArt>
+                    </Box>
+                  }
+                  userbars={
+                    footerConfig.userbars.length > 0 ? (
+                      <Userbars items={footerConfig.userbars} />
+                    ) : undefined
+                  }
+                />
+              </StoryblokProvider>
+            </DockProvider>
           </LazyMotionProvider>
         </TrackedAudioPlayerProvider>
 

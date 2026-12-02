@@ -32,6 +32,10 @@ const alias: AliasOptions = [
     replacement: r("./packages/ui/styles.css"),
   },
   {
+    find: "@httpjpg/ui/dock",
+    replacement: r("./packages/ui/src/components/dock/dock.tsx"),
+  },
+  {
     find: "@httpjpg/ui/tokens",
     replacement: r("./packages/ui/styled-system/tokens"),
   },

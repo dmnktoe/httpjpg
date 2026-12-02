@@ -1,6 +1,7 @@
 import type { FeedPanelItem, GeniePlayback } from "@httpjpg/ui";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { act, fireEvent, render as renderUi, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 const { usePathname, playGenie } = vi.hoisted(() => ({
   usePathname: vi.fn(),
@@ -11,6 +12,8 @@ vi.mock("@httpjpg/ui", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@httpjpg/ui")>()),
   playGenie,
 }));
+
+import { DockProvider } from "@/components/providers/dock-provider";
 
 import { FeedPanelWidget } from "./feed-panel-widget";
 
@@ -26,6 +29,15 @@ function stubViewport(isDesktop: boolean) {
       removeEventListener: () => {},
     })),
   );
+}
+
+// As in the root layout: the dock lives in a provider around the widgets.
+function render(ui: ReactElement) {
+  const result = renderUi(<DockProvider>{ui}</DockProvider>);
+  return {
+    ...result,
+    rerender: (next: ReactElement) => result.rerender(<DockProvider>{next}</DockProvider>),
+  };
 }
 
 function playback(finished: Promise<void> = Promise.resolve()): GeniePlayback {
@@ -55,6 +67,14 @@ function drag(target: HTMLElement, from: [number, number], to: [number, number])
 function clickGoesThrough(): boolean {
   return fireEvent.click(screen.getByRole("link", { name: "Open the feed" }), { detail: 1 });
 }
+
+// The first import transforms the dock and the genie; waits should measure the widget instead.
+beforeAll(() =>
+  Promise.all([
+    import("@/components/providers/dock-stage"),
+    import("@/components/providers/dock-tiles"),
+  ]),
+);
 
 beforeEach(() => {
   usePathname.mockReturnValue("/");
@@ -139,15 +159,18 @@ describe("FeedPanelWidget", () => {
     expect(screen.getByRole("button", { name: "Open the feed window again" })).toBeInTheDocument();
   });
 
-  it("pours the window into a dock with the yellow light", async () => {
+  it("pours the window into the dock with the yellow light", async () => {
     render(<FeedPanelWidget items={ITEMS} />);
     const frame = document.querySelector("[data-feed-panel-window]");
 
-    await click("Minimize the feed window");
+    fireEvent.click(screen.getByRole("button", { name: "Minimize the feed window" }));
 
-    expect(playGenie).toHaveBeenCalledWith(frame, expect.anything(), { direction: "minimize" });
-    expect(dock()).toHaveFocus();
-    expect(dock()?.querySelector("img")).toHaveAttribute("src", "/a.jpg");
+    await waitFor(() => expect(dock()).toHaveFocus());
+    expect(playGenie).toHaveBeenCalledWith(frame, expect.anything(), {
+      direction: "minimize",
+      bleed: undefined,
+    });
+    await waitFor(() => expect(dock()?.querySelector("img")).toHaveAttribute("src", "/a.jpg"));
     expect(panel()).toHaveAttribute("data-minimized");
     expect(panel()).toHaveAttribute("aria-hidden", "true");
     expect(panel()).toHaveAttribute("inert");
@@ -165,9 +188,9 @@ describe("FeedPanelWidget", () => {
     playGenie.mockReturnValue(minimize);
     render(<FeedPanelWidget items={ITEMS} />);
 
-    await click("Minimize the feed window");
+    fireEvent.click(screen.getByRole("button", { name: "Minimize the feed window" }));
 
-    expect(dock()).toHaveAttribute("data-empty");
+    await waitFor(() => expect(dock()).toHaveAttribute("data-empty"));
     expect(panel()).toHaveAttribute("data-minimized");
     expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
     expect(minimize.dispose).not.toHaveBeenCalled();
@@ -184,15 +207,16 @@ describe("FeedPanelWidget", () => {
     drag(panel(), [50, 50], [120, 90]);
     const left = panel().style.left;
 
-    await click("Minimize the feed window");
+    fireEvent.click(screen.getByRole("button", { name: "Minimize the feed window" }));
+    await waitFor(() => expect(dock()).toHaveFocus());
     await click("Open the feed window again");
 
+    await waitFor(() => expect(dock()).toBeNull());
     expect(playGenie).toHaveBeenLastCalledWith(
       document.querySelector("[data-feed-panel-window]"),
       expect.anything(),
-      { direction: "restore" },
+      { direction: "restore", bleed: undefined },
     );
-    expect(dock()).toBeNull();
     expect(panel()).not.toHaveAttribute("data-minimized");
     expect(panel()).not.toHaveAttribute("inert");
     expect(panel().style.left).toBe(left);
@@ -200,14 +224,25 @@ describe("FeedPanelWidget", () => {
     expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
   });
 
-  it("stays in the dock on the next page of the visit", () => {
+  it("stays in the dock on the next page of the visit", async () => {
     window.sessionStorage.setItem(MINIMIZED_KEY, "1");
     render(<FeedPanelWidget items={ITEMS} />);
 
-    expect(dock()).toBeInTheDocument();
-    expect(dock()).not.toHaveAttribute("data-empty");
+    expect(
+      await screen.findByRole("button", { name: "Open the feed window again" }),
+    ).not.toHaveAttribute("data-empty");
     expect(panel()).toHaveAttribute("data-minimized");
     expect(playGenie).not.toHaveBeenCalled();
+  });
+
+  it("leaves the dock while the feed itself is open", async () => {
+    window.sessionStorage.setItem(MINIMIZED_KEY, "1");
+    usePathname.mockReturnValue("/feed");
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    await act(async () => {});
+
+    expect(dock()).toBeNull();
   });
 
   it("rolls up where it stands in the page flow, for the visit", () => {

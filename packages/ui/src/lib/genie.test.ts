@@ -155,6 +155,50 @@ describe("playGenie", () => {
 
     await expect(playback.finished).resolves.toBeUndefined();
     expect(document.querySelector("[data-genie]")).toBeNull();
+    expect(() => playback.dispose()).not.toThrow();
+  });
+
+  it("places a fixed or dragged original's copies by the layer, not by its own offsets", () => {
+    stubAnimate();
+    const element = windowElement();
+    Object.assign(element.style, {
+      position: "fixed",
+      right: "40px",
+      bottom: "40px",
+      transform: "translate(-300px, -20px)",
+    });
+
+    playGenie(element, DOCK, { direction: "minimize", slices: 2 });
+
+    const copy = document.querySelector<HTMLElement>('[data-genie] [data-testid="window"]');
+    expect(copy?.style).toMatchObject({
+      position: "absolute",
+      top: "0px",
+      left: "0px",
+      right: "auto",
+      bottom: "auto",
+      transform: "none",
+      width: "224px",
+      height: "288px",
+    });
+  });
+
+  it("carries a margin around the box along for a glow that reaches past it", () => {
+    const animations = stubAnimate();
+
+    playGenie(windowElement(), DOCK, { direction: "minimize", slices: 2, bleed: 16 });
+
+    const layer = animations[0]?.target as HTMLElement;
+    expect(layer.style).toMatchObject({
+      left: "984px",
+      top: "134px",
+      width: "256px",
+      height: "320px",
+    });
+    expect(layer.querySelector<HTMLElement>('[data-testid="window"]')?.style).toMatchObject({
+      top: "16px",
+      left: "16px",
+    });
   });
 
   it("pours slices of a copy into the target, hidden from assistive tech", () => {

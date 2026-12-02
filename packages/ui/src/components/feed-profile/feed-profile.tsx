@@ -42,14 +42,14 @@ export function FeedProfile({
         display: "grid",
         gridTemplateColumns: "auto minmax(0, 1fr)",
         alignItems: "center",
-        columnGap: { base: "4", md: "6" },
-        rowGap: "3",
+        columnGap: { base: "3", md: "4" },
         ...cssProp,
       }}
     >
       <FeedProfilePhoto name={name} src={avatarSrc} />
-      {stats.length > 0 ? (
-        <>
+      <Box css={{ display: "flex", flexDirection: "column", gap: "2", minW: 0 }}>
+        {details}
+        {stats.length > 0 ? (
           <Box
             as="dl"
             css={{
@@ -73,12 +73,12 @@ export function FeedProfile({
                   gap: "0.5",
                   minW: 0,
                   px: "1",
-                  py: { base: "2", md: "3" },
+                  py: "1.5",
                   borderLeft: "1px solid {colors.neutral.300}",
                   _first: { borderLeft: "none" },
                 }}
               >
-                <Box as="dt" css={{ color: "neutral.500", fontSize: "sm" }}>
+                <Box as="dt" css={{ color: "neutral.500", fontSize: "xs" }}>
                   {stat.label}
                 </Box>
                 <Box
@@ -86,7 +86,7 @@ export function FeedProfile({
                   css={{
                     m: 0,
                     color: "neutral.900",
-                    fontSize: { base: "lg", md: "xl" },
+                    fontSize: { base: "md", md: "lg" },
                     fontWeight: "bold",
                     lineHeight: 1,
                     textShadow: "0 1px 0 {colors.white}",
@@ -97,11 +97,8 @@ export function FeedProfile({
               </Box>
             ))}
           </Box>
-          <Box css={{ gridColumn: "1 / -1" }}>{details}</Box>
-        </>
-      ) : (
-        details
-      )}
+        ) : null}
+      </Box>
     </Box>
   );
 }

@@ -35,6 +35,12 @@ const meta = {
       description: "Renders the search trigger next to the nav",
       table: { defaultValue: { summary: "false" } },
     },
+    variant: {
+      control: "inline-radio",
+      options: ["full", "slim"],
+      description: "`slim` keeps the header to one line, as on the feed",
+      table: { defaultValue: { summary: "full" } },
+    },
     onNavClick: {
       action: "navClick",
       description: "Fires for header / mobile-menu activations (label, href, source, kind)",
@@ -78,6 +84,16 @@ export const Basic: Story = {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,
     websitesWork: MOCK_HEADER_WEBSITES_WORK,
+  },
+};
+
+export const Slim: Story = {
+  args: {
+    nav: mockNav,
+    projectsWork: MOCK_HEADER_PROJECTS_WORK,
+    websitesWork: MOCK_HEADER_WEBSITES_WORK,
+    showSearch: true,
+    variant: "slim",
   },
 };
 

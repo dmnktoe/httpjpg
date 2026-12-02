@@ -6,7 +6,7 @@ import { MiniPlayerSlot } from "../music-player/mini-player-slot";
 import { SearchTrigger } from "../search-trigger/search-trigger";
 import { ExpandableLinks } from "./expandable-links";
 import { Favicon } from "./favicon";
-import type { HeaderProps, NavClickPayload } from "./header";
+import type { HeaderProps, NavClickPayload, NavItem } from "./header";
 import { WorkNavLink } from "./work-nav-link";
 
 export function Navigation({
@@ -14,10 +14,34 @@ export function Navigation({
   projectsWork = [],
   websitesWork = [],
   showSearch = false,
+  variant = "full",
   onNavClick,
 }: Omit<HeaderProps, "children">) {
   function emit(payload: NavClickPayload) {
     onNavClick?.(payload);
+  }
+
+  if (variant === "slim") {
+    return (
+      <Box
+        data-nav-slim=""
+        css={{
+          display: { base: "none", lg: "block" },
+          w: "full",
+          lineHeight: "snug",
+        }}
+      >
+        <Box as="span" css={{ fontWeight: "bold" }}>
+          ⇝HE𝓁𝓁O <HomeLink onClick={emit} />
+        </Box>
+        &ensp;
+        {nav.map((item) => (
+          <MenuLink key={item.name} item={item} onClick={emit} />
+        ))}
+        {showSearch && <SearchTrigger />}
+        <MiniPlayerSlot />
+      </Box>
+    );
   }
 
   return (
@@ -39,53 +63,14 @@ export function Navigation({
         >
           <Box css={{ lineHeight: "snug" }}>
             <Box as="span" css={{ fontWeight: "bold" }}>
-              ⇝HE𝓁𝓁O{" "}
-              <Link
-                href="/"
-                onClick={() =>
-                  emit({
-                    label: "www.httpjpg.com",
-                    href: "/",
-                    source: "desktop",
-                    kind: "home",
-                  })
-                }
-                css={{ color: "inherit", textDecoration: "underline", _hover: { opacity: 0.7 } }}
-              >
-                www.httpjpg.com
-              </Link>
+              ⇝HE𝓁𝓁O <HomeLink onClick={emit} />
             </Box>
             <br />
             <Box as="span" css={{ textAlign: "justify" }}>
               ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ——— ꠹ρᧁ! :)))) hׁׅ֮υׁׅhׁׅ֮υׁׅυׁׅυׁׅ hׁׅ֮tׁׅtׁׅ℘ &&& —— յׁׅ℘ᧁׁ!
             </Box>
             {nav.map((item) => (
-              <span key={item.name}>
-                🎀 ⋆ﾟ･
-                <Link
-                  href={item.href}
-                  isExternal={item.isExternal}
-                  showExternalIcon={false}
-                  onClick={() =>
-                    emit({
-                      label: item.name,
-                      href: item.href,
-                      source: "desktop",
-                      kind: "menu",
-                      ...(item.isExternal ? { external: true } : {}),
-                    })
-                  }
-                  css={{
-                    fontFamily: "accent",
-                    textDecoration: "none",
-                    _hover: { textDecoration: "underline" },
-                  }}
-                >
-                  {item.isExternal && <Favicon href={item.href} />}
-                  {item.name.toUpperCase()}
-                </Link>
-                &ensp;ꗃ&ensp;
-              </span>
+              <MenuLink key={item.name} item={item} onClick={emit} />
             ))}
             <Box as="span" css={{ textAlign: "justify" }}>
               —————— ꀭꉣꁅ! :))))) ･ﾟ⋆ 🎀 𝒽𝓊𝒽𝓊𝓊𝓊 𝒽𝓉𝓉𝓅 &&& —————— 𝒿𝓅𝑔❣ 𝓈(^‿^)-𝒷)))
@@ -211,3 +196,62 @@ export function Navigation({
 }
 
 Navigation.displayName = "Navigation";
+
+interface HomeLinkProps {
+  onClick: (payload: NavClickPayload) => void;
+}
+
+function HomeLink({ onClick }: HomeLinkProps) {
+  return (
+    <Link
+      href="/"
+      onClick={() =>
+        onClick({
+          label: "www.httpjpg.com",
+          href: "/",
+          source: "desktop",
+          kind: "home",
+        })
+      }
+      css={{ color: "inherit", textDecoration: "underline", _hover: { opacity: 0.7 } }}
+    >
+      www.httpjpg.com
+    </Link>
+  );
+}
+
+interface MenuLinkProps {
+  item: NavItem;
+  onClick: (payload: NavClickPayload) => void;
+}
+
+function MenuLink({ item, onClick }: MenuLinkProps) {
+  return (
+    <span>
+      🎀 ⋆ﾟ･
+      <Link
+        href={item.href}
+        isExternal={item.isExternal}
+        showExternalIcon={false}
+        onClick={() =>
+          onClick({
+            label: item.name,
+            href: item.href,
+            source: "desktop",
+            kind: "menu",
+            ...(item.isExternal ? { external: true } : {}),
+          })
+        }
+        css={{
+          fontFamily: "accent",
+          textDecoration: "none",
+          _hover: { textDecoration: "underline" },
+        }}
+      >
+        {item.isExternal && <Favicon href={item.href} />}
+        {item.name.toUpperCase()}
+      </Link>
+      &ensp;ꗃ&ensp;
+    </span>
+  );
+}

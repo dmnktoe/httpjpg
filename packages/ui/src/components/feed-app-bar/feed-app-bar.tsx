@@ -31,7 +31,7 @@ export function FeedAppBar({ children, back, css: cssProp }: FeedAppBarProps) {
           gridTemplateColumns: "1fr auto 1fr",
           alignItems: "center",
           gap: "2",
-          h: { base: "3.5rem", md: "4.25rem" },
+          h: "2.75rem",
           px: "2",
           color: "white",
           bg: "linear-gradient(to bottom, {colors.primary.500} 0%, {colors.primary.600} 50%, {colors.primary.700} 50%, {colors.primary.800} 100%)",
@@ -80,7 +80,7 @@ export function FeedAppBar({ children, back, css: cssProp }: FeedAppBarProps) {
           css={{
             position: "relative",
             fontFamily: "accent",
-            fontSize: { base: "2rem", md: "2.625rem" },
+            fontSize: { base: "1.75rem", md: "2rem" },
             fontWeight: "normal",
             lineHeight: 1,
             whiteSpace: "nowrap",

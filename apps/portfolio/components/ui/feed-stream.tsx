@@ -99,7 +99,7 @@ export function FeedStream({ initial }: FeedStreamProps) {
       <FeedViewToggle
         view={view}
         onViewChange={setChosenView}
-        css={{ mx: { base: "-4", md: "0" }, mb: "6" }}
+        css={{ mx: { base: "-4", md: "0" }, mb: "4" }}
       />
       {composeLink}
       <FeedGrid view={view}>

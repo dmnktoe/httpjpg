@@ -4,6 +4,69 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.0](https://github.com/dmnktoe/httpjpg/compare/v2.16.0...v2.17.0) (2026-12-02)
+
+
+### Added
+
+* **footer:** draw a note when a Last.fm scrobble has no cover ([#601](https://github.com/dmnktoe/httpjpg/issues/601)) ([c217d2c](https://github.com/dmnktoe/httpjpg/commit/c217d2c16c884574d610f710872f0e51c3183a10))
+* **footer:** let live lines shimmer in lime and keep them fresh ([#602](https://github.com/dmnktoe/httpjpg/issues/602)) ([4a761fb](https://github.com/dmnktoe/httpjpg/commit/4a761fb666a17a753d6e788b7b9d21a1183172e0))
+* **portfolio:** add an Insta-style feed, a floating panel and viewport scaling ([#591](https://github.com/dmnktoe/httpjpg/issues/591)) ([e3a642d](https://github.com/dmnktoe/httpjpg/commit/e3a642d2eb526b0538157a32987604fbb5c72b14))
+* **portfolio:** count visitors and the week's coding in the footer ([#622](https://github.com/dmnktoe/httpjpg/issues/622)) ([03ac159](https://github.com/dmnktoe/httpjpg/commit/03ac1593ccc5e496e038720b1d4f8f28ce54f5fa))
+* **portfolio:** describe feed posts to search engines ([#619](https://github.com/dmnktoe/httpjpg/issues/619)) ([dd92b63](https://github.com/dmnktoe/httpjpg/commit/dd92b63435b1cc5e1616beae3c6d720608262d6c))
+* **portfolio:** fold older footer status lines behind a toggle ([#590](https://github.com/dmnktoe/httpjpg/issues/590)) ([7064bc0](https://github.com/dmnktoe/httpjpg/commit/7064bc03d566b984a4bf44d17ffd5fb67455586c))
+* **portfolio:** put the trophy card and the nostalgia slideshow back in their corners ([#603](https://github.com/dmnktoe/httpjpg/issues/603)) ([c9b719f](https://github.com/dmnktoe/httpjpg/commit/c9b719fd8461b9ee15976ec0fc46ed90a2d9032a))
+* **portfolio:** read the scrobble line from ListenBrainz ([#626](https://github.com/dmnktoe/httpjpg/issues/626)) ([caeab31](https://github.com/dmnktoe/httpjpg/commit/caeab318908962908471b20a3b974850c4de8b88))
+* **portfolio:** read the visitors counter with an Umami API key ([#631](https://github.com/dmnktoe/httpjpg/issues/631)) ([7910008](https://github.com/dmnktoe/httpjpg/commit/7910008a50c0d1ee8a7a7bcaeb918dcc96ecb9d2))
+* **portfolio:** rebuild the feed as a profile, and write, edit and delete posts from the browser ([#596](https://github.com/dmnktoe/httpjpg/issues/596)) ([c57f67f](https://github.com/dmnktoe/httpjpg/commit/c57f67ff36878136419a262338ab329c4477671d))
+* **portfolio:** ride out a busy model and say how long to wait ([#614](https://github.com/dmnktoe/httpjpg/issues/614)) ([acbfde3](https://github.com/dmnktoe/httpjpg/commit/acbfde306526fb43e793eb40b4c1cccd7d9f0152))
+* **portfolio:** upload feed videos to Cloudflare R2 ([#615](https://github.com/dmnktoe/httpjpg/issues/615)) ([09e1341](https://github.com/dmnktoe/httpjpg/commit/09e1341fe82a3abb513dfe3b5e0874c31388b353))
+* **seo:** per-story SEO fields, article Open Graph and complete structured data ([#632](https://github.com/dmnktoe/httpjpg/issues/632)) ([c5f8230](https://github.com/dmnktoe/httpjpg/commit/c5f823052006cf94f9f443bb8d5f38e26cf41739))
+* **ui:** dress the feed panel as a Snow Leopard window, and fix drags, the cursor and sideways photos ([#597](https://github.com/dmnktoe/httpjpg/issues/597)) ([e05e75b](https://github.com/dmnktoe/httpjpg/commit/e05e75b6512b963db79d2a90b0d115d82476cf12))
+* **ui:** head the feed like a 2010 iPhone app ([#607](https://github.com/dmnktoe/httpjpg/issues/607)) ([6d710e3](https://github.com/dmnktoe/httpjpg/commit/6d710e34cb512be7032e81a027e984e586e34586))
+* **ui:** let the feed panel's lights and arrows work ([#620](https://github.com/dmnktoe/httpjpg/issues/620)) ([c35c6a2](https://github.com/dmnktoe/httpjpg/commit/c35c6a22720564374573975718184ea259cdddba))
+* **ui:** load with Battlelog's bars ([#621](https://github.com/dmnktoe/httpjpg/issues/621)) ([e163d7c](https://github.com/dmnktoe/httpjpg/commit/e163d7caf8b917dbb784475f934da52ee51933c7))
+* **ui:** polish the feed panel's title bar ([#599](https://github.com/dmnktoe/httpjpg/issues/599)) ([f7152bb](https://github.com/dmnktoe/httpjpg/commit/f7152bbb3436f2132267ed41c64d6c928431a15f))
+* **ui:** pour the feed window into a dock with the yellow light ([#629](https://github.com/dmnktoe/httpjpg/issues/629)) ([c96c245](https://github.com/dmnktoe/httpjpg/commit/c96c24550f28d319654e480f4a0cbd8e29691d20))
+
+
+### Fixed
+
+* **portfolio:** keep the draft exit and entry redirects on the site ([#633](https://github.com/dmnktoe/httpjpg/issues/633)) ([3b72c9f](https://github.com/dmnktoe/httpjpg/commit/3b72c9f8a5a5933441df8430be940fe1c7a4cd8e))
+* **portfolio:** make the feed's clicks, carousel and lightbox behave ([#595](https://github.com/dmnktoe/httpjpg/issues/595)) ([b595ddc](https://github.com/dmnktoe/httpjpg/commit/b595ddc5dba9c3f16cbe11ddb0d1abaa506572e4))
+* **portfolio:** only read drafts for a trusted preview request ([#594](https://github.com/dmnktoe/httpjpg/issues/594)) ([74ba5d3](https://github.com/dmnktoe/httpjpg/commit/74ba5d3a6220b13bed632afa4f63bdc5f728a411))
+* **portfolio:** show why WakaTime is empty and retry failed widgets sooner ([#630](https://github.com/dmnktoe/httpjpg/issues/630)) ([1eda44f](https://github.com/dmnktoe/httpjpg/commit/1eda44f690aa207eb2d81e52d79adcf0be080730))
+* **portfolio:** sign Discogs requests and name Last.fm's error ([#617](https://github.com/dmnktoe/httpjpg/issues/617)) ([ceca15e](https://github.com/dmnktoe/httpjpg/commit/ceca15e72467ae8c237ce170f73d1a01e0296a93))
+* **ui:** hide the feed panel's light glyphs again after a click ([#625](https://github.com/dmnktoe/httpjpg/issues/625)) ([8d9d1da](https://github.com/dmnktoe/httpjpg/commit/8d9d1dafc1674b0c5eb9233268517a4007e2e6f5))
+* **ui:** keep the shimmer's base text in its inherited colour ([#604](https://github.com/dmnktoe/httpjpg/issues/604)) ([a9631a4](https://github.com/dmnktoe/httpjpg/commit/a9631a4f94ebb6403f2dd54384a6ab19775a7565))
+* **ui:** point the header's music and pics link at the feed ([#606](https://github.com/dmnktoe/httpjpg/issues/606)) ([b779a30](https://github.com/dmnktoe/httpjpg/commit/b779a30a7493ab15df3109dd49a574a6f7ec59e8))
+* **ui:** set paragraphs back to a 1.5 line height ([#600](https://github.com/dmnktoe/httpjpg/issues/600)) ([432fcd5](https://github.com/dmnktoe/httpjpg/commit/432fcd5e060028b68fe3fbd8baeedb50d81e4bf4))
+* **ui:** step the feed panel back the other way ([#634](https://github.com/dmnktoe/httpjpg/issues/634)) ([b18798d](https://github.com/dmnktoe/httpjpg/commit/b18798da00ac1cdfcf72ac4d397a97f57054db15))
+* **widgets:** bearer tokens for Umami and WakaTime, wait out rate limits ([#636](https://github.com/dmnktoe/httpjpg/issues/636)) ([29b7b90](https://github.com/dmnktoe/httpjpg/commit/29b7b907e013e4f22dbdfa405f71a67e6ee3b88e))
+
+
+### Changed
+
+* **portfolio:** rename the scrobble line to ListenBrainz ([#627](https://github.com/dmnktoe/httpjpg/issues/627)) ([c2f5e2f](https://github.com/dmnktoe/httpjpg/commit/c2f5e2f81f9054185f2fa31287a45e5fa00ec7a7))
+* **portfolio:** stop tilting the trophy card ([#605](https://github.com/dmnktoe/httpjpg/issues/605)) ([6024062](https://github.com/dmnktoe/httpjpg/commit/6024062c37b1e79676054cdf960da2a9f5b5a6e6))
+* **ui:** mark music tiles with a note in the grid's corner ([#618](https://github.com/dmnktoe/httpjpg/issues/618)) ([d830305](https://github.com/dmnktoe/httpjpg/commit/d830305870727c780109bc322c30e238563d7e75))
+* **ui:** sharpen the Battlelog throbber and run it smoother ([#628](https://github.com/dmnktoe/httpjpg/issues/628)) ([2b83971](https://github.com/dmnktoe/httpjpg/commit/2b839716ea8a048412cde8ac983d76be24c762bb))
+* weekly cleanup for dock story, studio canvas item, and widget retry constant ([#635](https://github.com/dmnktoe/httpjpg/issues/635)) ([d8674f6](https://github.com/dmnktoe/httpjpg/commit/d8674f660c683d0bae2b4a5dfe7489a68dd3de41))
+* weekly cleanup for feed stories, studio inspector fields, and zod catalog ([#616](https://github.com/dmnktoe/httpjpg/issues/616)) ([7d5d838](https://github.com/dmnktoe/httpjpg/commit/7d5d838af58864807130db200dec6c1868bdf6d8))
+
+
+### Dependencies
+
+* lock file maintenance ([#609](https://github.com/dmnktoe/httpjpg/issues/609)) ([fc89f2a](https://github.com/dmnktoe/httpjpg/commit/fc89f2a9eead0ba5f8f79eaacdca280480bc9f8c))
+* update chromaui/action digest to be77177 ([#610](https://github.com/dmnktoe/httpjpg/issues/610)) ([737401a](https://github.com/dmnktoe/httpjpg/commit/737401a2cd294e359c2ff5f48f6dd6487c94af53))
+* update dependency @types/react to ^19.3.3 ([#608](https://github.com/dmnktoe/httpjpg/issues/608)) ([1793dbd](https://github.com/dmnktoe/httpjpg/commit/1793dbd868b852f81410b3027e693ee7557dabb5))
+* update dev dependencies ([#598](https://github.com/dmnktoe/httpjpg/issues/598)) ([f8be55f](https://github.com/dmnktoe/httpjpg/commit/f8be55f6db4fb6e519c66287f2b9c477320086f5))
+* update dev dependencies ([#611](https://github.com/dmnktoe/httpjpg/issues/611)) ([e78352a](https://github.com/dmnktoe/httpjpg/commit/e78352af5b8468f69c092c3f2bebbbdf07c20d12))
+* update node.js to v26.14.0 ([#613](https://github.com/dmnktoe/httpjpg/issues/613)) ([99dae70](https://github.com/dmnktoe/httpjpg/commit/99dae70c1e54542749f44214878025fdb43ef0f4))
+* update pnpm to v11.29.0 ([#593](https://github.com/dmnktoe/httpjpg/issues/593)) ([c217b0b](https://github.com/dmnktoe/httpjpg/commit/c217b0b327549f3c84bfbbd2ff5e4a830c2a7318))
+* update production dependencies ([#586](https://github.com/dmnktoe/httpjpg/issues/586)) ([b1fa942](https://github.com/dmnktoe/httpjpg/commit/b1fa942a4938d3039f38eaa5e33afb33e4b308aa))
+* update production dependencies ([#612](https://github.com/dmnktoe/httpjpg/issues/612)) ([3f45ac9](https://github.com/dmnktoe/httpjpg/commit/3f45ac96b58dc5e4b0c8fc02f922f92bf3087e51))
+
 ## [2.16.0](https://github.com/dmnktoe/httpjpg/compare/v2.15.1...v2.16.0) (2026-11-25)
 
 

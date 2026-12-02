@@ -45,6 +45,41 @@ describe("GET /api/exit-draft", () => {
     expect(response.headers.get("location")).toBe("http://localhost/");
   });
 
+  it.each([
+    ["an absolute URL", "https://evil.example/phish"],
+    ["a protocol-relative URL", "//evil.example/phish"],
+    ["a backslash path", "/\\evil.example/phish"],
+    ["a script URL", "javascript:alert(1)"],
+  ])("redirects home instead of to %s", async (_, target) => {
+    const request = new NextRequest(
+      `http://localhost/api/exit-draft?redirect=${encodeURIComponent(target)}`,
+    );
+
+    const response = await GET(request);
+
+    expect(response.headers.get("location")).toBe("http://localhost/");
+  });
+
+  it("redirects home instead of to another site's referer", async () => {
+    const request = new NextRequest("http://localhost/api/exit-draft", {
+      headers: { referer: "https://evil.example/work" },
+    });
+
+    const response = await GET(request);
+
+    expect(response.headers.get("location")).toBe("http://localhost/");
+  });
+
+  it("redirects home when the referer does not parse", async () => {
+    const request = new NextRequest("http://localhost/api/exit-draft", {
+      headers: { referer: "http://[not-a-host" },
+    });
+
+    const response = await GET(request);
+
+    expect(response.headers.get("location")).toBe("http://localhost/");
+  });
+
   it("redirects home when draftMode throws", async () => {
     const { draftMode } = await import("next/headers");
     vi.mocked(draftMode).mockRejectedValueOnce(new Error("boom"));

@@ -8,10 +8,7 @@ export async function GET(request: NextRequest) {
     const draft = await draftMode();
     draft.disable();
 
-    const redirectParam = request.nextUrl.searchParams.get("redirect");
-    const referrer = request.headers.get("referer");
-    const url = new URL(redirectParam || referrer || "/", request.url);
-
+    const url = exitTarget(request);
     url.searchParams.delete("_draft");
     url.searchParams.delete("_storyblok");
     url.searchParams.delete("_storyblok_tk[space_id]");
@@ -25,5 +22,20 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     captureServerException(error);
     return NextResponse.redirect(new URL("/", request.url));
+  }
+}
+
+/** `?redirect=` and `Referer` are anyone's to set: only a page of this site is a destination. */
+function exitTarget(request: NextRequest): URL {
+  const home = new URL("/", request.url);
+  const candidate = request.nextUrl.searchParams.get("redirect") || request.headers.get("referer");
+  if (!candidate) {
+    return home;
+  }
+  try {
+    const url = new URL(candidate, request.url);
+    return url.origin === home.origin ? url : home;
+  } catch {
+    return home;
   }
 }

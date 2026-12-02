@@ -70,7 +70,7 @@ export function FeedViewToggle({ view, onViewChange, css: cssProp }: FeedViewTog
         minW: 0,
         m: 0,
         px: 0,
-        py: "2.5",
+        py: "1.5",
         border: "none",
         borderY: "1px solid {colors.neutral.300}",
         bg: "linear-gradient(to bottom, {colors.neutral.50} 0%, {colors.neutral.200} 100%)",

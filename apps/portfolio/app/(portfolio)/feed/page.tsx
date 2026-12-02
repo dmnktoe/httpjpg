@@ -66,7 +66,7 @@ export default async function FeedPage() {
                 { value: "∞", label: "followers" },
                 { value: "0", label: "following" },
               ]}
-              css={{ py: "6" }}
+              css={{ py: "4" }}
             >
               photo dumps and music, newest first ⋆.˚
             </FeedProfile>

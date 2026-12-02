@@ -11,6 +11,7 @@ const { mockProtect, arcjetDefault, envObj } = vi.hoisted(() => ({
 
 vi.mock("@arcjet/next", () => ({
   default: arcjetDefault,
+  cloudflare: vi.fn(() => ({ kind: "service", name: "cloudflare" })),
   fixedWindow: vi.fn(() => ({ rule: "fixedWindow" })),
   shield: vi.fn(() => ({ rule: "shield" })),
 }));
@@ -34,6 +35,15 @@ describe("enforceRateLimit", () => {
     const enforceRateLimit = await loadEnforce();
     expect(await enforceRateLimit(request)).toBeNull();
     expect(arcjetDefault).not.toHaveBeenCalled();
+  });
+
+  it("reads the visitor's address behind Cloudflare, not the edge's", async () => {
+    mockProtect.mockResolvedValueOnce({ isDenied: () => false });
+    const enforceRateLimit = await loadEnforce();
+    await enforceRateLimit(request);
+    expect(arcjetDefault).toHaveBeenCalledWith(
+      expect.objectContaining({ proxies: [{ kind: "service", name: "cloudflare" }] }),
+    );
   });
 
   it("allows the request when Arcjet does not deny it", async () => {

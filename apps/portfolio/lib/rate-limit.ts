@@ -1,4 +1,4 @@
-import arcjet, { fixedWindow, shield } from "@arcjet/next";
+import arcjet, { cloudflare, fixedWindow, shield } from "@arcjet/next";
 import { env } from "@httpjpg/env";
 import type { NextRequest, NextResponse } from "next/server";
 
@@ -14,6 +14,7 @@ function getClient() {
   if (!client) {
     client = arcjet({
       key: env.ARCJET_KEY,
+      proxies: [cloudflare()],
       rules: [
         shield({ mode: "LIVE" }),
         // Shared per-IP budget: one page load (favicons, widget polls, search) already passes 60.

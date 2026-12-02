@@ -2,6 +2,9 @@ import { afterEach, vi } from "vitest";
 
 import {
   cubicBezier,
+  type GenieBand,
+  genieAxis,
+  genieBands,
   type GenieQuad,
   type GenieRect,
   type GenieSlice,
@@ -181,13 +184,122 @@ describe("genieFrame", () => {
     }
   });
 
-  it("lets every band but the last reach under the next one so no seam shows", () => {
+  it("lets every band but the last reach half a pixel under the next one", () => {
+    const quads = genieQuads(WINDOW, DOCK, 0.5, SLICES);
     const frame = genieFrame(WINDOW, DOCK, 0.5, SLICES);
     const reach = (slice: GenieSlice) =>
       BAND * 1.5 - Number.parseFloat(slice.clipPath.split(" ")[2] ?? "0");
+    const first = quads[0] as GenieQuad;
 
-    expect(reach(frame[0] as GenieSlice)).toBeGreaterThan(BAND);
+    expect(reach(frame[0] as GenieSlice)).toBeCloseTo(
+      BAND + (0.5 * BAND) / (first.bottom - first.top),
+      1,
+    );
     expect(reach(frame.at(-1) as GenieSlice)).toBeCloseTo(BAND, 2);
+  });
+
+  it("puts every seam on a whole device pixel, so no band is softened at its edge", () => {
+    const quads = genieQuads(WINDOW, DOCK, 0.55, SLICES, 2);
+
+    for (const quad of quads.slice(1)) {
+      expect(Math.abs(quad.top * 2 - Math.round(quad.top * 2))).toBeLessThan(1e-9);
+    }
+    expect(quads.at(-1)?.bottom).toBeCloseTo(
+      genieQuads(WINDOW, DOCK, 0.55, SLICES).at(-1)?.bottom ?? 0,
+      6,
+    );
+  });
+});
+
+describe("a slot beside the window", () => {
+  const BESIDE: GenieRect = { left: 1000, top: 690, width: 340, height: 80 };
+  const SLOT: GenieRect = { left: 625, top: 735, width: 40, height: 40 };
+
+  function at(slice: GenieSlice, { layer }: GenieBand, x: number, y: number): [number, number] {
+    const m = (slice.transform.match(/-?[\d.e-]+/g) ?? []).slice(1).map(Number);
+    const [a1 = 1, b1 = 0, , d1 = 0, a2 = 0, b2 = 1, , d2 = 0, , , , , a4 = 0, b4 = 0, , d4 = 1] =
+      m;
+    const lx = x - layer.left;
+    const ly = y - layer.top;
+    const w = d1 * lx + d2 * ly + d4;
+    return [layer.left + (a1 * lx + a2 * ly + a4) / w, layer.top + (b1 * lx + b2 * ly + b4) / w];
+  }
+
+  function corners({ left, top, width, height }: GenieRect): [number, number][] {
+    return [
+      [left, top],
+      [left + width, top],
+      [left + width, top + height],
+      [left, top + height],
+    ];
+  }
+
+  it("bends the funnel toward the side the slot lies on", () => {
+    expect(genieAxis(WINDOW, DOCK)).toBe("down");
+    expect(genieAxis(BESIDE, SLOT)).toBe("left");
+    expect(genieAxis({ ...BESIDE, left: 100 }, SLOT)).toBe("right");
+    expect(genieAxis({ left: 560, top: 700, width: 200, height: 80 }, SLOT)).toBe("left");
+    expect(genieAxis({ left: 540, top: 700, width: 200, height: 80 }, SLOT)).toBe("right");
+  });
+
+  describe.each([
+    { axis: "left", source: BESIDE },
+    { axis: "right", source: { ...BESIDE, left: 100 } },
+    { axis: "left", source: { left: 560, top: 700, width: 200, height: 80 } },
+  ] as const)("pouring $axis from $source.left", ({ axis, source }) => {
+    const firstColumn =
+      axis === "left" ? source.left + source.width - source.width / SLICES : source.left;
+
+    it("cuts the window into columns that start in place", () => {
+      const bands = genieBands(source, SLOT, SLICES);
+      const frame = genieFrame(source, SLOT, 0, SLICES);
+
+      expect(bands[0]?.region.left).toBeCloseTo(firstColumn, 6);
+      for (const [index, band] of bands.entries()) {
+        for (const [x, y] of corners(band.region)) {
+          const [sx, sy] = at(frame[index] as GenieSlice, band, x, y);
+          expect(sx).toBeCloseTo(x, 2);
+          expect(sy).toBeCloseTo(y, 2);
+        }
+      }
+    });
+
+    it("pours every column into the slot", () => {
+      const bands = genieBands(source, SLOT, SLICES);
+      const frame = genieFrame(source, SLOT, 1, SLICES);
+
+      for (const [index, band] of bands.entries()) {
+        for (const [x, y] of corners(band.region)) {
+          const [sx, sy] = at(frame[index] as GenieSlice, band, x, y);
+          expect(sx).toBeGreaterThanOrEqual(SLOT.left - 1);
+          expect(sx).toBeLessThanOrEqual(SLOT.left + SLOT.width + 1);
+          expect(sy).toBeGreaterThanOrEqual(SLOT.top - 1);
+          expect(sy).toBeLessThanOrEqual(SLOT.top + SLOT.height + 1);
+        }
+      }
+    });
+
+    it("runs on from column to column without a step", () => {
+      const bands = genieBands(source, SLOT, SLICES);
+      const frame = genieFrame(source, SLOT, 0.5, SLICES);
+
+      for (let index = 1; index < bands.length; index += 1) {
+        const before = bands[index - 1] as GenieBand;
+        const after = bands[index] as GenieBand;
+        const seam = axis === "left" ? before.region.left : after.region.left;
+        expect(
+          axis === "left"
+            ? after.region.left + after.region.width
+            : before.region.left + before.region.width,
+        ).toBeCloseTo(seam, 6);
+        for (const y of [source.top, source.top + source.height / 3, source.top + source.height]) {
+          const [ax, ay] = at(frame[index - 1] as GenieSlice, before, seam, y);
+          const [bx, by] = at(frame[index] as GenieSlice, after, seam, y);
+          expect(bx).toBeCloseTo(ax, 1);
+          expect(by).toBeCloseTo(ay, 1);
+        }
+      }
+    });
   });
 });
 
@@ -284,13 +396,13 @@ describe("playGenie", () => {
     expect(overlay).toHaveAttribute("aria-hidden", "true");
     expect(overlay).toHaveAttribute("inert");
     expect(overlay?.querySelectorAll('[data-testid="window"]')).toHaveLength(6);
-    expect(layers()[2]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 0, 6)[2]?.transform);
+    expect(layers()[2]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 0, 6, 1)[2]?.transform);
     expect(document.querySelectorAll('[data-testid="window"]')[0]).toBe(element);
 
     frames.step(16);
     frames.step(280);
 
-    expect(layers()[2]?.style.transform).not.toBe(genieFrame(WINDOW, DOCK, 0, 6)[2]?.transform);
+    expect(layers()[2]?.style.transform).not.toBe(genieFrame(WINDOW, DOCK, 0, 6, 1)[2]?.transform);
   });
 
   it("plays the same motion backwards to restore", () => {
@@ -298,12 +410,12 @@ describe("playGenie", () => {
 
     playGenie(windowElement(), DOCK, { direction: "restore", slices: 4 });
 
-    expect(layers()[1]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 1, 4)[1]?.transform);
+    expect(layers()[1]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 1, 4, 1)[1]?.transform);
 
     frames.step(16);
     frames.step(560);
 
-    expect(layers()[1]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 0, 4)[1]?.transform);
+    expect(layers()[1]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 0, 4, 1)[1]?.transform);
   });
 
   it("holds the last frame once it has played until the caller disposes of it", async () => {
@@ -315,7 +427,7 @@ describe("playGenie", () => {
     await playback.finished;
 
     expect(document.querySelector("[data-genie]")).not.toBeNull();
-    expect(layers()[0]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 1, 4)[0]?.transform);
+    expect(layers()[0]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 1, 4, 1)[0]?.transform);
 
     playback.dispose();
 

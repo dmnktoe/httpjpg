@@ -20,6 +20,18 @@ export interface GenieSlice {
   clipPath: string;
 }
 
+export interface GeniePoint {
+  x: number;
+  y: number;
+}
+
+export interface GenieBand {
+  region: GenieRect;
+  layer: GenieRect;
+}
+
+export type GenieAxis = "down" | "left" | "right";
+
 export interface GenieOptions {
   direction: "minimize" | "restore";
   duration?: number;
@@ -36,9 +48,9 @@ const REDUCED_DURATION_MS = 200;
 const BEND_END = 0.35;
 const BOTTOM_END = 0.42;
 const TOP_START = 0.3;
-const SEAM_PX = 1;
-const LAYER_REACH = 1.5;
 const MIN_SIZE_PX = 0.5;
+const SEAM_PX = 0.5;
+const LAYER_REACH = 1.5;
 const GENIE_EASING: [number, number, number, number] = [0.5, 0.05, 0.75, 0.55];
 const SPARKLE = "✧";
 const SPARKLE_EVERY_MS = 30;
@@ -77,7 +89,7 @@ const LAYER_CLASS = css({
   overflow: "hidden",
 });
 
-const BAND_CLASS = css({ position: "absolute", left: "0", margin: "0" });
+const BAND_CLASS = css({ position: "absolute", margin: "0" });
 
 const SPARKLES_CLASS = css({
   position: "fixed",
@@ -123,7 +135,7 @@ export function playGenie(
   overlay.setAttribute("data-genie", direction);
 
   if (reduced) {
-    const layer = addLayer(overlay, snapshot, source, 0, source.height);
+    const layer = addLayer(overlay, snapshot, source, source);
     layer.style.transformOrigin = "50% 100%";
     document.body.append(overlay);
     const fade = layer.animate(FADE_KEYFRAMES, {
@@ -136,18 +148,20 @@ export function playGenie(
   }
 
   const end = toRect(target);
-  const band = source.height / slices;
-  const layers = Array.from({ length: slices }, (_, index) =>
-    addLayer(overlay, snapshot, source, index * band, band * LAYER_REACH),
+  const axis = genieAxis(source, end);
+  const layers = genieBands(source, end, slices).map((band) =>
+    addLayer(overlay, snapshot, source, band.layer),
   );
   const paint = (progress: number) => {
-    genieFrame(source, end, progress, slices).forEach((slice, index) => {
-      const style = layers[index]?.style;
-      if (style) {
-        style.transform = slice.transform;
-        style.clipPath = slice.clipPath;
-      }
-    });
+    genieFrame(source, end, progress, slices, window.devicePixelRatio || 1).forEach(
+      (slice, index) => {
+        const style = layers[index]?.style;
+        if (style) {
+          style.transform = slice.transform;
+          style.clipPath = slice.clipPath;
+        }
+      },
+    );
   };
   const ease = cubicBezier(...GENIE_EASING);
   const at = (elapsed: number) => {
@@ -158,14 +172,25 @@ export function playGenie(
   const sparkle = typeof element.animate === "function" ? sparkler() : null;
   const landing = { x: end.left + end.width / 2, y: end.top + end.height / 2 };
   const trail = (progress: number) => {
-    const quads = genieQuads(source, end, progress, slices);
+    if (!sparkle) {
+      return;
+    }
+    const quads = genieQuads(into(axis, source), into(axis, end), progress, slices);
     const head = quads[quads.length - 1];
     const tail = quads[0];
     if (head && progress > 0 && progress < BOTTOM_END) {
-      sparkleAlong(sparkle, head.bottomEdges, head.bottom);
+      sparkleAlong(
+        sparkle,
+        out(axis, head.bottomEdges[0], head.bottom),
+        out(axis, head.bottomEdges[1], head.bottom),
+      );
     }
     if (tail && progress > TOP_START && progress < 1) {
-      sparkleAlong(sparkle, tail.topEdges, tail.top);
+      sparkleAlong(
+        sparkle,
+        out(axis, tail.topEdges[0], tail.top),
+        out(axis, tail.topEdges[1], tail.top),
+      );
     }
   };
 
@@ -208,6 +233,7 @@ export function genieQuads(
   target: GenieRect,
   progress: number,
   slices: number,
+  pixel = 0,
 ): GenieQuad[] {
   const sourceRight = source.left + source.width;
   const targetRight = target.left + target.width;
@@ -229,7 +255,10 @@ export function genieQuads(
     return [middle - half, middle + half];
   };
 
-  const rows = Array.from({ length: slices + 1 }, (_, index) => lerp(top, bottom, index / slices));
+  const rows = Array.from({ length: slices + 1 }, (_, index) => {
+    const row = lerp(top, bottom, index / slices);
+    return pixel > 0 && index > 0 && index < slices ? Math.round(row * pixel) / pixel : row;
+  });
   for (let index = 1; index < rows.length; index += 1) {
     rows[index] = Math.max(rows[index] ?? 0, (rows[index - 1] ?? 0) + MIN_SIZE_PX / slices);
   }
@@ -246,20 +275,66 @@ export function genieQuads(
   });
 }
 
+export function genieAxis(source: GenieRect, target: GenieRect): GenieAxis {
+  const below = target.top - (source.top + source.height);
+  const centre = target.left + target.width / 2;
+  if (below >= source.height / 4) {
+    return "down";
+  }
+  return centre < source.left + source.width / 2 ? "left" : "right";
+}
+
+export function genieBands(source: GenieRect, target: GenieRect, slices: number): GenieBand[] {
+  const axis = genieAxis(source, target);
+  const space = into(axis, source);
+  const band = space.height / slices;
+  return Array.from({ length: slices }, (_, index) => {
+    const top = space.top + index * band;
+    return {
+      region: outOf(axis, { ...space, top, height: band }),
+      layer: outOf(axis, { ...space, top, height: band * LAYER_REACH }),
+    };
+  });
+}
+
 export function genieFrame(
   source: GenieRect,
   target: GenieRect,
   progress: number,
   slices: number,
+  pixel = 0,
 ): GenieSlice[] {
-  const band = source.height / slices;
-  return genieQuads(source, target, progress, slices).map((quad, index) => {
+  const axis = genieAxis(source, target);
+  const space = into(axis, source);
+  const band = space.height / slices;
+  const bands = genieBands(source, target, slices);
+  return genieQuads(space, into(axis, target), progress, slices, pixel).map((quad, index) => {
+    const { layer } = bands[index] as GenieBand;
+    const top = space.top + index * band;
     const screenBand = quad.bottom - quad.top;
     const overlap =
       index < slices - 1 ? Math.min((SEAM_PX * band) / screenBand, band * (LAYER_REACH - 1)) : 0;
+    const kept = outOf(axis, { ...space, top, height: band + overlap });
+    const from = [
+      out(axis, space.left, top),
+      out(axis, space.left + space.width, top),
+      out(axis, space.left + space.width, top + band),
+      out(axis, space.left, top + band),
+    ] as Corners;
+    const to = [
+      out(axis, quad.topEdges[0], quad.top),
+      out(axis, quad.topEdges[1], quad.top),
+      out(axis, quad.bottomEdges[1], quad.bottom),
+      out(axis, quad.bottomEdges[0], quad.bottom),
+    ] as Corners;
+    const homography = multiply(squareToQuad(to), invert(squareToQuad(from)));
+    const local = multiply(
+      translation(-layer.left, -layer.top),
+      multiply(homography, translation(layer.left, layer.top)),
+    );
     return {
-      transform: quadMatrix(source, index * band, band, quad),
-      clipPath: `inset(0 0 ${px(band * LAYER_REACH - band - overlap)} 0)`,
+      transform: matrix3d(local),
+      clipPath: `inset(${px(kept.top - layer.top)} ${px(layer.left + layer.width - (kept.left + kept.width))} ${px(layer.top + layer.height - (kept.top + kept.height))} ${px(kept.left - layer.left)})`,
     };
   });
 }
@@ -286,34 +361,94 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
   };
 }
 
-function quadMatrix(source: GenieRect, bandTop: number, band: number, quad: GenieQuad): string {
-  const originY = source.top + bandTop;
-  const x0 = quad.topEdges[0] - source.left;
-  const x1 = quad.topEdges[1] - source.left;
-  const x2 = quad.bottomEdges[1] - source.left;
-  const x3 = quad.bottomEdges[0] - source.left;
-  const y0 = quad.top - originY;
-  const y2 = quad.bottom - originY;
-  const h = (x1 - x0) / (x2 - x3) - 1;
+function into(axis: GenieAxis, rect: GenieRect): GenieRect {
+  if (axis === "down") {
+    return rect;
+  }
+  return axis === "right"
+    ? { left: rect.top, top: rect.left, width: rect.height, height: rect.width }
+    : { left: rect.top, top: -(rect.left + rect.width), width: rect.height, height: rect.width };
+}
 
-  const values = [
-    (x1 - x0) / source.width,
-    0,
-    0,
-    0,
-    (x3 - x0 + h * x3) / band,
-    (y2 - y0 + h * y2) / band,
-    0,
-    h / band,
-    0,
-    0,
+function outOf(axis: GenieAxis, rect: GenieRect): GenieRect {
+  if (axis === "down") {
+    return rect;
+  }
+  return axis === "right"
+    ? { left: rect.top, top: rect.left, width: rect.height, height: rect.width }
+    : { left: -(rect.top + rect.height), top: rect.left, width: rect.height, height: rect.width };
+}
+
+function out(axis: GenieAxis, x: number, y: number): GeniePoint {
+  if (axis === "down") {
+    return { x, y };
+  }
+  return axis === "right" ? { x: y, y: x } : { x: -y, y: x };
+}
+
+function squareToQuad([p0, p1, p2, p3]: Corners): Matrix3 {
+  const dx1 = p1.x - p2.x;
+  const dx2 = p3.x - p2.x;
+  const dx3 = p0.x - p1.x + p2.x - p3.x;
+  const dy1 = p1.y - p2.y;
+  const dy2 = p3.y - p2.y;
+  const dy3 = p0.y - p1.y + p2.y - p3.y;
+  const det = dx1 * dy2 - dx2 * dy1;
+  const g = det ? (dx3 * dy2 - dx2 * dy3) / det : 0;
+  const h = det ? (dx1 * dy3 - dx3 * dy1) / det : 0;
+  return [
+    p1.x - p0.x + g * p1.x,
+    p3.x - p0.x + h * p3.x,
+    p0.x,
+    p1.y - p0.y + g * p1.y,
+    p3.y - p0.y + h * p3.y,
+    p0.y,
+    g,
+    h,
     1,
-    0,
-    x0,
-    y0,
-    0,
-    1,
-  ].map((value) => round(value, 6));
+  ];
+}
+
+function multiply(a: Matrix3, b: Matrix3): Matrix3 {
+  const at = (m: Matrix3, row: number, column: number) => m[row * 3 + column] ?? 0;
+  return Array.from({ length: 9 }, (_, index) => {
+    const row = Math.floor(index / 3);
+    const column = index % 3;
+    return (
+      at(a, row, 0) * at(b, 0, column) +
+      at(a, row, 1) * at(b, 1, column) +
+      at(a, row, 2) * at(b, 2, column)
+    );
+  }) as Matrix3;
+}
+
+function invert([a, b, c, d, e, f, g, h, i]: Matrix3): Matrix3 {
+  const A = e * i - f * h;
+  const B = -(d * i - f * g);
+  const C = d * h - e * g;
+  const det = a * A + b * B + c * C || 1;
+  return [
+    A / det,
+    -(b * i - c * h) / det,
+    (b * f - c * e) / det,
+    B / det,
+    (a * i - c * g) / det,
+    -(a * f - c * d) / det,
+    C / det,
+    -(a * h - b * g) / det,
+    (a * e - b * d) / det,
+  ];
+}
+
+function translation(x: number, y: number): Matrix3 {
+  return [1, 0, x, 0, 1, y, 0, 0, 1];
+}
+
+function matrix3d(m: Matrix3): string {
+  const w = m[8] || 1;
+  const values = [m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, m[8]].map(
+    (value) => round((value ?? 0) / w, 6),
+  );
   return `matrix3d(${values.join(", ")})`;
 }
 
@@ -355,11 +490,11 @@ function sparkler(): Sparkle {
   };
 }
 
-function sparkleAlong(sparkle: Sparkle | null, [left, right]: [number, number], y: number) {
-  const width = right - left;
-  sparkle?.(
-    left + width * (0.1 + Math.random() * 0.8),
-    y + (Math.random() - 0.5) * 8,
+function sparkleAlong(sparkle: Sparkle, from: GeniePoint, to: GeniePoint) {
+  const along = 0.1 + Math.random() * 0.8;
+  sparkle(
+    from.x + (to.x - from.x) * along + (Math.random() - 0.5) * 8,
+    from.y + (to.y - from.y) * along + (Math.random() - 0.5) * 8,
     [(Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24],
     0.8 + Math.random() * 0.4,
   );
@@ -423,23 +558,23 @@ function addLayer(
   overlay: HTMLElement,
   snapshot: HTMLElement,
   source: GenieRect,
-  bandTop: number,
-  height: number,
+  box: GenieRect,
 ): HTMLElement {
   const layer = document.createElement("div");
   layer.className = LAYER_CLASS;
   Object.assign(layer.style, {
-    left: `${source.left}px`,
-    top: `${source.top + bandTop}px`,
-    width: `${source.width}px`,
-    height: `${height}px`,
+    left: px(box.left),
+    top: px(box.top),
+    width: px(box.width),
+    height: px(box.height),
   });
   const band = document.createElement("div");
   band.className = BAND_CLASS;
   Object.assign(band.style, {
-    top: `${-bandTop}px`,
-    width: `${source.width}px`,
-    height: `${source.height}px`,
+    left: px(source.left - box.left),
+    top: px(source.top - box.top),
+    width: px(source.width),
+    height: px(source.height),
   });
   band.append(snapshot.cloneNode(true));
   layer.append(band);
@@ -476,3 +611,7 @@ function px(value: number): string {
 function noop() {}
 
 type Sparkle = (x: number, y: number, drift: [number, number], size: number) => void;
+
+type Corners = [GeniePoint, GeniePoint, GeniePoint, GeniePoint];
+
+type Matrix3 = [number, number, number, number, number, number, number, number, number];

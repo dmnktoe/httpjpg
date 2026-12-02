@@ -28,7 +28,7 @@ interface UmamiStatsResponse {
 /** Older instances answer `{ x }` or `[{ x }]`, newer ones `{ visitors }`. */
 type UmamiActiveResponse = { visitors?: number; x?: number } | Array<{ x?: number }>;
 
-const HINT = "Check UMAMI_API_KEY and that its user can see the website.";
+const HINT = "Check UMAMI_API_KEY (an umami_… key) and that its user can see the website.";
 
 const WEBSITE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,7 +63,7 @@ export async function fetchVisitorCount(
   now: number = Date.now(),
 ): Promise<VisitorFetchResult> {
   const website = `${config.apiUrl}/websites/${encodeURIComponent(config.websiteId)}`;
-  const authorized = { Accept: "application/json", "x-umami-api-key": config.apiKey };
+  const authorized = { Accept: "application/json", Authorization: `Bearer ${config.apiKey}` };
   const [statsResult, activeResult] = await Promise.all([
     fetchWithTimeout(`${website}/stats?startAt=0&endAt=${now}`, {
       label: "Umami",

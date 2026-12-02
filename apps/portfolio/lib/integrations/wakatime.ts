@@ -24,7 +24,8 @@ interface WakatimeStatsResponse {
 }
 
 const API_URL = "https://wakatime.com/api/v1/users/current/stats/last_7_days";
-const HINT = "Check WAKATIME_API_KEY.";
+const HINT =
+  "Check WAKATIME_API_KEY: it needs your OAuth token (waka_tok_…) from wakatime.com/oauth, an API key can only write.";
 
 /** Ignored "languages" that would otherwise top a week of editing config files. */
 const NOT_A_LANGUAGE = new Set(["Other", "Text", "Markdown", "JSON", "YAML"]);
@@ -51,7 +52,7 @@ export async function fetchWakatimeWeek(apiKey: string): Promise<WakatimeFetchRe
     hint: HINT,
     headers: {
       Accept: "application/json",
-      Authorization: `Basic ${Buffer.from(apiKey).toString("base64")}`,
+      Authorization: `Bearer ${apiKey}`,
     },
   });
   if (!result.ok) {

@@ -209,7 +209,7 @@ export const settingsBlocks: BlockDef[] = [
         }),
         wakatime_enabled: field.boolean("WakaTime · Coding This Week", "false", {
           description:
-            "One-line footer status with the time coded in the last 7 days and the top language. Needs WAKATIME_API_KEY.",
+            "One-line footer status with the time coded in the last 7 days and the top language. Needs WAKATIME_API_KEY (a WakaTime OAuth token).",
           tooltip: true,
         }),
       }),

@@ -34,7 +34,7 @@ export function GithubStatus({ profile, activity, loaded }: GithubStatusProps) {
       </FooterStatusLineText>
       <FooterStatusLineText>{activity.repo}</FooterStatusLineText>
       {activity.detail && (
-        <FooterStatusLineText fixed dim>
+        <FooterStatusLineText dim maxWidth="160px">
           {activity.detail}
         </FooterStatusLineText>
       )}

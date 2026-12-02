@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
@@ -49,8 +49,12 @@ interface PanelPosition {
   image: number;
 }
 
+interface PanelLeave extends PanelPosition {
+  direction: 1 | -1;
+}
+
 interface PanelState extends PanelPosition {
-  previous: PanelPosition | null;
+  previous: PanelLeave | null;
 }
 
 const TRANSITION_MS = 600;
@@ -85,6 +89,8 @@ export function FeedPanel({
   // Once a visitor steps with the arrows, the panel stops stepping on its own.
   const [held, setHeld] = useState(false);
   const [ownRolledUp, setOwnRolledUp] = useState(false);
+  const stageRef = useRef<HTMLSpanElement>(null);
+  const motionRef = useRef<Animation[]>([]);
   const rolledUp = rolledUpProp ?? ownRolledUp;
   const total = items.length;
   const post = total ? state.post % total : 0;
@@ -110,6 +116,43 @@ export function FeedPanel({
       onImageChange?.(shown);
     }
   }, [shown, onImageChange]);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const leave = state.previous;
+    if (!stage || !leave) {
+      return;
+    }
+    const offset = leave.direction * 100;
+    const moves = [
+      {
+        element: stage.querySelector<HTMLElement>("[data-feed-panel-post][data-active]"),
+        from: `translateY(${offset}%)`,
+        to: "translateY(0%)",
+      },
+      {
+        element: stage.querySelector<HTMLElement>("[data-feed-panel-post][data-leaving]"),
+        from: "translateY(0%)",
+        to: `translateY(${-offset}%)`,
+      },
+    ];
+    const moving = motionRef.current.filter((animation) => animation.playState === "running");
+    const starts = moves.map(({ element, from }) =>
+      element && moving.some((animation) => targetOf(animation) === element)
+        ? getComputedStyle(element).transform
+        : from,
+    );
+    for (const animation of motionRef.current) {
+      animation.cancel();
+    }
+    motionRef.current = moves.flatMap(
+      ({ element, to }, index) =>
+        element?.animate?.([{ transform: starts[index] }, { transform: to }], {
+          duration: TRANSITION_MS,
+          easing: "ease-in-out",
+        }) ?? [],
+    );
+  }, [state.previous]);
 
   useEffect(() => {
     if (!state.previous) {
@@ -190,6 +233,7 @@ export function FeedPanel({
       >
         <Box
           as="span"
+          ref={stageRef}
           data-feed-panel-stage=""
           css={{
             position: "relative",
@@ -203,22 +247,21 @@ export function FeedPanel({
             const isActive = itemIndex === post;
             const isLeaving = previous?.post === itemIndex && !isActive;
             const shown = isActive ? image : isLeaving ? (previous?.image ?? 0) : 0;
+            const offset = isActive ? 0 : isLeaving ? -100 * (previous?.direction ?? 1) : 100;
             return (
               <Box
                 as="span"
                 key={item.id}
                 data-feed-panel-post=""
                 data-active={isActive || undefined}
-                className={isActive || isLeaving ? SLIDING_CLASS : undefined}
+                data-leaving={isLeaving || undefined}
                 css={{ position: "absolute", inset: "0", display: "block" }}
-                style={{
-                  transform: `translateY(${isActive ? 0 : isLeaving ? -100 : 100}%)`,
-                }}
+                style={{ transform: `translateY(${offset}%)` }}
               >
                 <Box
                   as="span"
                   data-feed-panel-track=""
-                  className={isActive ? SLIDING_CLASS : undefined}
+                  className={isActive && !previous ? SLIDING_CLASS : undefined}
                   css={{ display: "flex", h: "full" }}
                   style={{ transform: `translateX(-${shown * 100}%)` }}
                 >
@@ -340,7 +383,7 @@ function nextState(current: PanelState, items: FeedPanelItem[]): PanelState {
   if (total === 1) {
     return { post, image: 0, previous: null };
   }
-  return { post: (post + 1) % total, image: 0, previous: { post, image } };
+  return { post: (post + 1) % total, image: 0, previous: { post, image, direction: 1 } };
 }
 
 function previousState(current: PanelState, items: FeedPanelItem[]): PanelState {
@@ -359,7 +402,11 @@ function previousState(current: PanelState, items: FeedPanelItem[]): PanelState 
   }
   const before = (post - 1 + total) % total;
   const last = Math.max((items[before]?.images.length ?? 0) - 1, 0);
-  return { post: before, image: last, previous: { post, image } };
+  return { post: before, image: last, previous: { post, image, direction: -1 } };
+}
+
+function targetOf(animation: Animation): Element | null {
+  return (animation.effect as KeyframeEffect | null)?.target ?? null;
 }
 
 function prefersReducedMotion(): boolean {

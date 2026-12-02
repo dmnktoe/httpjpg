@@ -112,7 +112,7 @@ export function Header({
           left: 0,
           zIndex: { base: "mobileMenuButton", lg: "header" },
           w: "full",
-          py: isSlim ? 2 : 4,
+          py: isSlim ? { base: 4, lg: 2 } : 4,
           color: "pageFg",
           fontSize: "sm",
           bg: "transparent",
@@ -141,7 +141,7 @@ export function Header({
               <Box as="span" css={{ fontWeight: "bold" }}>
                 ⇝HE𝓁𝓁O
               </Box>
-              {isSlim ? " " : <br />}
+              <br />
               <Link
                 href="/"
                 onClick={() =>
@@ -156,9 +156,9 @@ export function Header({
               >
                 www.httpjpg.com
               </Link>
-              {!isSlim && <br />}
+              <br />
               <Box as="span" css={{ opacity: 0.7, fontSize: "2xs" }}>
-                {!isSlim && "ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ꠹ρᧁ! 🎀"}
+                ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ꠹ρᧁ! 🎀
                 {showSearch && (
                   <>
                     {" • "}

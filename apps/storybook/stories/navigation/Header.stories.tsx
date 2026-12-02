@@ -38,7 +38,7 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: ["full", "slim"],
-      description: "`slim` keeps the header to one line, as on the feed",
+      description: "`slim` keeps the desktop header to one line, as on the feed",
       table: { defaultValue: { summary: "full" } },
     },
     onNavClick: {

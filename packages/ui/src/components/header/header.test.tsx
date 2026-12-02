@@ -220,7 +220,7 @@ describe("Header", () => {
     expect(screen.getAllByText("Beta").length).toBeGreaterThan(0);
   });
 
-  it("keeps to one line in its slim variant, without the lists of recent work", () => {
+  it("keeps the desktop nav to one line in its slim variant, without the lists of recent work", () => {
     render(
       <Header
         nav={NAV}
@@ -237,7 +237,8 @@ describe("Header", () => {
     expect(slim?.querySelector('a[href="/work"]')).toHaveTextContent("WORK");
     expect(slim?.querySelector('button[aria-label="Open search"]')).toBeInTheDocument();
     expect(slim).not.toHaveTextContent("Alpha");
-    expect(document.querySelector("header")).not.toHaveTextContent("ꫝꪊꫝꪊꪊꪊ");
+    expect(slim).not.toHaveTextContent("ꫝꪊꫝꪊꪊꪊ");
+    expect(document.querySelector("header")).toHaveTextContent("ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ꠹ρᧁ!");
   });
 
   it("hides the search trigger by default", () => {

@@ -7,6 +7,13 @@ export interface GenieRect {
   height: number;
 }
 
+export interface GenieQuad {
+  top: number;
+  bottom: number;
+  topEdges: [number, number];
+  bottomEdges: [number, number];
+}
+
 export interface GenieSlice {
   transform: string;
   clipPath: string;
@@ -24,14 +31,14 @@ export interface GeniePlayback {
   dispose: () => void;
 }
 
-const SAMPLES = 30;
 const REDUCED_DURATION_MS = 200;
 const BEND_END = 0.35;
 const BOTTOM_END = 0.42;
 const TOP_START = 0.3;
-const SEAM_PX = 0.75;
+const SEAM_PX = 1;
+const LAYER_REACH = 1.5;
 const MIN_SIZE_PX = 0.5;
-const GENIE_EASING = "cubic-bezier(0.5, 0.05, 0.75, 0.55)";
+const GENIE_EASING: [number, number, number, number] = [0.5, 0.05, 0.75, 0.55];
 
 const FADE_KEYFRAMES: Keyframe[] = [
   { opacity: 1, transform: "scale(1)" },
@@ -55,7 +62,15 @@ const OVERLAY_CLASS = css({
   overflow: "hidden",
 });
 
-const LAYER_CLASS = css({ position: "absolute", margin: "0", willChange: "transform, clip-path" });
+const LAYER_CLASS = css({
+  position: "absolute",
+  margin: "0",
+  transformOrigin: "0 0",
+  willChange: "transform, clip-path",
+  overflow: "hidden",
+});
+
+const BAND_CLASS = css({ position: "absolute", left: "0", margin: "0" });
 
 export function playGenie(
   element: HTMLElement,
@@ -63,7 +78,11 @@ export function playGenie(
   { direction, duration = 560, slices = 24, bleed = 0 }: GenieOptions,
 ): GeniePlayback {
   const box = toRect(element.getBoundingClientRect());
-  if (typeof element.animate !== "function" || !box.width || !box.height) {
+  const reduced = prefersReducedMotion();
+  const canAnimate = reduced
+    ? typeof element.animate === "function"
+    : typeof window.requestAnimationFrame === "function";
+  if (!canAnimate || !box.width || !box.height) {
     return { finished: Promise.resolve(), dispose: noop };
   }
 
@@ -73,71 +92,74 @@ export function playGenie(
     width: box.width + bleed * 2,
     height: box.height + bleed * 2,
   };
-  const reduced = prefersReducedMotion();
   const snapshot = snapshotOf(element, box, bleed);
   const overlay = document.createElement("div");
   overlay.className = OVERLAY_CLASS;
   overlay.setAttribute("aria-hidden", "true");
   overlay.setAttribute("inert", "");
   overlay.setAttribute("data-genie", direction);
+
+  if (reduced) {
+    const layer = addLayer(overlay, snapshot, source, 0, source.height);
+    layer.style.transformOrigin = "50% 100%";
+    document.body.append(overlay);
+    const fade = layer.animate(FADE_KEYFRAMES, {
+      duration: REDUCED_DURATION_MS,
+      easing: "ease-out",
+      direction: direction === "restore" ? "reverse" : "normal",
+      fill: "both",
+    });
+    return settleWith(fade.finished.then(noop), overlay, () => fade.cancel());
+  }
+
+  const end = toRect(target);
+  const band = source.height / slices;
+  const layers = Array.from({ length: slices }, (_, index) =>
+    addLayer(overlay, snapshot, source, index * band, band * LAYER_REACH),
+  );
+  const paint = (progress: number) => {
+    genieFrame(source, end, progress, slices).forEach((slice, index) => {
+      const style = layers[index]?.style;
+      if (style) {
+        style.transform = slice.transform;
+        style.clipPath = slice.clipPath;
+      }
+    });
+  };
+  const ease = cubicBezier(...GENIE_EASING);
+  const at = (elapsed: number) => {
+    const time = Math.min(Math.max(elapsed / duration, 0), 1);
+    return ease(direction === "restore" ? 1 - time : time);
+  };
+
+  paint(at(0));
   document.body.append(overlay);
 
-  const timing: KeyframeAnimationOptions = {
-    duration: reduced ? REDUCED_DURATION_MS : duration,
-    easing: reduced ? "ease-out" : GENIE_EASING,
-    direction: direction === "restore" ? "reverse" : "normal",
-    fill: "both",
-  };
-  const animations = reduced
-    ? [addLayer(overlay, snapshot, source, "50% 100%").animate(FADE_KEYFRAMES, timing)]
-    : genieKeyframes(source, toRect(target), slices).map((keyframes, index) =>
-        addLayer(overlay, snapshot, source, `0 ${(index * source.height) / slices}px`).animate(
-          keyframes,
-          timing,
-        ),
-      );
-
-  let disposed = false;
+  let frame = 0;
   const finished = new Promise<void>((resolve) => {
-    Promise.all(animations.map((animation) => animation.finished)).then(() => {
-      if (!disposed) {
+    let start: number | null = null;
+    const tick = (now: number) => {
+      start ??= now;
+      const elapsed = now - start;
+      paint(at(elapsed));
+      if (elapsed < duration) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
         resolve();
       }
-    }, noop);
+    };
+    frame = window.requestAnimationFrame(tick);
   });
 
-  return {
-    finished,
-    dispose: () => {
-      disposed = true;
-      for (const animation of animations) {
-        animation.cancel();
-      }
-      overlay.remove();
-    },
-  };
+  return settleWith(finished, overlay, () => window.cancelAnimationFrame(frame));
 }
 
-export function genieKeyframes(
-  source: GenieRect,
-  target: GenieRect,
-  slices: number,
-  samples = SAMPLES,
-): Keyframe[][] {
-  const frames = Array.from({ length: samples + 1 }, (_, step) =>
-    genieFrame(source, target, step / samples, slices),
-  );
-  return Array.from({ length: slices }, (_, index) =>
-    frames.map((frame, step) => ({ ...frame[index], offset: step / samples })),
-  );
-}
-
-export function genieFrame(
+export function genieQuads(
   source: GenieRect,
   target: GenieRect,
   progress: number,
   slices: number,
-): GenieSlice[] {
+): GenieQuad[] {
   const sourceRight = source.left + source.width;
   const targetRight = target.left + target.width;
   const bend = smoothstep(progress / BEND_END);
@@ -148,35 +170,124 @@ export function genieFrame(
     smoothstep(progress / BOTTOM_END),
   );
   const span = Math.max(target.top - source.top, 1);
-  const band = source.height / slices;
 
   const edgesAt = (y: number): [number, number] => {
     const along = smoothstep((y - source.top) / span);
-    return [
-      lerp(source.left, lerp(source.left, target.left, along), bend),
-      lerp(sourceRight, lerp(sourceRight, targetRight, along), bend),
-    ];
+    const left = lerp(source.left, lerp(source.left, target.left, along), bend);
+    const right = lerp(sourceRight, lerp(sourceRight, targetRight, along), bend);
+    const middle = (left + right) / 2;
+    const half = Math.max(right - left, MIN_SIZE_PX) / 2;
+    return [middle - half, middle + half];
   };
 
-  return Array.from({ length: slices }, (_, index) => {
-    const startY = lerp(top, bottom, index / slices);
-    const endY = lerp(top, bottom, (index + 1) / slices);
-    const [startLeft, startRight] = edgesAt(startY);
-    const [endLeft, endRight] = edgesAt(endY);
-    const left = Math.min(startLeft, endLeft);
-    const scaleX = Math.max(Math.max(startRight, endRight) - left, MIN_SIZE_PX) / source.width;
-    const scaleY = Math.max(endY - startY, MIN_SIZE_PX) / band;
-    const bandTop = index * band;
-    const overlap = Math.min(SEAM_PX / scaleY, band / 2);
-    const x = (edge: number) => px((edge - left) / scaleX);
-    const upper = px(bandTop - overlap);
-    const lower = px(bandTop + band + overlap);
+  const rows = Array.from({ length: slices + 1 }, (_, index) => lerp(top, bottom, index / slices));
+  for (let index = 1; index < rows.length; index += 1) {
+    rows[index] = Math.max(rows[index] ?? 0, (rows[index - 1] ?? 0) + MIN_SIZE_PX / slices);
+  }
 
+  return Array.from({ length: slices }, (_, index) => {
+    const startY = rows[index] ?? top;
+    const endY = rows[index + 1] ?? bottom;
     return {
-      transform: `translate(${px(left - source.left)}, ${px(startY - source.top - bandTop)}) scale(${round(scaleX, 4)}, ${round(scaleY, 4)})`,
-      clipPath: `polygon(${x(startLeft)} ${upper}, ${x(startRight)} ${upper}, ${x(endRight)} ${lower}, ${x(endLeft)} ${lower})`,
+      top: startY,
+      bottom: endY,
+      topEdges: edgesAt(startY),
+      bottomEdges: edgesAt(endY),
     };
   });
+}
+
+export function genieFrame(
+  source: GenieRect,
+  target: GenieRect,
+  progress: number,
+  slices: number,
+): GenieSlice[] {
+  const band = source.height / slices;
+  return genieQuads(source, target, progress, slices).map((quad, index) => {
+    const screenBand = quad.bottom - quad.top;
+    const overlap =
+      index < slices - 1 ? Math.min((SEAM_PX * band) / screenBand, band * (LAYER_REACH - 1)) : 0;
+    return {
+      transform: quadMatrix(source, index * band, band, quad),
+      clipPath: `inset(0 0 ${px(band * LAYER_REACH - band - overlap)} 0)`,
+    };
+  });
+}
+
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const curve = (a: number, b: number, t: number) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
+  const slope = (a: number, b: number, t: number) =>
+    3 * a * (1 - t) ** 2 + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t ** 2;
+  return (x: number): number => {
+    if (x <= 0 || x >= 1) {
+      return Math.min(Math.max(x, 0), 1);
+    }
+    let t = x;
+    for (let step = 0; step < 8; step += 1) {
+      const error = curve(x1, x2, t) - x;
+      const gradient = slope(x1, x2, t);
+      if (Math.abs(error) < 1e-6 || Math.abs(gradient) < 1e-6) {
+        break;
+      }
+      t = Math.min(Math.max(t - error / gradient, 0), 1);
+    }
+    return curve(y1, y2, t);
+  };
+}
+
+function quadMatrix(source: GenieRect, bandTop: number, band: number, quad: GenieQuad): string {
+  const originY = source.top + bandTop;
+  const x0 = quad.topEdges[0] - source.left;
+  const x1 = quad.topEdges[1] - source.left;
+  const x2 = quad.bottomEdges[1] - source.left;
+  const x3 = quad.bottomEdges[0] - source.left;
+  const y0 = quad.top - originY;
+  const y2 = quad.bottom - originY;
+  const h = (x1 - x0) / (x2 - x3) - 1;
+
+  const values = [
+    (x1 - x0) / source.width,
+    0,
+    0,
+    0,
+    (x3 - x0 + h * x3) / band,
+    (y2 - y0 + h * y2) / band,
+    0,
+    h / band,
+    0,
+    0,
+    1,
+    0,
+    x0,
+    y0,
+    0,
+    1,
+  ].map((value) => round(value, 6));
+  return `matrix3d(${values.join(", ")})`;
+}
+
+function settleWith(
+  finished: Promise<void>,
+  overlay: HTMLElement,
+  stop: () => void,
+): GeniePlayback {
+  let disposed = false;
+  return {
+    finished: new Promise<void>((resolve) => {
+      finished.then(() => {
+        if (!disposed) {
+          resolve();
+        }
+      }, noop);
+    }),
+    dispose: () => {
+      disposed = true;
+      stop();
+      overlay.remove();
+    },
+  };
 }
 
 function snapshotOf(element: HTMLElement, box: GenieRect, bleed: number): HTMLElement {
@@ -207,18 +318,26 @@ function addLayer(
   overlay: HTMLElement,
   snapshot: HTMLElement,
   source: GenieRect,
-  origin: string,
+  bandTop: number,
+  height: number,
 ): HTMLElement {
   const layer = document.createElement("div");
   layer.className = LAYER_CLASS;
   Object.assign(layer.style, {
     left: `${source.left}px`,
-    top: `${source.top}px`,
+    top: `${source.top + bandTop}px`,
+    width: `${source.width}px`,
+    height: `${height}px`,
+  });
+  const band = document.createElement("div");
+  band.className = BAND_CLASS;
+  Object.assign(band.style, {
+    top: `${-bandTop}px`,
     width: `${source.width}px`,
     height: `${source.height}px`,
-    transformOrigin: origin,
   });
-  layer.append(snapshot.cloneNode(true));
+  band.append(snapshot.cloneNode(true));
+  layer.append(band);
   overlay.append(layer);
   return layer;
 }

@@ -42,6 +42,7 @@ import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
+import { TerminalWidget } from "@/components/widgets/terminal-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
@@ -63,6 +64,7 @@ import { getFeatureFlags, getInterfaceConfig, getWidgetConfig } from "@/lib/quer
 import { getRecentWork } from "@/lib/queries/work";
 import { generateSiteGraph, JsonLd } from "@/lib/schema-org";
 import { feedAlternates, titleTemplate } from "@/lib/seo";
+import { toTerminalFs } from "@/lib/terminal/fs";
 
 import "./globals.css";
 
@@ -175,6 +177,13 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.nostalgiaSlideshowEnabled && <NostalgiaSlideshow />}
                 {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
+                {widgetConfig.terminalEnabled && (
+                  <TerminalWidget
+                    fs={toTerminalFs(projectsWork, websitesWork, navigation)}
+                    version={version}
+                    askEnabled={widgetConfig.askEnabled && Boolean(env.GROQ_API_KEY)}
+                  />
+                )}
                 {widgetConfig.dockPetEnabled && <DockPet />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader

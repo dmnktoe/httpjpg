@@ -33,6 +33,7 @@ describe("getWidgetConfig", () => {
       nostalgiaSlideshowEnabled: false,
       askEnabled: false,
       feedPanelEnabled: false,
+      terminalEnabled: false,
       dockPetEnabled: false,
     });
   });
@@ -57,6 +58,7 @@ describe("getWidgetConfig", () => {
       nostalgia_slideshow_enabled: true,
       ask_enabled: false,
       feed_panel_enabled: true,
+      terminal_enabled: true,
       dock_pet_enabled: true,
     } as never);
 
@@ -79,6 +81,7 @@ describe("getWidgetConfig", () => {
       nostalgiaSlideshowEnabled: true,
       askEnabled: false,
       feedPanelEnabled: true,
+      terminalEnabled: true,
       dockPetEnabled: true,
     });
   });

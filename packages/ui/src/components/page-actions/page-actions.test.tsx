@@ -81,6 +81,24 @@ describe("PageActionsProvider", () => {
     ).toBe("");
   });
 
+  it("hands the live URL on and drops its pill from lg up when the dock carries it", () => {
+    const onPreviewChange = vi.fn();
+    const { rerender } = render(
+      <PageActionsProvider previewInDock onPreviewChange={onPreviewChange}>
+        <PageActions href={HREF} accentColor="#ec6839" />
+      </PageActionsProvider>,
+    );
+
+    expect(onPreviewChange).toHaveBeenLastCalledWith({ href: HREF, accentColor: "#ec6839" });
+    expect(screen.getByRole("link", { name: /open external preview/ }).className).toContain(
+      "lg:jpg-d_none",
+    );
+
+    rerender(<PageActionsProvider previewInDock onPreviewChange={onPreviewChange} />);
+
+    expect(onPreviewChange).toHaveBeenLastCalledWith(null);
+  });
+
   it("shows draft tools for draft content even without the Draft Mode cookie", () => {
     render(
       <PageActionsProvider>

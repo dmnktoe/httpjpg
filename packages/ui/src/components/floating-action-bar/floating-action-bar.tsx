@@ -27,6 +27,7 @@ export interface FloatingAction {
   external?: boolean;
   status?: boolean;
   accented?: boolean;
+  hideFrom?: "lg";
 }
 
 export interface FloatingActionBarProps {
@@ -116,6 +117,8 @@ const glyphClass = css({
   verticalAlign: "middle",
 });
 
+const hiddenFromLgClass = css({ lg: { display: "none" } });
+
 const labelClass = css({
   display: "none",
   sm: { display: "inline" },
@@ -176,7 +179,12 @@ function ActionPill({ action, accentColor }: ActionPillProps) {
   const accentVars = action.accented ? workAccentCssVars(parseWorkAccent(accentColor)) : undefined;
 
   const shared = {
-    className: cx(pillClass, action.pressed && pressedClass, action.status && statusClass),
+    className: cx(
+      pillClass,
+      action.pressed && pressedClass,
+      action.status && statusClass,
+      action.hideFrom === "lg" && hiddenFromLgClass,
+    ),
     style: {
       backdropFilter: BACKDROP_FILTER,
       WebkitBackdropFilter: BACKDROP_FILTER,

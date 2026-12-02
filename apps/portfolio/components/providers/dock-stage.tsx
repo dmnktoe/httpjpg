@@ -4,16 +4,17 @@ import { Box, playGenie } from "@httpjpg/ui";
 import { Dock } from "@httpjpg/ui/dock";
 import { Suspense, useLayoutEffect, useRef } from "react";
 
-import type { DockEntry, DockMotion } from "./dock-provider";
+import type { DockEntry, DockLinkEntry, DockMotion } from "./dock-provider";
 
 export interface DockStageProps {
   items: DockEntry[];
+  links?: DockLinkEntry[];
   motion: DockMotion | null;
   onSettle: (motion: DockMotion) => void;
   onOpen: (id: string) => void;
 }
 
-export function DockStage({ items, motion, onSettle, onOpen }: DockStageProps) {
+export function DockStage({ items, links = [], motion, onSettle, onOpen }: DockStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -57,13 +58,22 @@ export function DockStage({ items, motion, onSettle, onOpen }: DockStageProps) {
       }}
     >
       <Dock
-        items={items.map((item) => ({
-          id: item.id,
-          label: item.label,
-          openLabel: item.openLabel,
-          content: <Suspense fallback={null}>{item.tile}</Suspense>,
-          empty: motion?.id === item.id,
-        }))}
+        items={[
+          ...items.map((item) => ({
+            id: item.id,
+            label: item.label,
+            openLabel: item.openLabel,
+            content: <Suspense fallback={null}>{item.tile}</Suspense>,
+            empty: motion?.id === item.id,
+          })),
+          ...links.map((link) => ({
+            id: link.id,
+            label: link.label,
+            openLabel: link.openLabel,
+            href: link.href,
+            content: <Suspense fallback={null}>{link.tile}</Suspense>,
+          })),
+        ]}
         onOpen={onOpen}
       />
     </Box>

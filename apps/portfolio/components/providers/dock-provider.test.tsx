@@ -11,7 +11,7 @@ vi.mock("@httpjpg/ui", async (importOriginal) => ({
   playGenie,
 }));
 
-import { DockProvider, useDockItem } from "./dock-provider";
+import { type DockLinkEntry, DockProvider, useDockItem, useDockLink } from "./dock-provider";
 
 interface WidgetProps {
   id: string;
@@ -42,6 +42,20 @@ function Widget({ id, flag, enabled = true, bleed }: WidgetProps) {
     </div>
   );
 }
+
+function Link({ link }: { link: DockLinkEntry | null }) {
+  useDockLink(link);
+  return null;
+}
+
+const PREVIEW: DockLinkEntry = {
+  id: "preview",
+  label: "preview ↗",
+  openLabel: "Open the live site",
+  href: "https://example.com/",
+  tile: <span>webloc</span>,
+  enabled: true,
+};
 
 let keys = 0;
 
@@ -258,6 +272,35 @@ describe("DockProvider", () => {
 
     await waitFor(() => expect(feed.read()).toBe(true));
     expect(playGenie).not.toHaveBeenCalled();
+  });
+
+  it("brings up the dock for a link alone and lets it go again", async () => {
+    const { rerender } = render(
+      <DockProvider>
+        <Link link={PREVIEW} />
+      </DockProvider>,
+    );
+
+    expect(await screen.findByRole("link", { name: "Open the live site" })).toHaveAttribute(
+      "href",
+      "https://example.com/",
+    );
+
+    rerender(
+      <DockProvider>
+        <Link link={{ ...PREVIEW, enabled: false }} />
+      </DockProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: "Open the live site" })).toBeNull(),
+    );
+
+    rerender(
+      <DockProvider>
+        <Link link={null} />
+      </DockProvider>,
+    );
+    expect(screen.queryByRole("link", { name: "Open the live site" })).toBeNull();
   });
 
   it("forgets a widget that unmounts", async () => {

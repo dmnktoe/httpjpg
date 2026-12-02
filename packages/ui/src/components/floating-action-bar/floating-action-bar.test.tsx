@@ -27,6 +27,17 @@ describe("FloatingActionBar", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("hides a pill from lg up when something else carries it there", () => {
+    render(<FloatingActionBar actions={[{ ...PREVIEW, hideFrom: "lg" }, EDIT]} />);
+
+    expect(screen.getByRole("link", { name: PREVIEW.ariaLabel }).className).toContain(
+      "lg:jpg-d_none",
+    );
+    expect(screen.getByRole("link", { name: EDIT.ariaLabel }).className).not.toContain(
+      "lg:jpg-d_none",
+    );
+  });
+
   it("portals the cluster directly into document.body, not the render container", () => {
     const { container } = render(<FloatingActionBar actions={[PREVIEW]} />);
     expect(container.querySelector("[data-floating-action-bar]")).toBeNull();

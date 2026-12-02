@@ -287,6 +287,60 @@ describe("Dock", () => {
     expect(screen.getByRole("button", { name: "Open Windowlicker again" })).toBeInTheDocument();
   });
 
+  describe("links", () => {
+    const LINK: DockItem = {
+      id: "preview",
+      label: "preview ↗",
+      openLabel: "Open the live site",
+      href: "https://example.com/",
+      content: <i>webloc</i>,
+    };
+
+    it("stands behind a separator as a link to a new tab, without a light", () => {
+      const { container } = render(<Dock items={[ITEMS[0] as DockItem, LINK]} onOpen={() => {}} />);
+      const link = screen.getByRole("link", { name: "Open the live site" });
+
+      expect(link).toHaveAttribute("href", "https://example.com/");
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(link.querySelector("[data-dock-light]")).toBeNull();
+      expect(container.querySelector("[data-dock-separator]")?.nextElementSibling).toBe(link);
+    });
+
+    it("bounces, then opens the link in a new tab", async () => {
+      const bounces = stubAnimate();
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      render(<Dock items={[LINK]} onOpen={() => {}} />);
+      const link = screen.getByRole("link", { name: "Open the live site" });
+
+      expect(fireEvent.click(link)).toBe(false);
+      expect(open).not.toHaveBeenCalled();
+      await act(async () => bounces[0]?.finish());
+
+      expect(open).toHaveBeenCalledWith("https://example.com/", "_blank", "noopener,noreferrer");
+      open.mockRestore();
+    });
+
+    it("leaves a modified click to the browser", () => {
+      stubAnimate();
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      render(<Dock items={[LINK]} onOpen={() => {}} />);
+
+      expect(fireEvent.click(screen.getByRole("link"), { metaKey: true })).toBe(true);
+      expect(open).not.toHaveBeenCalled();
+      open.mockRestore();
+    });
+
+    it("follows the link at once for visitors who asked for less motion", () => {
+      mockReducedMotion.mockReturnValue(true);
+      const onOpen = vi.fn();
+      render(<Dock items={[LINK]} onOpen={onOpen} />);
+
+      expect(fireEvent.click(screen.getByRole("link"))).toBe(true);
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+  });
+
   it("adds and drops windows at once for visitors who asked for less motion", () => {
     mockReducedMotion.mockReturnValue(true);
     const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);

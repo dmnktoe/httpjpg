@@ -14,6 +14,7 @@ import {
 } from "motion/react";
 import {
   type FocusEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   type RefObject,
@@ -34,6 +35,7 @@ export interface DockItem {
   openLabel?: string;
   content: ReactNode;
   empty?: boolean;
+  href?: string;
 }
 
 export interface DockProps {
@@ -69,6 +71,8 @@ export function Dock(props: DockProps) {
 function DockShelf({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
   const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
   const unitRef = useRef(16 * DOCK_SLOT_REM);
+  const windows = items.filter((item) => !item.href);
+  const links = items.filter((item) => item.href);
 
   const measureUnit = () => {
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -143,7 +147,21 @@ function DockShelf({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
         />
       </Box>
       <AnimatePresence initial={false}>
-        {items.map((item) => (
+        {windows.map((item) => (
+          <DockSlot
+            key={item.id}
+            item={item}
+            pointerX={pointerX}
+            unitRef={unitRef}
+            onOpen={onOpen}
+          />
+        ))}
+      </AnimatePresence>
+      {links.length > 0 && (
+        <span aria-hidden="true" data-dock-separator="" className={SEPARATOR_CLASS} />
+      )}
+      <AnimatePresence initial={false}>
+        {links.map((item) => (
           <DockSlot
             key={item.id}
             item={item}
@@ -170,7 +188,7 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
   const arrivedWithDock = useContext(PresenceContext)?.initial === false;
   const [opensFromZero] = useState(() => !arrivedWithDock && !reduced);
   const presence = useMotionValue(opensFromZero ? 0 : 1);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLElement>(null);
   const bounceRef = useRef<HTMLSpanElement>(null);
   const echoRef = useRef<HTMLSpanElement>(null);
   const bouncingRef = useRef(false);
@@ -206,25 +224,38 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
     return () => opening.stop();
   }, [isPresent]);
 
-  const handleClick = () => {
+  const open = () => {
+    if (item.href) {
+      window.open(item.href, "_blank", "noopener,noreferrer");
+    } else {
+      onOpen(item.id);
+    }
+  };
+
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    if (item.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+      return;
+    }
     if (bouncingRef.current) {
+      event.preventDefault();
       return;
     }
     const bounce = reduced ? undefined : bounceRef.current?.animate?.(BOUNCE, BOUNCE_TIMING);
     if (!bounce) {
-      onOpen(item.id);
+      if (!item.href) {
+        onOpen(item.id);
+      }
       return;
     }
+    event.preventDefault();
     bouncingRef.current = true;
     echoRef.current?.animate?.(BOUNCE_ECHO, BOUNCE_TIMING).finished.catch(noop);
-    bounce.finished
-      .then(() => onOpen(item.id), noop)
-      .finally(() => {
-        bouncingRef.current = false;
-      });
+    bounce.finished.then(open, noop).finally(() => {
+      bouncingRef.current = false;
+    });
   };
 
-  const handleFocus = (event: FocusEvent<HTMLButtonElement>) => {
+  const handleFocus = (event: FocusEvent<HTMLElement>) => {
     if (!isFocusVisible(event.currentTarget)) {
       return;
     }
@@ -232,26 +263,24 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
     pointerX.set(box.left + box.width / 2);
   };
 
-  return (
-    <m.button
-      ref={buttonRef}
-      type="button"
-      aria-label={item.openLabel ?? `Open ${item.label} again`}
-      data-dock-item={item.id}
-      data-empty={item.empty || undefined}
-      onClick={handleClick}
-      onFocus={handleFocus}
-      onBlur={() => pointerX.set(Number.POSITIVE_INFINITY)}
-      inert={!isPresent || undefined}
-      className={ITEM_CLASS}
-      style={{
-        width,
-        height: size,
-        marginLeft: margin,
-        marginRight: margin,
-        opacity: presence,
-      }}
-    >
+  const shared = {
+    "data-dock-item": item.id,
+    "data-empty": item.empty || undefined,
+    onClick: handleClick,
+    onFocus: handleFocus,
+    onBlur: () => pointerX.set(Number.POSITIVE_INFINITY),
+    inert: !isPresent || undefined,
+    className: ITEM_CLASS,
+    style: {
+      width,
+      height: size,
+      marginLeft: margin,
+      marginRight: margin,
+      opacity: presence,
+    },
+  };
+  const inner = (
+    <>
       <span aria-hidden="true" data-dock-label="" className={LABEL_CLASS}>
         {item.label}
       </span>
@@ -267,6 +296,33 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
           {item.content}
         </span>
       </m.span>
+    </>
+  );
+
+  if (item.href) {
+    return (
+      <m.a
+        ref={buttonRef as RefObject<HTMLAnchorElement>}
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={item.openLabel ?? `Open ${item.label}`}
+        data-dock-link=""
+        {...shared}
+      >
+        {inner}
+      </m.a>
+    );
+  }
+
+  return (
+    <m.button
+      ref={buttonRef as RefObject<HTMLButtonElement>}
+      type="button"
+      aria-label={item.openLabel ?? `Open ${item.label} again`}
+      {...shared}
+    >
+      {inner}
       <span aria-hidden="true" data-dock-light="" className={LIGHT_CLASS} />
     </m.button>
   );
@@ -346,6 +402,20 @@ const SLOT_CLASS = css({
 });
 
 const CONTENT_CLASS = css({ display: "block", w: "full", h: "full" });
+
+const SEPARATOR_CLASS = css({
+  position: "relative",
+  flexShrink: 0,
+  alignSelf: "flex-end",
+  w: "0.125rem",
+  h: "1.125rem",
+  mx: "0.375rem",
+  mb: "-0.4375rem",
+  bg: "repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.95) 0 0.125rem, rgba(110, 120, 136, 0.75) 0.125rem 0.25rem)",
+  borderRadius: "full",
+  animation: "fadeInUp 0.25s ease-out",
+  pointerEvents: "none",
+});
 
 const REFLECTION_CLASS = css({
   position: "absolute",

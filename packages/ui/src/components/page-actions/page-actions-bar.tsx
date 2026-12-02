@@ -8,6 +8,7 @@ import { PageActionsGrid, useGridShortcut } from "./page-actions-grid";
 interface PageActionsBarProps extends PageActionsProps {
   draft?: boolean;
   inEditor?: boolean;
+  previewInDock?: boolean;
 }
 
 /** Draft content always gets the draft tools. */
@@ -17,6 +18,7 @@ export function PageActionsBar({
   accentColor,
   draft = false,
   inEditor = false,
+  previewInDock = false,
 }: PageActionsBarProps) {
   const showDraftTools = draft || Boolean(editHref);
   const [gridOpen, toggleGrid] = useGridShortcut(showDraftTools);
@@ -26,7 +28,14 @@ export function PageActionsBar({
       <FloatingActionBar
         accentColor={accentColor}
         actions={[
-          ...(href ? [workPreviewAction(href)] : []),
+          ...(href
+            ? [
+                {
+                  ...workPreviewAction(href),
+                  ...(previewInDock ? { hideFrom: "lg" as const } : {}),
+                },
+              ]
+            : []),
           ...(showDraftTools
             ? draftActions({ editHref, inEditor, gridOpen, onToggleGrid: toggleGrid })
             : []),

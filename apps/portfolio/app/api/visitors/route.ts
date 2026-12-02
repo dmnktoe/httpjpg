@@ -17,7 +17,6 @@ import {
   widgetUpstreamError,
 } from "@/lib/widget-route";
 
-/** A refused login is held this long, so the footer does not knock on Umami every request. */
 const RETRY_SECONDS = 60;
 
 export const GET = widgetRoute({ route: "visitors", label: "Visitors" }, async ({ isDraft }) => {
@@ -27,17 +26,13 @@ export const GET = widgetRoute({ route: "visitors", label: "Visitors" }, async (
   }
 
   const websiteId = env.NEXT_PUBLIC_UMAMI_ID;
-  const username = env.UMAMI_API_USERNAME;
-  const password = env.UMAMI_API_PASSWORD;
+  const apiKey = env.UMAMI_API_KEY;
   const apiUrl = umamiApiUrl(env.UMAMI_API_URL, env.NEXT_PUBLIC_UMAMI_SRC);
-  if (!isUmamiWebsiteId(websiteId) || !username || !password || !apiUrl) {
-    return widgetMissingEnv(
-      "Visitors counter",
-      "NEXT_PUBLIC_UMAMI_ID, UMAMI_API_USERNAME and UMAMI_API_PASSWORD",
-    );
+  if (!isUmamiWebsiteId(websiteId) || !apiKey || !apiUrl) {
+    return widgetMissingEnv("Visitors counter", "NEXT_PUBLIC_UMAMI_ID and UMAMI_API_KEY");
   }
 
-  const result = await readVisitors({ apiUrl, websiteId, username, password });
+  const result = await readVisitors({ apiUrl, websiteId, apiKey });
   if (!result.ok) {
     return widgetUpstreamError("Umami", result);
   }

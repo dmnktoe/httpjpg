@@ -1,4 +1,5 @@
 import { css } from "styled-system/css";
+import { token } from "styled-system/tokens";
 
 export interface GenieRect {
   left: number;
@@ -39,6 +40,11 @@ const SEAM_PX = 1;
 const LAYER_REACH = 1.5;
 const MIN_SIZE_PX = 0.5;
 const GENIE_EASING: [number, number, number, number] = [0.5, 0.05, 0.75, 0.55];
+const SPARKLE = "✧";
+const SPARKLE_EVERY_MS = 30;
+const SPARKLE_LIFETIME_MS = 800;
+const SPARKLE_BURST = 7;
+const SPARKLE_COLOR = `var(--work-accent, ${token.var("colors.pageFg")})`;
 
 const FADE_KEYFRAMES: Keyframe[] = [
   { opacity: 1, transform: "scale(1)" },
@@ -72,6 +78,22 @@ const LAYER_CLASS = css({
 });
 
 const BAND_CLASS = css({ position: "absolute", left: "0", margin: "0" });
+
+const SPARKLES_CLASS = css({
+  position: "fixed",
+  inset: "0",
+  zIndex: "mouseEffects",
+  pointerEvents: "none",
+  overflow: "hidden",
+});
+
+const SPARKLE_CLASS = css({
+  position: "absolute",
+  fontSize: "1rem",
+  fontWeight: "bold",
+  lineHeight: "1",
+  userSelect: "none",
+});
 
 export function playGenie(
   element: HTMLElement,
@@ -133,19 +155,45 @@ export function playGenie(
     return ease(direction === "restore" ? 1 - time : time);
   };
 
+  const sparkle = typeof element.animate === "function" ? sparkler() : null;
+  const landing = { x: end.left + end.width / 2, y: end.top + end.height / 2 };
+  const trail = (progress: number) => {
+    const quads = genieQuads(source, end, progress, slices);
+    const head = quads[quads.length - 1];
+    const tail = quads[0];
+    if (head && progress > 0 && progress < BOTTOM_END) {
+      sparkleAlong(sparkle, head.bottomEdges, head.bottom);
+    }
+    if (tail && progress > TOP_START && progress < 1) {
+      sparkleAlong(sparkle, tail.topEdges, tail.top);
+    }
+  };
+
   paint(at(0));
   document.body.append(overlay);
+  if (direction === "restore") {
+    burst(sparkle, landing);
+  }
 
   let frame = 0;
   const finished = new Promise<void>((resolve) => {
     let start: number | null = null;
+    let sparkled = Number.NEGATIVE_INFINITY;
     const tick = (now: number) => {
       start ??= now;
       const elapsed = now - start;
-      paint(at(elapsed));
+      const progress = at(elapsed);
+      paint(progress);
+      if (now - sparkled >= SPARKLE_EVERY_MS) {
+        sparkled = now;
+        trail(progress);
+      }
       if (elapsed < duration) {
         frame = window.requestAnimationFrame(tick);
       } else {
+        if (direction === "minimize") {
+          burst(sparkle, landing);
+        }
         resolve();
       }
     };
@@ -269,6 +317,62 @@ function quadMatrix(source: GenieRect, bandTop: number, band: number, quad: Geni
   return `matrix3d(${values.join(", ")})`;
 }
 
+function sparkler(): Sparkle {
+  let layer: HTMLElement | null = null;
+  let alive = 0;
+  return (x, y, [dx, dy], size) => {
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = SPARKLES_CLASS;
+      layer.setAttribute("aria-hidden", "true");
+      layer.setAttribute("data-genie-sparkles", "");
+      document.body.append(layer);
+    }
+    const sparkle = document.createElement("span");
+    sparkle.className = SPARKLE_CLASS;
+    sparkle.textContent = SPARKLE;
+    Object.assign(sparkle.style, { left: px(x), top: px(y), color: SPARKLE_COLOR });
+    layer.append(sparkle);
+    alive += 1;
+    const fade = sparkle.animate(
+      [
+        { opacity: 1, transform: `translate(-50%, -50%) scale(${round(size)})` },
+        {
+          opacity: 0,
+          transform: `translate(calc(-50% + ${px(dx)}), calc(-50% + ${px(dy)})) scale(${round(size * 0.4)}) rotate(90deg)`,
+        },
+      ],
+      { duration: SPARKLE_LIFETIME_MS, easing: "ease-out", fill: "forwards" },
+    );
+    fade.finished.then(noop, noop).finally(() => {
+      sparkle.remove();
+      alive -= 1;
+      if (alive === 0) {
+        layer?.remove();
+        layer = null;
+      }
+    });
+  };
+}
+
+function sparkleAlong(sparkle: Sparkle | null, [left, right]: [number, number], y: number) {
+  const width = right - left;
+  sparkle?.(
+    left + width * (0.1 + Math.random() * 0.8),
+    y + (Math.random() - 0.5) * 8,
+    [(Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24],
+    0.8 + Math.random() * 0.4,
+  );
+}
+
+function burst(sparkle: Sparkle | null, { x, y }: { x: number; y: number }) {
+  for (let index = 0; index < SPARKLE_BURST; index += 1) {
+    const angle = (index / SPARKLE_BURST) * Math.PI * 2 + Math.random() * 0.6;
+    const reach = 18 + Math.random() * 14;
+    sparkle?.(x, y, [Math.cos(angle) * reach, Math.sin(angle) * reach], 0.9 + Math.random() * 0.5);
+  }
+}
+
 function settleWith(
   finished: Promise<void>,
   overlay: HTMLElement,
@@ -370,3 +474,5 @@ function px(value: number): string {
 }
 
 function noop() {}
+
+type Sparkle = (x: number, y: number, drift: [number, number], size: number) => void;

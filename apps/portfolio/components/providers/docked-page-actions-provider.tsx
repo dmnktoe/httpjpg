@@ -26,7 +26,7 @@ export function DockedPageActionsProvider(
     preview
       ? {
           id: "preview",
-          label: "(っ◔◡◔)っ ♥ preview •°*“˜.•°*“˜ ↗",
+          label: "preview",
           openLabel: "Open the live site",
           href: preview.href,
           tile: <WeblocMiniature />,

@@ -34,8 +34,15 @@ export function WeblocMiniature() {
           strokeLinejoin="round"
         />
         <g className={ACCENT_CLASS}>
-          <text x="19.5" y="14.5" textAnchor="middle" className={SPARKLE_CLASS}>
-            •°*“˜
+          <text
+            x="19.5"
+            y="13.75"
+            textAnchor="middle"
+            textLength="17"
+            lengthAdjust="spacingAndGlyphs"
+            className={KAOMOJI_CLASS}
+          >
+            (っ◔◡◔)っ
           </text>
           <rect x="9.75" y="17" width="19.5" height="9.5" rx="4.75" fill="currentColor" />
           <rect x="9.75" y="17" width="19.5" height="9.5" rx="4.75" fill={`url(#${sheen})`} />
@@ -54,7 +61,7 @@ export function WeblocMiniature() {
             ♥ ↗
           </text>
           <text x="19.5" y="32.5" textAnchor="middle" className={SPARKLE_CLASS}>
-            .•°*“˜
+            •°*“˜
           </text>
         </g>
       </svg>
@@ -85,6 +92,13 @@ const GLYPH_CLASS = css({
   fontWeight: "bold",
   userSelect: "none",
   fill: "var(--work-on-accent, white)",
+});
+
+const KAOMOJI_CLASS = css({
+  fontFamily: "mono",
+  fontSize: "3.75px",
+  userSelect: "none",
+  fill: "currentColor",
 });
 
 const SPARKLE_CLASS = css({

@@ -29,6 +29,7 @@ export const WORK_TAGS: readonly WorkTag[] = [
     typography: "Typography & Editorial",
     illustration: "Illustration",
     motion: "Motion & Sound",
+    education: "Education",
   }),
   ...tags("platform", {
     web: "Web",
@@ -41,6 +42,7 @@ export const WORK_TAGS: readonly WorkTag[] = [
     collaboration: "Collaboration",
     "open-source": "Open Source",
     "student-work": "Student Work",
+    community: "Community",
   }),
 ];
 

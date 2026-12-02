@@ -30,6 +30,24 @@ function dots(container: HTMLElement): boolean[] {
   );
 }
 
+interface Move {
+  target: Element;
+  keyframes: Keyframe[];
+}
+
+function stubAnimate(playState: AnimationPlayState = "finished"): Move[] {
+  const moves: Move[] = [];
+  Object.defineProperty(HTMLElement.prototype, "animate", {
+    configurable: true,
+    writable: true,
+    value: vi.fn(function animate(this: HTMLElement, keyframes: Keyframe[]) {
+      moves.push({ target: this, keyframes });
+      return { playState, cancel: vi.fn(), effect: { target: this } };
+    }),
+  });
+  return moves;
+}
+
 function stubReducedMotion(matches: boolean) {
   vi.stubGlobal(
     "matchMedia",
@@ -45,6 +63,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(HTMLElement.prototype, "animate");
 });
 
 describe("FeedPanel", () => {
@@ -316,6 +336,87 @@ describe("FeedPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     expect(screen.getByText("03 / 03")).toBeInTheDocument();
+  });
+
+  it("moves the posts up going forward and down going back", () => {
+    const moves = stubAnimate();
+    const { container } = render(<FeedPanel items={ITEMS} href="/feed" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(moves).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(moves).toEqual([
+      {
+        target: posts(container)[1],
+        keyframes: [{ transform: "translateY(100%)" }, { transform: "translateY(0%)" }],
+      },
+      {
+        target: posts(container)[0],
+        keyframes: [{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }],
+      },
+    ]);
+
+    act(() => vi.advanceTimersByTime(600));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+
+    expect(moves.slice(2)).toEqual([
+      {
+        target: posts(container)[0],
+        keyframes: [{ transform: "translateY(-100%)" }, { transform: "translateY(0%)" }],
+      },
+      {
+        target: posts(container)[1],
+        keyframes: [{ transform: "translateY(0%)" }, { transform: "translateY(100%)" }],
+      },
+    ]);
+    expect(posts(container).map((post) => post.style.transform)).toEqual([
+      "translateY(0%)",
+      "translateY(100%)",
+      "translateY(100%)",
+    ]);
+  });
+
+  it("turns a post around from where it is when the arrows are pressed mid-move", () => {
+    const moves = stubAnimate("running");
+    const { container } = render(<FeedPanel items={ITEMS.slice(1)} href="/feed" />);
+    const next = screen.getByRole("button", { name: "Next" });
+    const back = screen.getByRole("button", { name: "Previous" });
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      transform: "matrix(1, 0, 0, 1, 0, -40)",
+    } as CSSStyleDeclaration);
+
+    fireEvent.click(next);
+    fireEvent.click(back);
+
+    expect(moves.slice(2)).toEqual([
+      {
+        target: posts(container)[0],
+        keyframes: [{ transform: "matrix(1, 0, 0, 1, 0, -40)" }, { transform: "translateY(0%)" }],
+      },
+      {
+        target: posts(container)[1],
+        keyframes: [{ transform: "matrix(1, 0, 0, 1, 0, -40)" }, { transform: "translateY(100%)" }],
+      },
+    ]);
+  });
+
+  it("lands on the last picture of the post before without sliding through it", () => {
+    const { container } = render(<FeedPanel items={ITEMS} href="/feed" />);
+    const sliding = (track?: HTMLElement) => track?.className.includes("trs_transform") ?? false;
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(sliding(tracks(container)[0])).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    act(() => vi.advanceTimersByTime(600));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+
+    expect(tracks(container)[0]?.style.transform).toBe("translateX(-100%)");
+    expect(sliding(tracks(container)[0])).toBe(false);
+
+    act(() => vi.advanceTimersByTime(600));
+    expect(sliding(tracks(container)[0])).toBe(true);
   });
 
   it("has no arrows to press with a single picture", () => {

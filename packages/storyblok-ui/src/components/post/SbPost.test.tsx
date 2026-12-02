@@ -119,6 +119,20 @@ describe("SbPost", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("describes an image without alt text by the caption's first line", () => {
+    render(
+      <SbPost
+        blok={post({
+          caption: "\n  harbour, last night\nsecond line",
+          images: [{ _uid: "img-1", component: "post_image", image: { filename: IMAGE } }],
+        })}
+        href="/feed/2026-11-25-100000"
+      />,
+    );
+
+    expect(screen.getByAltText("harbour, last night")).toBeInTheDocument();
+  });
+
   it("renders images through the image service, with caption and date", () => {
     const { container } = render(<SbPost blok={post()} href="/feed/2026-11-25-100000" />);
 

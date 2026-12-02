@@ -9,6 +9,13 @@ interface FeedOrigin {
 
 let origin: FeedOrigin | null = null;
 
+export function captionHeadline(caption: string | undefined): string | undefined {
+  return caption
+    ?.split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
+}
+
 export function postDay(date: string | undefined): string | undefined {
   return date?.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
 }

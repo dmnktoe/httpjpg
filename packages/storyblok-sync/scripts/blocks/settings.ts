@@ -1,5 +1,6 @@
 import type { BlockDef } from "../lib/block";
 import { field, tabbed } from "../lib/fields";
+import { SITE_LOCALE_OPTIONS } from "../lib/options";
 
 export const settingsBlocks: BlockDef[] = [
   {
@@ -117,20 +118,12 @@ export const settingsBlocks: BlockDef[] = [
             "The only place the site is named. Suffixes every page title and fills the Open Graph site name; empty means no suffix at all.",
           tooltip: true,
         }),
-        site_locale: field.options(
-          "Locale",
-          [
-            { name: "Deutsch (de_DE)", value: "de_DE" },
-            { name: "English · US (en_US)", value: "en_US" },
-            { name: "English · UK (en_GB)", value: "en_GB" },
-          ],
-          {
-            required: true,
-            default_value: "de_DE",
-            description: "Drives <html lang>, the Open Graph locale and schema.org inLanguage.",
-            tooltip: true,
-          },
-        ),
+        site_locale: field.options("Locale", SITE_LOCALE_OPTIONS, {
+          required: true,
+          default_value: "de_DE",
+          description: "Drives <html lang>, the Open Graph locale and schema.org inLanguage.",
+          tooltip: true,
+        }),
         repository_url: field.text("Repository URL", {
           default_value: "https://github.com/dmnktoe/httpjpg",
           description: "Where the build badge and version link point.",

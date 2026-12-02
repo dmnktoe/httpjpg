@@ -1,5 +1,10 @@
 import { env } from "@httpjpg/env";
-import { imagePreset, type SbPostData, workTagLabels } from "@httpjpg/storyblok-utils";
+import {
+  imagePreset,
+  type SbPostData,
+  type StoryblokLink,
+  workTagLabels,
+} from "@httpjpg/storyblok-utils";
 import { Box } from "@httpjpg/ui";
 import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import type { Metadata } from "next";
@@ -23,9 +28,10 @@ import {
   resolvePageLocale,
   schemaLanguage,
   storyblokLanguageParam,
+  storyLocale,
 } from "@/lib/locale";
 import { isInternalSlug, workPageScale } from "@/lib/page-theme";
-import { getAuthor, getSiteConfig, getSocialProfiles } from "@/lib/queries/config";
+import { getAuthor, getSiteConfig } from "@/lib/queries/config";
 import { getRelatedWork } from "@/lib/queries/related-work";
 import { getFeatureFlags } from "@/lib/queries/widgets";
 import { getAdjacentWork, readPageStory } from "@/lib/queries/work";
@@ -34,9 +40,11 @@ import {
   generateBreadcrumbSchema,
   generateCreativeWorkSchema,
   generateProfilePageSchema,
+  generateWebPageSchema,
   JsonLd,
   schemaIds,
   toGraph,
+  workSchemaType,
 } from "@/lib/schema-org";
 import { extractStoryMetadata, feedAlternates, toNextMetadata } from "@/lib/seo";
 import { isVisualEditorRequest } from "@/lib/storyblok-preview";
@@ -89,22 +97,17 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   }
 
   const [site, flags] = await Promise.all([getSiteConfig(), getFeatureFlags()]);
-  const path = canonicalPath(locale, slug);
   const languages = localeAlternates(slug);
-  const metadata = toNextMetadata(extractStoryMetadata(story), path, site.name, {
-    ...feedAlternates(flags.rssFeedEnabled),
-    ...(languages ? { languages } : {}),
-  });
-  if (!languages) {
-    return metadata;
-  }
-  return {
-    ...metadata,
-    openGraph: {
-      ...metadata.openGraph,
-      locale: ogLocale(locale),
+  return toNextMetadata(extractStoryMetadata(story), {
+    path: canonicalPath(locale, slug),
+    siteName: site.name,
+    locale: languages ? ogLocale(locale) : (storyLocale(story.content) ?? site.locale),
+    creator: site.xHandle,
+    alternates: {
+      ...feedAlternates(flags.rssFeedEnabled),
+      ...(languages ? { languages } : {}),
     },
-  };
+  });
 }
 
 export default async function DynamicPage({ params, searchParams }: PageProps) {
@@ -209,6 +212,11 @@ interface SchemaStory {
     component?: string;
     tags?: string[];
     images?: Array<{ filename: string; focus?: string }>;
+    date?: string;
+    date_end?: string;
+    link?: StoryblokLink;
+    language?: string;
+    schema_type?: string;
   };
 }
 
@@ -223,38 +231,43 @@ async function buildPageSchema(
   const ids = schemaIds(base);
   const url = `${base}${canonicalPath(locale, slug)}`;
   const meta = extractStoryMetadata(story);
-  const inLanguage = schemaLanguage(locale, site.language);
+  const pageLocale = LOCALIZED_SLUGS.has(slug) ? undefined : storyLocale(story.content);
+  const inLanguage = schemaLanguage(locale, pageLocale?.replace("_", "-") ?? site.language);
   const isPartOf = site.name ? { "@id": ids.website } : undefined;
   const datePublished = story.first_published_at || undefined;
   const dateModified = story.published_at || undefined;
+  const author = siteAuthor ? { "@id": ids.person } : undefined;
 
   const isPost = story.content?.component === "post";
   const nodes: Thing[] = [
     generateBreadcrumbSchema([
       { name: site.name || "Home", url: `${base}/` },
       ...(isPost ? [{ name: STORYBLOK_SLUGS.FEED, url: `${base}/${STORYBLOK_SLUGS.FEED}` }] : []),
-      ...(slug === STORYBLOK_SLUGS.HOME ? [] : [{ name: meta.title, url }]),
+      ...(slug === STORYBLOK_SLUGS.HOME ? [] : [{ name: meta.name, url }]),
     ]),
   ];
 
   if (isWorkPage) {
     const images = story.content?.images?.map((img) => imagePreset.og(img.filename, img.focus));
     const media = collectSchemaMedia(story.content, {
-      name: meta.title,
-      description: meta.description || undefined,
+      name: meta.name,
+      description: meta.fullDescription,
       uploadDate: datePublished,
     });
-    const author = siteAuthor
-      ? { ...siteAuthor, id: ids.person, sameAs: await getSocialProfiles() }
-      : undefined;
+    const dateCreated = workDate(story.content?.date);
+    const dateEnded = workDate(story.content?.date_end);
     nodes.unshift(
       generateCreativeWorkSchema({
-        name: meta.title,
-        description: meta.description || undefined,
+        type: workSchemaType(story.content?.schema_type),
+        name: meta.name,
+        description: meta.fullDescription,
         image: images?.[0] || images,
         url,
+        link: externalLink(story.content?.link),
         datePublished,
         dateModified,
+        dateCreated,
+        temporalCoverage: dateCreated && dateEnded ? `${dateCreated}/${dateEnded}` : undefined,
         author,
         inLanguage,
         isPartOf,
@@ -271,14 +284,7 @@ async function buildPageSchema(
         content: story.content as SbPostData,
         publishedAt: datePublished,
         modifiedAt: dateModified,
-        author: siteAuthor
-          ? {
-              ...siteAuthor,
-              id: ids.person,
-              image: siteAuthor.avatar,
-              sameAs: await getSocialProfiles(),
-            }
-          : undefined,
+        author,
         inLanguage,
         isPartOf,
       }),
@@ -295,7 +301,27 @@ async function buildPageSchema(
         isPartOf,
       }),
     );
+  } else if (slug !== STORYBLOK_SLUGS.HOME) {
+    nodes.unshift(
+      generateWebPageSchema({
+        url,
+        name: meta.name,
+        description: meta.fullDescription,
+        inLanguage,
+        isPartOf,
+      }),
+    );
   }
 
   return toGraph(nodes);
+}
+
+function workDate(value: unknown): string | undefined {
+  const day = typeof value === "string" ? value.match(/^\d{4}-\d{2}-\d{2}/)?.[0] : undefined;
+  return day && !Number.isNaN(Date.parse(`${day}T00:00:00Z`)) ? day : undefined;
+}
+
+function externalLink(link: StoryblokLink | undefined): string | undefined {
+  const href = link?.linktype === "url" ? link.url?.trim() : undefined;
+  return href && /^https?:\/\//i.test(href) ? href : undefined;
 }

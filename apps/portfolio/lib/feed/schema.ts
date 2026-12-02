@@ -1,16 +1,9 @@
 import type { SbPostData } from "@httpjpg/storyblok-utils";
-import type { SocialMediaPosting, Thing } from "schema-dts";
+import type { ImageObject, SocialMediaPosting, Thing } from "schema-dts";
 
 import { collectSchemaMedia } from "../schema-media";
 import { generateSocialMediaPostingSchema } from "../schema-org";
-
-interface PostAuthor {
-  id: string;
-  name: string;
-  url?: string;
-  sameAs?: string[];
-  image?: string;
-}
+import { clipText, plainTitle } from "../seo-text";
 
 export interface PostSchemaInput {
   url: string;
@@ -18,7 +11,7 @@ export interface PostSchemaInput {
   /** When the story was first published, for a post without its own date. */
   publishedAt?: string;
   modifiedAt?: string;
-  author?: PostAuthor;
+  author?: { "@id": string };
   inLanguage?: string;
   isPartOf?: { "@id": string };
   /** Only the first picture, for the profile's list of posts. */
@@ -38,19 +31,20 @@ export function generatePostSchema({
   brief = false,
 }: PostSchemaInput): SocialMediaPosting {
   const datePublished = postDateIso(content.date) ?? publishedAt;
-  const caption = content.caption?.trim() || undefined;
-  const headline = postHeadline(caption);
+  const text = content.caption?.trim() || postTrackLabel(content);
+  const headline = postHeadline(text);
   const media = collectSchemaMedia(content, {
     name: headline ?? "Post",
-    description: caption,
+    description: text,
     uploadDate: datePublished,
   });
-  const images: Thing[] = brief ? media.images.slice(0, 1) : media.images;
+  const pictures = media.images.length ? media.images : artworkImages(content, headline);
+  const images: Thing[] = brief ? pictures.slice(0, 1) : pictures;
 
   return generateSocialMediaPostingSchema({
     url,
     headline,
-    text: brief ? undefined : caption,
+    text: brief ? undefined : text,
     image: images,
     audio: brief ? undefined : media.recordings,
     datePublished,
@@ -75,16 +69,25 @@ export function postDateIso(date: string | undefined): string | undefined {
 export function postHeadline(caption: string | undefined): string | undefined {
   const line = caption
     ?.split("\n")
-    .map((part) => part.trim())
+    .map((part) => plainTitle(part))
     .find(Boolean);
-  if (!line) {
+  return line ? clipText(line, HEADLINE_LIMIT) : undefined;
+}
+
+export function postTrackLabel(content: Pick<SbPostData, "music">): string | undefined {
+  const track = content.music?.[0];
+  const title = track?.title?.trim();
+  if (!title) {
     return undefined;
   }
-  const chars = Array.from(line);
-  return chars.length > HEADLINE_LIMIT
-    ? `${chars
-        .slice(0, HEADLINE_LIMIT - 1)
-        .join("")
-        .trimEnd()}…`
-    : line;
+  const artist = track?.artist?.trim();
+  return artist ? `${title} — ${artist}` : title;
+}
+
+function artworkImages(content: SbPostData, caption: string | undefined): ImageObject[] {
+  const artwork = content.music?.[0]?.artwork?.trim();
+  if (!artwork) {
+    return [];
+  }
+  return [{ "@type": "ImageObject", contentUrl: artwork, ...(caption ? { caption } : {}) }];
 }

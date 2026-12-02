@@ -116,19 +116,24 @@ export interface SiteConfig {
   /** BCP 47 form of the locale, e.g. `de-DE`. */
   language?: string;
   repositoryUrl?: string;
+  xHandle?: string;
 }
 
 export async function getSiteConfig(): Promise<SiteConfig> {
   const story = await getConfig();
   const locale = story?.site_locale || undefined;
+  const xUsername = story?.x_username?.trim().replace(/^@/, "");
   return {
     name: story?.site_name || undefined,
     locale,
     htmlLang: locale?.split("_")[0],
     language: locale?.replace("_", "-"),
     repositoryUrl: story?.repository_url || undefined,
+    ...(xUsername && X_HANDLE.test(xUsername) ? { xHandle: `@${xUsername}` } : {}),
   };
 }
+
+const X_HANDLE = /^\w{1,15}$/;
 
 export interface SiteAuthor {
   name: string;

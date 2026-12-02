@@ -13,6 +13,7 @@ import { draftMode, headers } from "next/headers";
 
 import {
   getPageAccent,
+  getPageLocale,
   getPageScale,
   getPageTheme,
   isInternalSlug,
@@ -219,5 +220,44 @@ describe("workPageScale", () => {
     expect(workPageScale({ component: "page", scaleWithViewport: true })).toBeNull();
     expect(workPageScale(null)).toBeNull();
     expect(workPageScale({ component: "work", scaleWithViewport: true })).not.toBeNull();
+  });
+});
+
+describe("getPageLocale", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv("NODE_ENV", "test");
+    mockDraftMode.mockResolvedValue({ isEnabled: false } as Awaited<ReturnType<typeof draftMode>>);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("returns the language a page story names", async () => {
+    mockHeaders.mockResolvedValue(headerMap({ "x-pathname": "/legal-notice" }) as never);
+    mockReadPageStory.mockResolvedValue({
+      content: { component: "page", language: "de_DE" },
+    } as never);
+
+    await expect(getPageLocale()).resolves.toBe("de_DE");
+  });
+
+  it("returns null for an empty or unknown language", async () => {
+    mockHeaders.mockResolvedValue(headerMap({ "x-pathname": "/about" }) as never);
+    mockReadPageStory.mockResolvedValueOnce({
+      content: { component: "page", language: "" },
+    } as never);
+    await expect(getPageLocale()).resolves.toBeNull();
+
+    mockReadPageStory.mockResolvedValueOnce({ content: { language: "german" } } as never);
+    await expect(getPageLocale()).resolves.toBeNull();
+  });
+
+  it("returns null when the story cannot be read", async () => {
+    mockHeaders.mockResolvedValue(headerMap({ "x-pathname": "/about" }) as never);
+    mockReadPageStory.mockRejectedValue(new Error("boom"));
+
+    await expect(getPageLocale()).resolves.toBeNull();
   });
 });

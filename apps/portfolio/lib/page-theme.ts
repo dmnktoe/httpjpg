@@ -1,7 +1,7 @@
 import { type PageScale, type PageScaleSource, parsePageScale } from "@httpjpg/ui";
 import { draftMode, headers } from "next/headers";
 
-import { splitLocaleSlug } from "./locale";
+import { splitLocaleSlug, storyLocale } from "./locale";
 import { readPageStory } from "./queries/work";
 import { STORYBLOK_EDITOR_HEADER } from "./storyblok-editor";
 import { STORYBLOK_SLUGS } from "./storyblok-slugs";
@@ -21,6 +21,7 @@ interface PageStoryContent extends PageScaleSource {
   isDark?: boolean;
   component?: string;
   accentColor?: unknown;
+  language?: unknown;
 }
 
 export async function getPageTheme(): Promise<PageTheme> {
@@ -49,6 +50,15 @@ export async function getPageScale(): Promise<PageScale | null> {
   try {
     const story = await loadCurrentStory();
     return workPageScale(story?.content);
+  } catch {
+    return null;
+  }
+}
+
+export async function getPageLocale(): Promise<string | null> {
+  try {
+    const story = await loadCurrentStory();
+    return storyLocale(story?.content) ?? null;
   } catch {
     return null;
   }

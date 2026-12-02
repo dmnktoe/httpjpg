@@ -310,6 +310,14 @@ describe("getSiteConfig", () => {
     });
   });
 
+  it("names the X account as a twitter handle only when it is one", async () => {
+    setupGetStory(async () => ({ content: { x_username: " @dmnktoe " } }));
+    await expect(getSiteConfig()).resolves.toMatchObject({ xHandle: "@dmnktoe" });
+
+    setupGetStory(async () => ({ content: { x_username: "not a handle" } }));
+    await expect(getSiteConfig()).resolves.not.toHaveProperty("xHandle");
+  });
+
   it("leaves every field undefined when the story has nothing set", async () => {
     setupGetStory(async () => ({ content: {} }));
     await expect(getSiteConfig()).resolves.toEqual({

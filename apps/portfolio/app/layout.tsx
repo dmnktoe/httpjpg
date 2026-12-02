@@ -47,7 +47,7 @@ import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
 import { toFeedPanelItems } from "@/lib/feed/panel";
 import { isStoryblokEditor } from "@/lib/is-storyblok-editor";
 import { htmlLangForPath } from "@/lib/locale";
-import { getPageAccent, getPageScale, getPageTheme } from "@/lib/page-theme";
+import { getPageAccent, getPageLocale, getPageScale, getPageTheme } from "@/lib/page-theme";
 import {
   getAuthor,
   getFooterConfig,
@@ -61,7 +61,7 @@ import { getLastUpdated } from "@/lib/queries/last-updated";
 import { getFeatureFlags, getInterfaceConfig, getWidgetConfig } from "@/lib/queries/widgets";
 import { getRecentWork } from "@/lib/queries/work";
 import { generateSiteGraph, JsonLd } from "@/lib/schema-org";
-import { feedAlternates } from "@/lib/seo";
+import { feedAlternates, titleTemplate } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -88,7 +88,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: {
       absolute: seo.title || site.name || "",
       default: seo.title || site.name || "",
-      template: site.name ? `%s ${site.name}` : "%s",
+      template: titleTemplate(site.name),
     },
     description: seo.description,
     metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
@@ -100,15 +100,17 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
+      ...(site.xHandle ? { creator: site.xHandle } : {}),
     },
   };
 }
 
 export default async function RootLayout({ children }: PropsWithChildren) {
-  const [theme, pageAccent, pageScale, draft] = await Promise.all([
+  const [theme, pageAccent, pageScale, pageLocale, draft] = await Promise.all([
     getPageTheme(),
     getPageAccent(),
     getPageScale(),
+    getPageLocale(),
     draftMode(),
   ]);
   const workAccent = parseWorkAccent(pageAccent);
@@ -132,7 +134,9 @@ export default async function RootLayout({ children }: PropsWithChildren) {
     name: site.name,
     description: seo.description,
     inLanguage: site.language,
-    author: author ? { ...author, sameAs: socialProfiles } : null,
+    author: author
+      ? { name: author.name, url: author.url, image: author.avatar, sameAs: socialProfiles }
+      : null,
   });
   const { projectsWork, websitesWork } = await getRecentWork();
   const feedPanelItems = widgetConfig.feedPanelEnabled
@@ -143,7 +147,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
   const rawVersion = env.NEXT_PUBLIC_APP_VERSION;
   const version = rawVersion ? formatVersion(rawVersion) : undefined;
   const pathname = (await headers()).get("x-pathname") ?? "/";
-  const htmlLang = htmlLangForPath(pathname, site.htmlLang);
+  const htmlLang = htmlLangForPath(pathname, pageLocale?.split("_")[0] ?? site.htmlLang);
 
   return (
     <html

@@ -1,4 +1,4 @@
-import { collectSchemaMedia } from "./schema-media";
+import { audioFormat, collectSchemaMedia } from "./schema-media";
 
 const context = { name: "Project", description: "About it", uploadDate: "2024-01-01" };
 
@@ -123,6 +123,38 @@ describe("collectSchemaMedia", () => {
       images: [],
       videos: [],
       recordings: [],
+    });
+  });
+});
+
+describe("audioFormat", () => {
+  it.each([
+    ["https://cdn.httpjpg.com/music/idc%20w%20b4u.wav", "audio/wav"],
+    ["https://cdn/song.MP3", "audio/mpeg"],
+    ["https://cdn/song.m4a?v=2", "audio/mp4"],
+    ["https://cdn/song.flac#t=10", "audio/flac"],
+  ])("reads %s as %s", (src, format) => {
+    expect(audioFormat(src)).toBe(format);
+  });
+
+  it.each(["https://cdn/stream", "https://example.com", "https://cdn/file.xyz"])(
+    "names no format for %s",
+    (src) => {
+      expect(audioFormat(src)).toBeUndefined();
+    },
+  );
+
+  it("leaves the format out of a recording whose file it cannot tell", () => {
+    const media = collectSchemaMedia(
+      {
+        body: [{ component: "music_player", source: "mp3", src: "https://cdn/stream", title: "S" }],
+      },
+      context,
+    );
+    expect(media.recordings[0]).toEqual({
+      "@type": "MusicRecording",
+      name: "S",
+      audio: { "@type": "AudioObject", contentUrl: "https://cdn/stream" },
     });
   });
 });

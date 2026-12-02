@@ -34,6 +34,17 @@ test.describe("not found", () => {
     }
   });
 
+  test("a known story asked for in capitals moves to its lower-case path", async ({ request }) => {
+    const res = await request.get("/Work/Scaled", { failOnStatusCode: false, maxRedirects: 0 });
+    test.skip(
+      res.status() === 200 && !process.env.CI,
+      "the proxy only checks published stories in a production build",
+    );
+
+    expect(res.status()).toBe(308);
+    expect(new URL(res.headers().location ?? "", "http://localhost").pathname).toBe("/work/scaled");
+  });
+
   test("the draft entry and exit are not mistaken for stories", async ({ request }) => {
     for (const path of ["/draft", "/exit-draft"]) {
       const res = await request.get(path, { failOnStatusCode: false, maxRedirects: 0 });

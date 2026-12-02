@@ -11,6 +11,7 @@ import {
   schemaLanguage,
   splitLocaleSlug,
   storyblokLanguageParam,
+  storyLocale,
 } from "./locale";
 import { STORYBLOK_SLUGS } from "./storyblok-slugs";
 
@@ -40,6 +41,21 @@ describe("ogLocale", () => {
   it("maps app locales onto Open Graph locale tags", () => {
     expect(ogLocale("en")).toBe("en_US");
     expect(ogLocale("de")).toBe("de_DE");
+  });
+});
+
+describe("storyLocale", () => {
+  it("reads a page's own locale in the CMS form", () => {
+    expect(storyLocale({ language: "de_DE" })).toBe("de_DE");
+    expect(storyLocale({ language: "en_GB" })).toBe("en_GB");
+  });
+
+  it("ignores an empty, malformed or missing language", () => {
+    expect(storyLocale({ language: "" })).toBeUndefined();
+    expect(storyLocale({ language: "de" })).toBeUndefined();
+    expect(storyLocale({ language: 7 })).toBeUndefined();
+    expect(storyLocale({})).toBeUndefined();
+    expect(storyLocale(null)).toBeUndefined();
   });
 });
 

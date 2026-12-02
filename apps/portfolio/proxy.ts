@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isPublishedStory } from "@/lib/story-index";
-import { storySlugForPath } from "@/lib/story-route";
+import { lowerCasePath, storySlugForPath } from "@/lib/story-route";
 import { isStoryblokEditorRequest } from "@/lib/storyblok-editor";
 import { STORYBLOK_SLUGS } from "@/lib/storyblok-slugs";
 
@@ -32,13 +32,14 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!inEditor && request.nextUrl.pathname === HOME_STORY_PATH) {
-    const root = request.nextUrl.clone();
-    root.pathname = "/";
-    const redirect = NextResponse.redirect(root, 308);
-    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-      redirect.headers.set(name, value);
-    }
-    return redirect;
+    return permanentRedirect(request, "/");
+  }
+
+  const slug = indexedSlug(request, inEditor);
+  const isPublished = slug ? await isPublishedStory(slug) : null;
+  const lowerCased = isPublished ? lowerCasePath(request.nextUrl.pathname) : null;
+  if (lowerCased) {
+    return permanentRedirect(request, lowerCased);
   }
 
   const requestHeaders = new Headers(request.headers);
@@ -47,11 +48,12 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set("x-storyblok-editor", "1");
   }
 
-  const response = (await isUnknownStory(request, inEditor))
-    ? NextResponse.rewrite(new URL(NOT_FOUND_ROUTE, request.url), {
-        request: { headers: requestHeaders },
-      })
-    : NextResponse.next({ request: { headers: requestHeaders } });
+  const response =
+    isPublished === false
+      ? NextResponse.rewrite(new URL(NOT_FOUND_ROUTE, request.url), {
+          request: { headers: requestHeaders },
+        })
+      : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set(
     "Content-Security-Policy",
     "frame-ancestors 'self' https://app.storyblok.com",
@@ -68,24 +70,30 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-async function isUnknownStory(request: NextRequest, inEditor: boolean): Promise<boolean> {
+function permanentRedirect(request: NextRequest, pathname: string): NextResponse {
+  const target = request.nextUrl.clone();
+  target.pathname = pathname;
+  const redirect = NextResponse.redirect(target, 308);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    redirect.headers.set(name, value);
+  }
+  return redirect;
+}
+
+function indexedSlug(request: NextRequest, inEditor: boolean): string | null {
   if (process.env.NODE_ENV === "development" || inEditor) {
-    return false;
+    return null;
   }
   if (env.NEXT_PUBLIC_STORYBLOK_VERSION === "draft") {
-    return false;
+    return null;
   }
   if (request.method !== "GET" && request.method !== "HEAD") {
-    return false;
+    return null;
   }
   if (request.cookies.has(DRAFT_MODE_COOKIE)) {
-    return false;
+    return null;
   }
-  const slug = storySlugForPath(request.nextUrl.pathname);
-  if (!slug) {
-    return false;
-  }
-  return (await isPublishedStory(slug)) === false;
+  return storySlugForPath(request.nextUrl.pathname);
 }
 
 export const config = {

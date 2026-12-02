@@ -175,12 +175,12 @@ describe("extractStoryMetadata", () => {
       name: "n",
       first_published_at: "2027-01-01T00:00:00.000Z",
       published_at: "2026-11-26T23:38:28.195Z",
-      content: { component: "work", tags: ["typescript", "not-a-tag"] },
+      content: { component: "work", tags: ["development", "not-a-tag"] },
     });
     expect(work.article).toEqual({
       publishedTime: "2027-01-01T00:00:00.000Z",
       modifiedTime: "2026-11-26T23:38:28.195Z",
-      tags: ["TypeScript"],
+      tags: ["Development"],
     });
 
     const post = extractStoryMetadata({
@@ -424,7 +424,7 @@ describe("toNextMetadata extras", () => {
     const md = toNextMetadata(
       {
         title: "T",
-        article: { publishedTime: "2027-01-01", modifiedTime: "2026-11-26", tags: ["TypeScript"] },
+        article: { publishedTime: "2027-01-01", modifiedTime: "2026-11-26", tags: ["Development"] },
       },
       { path: "/work/t" },
     );
@@ -433,7 +433,7 @@ describe("toNextMetadata extras", () => {
         type: "article",
         publishedTime: "2027-01-01",
         modifiedTime: "2026-11-26",
-        tags: ["TypeScript"],
+        tags: ["Development"],
       }),
     );
   });

@@ -107,15 +107,15 @@ describe("getSearchIndex", () => {
         content: {
           component: "work",
           title: "Demo Project",
-          tags: ["typescript", "ios", "not-a-real-tag"],
+          tags: ["development", "ios", "not-a-real-tag"],
         },
       }),
     ]);
 
     const [document] = await getSearchIndex();
 
-    expect(document.tags).toEqual(["TypeScript", "iOS"]);
-    expect(document.tagValues).toEqual(["typescript", "ios"]);
+    expect(document.tags).toEqual(["Development", "iOS"]);
+    expect(document.tagValues).toEqual(["development", "ios"]);
   });
 
   it("ignores story-level Storyblok tags, which categorise rather than describe", async () => {

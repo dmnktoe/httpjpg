@@ -33,10 +33,10 @@ beforeEach(() => {
 
 describe("getRelatedWork", () => {
   it("returns the viewed story's own tags as labels", async () => {
-    mockGetSearchIndex.mockResolvedValue([doc("current", ["typescript", "ios"])]);
+    mockGetSearchIndex.mockResolvedValue([doc("current", ["development", "ios"])]);
 
     await expect(getRelatedWork("/work/current")).resolves.toMatchObject({
-      tags: ["TypeScript", "iOS"],
+      tags: ["Development", "iOS"],
     });
   });
 

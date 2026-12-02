@@ -48,6 +48,7 @@ export interface SlideshowProps {
   overlayInset?: number;
   showCounter?: boolean;
   waitForVideo?: boolean;
+  paused?: boolean;
   css?: SystemStyleObject;
 }
 
@@ -65,6 +66,7 @@ export function Slideshow({
   overlayInset = 0,
   showCounter = false,
   waitForVideo = true,
+  paused = false,
   css: cssProp,
   ...props
 }: SlideshowProps) {
@@ -95,16 +97,16 @@ export function Slideshow({
   const syncAutoplay = useCallback(
     (swiper: SwiperType | null, isVideoSlide: boolean) => {
       const autoplay = swiper?.autoplay;
-      if (!autoplay || !holdForVideo) {
+      if (!autoplay || !autoplayEnabled) {
         return;
       }
-      if (isVideoSlide) {
+      if (paused || (holdForVideo && isVideoSlide)) {
         autoplay.stop();
       } else if (!autoplay.running) {
         autoplay.start();
       }
     },
-    [holdForVideo],
+    [autoplayEnabled, holdForVideo, paused],
   );
 
   const handleSwiperInit = useCallback(

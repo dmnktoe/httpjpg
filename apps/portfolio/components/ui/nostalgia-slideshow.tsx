@@ -64,6 +64,7 @@ export function NostalgiaSlideshow() {
           effect="flip"
           aspectRatio="auto"
           autoplayDelay={5000}
+          paused={dock.hidden}
           speed={800}
           showNavigation={false}
           disableBlurOnLoad

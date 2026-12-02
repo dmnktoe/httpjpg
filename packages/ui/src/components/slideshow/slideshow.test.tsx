@@ -92,6 +92,22 @@ describe("Slideshow autoplay", () => {
     await expectSlide(container, "02");
   });
 
+  it("holds still while paused and runs on once it is not", async () => {
+    const { container, rerender } = renderSlideshow([IMAGE_A, IMAGE_B], { paused: true });
+
+    await expectStuckOn(container, "01");
+    rerender(
+      <Slideshow
+        images={[IMAGE_A, IMAGE_B]}
+        showCounter
+        speed={0}
+        autoplayDelay={AUTOPLAY_DELAY}
+      />,
+    );
+
+    await expectSlide(container, "02");
+  });
+
   it("holds on a video slide instead of swiping mid-clip", async () => {
     const { container } = renderSlideshow([VIDEO_A, IMAGE_A]);
 

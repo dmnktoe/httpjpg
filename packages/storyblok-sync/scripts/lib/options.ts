@@ -57,6 +57,12 @@ export const OVERLAY_PATTERN_OPTIONS = [
   { name: "Runes ᚲ", value: "runes" },
 ];
 
+export const SITE_LOCALE_OPTIONS = [
+  { name: "Deutsch (de_DE)", value: "de_DE" },
+  { name: "English · US (en_US)", value: "en_US" },
+  { name: "English · UK (en_GB)", value: "en_GB" },
+];
+
 /** Inline options, not datasources: the free plan caps datasources at 10 and tokens never change. */
 export const inlineOptions = {
   width: CMS_OPTIONS.width.map((value) => ({ name: widthLabels[value], value })),

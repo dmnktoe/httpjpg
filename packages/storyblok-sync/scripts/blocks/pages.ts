@@ -1,8 +1,32 @@
 import { WORK_TAG_DATASOURCE_SLUG } from "@httpjpg/storyblok-utils";
 
+import type { StoryblokField } from "../../src/index";
 import type { BlockDef } from "../lib/block";
 import { field, tabbed } from "../lib/fields";
-import { inlineOptions } from "../lib/options";
+import { inlineOptions, SITE_LOCALE_OPTIONS } from "../lib/options";
+
+function seoTab(fields: Record<string, StoryblokField> = {}): Record<string, StoryblokField> {
+  return tabbed("SEO", "seo", {
+    seo_title: field.text("SEO Title", {
+      translatable: true,
+      description: "Replaces the title in search results and link previews.",
+      tooltip: true,
+    }),
+    seo_description: field.textarea("SEO Description", {
+      translatable: true,
+      description: "≤ 160 characters",
+    }),
+    og_image: field.asset("Share Image", ["images"], {
+      description: "Replaces the generated card in link previews.",
+      tooltip: true,
+    }),
+    noindex: field.boolean("Hide From Search Engines", "false", {
+      description: "Adds noindex and leaves the page out of the sitemap.",
+      tooltip: true,
+    }),
+    ...fields,
+  });
+}
 
 export const pageBlocks: BlockDef[] = [
   {
@@ -16,7 +40,13 @@ export const pageBlocks: BlockDef[] = [
     schema: {
       body: field.bloks("Body"),
       title: field.text("Title", { translatable: true }),
+      language: field.options("Language", SITE_LOCALE_OPTIONS, {
+        description:
+          "Drives <html lang>, the Open Graph locale and schema.org inLanguage of this page. Empty uses the site locale.",
+        tooltip: true,
+      }),
       isDark: field.boolean("Dark Mode"),
+      ...seoTab(),
     },
   },
   {
@@ -200,6 +230,24 @@ export const pageBlocks: BlockDef[] = [
           description: "Viewport width, in px, the phone layout (below 768px) is composed at.",
           tooltip: true,
         }),
+      }),
+      ...seoTab({
+        schema_type: field.options(
+          "Schema Type",
+          [
+            { name: "Creative Work", value: "CreativeWork" },
+            { name: "Visual Artwork", value: "VisualArtwork" },
+            { name: "Website", value: "WebSite" },
+            { name: "Software Application", value: "SoftwareApplication" },
+            { name: "Music Recording", value: "MusicRecording" },
+          ],
+          {
+            default_value: "CreativeWork",
+            description:
+              "What the structured data calls this work. Website and Software Application name the Link as the work's own URL.",
+            tooltip: true,
+          },
+        ),
       }),
     },
   },

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {
+  captionHeadline,
   isPlainClick,
   parsePostDate,
   postDay,
@@ -12,6 +13,14 @@ const POSTED = Date.UTC(2026, 10, 25, 10, 0);
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+
+describe("captionHeadline", () => {
+  it("takes the caption's first non-empty line", () => {
+    expect(captionHeadline("\n  harbour  \nferry")).toBe("harbour");
+    expect(captionHeadline("  \n ")).toBeUndefined();
+    expect(captionHeadline(undefined)).toBeUndefined();
+  });
+});
 
 describe("postDay", () => {
   it("cuts the day from a Storyblok datetime", () => {

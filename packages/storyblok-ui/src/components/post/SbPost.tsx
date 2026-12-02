@@ -25,7 +25,14 @@ import { memo, type MouseEvent } from "react";
 
 import { editableAttrs } from "../../lib/use-blok";
 import { SbMusicPlayer } from "../music-player/SbMusicPlayer";
-import { isPlainClick, parsePostDate, postDay, relativePostDate, rememberFeedOrigin } from "./lib";
+import {
+  captionHeadline,
+  isPlainClick,
+  parsePostDate,
+  postDay,
+  relativePostDate,
+  rememberFeedOrigin,
+} from "./lib";
 
 export interface SbPostProps {
   blok: SbPostData;
@@ -75,7 +82,7 @@ export const SbPost = memo(function SbPost({ blok, href, sizes }: SbPostProps) {
   return (
     <Box {...editableAttrs(blok)} onClickCapture={href ? handleClickCapture : undefined}>
       <FeedPost
-        images={images.map(toFeedImage)}
+        images={images.map((item) => toFeedImage(item, blok.caption))}
         ratio={postRatio(blok, images)}
         caption={blok.caption?.trim() || undefined}
         date={relativeDate ?? postDay(blok.date)}
@@ -114,12 +121,12 @@ function PostLightboxEntry({ entry }: { entry: LightboxEntry }) {
 const TILE_WIDTHS = [640, 960, 1280, 1920];
 const PLACEHOLDER_WIDTH = TILE_WIDTHS[0];
 
-function toFeedImage(item: SbPostImageData): FeedPostImage {
+function toFeedImage(item: SbPostImageData, caption: string | undefined): FeedPostImage {
   if (isVideoAsset(item.image)) {
     return {
       id: item._uid,
       src: item.image.filename,
-      alt: imageAlt(item),
+      alt: imageAlt(item, caption),
       fit: item.fit === "contain" ? "contain" : "cover",
       video: true,
     };
@@ -132,7 +139,7 @@ function toFeedImage(item: SbPostImageData): FeedPostImage {
     id: item._uid,
     src,
     srcSet: srcSet || undefined,
-    alt: imageAlt(item),
+    alt: imageAlt(item, caption),
     fit: item.fit === "contain" ? "contain" : "cover",
   };
 }
@@ -146,15 +153,15 @@ function toLightboxEntry(item: SbPostImageData, caption: string | undefined): Li
       focus: item.image.focus || "",
     }).src,
     ...assetDimensions(item.image),
-    alt: imageAlt(item),
+    alt: imageAlt(item, caption),
     caption: caption?.trim() || undefined,
     copyright: item.image.copyright || undefined,
     copyrightSource: item.image.source || undefined,
   };
 }
 
-function imageAlt(item: SbPostImageData): string {
-  return item.alt || item.image.alt || item.image.title || "";
+function imageAlt(item: SbPostImageData, caption: string | undefined): string {
+  return item.alt || item.image.alt || item.image.title || captionHeadline(caption) || "";
 }
 
 function postRatio(blok: SbPostData, images: SbPostImageData[]): string {

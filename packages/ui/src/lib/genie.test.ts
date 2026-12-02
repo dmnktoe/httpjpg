@@ -350,4 +350,89 @@ describe("playGenie", () => {
     expect(copies[0]).not.toHaveAttribute("srcset");
     expect(copies[0]).toHaveAttribute("alt", "Harbour");
   });
+
+  describe("sparkles", () => {
+    function sparkles(): HTMLElement[] {
+      return Array.from(document.querySelectorAll<HTMLElement>("[data-genie-sparkles] > span"));
+    }
+
+    function atLanding(): HTMLElement[] {
+      return sparkles().filter(
+        (sparkle) => sparkle.style.left === "640px" && sparkle.style.top === "772.5px",
+      );
+    }
+
+    it("trails the cursor's sparkles behind the window as it pours", () => {
+      vi.spyOn(Math, "random").mockReturnValue(0.5);
+      stubAnimate();
+      const frames = stubFrames();
+
+      playGenie(windowElement(), DOCK, { direction: "minimize", slices: 4 });
+      frames.step(16);
+      frames.step(100);
+      frames.step(100);
+
+      expect(sparkles().length).toBeGreaterThanOrEqual(2);
+      for (const sparkle of sparkles()) {
+        expect(sparkle).toHaveTextContent("✧");
+        expect(sparkle.style.color).toContain("--work-accent");
+      }
+      expect(document.querySelector("[data-genie-sparkles]")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+      vi.restoreAllMocks();
+    });
+
+    it("bursts where the window lands in the dock", () => {
+      stubAnimate();
+      const frames = stubFrames();
+
+      playGenie(windowElement(), DOCK, { direction: "minimize", slices: 4 });
+      frames.step(16);
+      expect(atLanding()).toHaveLength(0);
+      frames.step(600);
+
+      expect(atLanding()).toHaveLength(7);
+    });
+
+    it("bursts where a window leaves the dock to come back", () => {
+      stubAnimate();
+      stubFrames();
+
+      playGenie(windowElement(), DOCK, { direction: "restore", slices: 4 });
+
+      expect(atLanding()).toHaveLength(7);
+    });
+
+    it("lets the sparkles fade on their own and clears the layer with the last one", async () => {
+      const animations = stubAnimate();
+      const frames = stubFrames();
+      const playback = playGenie(windowElement(), DOCK, { direction: "minimize", slices: 4 });
+      frames.step(16);
+      frames.step(600);
+      await playback.finished;
+
+      playback.dispose();
+
+      expect(document.querySelector("[data-genie]")).toBeNull();
+      expect(sparkles().length).toBeGreaterThan(0);
+
+      for (const animation of animations) {
+        animation.finish();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(document.querySelector("[data-genie-sparkles]")).toBeNull();
+    });
+
+    it("stays still for visitors who asked for less motion", () => {
+      stubReducedMotion(true);
+      stubAnimate();
+
+      playGenie(windowElement(), DOCK, { direction: "restore" });
+
+      expect(document.querySelector("[data-genie-sparkles]")).toBeNull();
+    });
+  });
 });

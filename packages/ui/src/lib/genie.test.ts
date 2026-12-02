@@ -238,57 +238,68 @@ describe("a slot beside the window", () => {
     expect(genieAxis(WINDOW, DOCK)).toBe("down");
     expect(genieAxis(BESIDE, SLOT)).toBe("left");
     expect(genieAxis({ ...BESIDE, left: 100 }, SLOT)).toBe("right");
-    expect(genieAxis({ left: 560, top: 700, width: 200, height: 80 }, SLOT)).toBe("down");
+    expect(genieAxis({ left: 560, top: 700, width: 200, height: 80 }, SLOT)).toBe("left");
+    expect(genieAxis({ left: 540, top: 700, width: 200, height: 80 }, SLOT)).toBe("right");
   });
 
-  it("cuts the window into columns that start in place", () => {
-    const bands = genieBands(BESIDE, SLOT, SLICES);
-    const frame = genieFrame(BESIDE, SLOT, 0, SLICES);
+  describe.each([
+    { axis: "left", source: BESIDE },
+    { axis: "right", source: { ...BESIDE, left: 100 } },
+    { axis: "left", source: { left: 560, top: 700, width: 200, height: 80 } },
+  ] as const)("pouring $axis from $source.left", ({ axis, source }) => {
+    const firstColumn =
+      axis === "left" ? source.left + source.width - source.width / SLICES : source.left;
 
-    expect(bands[0]?.region.left).toBeCloseTo(
-      BESIDE.left + BESIDE.width - BESIDE.width / SLICES,
-      6,
-    );
-    for (const [index, band] of bands.entries()) {
-      for (const [x, y] of corners(band.region)) {
-        const [sx, sy] = at(frame[index] as GenieSlice, band, x, y);
-        expect(sx).toBeCloseTo(x, 2);
-        expect(sy).toBeCloseTo(y, 2);
+    it("cuts the window into columns that start in place", () => {
+      const bands = genieBands(source, SLOT, SLICES);
+      const frame = genieFrame(source, SLOT, 0, SLICES);
+
+      expect(bands[0]?.region.left).toBeCloseTo(firstColumn, 6);
+      for (const [index, band] of bands.entries()) {
+        for (const [x, y] of corners(band.region)) {
+          const [sx, sy] = at(frame[index] as GenieSlice, band, x, y);
+          expect(sx).toBeCloseTo(x, 2);
+          expect(sy).toBeCloseTo(y, 2);
+        }
       }
-    }
-  });
+    });
 
-  it("pours every column into the slot", () => {
-    const bands = genieBands(BESIDE, SLOT, SLICES);
-    const frame = genieFrame(BESIDE, SLOT, 1, SLICES);
+    it("pours every column into the slot", () => {
+      const bands = genieBands(source, SLOT, SLICES);
+      const frame = genieFrame(source, SLOT, 1, SLICES);
 
-    for (const [index, band] of bands.entries()) {
-      for (const [x, y] of corners(band.region)) {
-        const [sx, sy] = at(frame[index] as GenieSlice, band, x, y);
-        expect(sx).toBeGreaterThanOrEqual(SLOT.left - 1);
-        expect(sx).toBeLessThanOrEqual(SLOT.left + SLOT.width + 1);
-        expect(sy).toBeGreaterThanOrEqual(SLOT.top - 1);
-        expect(sy).toBeLessThanOrEqual(SLOT.top + SLOT.height + 1);
+      for (const [index, band] of bands.entries()) {
+        for (const [x, y] of corners(band.region)) {
+          const [sx, sy] = at(frame[index] as GenieSlice, band, x, y);
+          expect(sx).toBeGreaterThanOrEqual(SLOT.left - 1);
+          expect(sx).toBeLessThanOrEqual(SLOT.left + SLOT.width + 1);
+          expect(sy).toBeGreaterThanOrEqual(SLOT.top - 1);
+          expect(sy).toBeLessThanOrEqual(SLOT.top + SLOT.height + 1);
+        }
       }
-    }
-  });
+    });
 
-  it("runs on from column to column without a step", () => {
-    const bands = genieBands(BESIDE, SLOT, SLICES);
-    const frame = genieFrame(BESIDE, SLOT, 0.5, SLICES);
+    it("runs on from column to column without a step", () => {
+      const bands = genieBands(source, SLOT, SLICES);
+      const frame = genieFrame(source, SLOT, 0.5, SLICES);
 
-    for (let index = 1; index < bands.length; index += 1) {
-      const right = bands[index - 1] as GenieBand;
-      const left = bands[index] as GenieBand;
-      const seam = right.region.left;
-      expect(left.region.left + left.region.width).toBeCloseTo(seam, 6);
-      for (const y of [BESIDE.top, BESIDE.top + BESIDE.height / 3, BESIDE.top + BESIDE.height]) {
-        const [ax, ay] = at(frame[index - 1] as GenieSlice, right, seam, y);
-        const [bx, by] = at(frame[index] as GenieSlice, left, seam, y);
-        expect(bx).toBeCloseTo(ax, 1);
-        expect(by).toBeCloseTo(ay, 1);
+      for (let index = 1; index < bands.length; index += 1) {
+        const before = bands[index - 1] as GenieBand;
+        const after = bands[index] as GenieBand;
+        const seam = axis === "left" ? before.region.left : after.region.left;
+        expect(
+          axis === "left"
+            ? after.region.left + after.region.width
+            : before.region.left + before.region.width,
+        ).toBeCloseTo(seam, 6);
+        for (const y of [source.top, source.top + source.height / 3, source.top + source.height]) {
+          const [ax, ay] = at(frame[index - 1] as GenieSlice, before, seam, y);
+          const [bx, by] = at(frame[index] as GenieSlice, after, seam, y);
+          expect(bx).toBeCloseTo(ax, 1);
+          expect(by).toBeCloseTo(ay, 1);
+        }
       }
-    }
+    });
   });
 });
 

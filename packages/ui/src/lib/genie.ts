@@ -171,6 +171,9 @@ export function playGenie(
   const sparkle = typeof element.animate === "function" ? sparkler() : null;
   const landing = { x: end.left + end.width / 2, y: end.top + end.height / 2 };
   const trail = (progress: number) => {
+    if (!sparkle) {
+      return;
+    }
     const quads = genieQuads(into(axis, source), into(axis, end), progress, slices);
     const head = quads[quads.length - 1];
     const tail = quads[0];
@@ -277,13 +280,7 @@ export function genieAxis(source: GenieRect, target: GenieRect): GenieAxis {
   if (below >= source.height / 4) {
     return "down";
   }
-  if (centre < source.left) {
-    return "left";
-  }
-  if (centre > source.left + source.width) {
-    return "right";
-  }
-  return "down";
+  return centre < source.left + source.width / 2 ? "left" : "right";
 }
 
 export function genieBands(source: GenieRect, target: GenieRect, slices: number): GenieBand[] {
@@ -492,9 +489,9 @@ function sparkler(): Sparkle {
   };
 }
 
-function sparkleAlong(sparkle: Sparkle | null, from: GeniePoint, to: GeniePoint) {
+function sparkleAlong(sparkle: Sparkle, from: GeniePoint, to: GeniePoint) {
   const along = 0.1 + Math.random() * 0.8;
-  sparkle?.(
+  sparkle(
     from.x + (to.x - from.x) * along + (Math.random() - 0.5) * 8,
     from.y + (to.y - from.y) * along + (Math.random() - 0.5) * 8,
     [(Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24],

@@ -1,14 +1,27 @@
 "use client";
 
 import {
+  animate,
+  AnimatePresence,
   m,
   type MotionValue,
+  PresenceContext,
   useMotionValue,
+  usePresence,
   useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
-import { type FocusEvent, type PointerEvent, type ReactNode, type RefObject, useRef } from "react";
+import {
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
@@ -36,7 +49,6 @@ const WINDOW_FONT =
 export function Dock({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
   const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
   const unitRef = useRef(16 * DOCK_SLOT_REM);
-
   if (!items.length) {
     return null;
   }
@@ -63,11 +75,10 @@ export function Dock({ items, onOpen, label = "Dock", css: cssProp }: DockProps)
       css={{
         position: "relative",
         display: "flex",
-        gap: "0.5rem",
         alignItems: "flex-end",
         minW: "0",
         m: "0",
-        px: "0.875rem",
+        px: "0.625rem",
         pt: "0",
         pb: "0.4375rem",
         border: "none",
@@ -114,9 +125,17 @@ export function Dock({ items, onOpen, label = "Dock", css: cssProp }: DockProps)
           }}
         />
       </Box>
-      {items.map((item) => (
-        <DockSlot key={item.id} item={item} pointerX={pointerX} unitRef={unitRef} onOpen={onOpen} />
-      ))}
+      <AnimatePresence initial={false}>
+        {items.map((item) => (
+          <DockSlot
+            key={item.id}
+            item={item}
+            pointerX={pointerX}
+            unitRef={unitRef}
+            onOpen={onOpen}
+          />
+        ))}
+      </AnimatePresence>
     </Box>
   );
 }
@@ -130,6 +149,10 @@ interface DockSlotProps {
 
 function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
   const reduced = useReducedMotion();
+  const [isPresent, safeToRemove] = usePresence();
+  const arrivedWithDock = useContext(PresenceContext)?.initial === false;
+  const [opensFromZero] = useState(() => !arrivedWithDock && !reduced);
+  const presence = useMotionValue(opensFromZero ? 0 : 1);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const bounceRef = useRef<HTMLSpanElement>(null);
   const echoRef = useRef<HTMLSpanElement>(null);
@@ -143,7 +166,28 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
   });
   const scale = useSpring(target, SPRING);
   const size = useTransform(scale, (value) => `${DOCK_SLOT_REM * value}rem`);
+  const width = useTransform(
+    [scale, presence],
+    ([value, open]: number[]) => `${DOCK_SLOT_REM * value * open}rem`,
+  );
+  const margin = useTransform(presence, (open) => `${SLOT_MARGIN_REM * open}rem`);
   const mirrored = useTransform(scale, (value) => -value);
+
+  useEffect(() => {
+    const target = isPresent ? 1 : 0;
+    if (reduced || presence.get() === target) {
+      presence.set(target);
+      if (!isPresent) {
+        safeToRemove?.();
+      }
+      return;
+    }
+    const opening = animate(presence, target, PRESENCE_TRANSITION);
+    if (!isPresent) {
+      opening.then(() => safeToRemove?.());
+    }
+    return () => opening.stop();
+  }, [isPresent]);
 
   const handleClick = () => {
     if (bouncingRef.current) {
@@ -181,8 +225,15 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
       onClick={handleClick}
       onFocus={handleFocus}
       onBlur={() => pointerX.set(Number.POSITIVE_INFINITY)}
+      inert={!isPresent || undefined}
       className={ITEM_CLASS}
-      style={{ width: size, height: size }}
+      style={{
+        width,
+        height: size,
+        marginLeft: margin,
+        marginRight: margin,
+        opacity: presence,
+      }}
     >
       <span aria-hidden="true" data-dock-label="" className={LABEL_CLASS}>
         {item.label}
@@ -215,6 +266,10 @@ function isFocusVisible(element: Element): boolean {
 function noop() {}
 
 const SPRING = { stiffness: 420, damping: 30, mass: 0.5 };
+
+const PRESENCE_TRANSITION = { type: "spring", stiffness: 260, damping: 32, mass: 0.8 } as const;
+
+const SLOT_MARGIN_REM = 0.25;
 
 const BOUNCE_TIMING: KeyframeAnimationOptions = { duration: 560 };
 

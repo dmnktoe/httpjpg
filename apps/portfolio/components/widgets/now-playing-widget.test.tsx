@@ -88,6 +88,7 @@ beforeAll(() =>
 describe("NowPlayingWidget", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.setItem(MINIMIZED_KEY, "0");
     playGenie.mockImplementation(() => ({ finished: Promise.resolve(), dispose: vi.fn() }));
   });
 
@@ -188,7 +189,7 @@ describe("NowPlayingWidget", () => {
       expect(screen.getAllByTestId("record")[0]).toHaveAttribute("data-artwork", "x.jpg"),
     );
     expect(screen.getAllByTestId("record")[0]).toHaveAttribute("data-playing");
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("1");
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
 
     fireEvent.click(dock);
 
@@ -196,7 +197,20 @@ describe("NowPlayingWidget", () => {
       expect(screen.getByRole("button", { name: "Minimize now playing" })).toHaveFocus(),
     );
     expect(document.querySelector("[data-minimized]")).toBeNull();
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("0");
+  });
+
+  it("starts in the dock on a visit's first page", async () => {
+    window.sessionStorage.clear();
+    stubViewport(true);
+    useNowPlaying.mockReturnValue(PLAYING);
+    renderDocked();
+
+    expect(
+      await screen.findByRole("button", { name: "Open now playing again" }),
+    ).not.toHaveAttribute("data-empty");
+    expect(document.querySelector("[data-minimized]")).toHaveAttribute("inert");
+    expect(playGenie).not.toHaveBeenCalled();
   });
 
   it("shows an error's face in the dock, standing still", async () => {

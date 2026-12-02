@@ -30,7 +30,7 @@ const ERROR_ARTWORK =
 const DANGER_COLOR = "rgba(239, 68, 68, 0.9)";
 const DANGER_TEXT_COLOR = "#ef4444";
 const FLOATING_QUERY = "(min-width: 48rem)";
-const minimizedFlag = createVisitFlag("httpjpg:now-playing-minimized");
+const minimizedFlag = createVisitFlag("httpjpg:now-playing-minimized", true);
 
 function NowPlayingWidgetComponent() {
   const mounted = useHasMounted();

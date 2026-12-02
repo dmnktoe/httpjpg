@@ -31,6 +31,20 @@ describe("createVisitFlag", () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
+  it("starts from its default and remembers a choice against it", () => {
+    const flag = createVisitFlag("test:default", true);
+
+    expect(flag.read()).toBe(true);
+
+    flag.write(false);
+    expect(window.sessionStorage.getItem("test:default")).toBe("0");
+    expect(flag.read()).toBe(false);
+
+    flag.write(true);
+    expect(window.sessionStorage.getItem("test:default")).toBeNull();
+    expect(flag.read()).toBe(true);
+  });
+
   it("falls back to memory where storage is refused", () => {
     const flag = createVisitFlag("test:refused");
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
@@ -57,14 +71,20 @@ describe("useVisitFlag", () => {
     expect(result.current).toBe(true);
   });
 
-  it("reads every flag as unset on the server", () => {
+  it("reads every flag as its default on the server", () => {
     const flag = createVisitFlag("test:server");
+    const docked = createVisitFlag("test:server-docked", true);
     flag.write(true);
+    docked.write(false);
 
     function Probe() {
-      return createElement("span", null, useVisitFlag(flag) ? "set" : "unset");
+      return createElement(
+        "span",
+        null,
+        `${useVisitFlag(flag) ? "set" : "unset"} ${useVisitFlag(docked) ? "docked" : "open"}`,
+      );
     }
 
-    expect(renderToString(createElement(Probe))).toContain("unset");
+    expect(renderToString(createElement(Probe))).toContain("unset docked");
   });
 });

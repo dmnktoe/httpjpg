@@ -1,6 +1,7 @@
 import { FeedPanelMiniature } from "@httpjpg/ui";
 import { Dock } from "@httpjpg/ui/dock";
 import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
 
 import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
@@ -63,3 +64,34 @@ export const Arriving: Story = {
     ],
   },
 };
+
+/** A window that joins or leaves opens or closes its room instead of resizing the shelf at once. */
+export const Joining: Story = {
+  render: (args) => <JoiningDock {...args} />,
+};
+
+function JoiningDock(props: Parameters<typeof Dock>[0]) {
+  const [count, setCount] = useState(1);
+  const items = MOCK_FEED_POSTS.slice(0, count).map((post) => ({
+    id: post.id,
+    label: post.caption,
+    content: <FeedPanelMiniature image={post.images[0]} />,
+  }));
+
+  return (
+    <div style={{ display: "grid", justifyItems: "center", gap: "2rem" }}>
+      <div style={{ display: "flex", gap: "0.5rem" }}>
+        <button
+          type="button"
+          onClick={() => setCount((n) => Math.min(n + 1, MOCK_FEED_POSTS.length))}
+        >
+          add
+        </button>
+        <button type="button" onClick={() => setCount((n) => Math.max(n - 1, 1))}>
+          remove
+        </button>
+      </div>
+      <Dock {...props} items={items} />
+    </div>
+  );
+}

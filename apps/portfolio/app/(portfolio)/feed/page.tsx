@@ -101,7 +101,7 @@ async function buildFeedSchema(feed: FeedPageData, author: SiteAuthor | null) {
     generatePostSchema({
       url: `${base}${post.href}`,
       content: post.content,
-      author: author ? { id: ids.person, name: author.name } : undefined,
+      author: author ? { "@id": ids.person } : undefined,
       isPartOf,
       brief: true,
     }),

@@ -11,6 +11,8 @@ import {
   schemaIds,
   serializeJsonLd,
   toGraph,
+  WORK_SCHEMA_TYPES,
+  workSchemaType,
 } from "./schema-org";
 
 type SchemaRecord = Record<string, unknown>;
@@ -35,7 +37,12 @@ describe("generateSiteGraph", () => {
       name: "httpjpg",
       description: "Portfolio",
       inLanguage: "de-DE",
-      author: { name: "Domenik", url: "https://httpjpg.com", sameAs: ["https://github.com/x"] },
+      author: {
+        name: "Domenik",
+        url: "https://httpjpg.com",
+        image: "https://a.storyblok.com/f/1/me.jpg",
+        sameAs: ["https://github.com/x"],
+      },
     });
     const [website, person] = (graph?.["@graph"] ?? []) as readonly SchemaRecord[];
     expect(graph?.["@context"]).toBe("https://schema.org");
@@ -51,6 +58,7 @@ describe("generateSiteGraph", () => {
       "@type": "Person",
       "@id": "https://httpjpg.com/#person",
       name: "Domenik",
+      image: "https://a.storyblok.com/f/1/me.jpg",
       sameAs: ["https://github.com/x"],
     });
   });
@@ -97,7 +105,7 @@ describe("generateCreativeWorkSchema", () => {
         image: ["https://cdn/a.jpg"],
         datePublished: "2025-01-02",
         dateModified: "2025-02-03",
-        author: { id: "https://httpjpg.com/#person", name: "Domenik" },
+        author: { "@id": "https://httpjpg.com/#person" },
         isPartOf: { "@id": "https://httpjpg.com/#website" },
         keywords: ["TypeScript", "Design"],
         video: [{ "@type": "VideoObject", name: "Clip" }],
@@ -105,11 +113,7 @@ describe("generateCreativeWorkSchema", () => {
         associatedMedia: [{ "@type": "ImageObject", contentUrl: "https://cdn/a.jpg" }],
       }),
     );
-    expect(schema.author).toEqual({
-      "@type": "Person",
-      "@id": "https://httpjpg.com/#person",
-      name: "Domenik",
-    });
+    expect(schema.author).toEqual({ "@id": "https://httpjpg.com/#person" });
     expect(schema.isPartOf).toEqual({ "@id": "https://httpjpg.com/#website" });
     expect(schema.keywords).toBe("TypeScript, Design");
     expect(schema.video).toHaveLength(1);
@@ -117,13 +121,76 @@ describe("generateCreativeWorkSchema", () => {
     expect(schema.associatedMedia).toHaveLength(1);
   });
 
+  it("dates the work and spans its period", () => {
+    const schema = record(
+      generateCreativeWorkSchema({
+        name: "n",
+        url: "https://httpjpg.com/work/p",
+        dateCreated: "2024-03-01",
+        temporalCoverage: "2024-03-01/2025-01-31",
+      }),
+    );
+    expect(schema).toMatchObject({
+      dateCreated: "2024-03-01",
+      temporalCoverage: "2024-03-01/2025-01-31",
+    });
+  });
+
+  it("names a website's own address as its url", () => {
+    const schema = record(
+      generateCreativeWorkSchema({
+        type: "WebSite",
+        name: "Healform",
+        url: "https://httpjpg.com/work/healform",
+        link: "https://healform.de",
+      }),
+    );
+    expect(schema).toMatchObject({
+      "@type": "WebSite",
+      "@id": "https://httpjpg.com/work/healform#work",
+      url: "https://healform.de",
+      mainEntityOfPage: "https://httpjpg.com/work/healform",
+    });
+    expect(schema).not.toHaveProperty("sameAs");
+  });
+
+  it("links any other work to its external page", () => {
+    const schema = record(
+      generateCreativeWorkSchema({
+        type: "MusicRecording",
+        name: "Track",
+        url: "https://httpjpg.com/work/track",
+        link: "https://soundcloud.com/te3shay/track",
+      }),
+    );
+    expect(schema).toMatchObject({
+      "@type": "MusicRecording",
+      url: "https://httpjpg.com/work/track",
+      sameAs: "https://soundcloud.com/te3shay/track",
+    });
+    expect(schema).not.toHaveProperty("mainEntityOfPage");
+  });
+
   it("leaves optional fields out when omitted", () => {
     const schema = record(generateCreativeWorkSchema({ name: "n", url: "u" }));
+    expect(schema).not.toHaveProperty("dateCreated");
+    expect(schema).not.toHaveProperty("temporalCoverage");
+    expect(schema).not.toHaveProperty("sameAs");
     expect(schema.author).toBeUndefined();
     expect(schema).not.toHaveProperty("keywords");
     expect(schema).not.toHaveProperty("video");
     expect(schema).not.toHaveProperty("audio");
     expect(schema).not.toHaveProperty("associatedMedia");
+  });
+});
+
+describe("workSchemaType", () => {
+  it("accepts the types the CMS offers and falls back to CreativeWork", () => {
+    for (const type of WORK_SCHEMA_TYPES) {
+      expect(workSchemaType(type)).toBe(type);
+    }
+    expect(workSchemaType("Person")).toBe("CreativeWork");
+    expect(workSchemaType(undefined)).toBe("CreativeWork");
   });
 });
 

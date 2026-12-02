@@ -6,6 +6,8 @@ export type AppLocale = (typeof APP_LOCALES)[number];
 
 export const DEFAULT_LOCALE: AppLocale = "en";
 
+const CMS_LOCALE = /^[a-z]{2}_[A-Z]{2}$/;
+
 /** Stories that expose a public locale prefix (`/de/cv`) and the language picker. */
 export const LOCALIZED_SLUGS = new Set<string>([STORYBLOK_SLUGS.CV]);
 
@@ -16,6 +18,13 @@ export function isAppLocale(value: string): value is AppLocale {
 /** CDN `language` param. Omit it for the space default so Storyblok does not 404. */
 export function storyblokLanguageParam(locale: AppLocale): string | undefined {
   return locale === DEFAULT_LOCALE ? undefined : locale;
+}
+
+export function storyLocale(
+  content: { language?: unknown } | null | undefined,
+): string | undefined {
+  const value = content?.language;
+  return typeof value === "string" && CMS_LOCALE.test(value) ? value : undefined;
 }
 
 export function ogLocale(locale: AppLocale): string {

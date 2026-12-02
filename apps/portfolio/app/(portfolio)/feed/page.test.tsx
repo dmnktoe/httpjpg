@@ -123,7 +123,7 @@ describe("FeedPage", () => {
           url: "https://httpjpg.test/feed/a",
           headline: "harbour dump",
           datePublished: "2026-11-30T14:05:00.000Z",
-          author: { "@id": "https://httpjpg.test/#person", name: "httpjpg" },
+          author: { "@id": "https://httpjpg.test/#person" },
           image: [{ contentUrl: "https://a.test/1.jpg" }],
         },
       ],

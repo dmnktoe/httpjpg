@@ -135,7 +135,14 @@ describe("HomePage schema", () => {
     readStory.mockResolvedValueOnce({ content: { component: "page" } });
     getSearchIndex.mockResolvedValueOnce([
       { kind: "work", href: "/work/old", title: "Old", date: "2020-01-01", tags: [], excerpt: "" },
-      { kind: "work", href: "/work/new", title: "New", date: "2024-01-01", tags: [], excerpt: "" },
+      {
+        kind: "work",
+        href: "/work/new",
+        title: "*New* R𝒶dio",
+        date: "2024-01-01",
+        tags: [],
+        excerpt: "",
+      },
       { kind: "work", href: "https://ext.example", title: "Ext", tags: [], excerpt: "" },
       { kind: "page", href: "/about", title: "About", tags: [], excerpt: "" },
     ]);
@@ -148,11 +155,12 @@ describe("HomePage schema", () => {
       url: "https://httpjpg.test/",
       isPartOf: { "@id": "https://httpjpg.test/#website" },
     });
-    const list = page?.mainEntity as { itemListElement: Array<{ url: string }> };
+    const list = page?.mainEntity as { itemListElement: Array<{ url: string; name: string }> };
     expect(list.itemListElement.map((item) => item.url)).toEqual([
       "https://httpjpg.test/work/new",
       "https://httpjpg.test/work/old",
     ]);
+    expect(list.itemListElement[0]?.name).toBe("New Radio");
   });
 
   it("still renders an empty list when the index is unavailable", async () => {
@@ -190,9 +198,28 @@ describe("generateMetadata", () => {
     expect(metadata.openGraph).toEqual(
       expect.objectContaining({
         url: "/",
-        images: [expect.objectContaining({ url: "/api/og/home" })],
+        images: [expect.objectContaining({ url: "/api/og/home", alt: "httpjpg" })],
       }),
     );
+    expect(metadata.twitter).not.toHaveProperty("creator");
+  });
+
+  it("names the X account as the twitter creator", async () => {
+    getSiteConfig.mockResolvedValueOnce({ name: "httpjpg", xHandle: "@dmnktoe" });
+
+    const metadata = await generateMetadata();
+
+    expect(metadata.twitter).toEqual(expect.objectContaining({ creator: "@dmnktoe" }));
+  });
+
+  it("leaves the image alt out when nothing names the site", async () => {
+    getSiteConfig.mockResolvedValueOnce({});
+    getSeoDefaults.mockResolvedValueOnce({});
+
+    const metadata = await generateMetadata();
+
+    const images = metadata.openGraph?.images as Array<object> | undefined;
+    expect(images?.[0]).not.toHaveProperty("alt");
   });
 
   it("links the RSS feed when enabled", async () => {

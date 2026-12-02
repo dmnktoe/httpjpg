@@ -7,6 +7,7 @@ import type {
   ProfilePage,
   SocialMediaPosting,
   Thing,
+  WebPage,
   WebSite,
 } from "schema-dts";
 
@@ -38,6 +39,18 @@ interface ListedItem {
   url: string;
   image?: string;
 }
+
+export const WORK_SCHEMA_TYPES = [
+  "CreativeWork",
+  "VisualArtwork",
+  "WebSite",
+  "SoftwareApplication",
+  "MusicRecording",
+] as const;
+
+export type WorkSchemaType = (typeof WORK_SCHEMA_TYPES)[number];
+
+const LINKED_WORK_TYPES: ReadonlySet<WorkSchemaType> = new Set(["WebSite", "SoftwareApplication"]);
 
 export function schemaIds(baseUrl: string): SchemaIds {
   const base = trimTrailingSlash(baseUrl);
@@ -106,13 +119,21 @@ export function generatePersonSchema({
   };
 }
 
+export function workSchemaType(value: unknown): WorkSchemaType {
+  return WORK_SCHEMA_TYPES.find((type) => type === value) ?? "CreativeWork";
+}
+
 export function generateCreativeWorkSchema({
+  type = "CreativeWork",
   name,
   description,
   image,
   url,
+  link,
   datePublished,
   dateModified,
+  dateCreated,
+  temporalCoverage,
   author,
   inLanguage,
   isPartOf,
@@ -121,13 +142,17 @@ export function generateCreativeWorkSchema({
   audio,
   associatedMedia,
 }: {
+  type?: WorkSchemaType;
   name: string;
   description?: string;
   image?: string | string[];
   url: string;
+  link?: string;
   datePublished?: string;
   dateModified?: string;
-  author?: SchemaAuthor & { id?: string };
+  dateCreated?: string;
+  temporalCoverage?: string;
+  author?: SchemaRef;
   inLanguage?: string;
   isPartOf?: SchemaRef;
   keywords?: string[];
@@ -135,16 +160,20 @@ export function generateCreativeWorkSchema({
   audio?: Thing[];
   associatedMedia?: Thing[];
 }): CreativeWork {
+  const isOwnLink = Boolean(link) && LINKED_WORK_TYPES.has(type);
   return {
-    "@type": "CreativeWork",
+    "@type": type,
     "@id": `${url}#work`,
     name,
     description,
     image,
-    url,
+    url: isOwnLink ? link : url,
+    ...(isOwnLink ? { mainEntityOfPage: url } : link ? { sameAs: link } : {}),
     datePublished,
     dateModified,
-    author: author ? generatePersonSchema(author) : undefined,
+    ...(dateCreated ? { dateCreated } : {}),
+    ...(temporalCoverage ? { temporalCoverage } : {}),
+    author,
     inLanguage,
     isPartOf,
     ...(keywords?.length ? { keywords: keywords.join(", ") } : {}),
@@ -178,7 +207,7 @@ export function generateSocialMediaPostingSchema({
   audio?: Thing[];
   datePublished?: string;
   dateModified?: string;
-  author?: SchemaAuthor & { id?: string };
+  author?: SchemaRef;
   inLanguage?: string;
   isPartOf?: SchemaRef;
 }): SocialMediaPosting {
@@ -191,7 +220,7 @@ export function generateSocialMediaPostingSchema({
     ...(text ? { text } : {}),
     datePublished,
     dateModified,
-    author: author ? generatePersonSchema(author) : undefined,
+    author,
     inLanguage,
     isPartOf,
     // schema-dts can't type mixed media lists.
@@ -199,6 +228,30 @@ export function generateSocialMediaPostingSchema({
     ...(video?.length ? { video: video as SocialMediaPosting["video"] } : {}),
     ...(audio?.length ? { audio: audio as SocialMediaPosting["audio"] } : {}),
   } as SocialMediaPosting;
+}
+
+export function generateWebPageSchema({
+  url,
+  name,
+  description,
+  inLanguage,
+  isPartOf,
+}: {
+  url: string;
+  name: string;
+  description?: string;
+  inLanguage?: string;
+  isPartOf?: SchemaRef;
+}): WebPage {
+  return {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    ...(description ? { description } : {}),
+    inLanguage,
+    isPartOf,
+  };
 }
 
 export function generateBreadcrumbSchema(items: BreadcrumbItem[]): BreadcrumbList {

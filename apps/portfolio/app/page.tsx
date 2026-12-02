@@ -14,6 +14,7 @@ import { getSearchIndex } from "@/lib/queries/search-index";
 import { getFeatureFlags } from "@/lib/queries/widgets";
 import { generateCollectionPageSchema, JsonLd, schemaIds, toGraph } from "@/lib/schema-org";
 import { feedAlternates } from "@/lib/seo";
+import { plainTitle } from "@/lib/seo-text";
 import { isVisualEditorRequest } from "@/lib/storyblok-preview";
 import { STORYBLOK_SLUGS } from "@/lib/storyblok-slugs";
 
@@ -23,8 +24,13 @@ export const instant = false;
 const MAX_LISTED_WORK = 30;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [flags, site] = await Promise.all([getFeatureFlags(), getSiteConfig()]);
+  const [flags, site, seo] = await Promise.all([
+    getFeatureFlags(),
+    getSiteConfig(),
+    getSeoDefaults(),
+  ]);
   const ogImage = `/api/og/${STORYBLOK_SLUGS.HOME}`;
+  const alt = seo.title || site.name;
   return {
     alternates: { canonical: "/", ...feedAlternates(flags.rssFeedEnabled) },
     // Next replaces `openGraph` per segment; restate the layout's fields.
@@ -33,9 +39,13 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: site.locale,
       siteName: site.name,
       url: "/",
-      images: [{ url: ogImage, width: 1200, height: 630 }],
+      images: [{ url: ogImage, width: 1200, height: 630, ...(alt ? { alt } : {}) }],
     },
-    twitter: { card: "summary_large_image", images: [ogImage] },
+    twitter: {
+      card: "summary_large_image",
+      ...(site.xHandle ? { creator: site.xHandle } : {}),
+      images: [ogImage],
+    },
   };
 }
 
@@ -96,7 +106,7 @@ async function buildHomeSchema() {
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
     .slice(0, MAX_LISTED_WORK)
     .map((doc) => ({
-      name: doc.title,
+      name: plainTitle(doc.title),
       url: `${base}${doc.href}`,
       ...(doc.featured ? { image: imagePreset.og(doc.featured.source, doc.featured.focus) } : {}),
     }));

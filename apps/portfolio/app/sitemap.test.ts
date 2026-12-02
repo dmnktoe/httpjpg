@@ -54,7 +54,7 @@ describe("sitemap", () => {
     expect(work?.changeFrequency).toBe("monthly");
   });
 
-  it("filters out folders, excluded slugs, external-only and unpublished stories", async () => {
+  it("filters out folders, excluded slugs, external-only, noindex and unpublished stories", async () => {
     getStories.mockResolvedValueOnce({
       stories: [
         {
@@ -76,6 +76,13 @@ describe("sitemap", () => {
           first_published_at: "2024-01-01",
           is_startpage: false,
           content: { external_only: true },
+        },
+        {
+          slug: "hidden",
+          full_slug: "hidden",
+          first_published_at: "2024-01-01",
+          is_startpage: false,
+          content: { noindex: true },
         },
       ],
     });

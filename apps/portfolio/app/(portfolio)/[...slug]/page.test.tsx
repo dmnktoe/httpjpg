@@ -187,6 +187,68 @@ describe("generateMetadata", () => {
     });
   });
 
+  it("restates the site locale and names the creator on every story", async () => {
+    getSiteConfig.mockResolvedValue({ name: "site", locale: "en_US", xHandle: "@dmnktoe" });
+    readPageStory.mockResolvedValueOnce({ slug: "about", content: { component: "page" } });
+
+    const metadata = await generateMetadata({ params: params(["about"]) });
+
+    expect(metadata.openGraph).toEqual(
+      expect.objectContaining({ locale: "en_US", type: "website" }),
+    );
+    expect(metadata.twitter).toEqual(expect.objectContaining({ creator: "@dmnktoe" }));
+    expect(metadata).not.toHaveProperty("description");
+  });
+
+  it("uses a page's own language for its Open Graph locale", async () => {
+    readPageStory.mockResolvedValueOnce({
+      slug: "legal-notice",
+      content: { component: "page", language: "de_DE", seo_description: "Impressum." },
+    });
+    getSiteConfig.mockResolvedValue({ name: "site", locale: "en_US" });
+
+    const metadata = await generateMetadata({ params: params(["legal-notice"]) });
+
+    expect(metadata.openGraph).toEqual(expect.objectContaining({ locale: "de_DE" }));
+    expect(metadata.description).toBe("Impressum.");
+  });
+
+  it("describes a work page as an article and hides it when asked", async () => {
+    readPageStory.mockResolvedValueOnce({
+      ...workStory,
+      content: { ...workStory.content, tags: ["typescript"], noindex: true },
+    });
+
+    const metadata = await generateMetadata({ params: params(["work", "some-project"]) });
+
+    expect(metadata.openGraph).toEqual(
+      expect.objectContaining({
+        type: "article",
+        publishedTime: "2024-01-01",
+        modifiedTime: "2024-02-01",
+        tags: ["TypeScript"],
+        title: "Some Project ㋡httpjpg.com",
+      }),
+    );
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("describes a post by its caption", async () => {
+    readPageStory.mockResolvedValueOnce({
+      name: "harbour dump",
+      slug: "20261130-a",
+      full_slug: "feed/20261130-a",
+      content: { component: "post", caption: "harbour dump\nmore below", date: "2026-11-30 14:05" },
+    });
+
+    const metadata = await generateMetadata({ params: params(["feed", "20261130-a"]) });
+
+    expect(metadata.description).toBe("harbour dump");
+    expect(metadata.openGraph).toEqual(
+      expect.objectContaining({ type: "article", publishedTime: "2026-11-30T14:05:00.000Z" }),
+    );
+  });
+
   it("requests the German CV and stamps hreflang alternates", async () => {
     readPageStory.mockResolvedValueOnce({
       slug: "cv",
@@ -256,7 +318,7 @@ describe("DynamicPage", () => {
     expect(screen.getByTestId("live")).toBeInTheDocument();
   });
 
-  it("renders a plain page with breadcrumbs only", async () => {
+  it("renders a plain page as a WebPage with breadcrumbs", async () => {
     readPageStory.mockResolvedValueOnce({
       slug: "about",
       name: "About",
@@ -266,7 +328,15 @@ describe("DynamicPage", () => {
     render(await DynamicPage({ params: params(["about"]), searchParams: search() }));
 
     expect(screen.getByTestId("blok")).toHaveTextContent("page");
-    expect(schemaNodes().map((node) => node["@type"])).toEqual(["BreadcrumbList"]);
+    expect(schemaNodes().map((node) => node["@type"])).toEqual(["WebPage", "BreadcrumbList"]);
+    expect(schemaNode("WebPage")).toEqual({
+      "@type": "WebPage",
+      "@id": "https://httpjpg.test/about#webpage",
+      url: "https://httpjpg.test/about",
+      name: "About",
+      inLanguage: "de-DE",
+      isPartOf: { "@id": "https://httpjpg.test/#website" },
+    });
     expect(schemaNode("BreadcrumbList")?.itemListElement).toEqual([
       { "@type": "ListItem", position: 1, name: "㋡httpjpg.com", item: "https://httpjpg.test/" },
       { "@type": "ListItem", position: 2, name: "About", item: "https://httpjpg.test/about" },
@@ -328,12 +398,7 @@ describe("DynamicPage", () => {
       text: "harbour dump\nmore below",
       datePublished: "2026-11-30T14:05:00.000Z",
       dateModified: "2026-12-01T09:00:00.000Z",
-      author: {
-        "@id": "https://httpjpg.test/#person",
-        name: "Domenik",
-        image: "https://a.test/me.jpg",
-        sameAs: ["https://github.com/dmnktoe"],
-      },
+      author: { "@id": "https://httpjpg.test/#person" },
       image: [{ contentUrl: "https://a.storyblok.com/f/1/ferry.jpg", caption: "ferry" }],
       audio: [{ "@type": "MusicRecording", name: "Tide" }],
     });
@@ -403,16 +468,97 @@ describe("DynamicPage", () => {
     ]);
   });
 
-  it("includes the configured author and their profiles in the schema markup", async () => {
+  it("points the work at the site's person instead of repeating them", async () => {
     getAuthor.mockResolvedValueOnce({ name: "Domenik", url: "https://httpjpg.test/about" });
-    getSocialProfiles.mockResolvedValueOnce(["https://github.com/dmnktoe"]);
     readPageStory.mockResolvedValueOnce(workStory);
 
     render(await DynamicPage({ params: params(["work", "some-project"]), searchParams: search() }));
 
-    const jsonLd = document.querySelector('script[type="application/ld+json"]');
-    expect(jsonLd?.textContent).toContain("Domenik");
-    expect(jsonLd?.textContent).toContain("https://github.com/dmnktoe");
+    expect(schemaNode("CreativeWork")?.author).toEqual({ "@id": "https://httpjpg.test/#person" });
+    expect(getSocialProfiles).not.toHaveBeenCalled();
+  });
+
+  it("dates the work, names its type and links its own site", async () => {
+    readPageStory.mockResolvedValueOnce({
+      ...workStory,
+      first_published_at: "2027-01-01T00:00:00.000Z",
+      content: {
+        ...workStory.content,
+        title: "Marketing *Website*",
+        seo_title: "A different title for search",
+        description: { content: [{ type: "text", text: `${"long text ".repeat(30)}end` }] },
+        date: "2024-03-01 00:00",
+        date_end: "2025-01-31 00:00",
+        schema_type: "WebSite",
+        link: { linktype: "url", url: "https://example.com", cached_url: "https://example.com" },
+      },
+    });
+
+    render(await DynamicPage({ params: params(["work", "some-project"]), searchParams: search() }));
+
+    const work = schemaNode("WebSite");
+    expect(work).toMatchObject({
+      "@id": "https://httpjpg.test/work/some-project#work",
+      name: "Marketing Website",
+      url: "https://example.com",
+      mainEntityOfPage: "https://httpjpg.test/work/some-project",
+      datePublished: "2027-01-01T00:00:00.000Z",
+      dateCreated: "2024-03-01",
+      temporalCoverage: "2024-03-01/2025-01-31",
+    });
+    expect(work?.description).toBe(`${"long text ".repeat(30)}end`);
+    expect(schemaNode("BreadcrumbList")?.itemListElement).toMatchObject([
+      { position: 1 },
+      { position: 2, name: "Marketing Website" },
+    ]);
+  });
+
+  it("keeps a story link, a broken date and an unknown type out of the work schema", async () => {
+    readPageStory.mockResolvedValueOnce({
+      ...workStory,
+      content: {
+        ...workStory.content,
+        date: "soon",
+        date_end: "2025-01-31",
+        schema_type: "Person",
+        link: { linktype: "story", cached_url: "work/other" },
+      },
+    });
+
+    render(await DynamicPage({ params: params(["work", "some-project"]), searchParams: search() }));
+
+    const work = schemaNode("CreativeWork");
+    expect(work?.url).toBe("https://httpjpg.test/work/some-project");
+    expect(work).not.toHaveProperty("sameAs");
+    expect(work).not.toHaveProperty("dateCreated");
+    expect(work).not.toHaveProperty("temporalCoverage");
+  });
+
+  it("names a page's own language in its schema", async () => {
+    readPageStory.mockResolvedValueOnce({
+      slug: "legal-notice",
+      name: "Impressum",
+      content: { component: "page", language: "de_DE", seo_description: "Kontakt." },
+    });
+    getSiteConfig.mockResolvedValue({ name: "site", locale: "en_US", language: "en-US" });
+
+    render(await DynamicPage({ params: params(["legal-notice"]), searchParams: search() }));
+
+    expect(schemaNode("WebPage")).toMatchObject({ inLanguage: "de-DE", description: "Kontakt." });
+  });
+
+  it("keeps the CV's language with its path, whatever the story names", async () => {
+    getAuthor.mockResolvedValue({ name: "Domenik" });
+    getSiteConfig.mockResolvedValue({ name: "site", locale: "en_US", language: "en-US" });
+    readPageStory.mockResolvedValueOnce({
+      slug: "cv",
+      name: "CV",
+      content: { component: "page", language: "de_DE" },
+    });
+
+    render(await DynamicPage({ params: params(["cv"]), searchParams: search() }));
+
+    expect(schemaNode("ProfilePage")?.inLanguage).toBe("en-US");
   });
 
   it("stamps the schema language from the configured locale", async () => {

@@ -17,7 +17,7 @@ interface SitemapStory {
   first_published_at: string | null;
   published_at: string | null;
   is_startpage: boolean;
-  content?: { external_only?: boolean; images?: Array<{ filename?: string }> };
+  content?: { external_only?: boolean; noindex?: boolean; images?: Array<{ filename?: string }> };
 }
 
 const EXCLUDED_SLUGS = ["config", "page-not-found"];
@@ -80,6 +80,7 @@ async function readSitemap(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     .filter((story) => !story.is_startpage) // No folders
     .filter((story) => !EXCLUDED_SLUGS.includes(story.slug))
     .filter((story) => !story.content?.external_only)
+    .filter((story) => story.content?.noindex !== true)
     .flatMap((story) => {
       const lastModified = new Date(story.published_at || story.first_published_at);
       const images = storyImages(story);

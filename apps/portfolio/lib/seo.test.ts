@@ -1,4 +1,10 @@
-import { extractStoryMetadata, feedAlternates, toNextMetadata } from "./seo";
+import {
+  extractStoryMetadata,
+  feedAlternates,
+  storyOgImage,
+  titleTemplate,
+  toNextMetadata,
+} from "./seo";
 
 describe("extractStoryMetadata", () => {
   it("prefers content.title over the story name", () => {
@@ -53,9 +59,140 @@ describe("extractStoryMetadata", () => {
     expect(meta.description).toHaveLength(160);
   });
 
-  it("returns an empty description when none is provided", () => {
-    const meta = extractStoryMetadata({ name: "n" });
-    expect(meta.description).toBe("");
+  it("leaves the description out when none is provided", () => {
+    const meta = extractStoryMetadata({ name: "n", content: { component: "page" } });
+    expect(meta).not.toHaveProperty("description");
+    expect(meta).not.toHaveProperty("fullDescription");
+  });
+
+  it("cuts a long description at a word and keeps the whole text for structured data", () => {
+    const text = `${"booking platform ".repeat(12)}in one typescript monorepo, with an api`;
+    const meta = extractStoryMetadata({
+      name: "n",
+      content: { component: "work", description: { content: [{ type: "text", text }] } },
+    });
+
+    expect(Array.from(meta.description ?? "").length).toBeLessThanOrEqual(160);
+    expect(meta.description).toMatch(/[a-z]…$/);
+    expect(text.startsWith((meta.description ?? "").slice(0, -1))).toBe(true);
+    expect(meta.fullDescription).toBe(text);
+  });
+
+  it("strips markdown emphasis and math letters from titles", () => {
+    const meta = extractStoryMetadata({
+      name: "n",
+      content: { title: "Marketing Website *Dücker* — R𝒶dio" },
+    });
+    expect(meta.title).toBe("Marketing Website Dücker — Radio");
+    expect(meta.name).toBe("Marketing Website Dücker — Radio");
+  });
+
+  it("prefers the SEO title and description the editor set", () => {
+    const meta = extractStoryMetadata({
+      name: "n",
+      content: {
+        component: "work",
+        title: "Healform®",
+        seo_title: "Healform® booking platform",
+        seo_description: " Cryo bookings in Kassel. ",
+        description: { content: [{ type: "text", text: "The long story." }] },
+      },
+    });
+
+    expect(meta.title).toBe("Healform® booking platform");
+    expect(meta.name).toBe("Healform®");
+    expect(meta.description).toBe("Cryo bookings in Kassel.");
+    expect(meta.fullDescription).toBe("The long story.");
+  });
+
+  it("falls back to the SEO description for structured data without a body text", () => {
+    const meta = extractStoryMetadata({
+      name: "n",
+      content: { component: "page", seo_description: "Imprint and contact." },
+    });
+    expect(meta.fullDescription).toBe("Imprint and contact.");
+  });
+
+  it("describes a post by the first sentence of its caption", () => {
+    const meta = extractStoryMetadata({
+      name: "GElsen_w33kender",
+      full_slug: "feed/a",
+      content: {
+        component: "post",
+        caption: "GElsen_w33kender. #schalke #s04\nsecond line",
+        images: [{ alt: "", image: { alt: "Stadium" } }],
+      },
+    });
+
+    expect(meta.description).toBe("GElsen_w33kender.");
+    expect(meta.title).toBe("GElsen_w33kender");
+    expect(meta.ogImage).toEqual({ url: "/api/og/feed/a", alt: "Stadium" });
+  });
+
+  it("describes a music-only post by its track", () => {
+    const meta = extractStoryMetadata({
+      name: "idc w b4u",
+      content: {
+        component: "post",
+        music: [
+          {
+            _uid: "m",
+            component: "music_player",
+            src: "x.wav",
+            title: "idc w b4u",
+            artist: "te3shay",
+          },
+        ],
+      },
+    });
+    expect(meta.description).toBe("idc w b4u — te3shay");
+  });
+
+  it("uses the chosen share image instead of the generated card", () => {
+    const meta = extractStoryMetadata({
+      name: "Project",
+      full_slug: "work/project",
+      content: {
+        component: "work",
+        og_image: { filename: "https://a.storyblok.com/f/1/share.jpg", alt: "Share", focus: "" },
+      },
+    });
+    expect(meta.ogImage).toEqual({
+      url: "https://a.storyblok.com/f/1/share.jpg/m/1200x630/smart/filters:quality(75)",
+      alt: "Share",
+    });
+  });
+
+  it("marks a story the editor hid from search engines", () => {
+    expect(extractStoryMetadata({ name: "n", content: { noindex: true } }).noindex).toBe(true);
+    expect(extractStoryMetadata({ name: "n", content: { noindex: false } })).not.toHaveProperty(
+      "noindex",
+    );
+  });
+
+  it("dates work and posts as articles, with the work's tags", () => {
+    const work = extractStoryMetadata({
+      name: "n",
+      first_published_at: "2027-01-01T00:00:00.000Z",
+      published_at: "2026-11-26T23:38:28.195Z",
+      content: { component: "work", tags: ["typescript", "not-a-tag"] },
+    });
+    expect(work.article).toEqual({
+      publishedTime: "2027-01-01T00:00:00.000Z",
+      modifiedTime: "2026-11-26T23:38:28.195Z",
+      tags: ["TypeScript"],
+    });
+
+    const post = extractStoryMetadata({
+      name: "n",
+      first_published_at: "2026-11-27T09:57:00.000Z",
+      content: { component: "post", date: "2026-02-28 09:51" },
+    });
+    expect(post.article).toEqual({ publishedTime: "2026-02-28T09:51:00.000Z" });
+
+    expect(extractStoryMetadata({ name: "n", content: { component: "page" } })).not.toHaveProperty(
+      "article",
+    );
   });
 
   it("routes the OG image through the dynamic handler using the full slug", () => {
@@ -134,14 +271,20 @@ describe("extractStoryMetadata", () => {
 
 describe("toNextMetadata", () => {
   it("returns the raw title for the page and a suffixed title in OG/Twitter", () => {
-    const md = toNextMetadata({ title: "About", description: "All about me" }, "/about", "httpjpg");
+    const md = toNextMetadata(
+      { title: "About", description: "All about me" },
+      { path: "/about", siteName: "httpjpg" },
+    );
     expect(md.title).toBe("About");
-    expect(md.openGraph?.title).toBe("About | httpjpg");
-    expect(md.twitter?.title).toBe("About | httpjpg");
+    expect(md.openGraph?.title).toBe("About httpjpg");
+    expect(md.twitter?.title).toBe("About httpjpg");
   });
 
   it("does not repeat the site name when the page is called the same", () => {
-    const md = toNextMetadata({ title: "httpjpg.com", description: "D" }, "/home", "㋡httpjpg.com");
+    const md = toNextMetadata(
+      { title: "httpjpg.com", description: "D" },
+      { path: "/home", siteName: "㋡httpjpg.com" },
+    );
 
     expect(md.title).toEqual({ absolute: "httpjpg.com" });
     expect(md.openGraph?.title).toBe("httpjpg.com");
@@ -149,17 +292,28 @@ describe("toNextMetadata", () => {
   });
 
   it("keeps the site name beside a title that only contains it", () => {
-    const md = toNextMetadata({ title: "httpjpg.com feed", description: "D" }, "/x", "httpjpg.com");
+    const md = toNextMetadata(
+      { title: "httpjpg.com feed", description: "D" },
+      { path: "/x", siteName: "httpjpg.com" },
+    );
 
     expect(md.title).toBe("httpjpg.com feed");
-    expect(toNextMetadata({ title: "", description: "D" }, "/x", "").title).toBe("");
     expect(
-      toNextMetadata({ title: undefined as unknown as string, description: "D" }, "/x", "a").title,
+      toNextMetadata({ title: "", description: "D" }, { path: "/x", siteName: "" }).title,
+    ).toBe("");
+    expect(
+      toNextMetadata(
+        { title: undefined as unknown as string, description: "D" },
+        { path: "/x", siteName: "a" },
+      ).title,
     ).toBeUndefined();
   });
 
   it("populates the OG url from the passed path", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/some/path", "httpjpg");
+    const md = toNextMetadata(
+      { title: "T", description: "D" },
+      { path: "/some/path", siteName: "httpjpg" },
+    );
     expect(md.openGraph?.url).toBe("/some/path");
   });
 
@@ -170,8 +324,7 @@ describe("toNextMetadata", () => {
         description: "D",
         ogImage: { url: "https://cdn/og.jpg", alt: "OG alt" },
       },
-      "/",
-      "httpjpg",
+      { path: "/", siteName: "httpjpg" },
     );
     const images = md.openGraph?.images as Array<{
       url: string;
@@ -186,51 +339,133 @@ describe("toNextMetadata", () => {
   });
 
   it("leaves images undefined when no og image is provided", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/", "httpjpg");
+    const md = toNextMetadata({ title: "T", description: "D" }, { path: "/", siteName: "httpjpg" });
     expect(md.openGraph?.images).toBeUndefined();
     expect(md.twitter?.images).toBeUndefined();
   });
 
   it("uses summary_large_image as the twitter card type", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/", "httpjpg");
+    const md = toNextMetadata({ title: "T", description: "D" }, { path: "/", siteName: "httpjpg" });
     const twitter = md.twitter as { card?: string } | undefined;
     expect(twitter?.card).toBe("summary_large_image");
   });
 
   it("names the site in Open Graph from the passed site name", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/", "㋡httpjpg.com");
+    const md = toNextMetadata(
+      { title: "T", description: "D" },
+      { path: "/", siteName: "㋡httpjpg.com" },
+    );
     const openGraph = md.openGraph as { siteName?: string; title?: string } | undefined;
     expect(openGraph?.siteName).toBe("㋡httpjpg.com");
-    expect(openGraph?.title).toBe("T | ㋡httpjpg.com");
+    expect(openGraph?.title).toBe("T ㋡httpjpg.com");
   });
 
   it("drops the suffix when no site name is configured", () => {
-    const md = toNextMetadata({ title: "About", description: "D" }, "/about");
+    const md = toNextMetadata({ title: "About", description: "D" }, { path: "/about" });
     expect(md.openGraph?.title).toBe("About");
     expect(md.twitter?.title).toBe("About");
   });
 
   it("declares the open graph type as website", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/", "httpjpg");
+    const md = toNextMetadata({ title: "T", description: "D" }, { path: "/", siteName: "httpjpg" });
     const openGraph = md.openGraph as { type?: string } | undefined;
     expect(openGraph?.type).toBe("website");
   });
 
   it("sets the canonical to the passed path", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/about");
+    const md = toNextMetadata({ title: "T", description: "D" }, { path: "/about" });
     expect(md.alternates).toEqual({ canonical: "/about" });
   });
 
   it("merges extra alternates next to the canonical", () => {
-    const md = toNextMetadata({ title: "T", description: "D" }, "/cv", undefined, {
-      languages: { de: "/de/cv" },
-      ...feedAlternates(true),
-    });
+    const md = toNextMetadata(
+      { title: "T", description: "D" },
+      { path: "/cv", alternates: { languages: { de: "/de/cv" }, ...feedAlternates(true) } },
+    );
     expect(md.alternates).toEqual({
       canonical: "/cv",
       languages: { de: "/de/cv" },
       types: { "application/rss+xml": "/work/feed.xml" },
     });
+  });
+});
+
+describe("toNextMetadata extras", () => {
+  it("leaves the description out so the layout default applies", () => {
+    const md = toNextMetadata({ title: "Legal Notice" }, { path: "/legal-notice", siteName: "s" });
+    expect(md).not.toHaveProperty("description");
+    expect(md.openGraph).not.toHaveProperty("description");
+    expect(md.twitter).not.toHaveProperty("description");
+  });
+
+  it("restates the locale and names the creator", () => {
+    const md = toNextMetadata(
+      { title: "T" },
+      { path: "/t", siteName: "s", locale: "en_US", creator: "@dmnktoe" },
+    );
+    expect(md.openGraph).toEqual(expect.objectContaining({ locale: "en_US" }));
+    expect(md.twitter).toEqual(expect.objectContaining({ creator: "@dmnktoe" }));
+  });
+
+  it("leaves the creator out when no X account is set", () => {
+    const md = toNextMetadata({ title: "T" }, { path: "/t" });
+    expect(md.twitter).not.toHaveProperty("creator");
+  });
+
+  it("asks search engines not to index a hidden page", () => {
+    expect(toNextMetadata({ title: "T", noindex: true }, { path: "/t" }).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+    expect(toNextMetadata({ title: "T" }, { path: "/t" })).not.toHaveProperty("robots");
+  });
+
+  it("declares an article with its dates and tags", () => {
+    const md = toNextMetadata(
+      {
+        title: "T",
+        article: { publishedTime: "2027-01-01", modifiedTime: "2026-11-26", tags: ["TypeScript"] },
+      },
+      { path: "/work/t" },
+    );
+    expect(md.openGraph).toEqual(
+      expect.objectContaining({
+        type: "article",
+        publishedTime: "2027-01-01",
+        modifiedTime: "2026-11-26",
+        tags: ["TypeScript"],
+      }),
+    );
+  });
+
+  it("keeps a dollar sign in the title out of the replacement pattern", () => {
+    const md = toNextMetadata({ title: "$& costs" }, { path: "/t", siteName: "s" });
+    expect(md.openGraph?.title).toBe("$& costs s");
+  });
+});
+
+describe("titleTemplate", () => {
+  it("suffixes the site name the way the layout does", () => {
+    expect(titleTemplate("㋡httpjpg.com")).toBe("%s ㋡httpjpg.com");
+    expect(titleTemplate(undefined)).toBe("%s");
+  });
+});
+
+describe("storyOgImage", () => {
+  it("crops the chosen share image to the card size", () => {
+    expect(
+      storyOgImage({
+        og_image: { filename: "https://a.storyblok.com/f/1/a.jpg", focus: "10x20:11x21" },
+      }),
+    ).toBe(
+      "https://a.storyblok.com/f/1/a.jpg/m/1200x630/smart/filters:quality(75):focal(10x20:1200x630)",
+    );
+  });
+
+  it("gives nothing for an empty asset field", () => {
+    expect(storyOgImage({ og_image: { filename: "" } })).toBeUndefined();
+    expect(storyOgImage({ og_image: null })).toBeUndefined();
+    expect(storyOgImage(undefined)).toBeUndefined();
   });
 });
 

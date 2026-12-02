@@ -158,7 +158,7 @@ export function playGenie(
   const landing = { x: end.left + end.width / 2, y: end.top + end.height / 2 };
   const trail = (progress: number) => {
     const quads = genieQuads(source, end, progress, slices);
-    const head = quads.at(-1);
+    const head = quads[quads.length - 1];
     const tail = quads[0];
     if (head && progress > 0 && progress < BOTTOM_END) {
       sparkleAlong(sparkle, head.bottomEdges, head.bottom);

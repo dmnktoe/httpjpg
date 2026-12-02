@@ -181,7 +181,7 @@ describe("NowPlayingWidget", () => {
     expect(playGenie).toHaveBeenCalledWith(
       document.querySelector("[data-now-playing]"),
       expect.anything(),
-      { direction: "minimize", bleed: 16 },
+      { direction: "minimize", bleed: 64 },
     );
     expect(document.querySelector("[data-minimized]")).toHaveAttribute("inert");
     expect(dock.querySelector("[data-dock-label]")).toHaveTextContent("Song");

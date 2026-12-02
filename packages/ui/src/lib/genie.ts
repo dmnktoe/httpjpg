@@ -32,6 +32,17 @@ export interface GenieBand {
 
 export type GenieAxis = "down" | "left" | "right";
 
+interface GenieEdge {
+  from: number;
+  to: number;
+  at: number;
+}
+
+interface GenieGlow {
+  group: HTMLElement;
+  snapshot: HTMLElement;
+}
+
 export interface GenieOptions {
   direction: "minimize" | "restore";
   duration?: number;
@@ -91,6 +102,8 @@ const LAYER_CLASS = css({
 
 const BAND_CLASS = css({ position: "absolute", margin: "0" });
 
+const GLOW_CLASS = css({ position: "absolute", inset: "0" });
+
 const SPARKLES_CLASS = css({
   position: "fixed",
   inset: "0",
@@ -149,16 +162,24 @@ export function playGenie(
 
   const end = toRect(target);
   const axis = genieAxis(source, end);
-  const layers = genieBands(source, end, slices).map((band) =>
-    addLayer(overlay, snapshot, source, band.layer),
-  );
+  const bands = genieBands(source, end, slices);
+  const glow = glowOf(element, snapshot);
+  const glowLayers = glow
+    ? bands.map((band) => addLayer(glow.group, glow.snapshot, source, band.layer))
+    : [];
+  if (glow) {
+    overlay.style.filter = "none";
+    overlay.append(glow.group);
+  }
+  const layers = bands.map((band) => addLayer(overlay, snapshot, source, band.layer));
   const paint = (progress: number) => {
     genieFrame(source, end, progress, slices, window.devicePixelRatio || 1).forEach(
       (slice, index) => {
-        const style = layers[index]?.style;
-        if (style) {
-          style.transform = slice.transform;
-          style.clipPath = slice.clipPath;
+        for (const layer of [layers[index], glowLayers[index]]) {
+          if (layer) {
+            layer.style.transform = slice.transform;
+            layer.style.clipPath = slice.clipPath;
+          }
         }
       },
     );
@@ -175,22 +196,17 @@ export function playGenie(
     if (!sparkle) {
       return;
     }
-    const quads = genieQuads(into(axis, source), into(axis, end), progress, slices);
-    const head = quads[quads.length - 1];
-    const tail = quads[0];
+    const space = into(axis, source);
+    const quads = genieQuads(space, into(axis, end), progress, slices);
+    const across = bleed / space.width;
+    const along = bleed / space.height;
+    const head = edgeAt(quads, 1 - along, across);
+    const tail = edgeAt(quads, along, across);
     if (head && progress > 0 && progress < BOTTOM_END) {
-      sparkleAlong(
-        sparkle,
-        out(axis, head.bottomEdges[0], head.bottom),
-        out(axis, head.bottomEdges[1], head.bottom),
-      );
+      sparkleAlong(sparkle, out(axis, head.from, head.at), out(axis, head.to, head.at));
     }
     if (tail && progress > TOP_START && progress < 1) {
-      sparkleAlong(
-        sparkle,
-        out(axis, tail.topEdges[0], tail.top),
-        out(axis, tail.topEdges[1], tail.top),
-      );
+      sparkleAlong(sparkle, out(axis, tail.from, tail.at), out(axis, tail.to, tail.at));
     }
   };
 
@@ -552,6 +568,42 @@ function snapshotOf(element: HTMLElement, box: GenieRect, bleed: number): HTMLEl
     image.decoding = "sync";
   });
   return copy;
+}
+
+function edgeAt(quads: GenieQuad[], fraction: number, inset: number): GenieEdge | null {
+  const position = Math.min(Math.max(fraction, 0), 1) * quads.length;
+  const index = Math.min(Math.floor(position), quads.length - 1);
+  const quad = quads[index];
+  if (!quad) {
+    return null;
+  }
+  const amount = position - index;
+  const left = lerp(quad.topEdges[0], quad.bottomEdges[0], amount);
+  const right = lerp(quad.topEdges[1], quad.bottomEdges[1], amount);
+  return {
+    from: lerp(left, right, inset),
+    to: lerp(left, right, 1 - inset),
+    at: lerp(quad.top, quad.bottom, amount),
+  };
+}
+
+function glowOf(element: HTMLElement, snapshot: HTMLElement): GenieGlow | null {
+  const original = element.querySelector<HTMLElement>("[data-genie-glow]");
+  const copy = snapshot.querySelector<HTMLElement>("[data-genie-glow]");
+  if (!original || !copy) {
+    return null;
+  }
+  const group = document.createElement("div");
+  group.className = GLOW_CLASS;
+  group.setAttribute("data-genie-glow", "");
+  group.style.filter = getComputedStyle(original).filter;
+
+  const glow = snapshot.cloneNode(true) as HTMLElement;
+  glow.style.visibility = "hidden";
+  const fill = glow.querySelector<HTMLElement>("[data-genie-glow]");
+  Object.assign(fill?.style ?? {}, { visibility: "visible", filter: "none" });
+  copy.style.visibility = "hidden";
+  return { group, snapshot: glow };
 }
 
 function addLayer(

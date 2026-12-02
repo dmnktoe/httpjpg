@@ -386,6 +386,34 @@ describe("playGenie", () => {
     });
   });
 
+  it("pours a glow as its own copy and softens it after the warp, so no band cuts it", () => {
+    stubFrames();
+    const element = windowElement();
+    const glow = document.createElement("div");
+    glow.setAttribute("data-genie-glow", "");
+    glow.style.filter = "blur(8px)";
+    glow.style.boxShadow = "0 0 25px 0 pink";
+    element.prepend(glow);
+
+    playGenie(element, DOCK, { direction: "minimize", slices: 3, bleed: 64 });
+
+    const overlay = document.querySelector<HTMLElement>("[data-genie]");
+    const group = document.querySelector<HTMLElement>("[data-genie] > [data-genie-glow]");
+    expect(overlay?.style.filter).toBe("none");
+    expect(group?.style.filter).toBe("blur(8px)");
+    expect(group?.children).toHaveLength(3);
+    for (const fill of group?.querySelectorAll<HTMLElement>("[data-genie-glow]") ?? []) {
+      expect(fill.style).toMatchObject({ visibility: "visible", filter: "none" });
+      expect(fill.style.boxShadow).toContain("25px");
+      expect(fill.closest<HTMLElement>('[data-testid="window"]')?.style.visibility).toBe("hidden");
+    }
+    const bands = layers().filter((layer) => !layer.hasAttribute("data-genie-glow"));
+    expect(bands).toHaveLength(3);
+    for (const band of bands) {
+      expect(band.querySelector<HTMLElement>("[data-genie-glow]")?.style.visibility).toBe("hidden");
+    }
+  });
+
   it("pours bands of a copy into the target, hidden from assistive tech", () => {
     const frames = stubFrames();
     const element = windowElement();
@@ -508,6 +536,24 @@ describe("playGenie", () => {
         "aria-hidden",
         "true",
       );
+      vi.restoreAllMocks();
+    });
+
+    it("keeps the trail on the window, not on the margin carried along for its glow", () => {
+      vi.spyOn(Math, "random").mockReturnValue(0.5);
+      stubAnimate();
+      const frames = stubFrames();
+
+      playGenie(windowElement(), DOCK, { direction: "minimize", slices: 4, bleed: 64 });
+      frames.step(16);
+      frames.step(100);
+
+      expect(sparkles().length).toBeGreaterThan(0);
+      for (const sparkle of sparkles()) {
+        expect(Number.parseFloat(sparkle.style.left)).toBeGreaterThan(1000);
+        expect(Number.parseFloat(sparkle.style.left)).toBeLessThan(1224);
+        expect(Number.parseFloat(sparkle.style.top)).toBeLessThan(438 + 16);
+      }
       vi.restoreAllMocks();
     });
 

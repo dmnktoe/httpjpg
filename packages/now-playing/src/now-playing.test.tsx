@@ -117,4 +117,20 @@ describe("NowPlaying", () => {
       color: "#123456",
     });
   });
+
+  it("marks its glow, so the genie softens it after the warp instead of cutting it into bands", () => {
+    const { container } = render(
+      <NowPlaying
+        title="t"
+        artist="a"
+        autoExtractColor={false}
+        vibrantColor="rgba(1, 2, 3, 0.9)"
+      />,
+    );
+
+    expect(container.querySelector("[data-genie-glow]")).toHaveStyle({
+      background: "rgba(1, 2, 3, 0.9)",
+      filter: "blur(8px)",
+    });
+  });
 });

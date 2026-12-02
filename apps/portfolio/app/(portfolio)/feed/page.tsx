@@ -34,7 +34,7 @@ export default async function FeedPage() {
     <>
       <ThemeSync theme="light" />
       <JsonLd data={schema} />
-      <Section pt={{ base: "8", md: "16" }} pb={{ base: "16", md: "24" }}>
+      <Section pt={{ base: "4", md: "8" }} pb={{ base: "16", md: "24" }}>
         <Container size="md">
           <FeedAppBar back={{ href: "/", label: "home" }} css={{ mx: { base: "-4", md: "0" } }}>
             <Box as="h1" aria-label="httpgram, the feed" css={{ m: 0, font: "inherit" }}>

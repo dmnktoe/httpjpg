@@ -220,6 +220,26 @@ describe("Header", () => {
     expect(screen.getAllByText("Beta").length).toBeGreaterThan(0);
   });
 
+  it("keeps to one line in its slim variant, without the lists of recent work", () => {
+    render(
+      <Header
+        nav={NAV}
+        variant="slim"
+        showSearch
+        projectsWork={[{ id: "1", slug: "alpha", title: "Alpha" }]}
+        websitesWork={[{ id: "2", slug: "beta", title: "Beta" }]}
+      />,
+    );
+
+    expect(document.querySelector("header")).toHaveAttribute("data-variant", "slim");
+    const slim = document.querySelector("[data-nav-slim]");
+    expect(slim).toHaveTextContent("⇝HE𝓁𝓁O www.httpjpg.com");
+    expect(slim?.querySelector('a[href="/work"]')).toHaveTextContent("WORK");
+    expect(slim?.querySelector('button[aria-label="Open search"]')).toBeInTheDocument();
+    expect(slim).not.toHaveTextContent("Alpha");
+    expect(document.querySelector("header")).not.toHaveTextContent("ꫝꪊꫝꪊꪊꪊ");
+  });
+
   it("hides the search trigger by default", () => {
     render(<Header nav={NAV} />);
 

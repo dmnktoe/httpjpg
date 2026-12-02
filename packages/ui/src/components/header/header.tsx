@@ -54,6 +54,8 @@ export interface HeaderProps {
   showSearch?: boolean;
   /** @default true */
   showScrollVeil?: boolean;
+  /** @default "full" */
+  variant?: "full" | "slim";
   onNavClick?: (payload: NavClickPayload) => void;
   children?: ReactNode;
 }
@@ -64,9 +66,11 @@ export function Header({
   websitesWork = [],
   showSearch = false,
   showScrollVeil = true,
+  variant = "full",
   onNavClick,
   children,
 }: HeaderProps) {
+  const isSlim = variant === "slim";
   const [mobileMenuIsOpen, setMobileMenuIsOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const headerHeight = useElementHeight(headerRef);
@@ -99,6 +103,7 @@ export function Header({
       <Box
         as="header"
         ref={headerRef}
+        data-variant={variant}
         // Fixed while the menu is open (close control on screen); the spacer keeps the flow for scroll-lock.
         css={{
           position: mobileMenuIsOpen ? "fixed" : "sticky",
@@ -107,7 +112,7 @@ export function Header({
           left: 0,
           zIndex: { base: "mobileMenuButton", lg: "header" },
           w: "full",
-          py: 4,
+          py: isSlim ? 2 : 4,
           color: "pageFg",
           fontSize: "sm",
           bg: "transparent",
@@ -136,7 +141,7 @@ export function Header({
               <Box as="span" css={{ fontWeight: "bold" }}>
                 ⇝HE𝓁𝓁O
               </Box>
-              <br />
+              {isSlim ? " " : <br />}
               <Link
                 href="/"
                 onClick={() =>
@@ -151,9 +156,9 @@ export function Header({
               >
                 www.httpjpg.com
               </Link>
-              <br />
+              {!isSlim && <br />}
               <Box as="span" css={{ opacity: 0.7, fontSize: "2xs" }}>
-                ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ꠹ρᧁ! 🎀
+                {!isSlim && "ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ꠹ρᧁ! 🎀"}
                 {showSearch && (
                   <>
                     {" • "}
@@ -169,6 +174,7 @@ export function Header({
               projectsWork={projectsWork}
               websitesWork={websitesWork}
               showSearch={showSearch}
+              variant={variant}
               onNavClick={onNavClick}
             />
             <MobileMenuButton isOpen={mobileMenuIsOpen} setIsOpen={setMobileMenuIsOpen} />

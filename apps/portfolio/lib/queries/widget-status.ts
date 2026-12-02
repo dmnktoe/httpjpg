@@ -73,21 +73,21 @@ export interface WidgetStatus {
 async function readLetterboxd(username: string) {
   "use cache";
   const result = await fetchLetterboxdFilms(username);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.letterboxd : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.letterboxd) });
   return result.ok ? { films: result.films } : null;
 }
 
 async function readDiscogs(username: string, token: string | undefined) {
   "use cache";
   const result = await fetchDiscogsCollection(username, token);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.discogs : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.discogs) });
   return result.ok ? { releases: result.releases } : null;
 }
 
 async function readListenbrainz(username: string) {
   "use cache";
   const result = await fetchListenbrainzListens(username);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.listenbrainz : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.listenbrainz) });
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
 
@@ -114,42 +114,42 @@ export async function readListenbrainzListens(
 async function readSteam(steamId: string, apiKey: string) {
   "use cache";
   const result = await fetchSteamStatus(steamId, apiKey);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.steam : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.steam) });
   return result.ok ? result.status : null;
 }
 
 async function readYoutube(channelId: string, apiKey: string) {
   "use cache";
   const result = await fetchYoutubeStatus(channelId, apiKey);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.youtube : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.youtube) });
   return result.ok ? result.status : null;
 }
 
 async function readGithub(username: string, token: string | undefined) {
   "use cache";
   const result = await fetchGithubActivity(username, token);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.github : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.github) });
   return result.ok ? result.status : null;
 }
 
 async function readX(username: string, apiUrl: string, apiKey: string) {
   "use cache";
   const result = await fetchXTimeline({ apiUrl, apiKey, username });
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.x : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.x) });
   return result.ok ? result.timeline : null;
 }
 
 async function readTrophies(npsso: string, username?: string) {
   "use cache";
   const result = await fetchRecentTrophies(npsso, username);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.psnTrophies : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.psnTrophies) });
   return result.ok ? { trophies: result.trophies, avatar: result.avatar } : null;
 }
 
 async function readSchalke() {
   "use cache";
   const result = await fetchSchalkeStatus();
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.schalke : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.schalke) });
   if (!result.ok) {
     return null;
   }
@@ -160,12 +160,19 @@ async function readSchalke() {
 async function readWakatime(apiKey: string) {
   "use cache";
   const result = await fetchWakatimeWeek(apiKey);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.wakatime : WIDGET_FAILURE_MAX_AGE });
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.wakatime) });
   if (!result.ok) {
     return null;
   }
   const { totalSeconds, topLanguage, profileUrl } = result;
   return { totalSeconds, topLanguage, profileUrl };
+}
+
+function widgetLifetime(
+  result: { ok: true } | { ok: false; status: number },
+  maxAge: number,
+): number {
+  return result.ok || result.status === 429 ? maxAge : WIDGET_FAILURE_MAX_AGE;
 }
 
 /** Unlike `resolveWidgetSetting()`, no 501/503 split: the envelope has no status. */

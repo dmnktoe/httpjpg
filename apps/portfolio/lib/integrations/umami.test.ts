@@ -20,8 +20,7 @@ const WEBSITE_ID = "5f1c2b9a-1d2e-4f3a-9b8c-7d6e5f4a3b2c";
 const CONFIG = {
   apiUrl: "https://analytics.test/api",
   websiteId: WEBSITE_ID,
-  username: "counter",
-  password: "secret",
+  apiKey: "api_key",
 };
 
 beforeEach(() => {
@@ -73,33 +72,27 @@ describe("parseUmamiActive", () => {
 });
 
 describe("fetchVisitorCount", () => {
-  it("logs in, then reads every visitor since the start and who is online", async () => {
+  it("reads every visitor since the start and who is online with the API key", async () => {
     mockFetch
-      .mockResolvedValueOnce(jsonResponse({ token: "tok" }))
       .mockResolvedValueOnce(jsonResponse({ visitors: 13370, pageviews: 42000 }))
       .mockResolvedValueOnce(jsonResponse({ visitors: 3 }));
 
     const result = await fetchVisitorCount(CONFIG, 1_700_000_000_000);
 
     expect(result).toEqual({ ok: true, visitors: 13370, pageviews: 42000, online: 3 });
-    const [loginUrl, loginInit] = mockFetch.mock.calls[0] as [string, RequestInit];
-    expect(loginUrl).toBe("https://analytics.test/api/auth/login");
-    expect(loginInit.method).toBe("POST");
-    expect(JSON.parse(String(loginInit.body))).toEqual({ username: "counter", password: "secret" });
-    expect(mockFetch.mock.calls[1]?.[0]).toBe(
+    expect(mockFetch.mock.calls[0]?.[0]).toBe(
       `https://analytics.test/api/websites/${WEBSITE_ID}/stats?startAt=0&endAt=1700000000000`,
     );
-    expect(mockFetch.mock.calls[1]?.[1]).toMatchObject({
-      headers: expect.objectContaining({ Authorization: "Bearer tok" }),
+    expect(mockFetch.mock.calls[0]?.[1]).toMatchObject({
+      headers: expect.objectContaining({ "x-umami-api-key": "api_key" }),
     });
-    expect(mockFetch.mock.calls[2]?.[0]).toBe(
+    expect(mockFetch.mock.calls[1]?.[0]).toBe(
       `https://analytics.test/api/websites/${WEBSITE_ID}/active`,
     );
   });
 
   it("counts without the online figure when that request fails", async () => {
     mockFetch
-      .mockResolvedValueOnce(jsonResponse({ token: "tok" }))
       .mockResolvedValueOnce(jsonResponse({ visitors: { value: 5 }, pageviews: { value: 9 } }))
       .mockResolvedValueOnce(jsonResponse({}, false, 500));
 
@@ -111,29 +104,19 @@ describe("fetchVisitorCount", () => {
     });
   });
 
-  it("names the credentials when the login is refused", async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 401));
+  it("names the key when Umami refuses it", async () => {
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse({}, false, 401))
+      .mockResolvedValueOnce(jsonResponse({}, false, 401));
 
     const result = await fetchVisitorCount(CONFIG);
 
     expect(result).toMatchObject({ ok: false, status: 401 });
-    expect(!result.ok && result.message).toContain("UMAMI_API_USERNAME");
-    expect(mockFetch).toHaveBeenCalledTimes(1);
-  });
-
-  it("fails on a login without a token", async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({}));
-
-    expect(await fetchVisitorCount(CONFIG)).toEqual({
-      ok: false,
-      status: 502,
-      message: "Umami answered the login without a token.",
-    });
+    expect(!result.ok && result.message).toContain("UMAMI_API_KEY");
   });
 
   it("fails on stats it cannot read", async () => {
     mockFetch
-      .mockResolvedValueOnce(jsonResponse({ token: "tok" }))
       .mockResolvedValueOnce(jsonResponse({ visitors: "many" }))
       .mockResolvedValueOnce(jsonResponse({ visitors: 1 }));
 
@@ -146,7 +129,6 @@ describe("fetchVisitorCount", () => {
 
   it("passes a refused stats request on", async () => {
     mockFetch
-      .mockResolvedValueOnce(jsonResponse({ token: "tok" }))
       .mockResolvedValueOnce(jsonResponse({}, false, 403))
       .mockResolvedValueOnce(jsonResponse({ visitors: 1 }));
 

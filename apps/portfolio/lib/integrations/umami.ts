@@ -4,8 +4,7 @@ export interface UmamiConfig {
   /** The instance's API root, e.g. `https://analytics.example.com/api`. */
   apiUrl: string;
   websiteId: string;
-  username: string;
-  password: string;
+  apiKey: string;
 }
 
 export interface VisitorCount {
@@ -29,7 +28,7 @@ interface UmamiStatsResponse {
 /** Older instances answer `{ x }` or `[{ x }]`, newer ones `{ visitors }`. */
 type UmamiActiveResponse = { visitors?: number; x?: number } | Array<{ x?: number }>;
 
-const HINT = "Check UMAMI_API_USERNAME, UMAMI_API_PASSWORD and that the user can see the website.";
+const HINT = "Check UMAMI_API_KEY and that its user can see the website.";
 
 const WEBSITE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,27 +62,8 @@ export async function fetchVisitorCount(
   config: UmamiConfig,
   now: number = Date.now(),
 ): Promise<VisitorFetchResult> {
-  const login = await fetchWithTimeout(`${config.apiUrl}/auth/login`, {
-    label: "Umami",
-    hint: HINT,
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ username: config.username, password: config.password }),
-  });
-  if (!login.ok) {
-    return login;
-  }
-  const session = await readJson<{ token?: string }>(login.response, "Umami");
-  if (!session.ok) {
-    return session;
-  }
-  const token = session.data?.token;
-  if (!token) {
-    return { ok: false, status: 502, message: "Umami answered the login without a token." };
-  }
-
   const website = `${config.apiUrl}/websites/${encodeURIComponent(config.websiteId)}`;
-  const authorized = { Accept: "application/json", Authorization: `Bearer ${token}` };
+  const authorized = { Accept: "application/json", "x-umami-api-key": config.apiKey };
   const [statsResult, activeResult] = await Promise.all([
     fetchWithTimeout(`${website}/stats?startAt=0&endAt=${now}`, {
       label: "Umami",

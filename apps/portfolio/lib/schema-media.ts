@@ -7,6 +7,21 @@ const MAX_IMAGES = 12;
 const MAX_VIDEOS = 6;
 const MAX_RECORDINGS = 12;
 
+const AUDIO_FORMATS: Record<string, string> = {
+  aac: "audio/aac",
+  aif: "audio/aiff",
+  aiff: "audio/aiff",
+  flac: "audio/flac",
+  m4a: "audio/mp4",
+  mp3: "audio/mpeg",
+  oga: "audio/ogg",
+  ogg: "audio/ogg",
+  opus: "audio/opus",
+  wav: "audio/wav",
+  weba: "audio/webm",
+  webm: "audio/webm",
+};
+
 interface AssetLike {
   filename?: string;
   alt?: string;
@@ -169,15 +184,27 @@ function toMusicRecording(blok: BlokLike): MusicRecording | null {
   const artist = text(blok.artist);
   const artwork = text(blok.artwork);
   const isFile = text(blok.source) === "mp3";
+  const encodingFormat = audioFormat(src);
   return {
     "@type": "MusicRecording",
     name,
     ...(artist ? { byArtist: { "@type": "MusicGroup", name: artist } } : {}),
     ...(artwork ? { image: artwork } : {}),
     ...(isFile
-      ? { audio: { "@type": "AudioObject", contentUrl: src, encodingFormat: "audio/mpeg" } }
+      ? {
+          audio: {
+            "@type": "AudioObject",
+            contentUrl: src,
+            ...(encodingFormat ? { encodingFormat } : {}),
+          },
+        }
       : { url: src }),
   };
+}
+
+export function audioFormat(src: string): string | undefined {
+  const extension = src.match(/\.([a-z0-9]+)(?:[?#]|$)/i)?.[1]?.toLowerCase();
+  return extension ? AUDIO_FORMATS[extension] : undefined;
 }
 
 function isBlok(value: unknown): value is BlokLike {

@@ -42,7 +42,7 @@ describe("GithubStatus", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", push.url);
     expect(screen.getByText("pushed to")).toBeInTheDocument();
     expect(screen.getByText("dmnktoe/httpjpg")).toHaveClass("jpg-min-w_0");
-    expect(screen.getByText("main")).toHaveClass("jpg-flex-sh_0");
+    expect(screen.getByText("main")).toHaveClass("jpg-min-w_0", "jpg-ov_hidden");
 
     screen.getByRole("link").click();
     expect(trackOutboundClick).toHaveBeenCalledWith({

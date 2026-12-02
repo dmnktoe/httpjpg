@@ -237,4 +237,108 @@ describe("GET /api/og/[...slug]", () => {
     const res = await callGET(["work", "fallback"]);
     expect(res.status).toBe(200);
   });
+
+  it("lets shared caches keep a card for the CMS hour", async () => {
+    mockedReadStory.mockResolvedValueOnce(validWorkStory());
+    await callGET(["work", "cached"]);
+    const { ImageResponse } = await import("next/og");
+    const [, opts] = vi.mocked(ImageResponse).mock.calls.at(-1)!;
+    expect(opts?.headers).toEqual({
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+    });
+  });
+
+  it("redirects to the share image an editor chose", async () => {
+    mockedReadStory.mockResolvedValueOnce({
+      name: "P",
+      content: {
+        component: "work",
+        og_image: { filename: "https://a.storyblok.com/f/1/share.jpg", focus: "" },
+        images: [{ filename: "//a.storyblok.com/f/1/cover.jpg" }],
+      },
+    } as never);
+    const { ImageResponse } = await import("next/og");
+    vi.mocked(ImageResponse).mockClear();
+
+    const res = await callGET(["work", "chosen"]);
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("Location")).toBe(
+      "https://a.storyblok.com/f/1/share.jpg/m/1200x630/smart/filters:quality(75)",
+    );
+    expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
+    expect(ImageResponse).not.toHaveBeenCalled();
+  });
+
+  it("ignores a share image that is not on the Storyblok CDN", async () => {
+    mockedReadStory.mockResolvedValueOnce({
+      name: "P",
+      content: { component: "page", og_image: { filename: "https://attacker.example/x.jpg" } },
+    } as never);
+
+    const res = await callGET(["about"]);
+
+    expect(res.status).toBe(200);
+  });
+
+  it("puts a post's first picture on its card, skipping videos", async () => {
+    mockedReadStory.mockResolvedValueOnce({
+      name: "*harbour* dump",
+      content: {
+        component: "post",
+        date: "2026-11-30 14:05",
+        images: [
+          { component: "post_image", image: { filename: "https://a.storyblok.com/f/1/clip.mp4" } },
+          { component: "post_image", image: { filename: "https://a.storyblok.com/f/1/ferry.jpg" } },
+        ],
+      },
+    } as never);
+    const { ImageResponse } = await import("next/og");
+    vi.mocked(ImageResponse).mockClear();
+
+    const res = await callGET(["feed", "20261130-a"]);
+
+    expect(res.status).toBe(200);
+    const [jsx] = vi.mocked(ImageResponse).mock.calls[0]!;
+    expect((jsx as { props: Record<string, unknown> }).props).toMatchObject({
+      variant: "page",
+      title: "HARBOUR DUMP",
+      year: "2026",
+      imageUrl: "https://a.storyblok.com/f/1/ferry.jpg/m/280x210/smart",
+    });
+  });
+
+  it("falls back to the track's artwork for a music-only post", async () => {
+    mockedReadStory.mockResolvedValueOnce({
+      name: "idc w b4u",
+      content: {
+        component: "post",
+        music: [{ artwork: "https://a.storyblok.com/f/1/art.jpeg" }],
+      },
+    } as never);
+    const { ImageResponse } = await import("next/og");
+    vi.mocked(ImageResponse).mockClear();
+
+    await callGET(["feed", "music"]);
+
+    const [jsx] = vi.mocked(ImageResponse).mock.calls[0]!;
+    expect((jsx as { props: Record<string, unknown> }).props).toMatchObject({
+      imageUrl: "https://a.storyblok.com/f/1/art.jpeg/m/280x210/smart",
+    });
+  });
+
+  it("renders a text card for a post whose artwork lives elsewhere", async () => {
+    mockedReadStory.mockResolvedValueOnce({
+      name: "idc w b4u",
+      content: { component: "post", music: [{ artwork: "https://i1.sndcdn.com/art.jpg" }] },
+    } as never);
+    const { ImageResponse } = await import("next/og");
+    vi.mocked(ImageResponse).mockClear();
+
+    const res = await callGET(["feed", "elsewhere"]);
+
+    expect(res.status).toBe(200);
+    const [jsx] = vi.mocked(ImageResponse).mock.calls[0]!;
+    expect((jsx as { props: Record<string, unknown> }).props).toMatchObject({ imageUrl: null });
+  });
 });

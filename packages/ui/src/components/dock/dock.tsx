@@ -166,7 +166,8 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
       return;
     }
     bouncingRef.current = true;
-    echoRef.current?.animate?.(BOUNCE_ECHO, BOUNCE_TIMING);
+    // A cancelled animation rejects `finished`; the echo has no one waiting on it.
+    echoRef.current?.animate?.(BOUNCE_ECHO, BOUNCE_TIMING).finished.catch(noop);
     bounce.finished
       .then(() => onOpen(item.id), noop)
       .finally(() => {

@@ -3,7 +3,25 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { APP_PAGE_ROUTES, REWRITTEN_ROUTES, storySlugForPath } from "./story-route";
+import { APP_PAGE_ROUTES, lowerCasePath, REWRITTEN_ROUTES, storySlugForPath } from "./story-route";
+
+describe("lowerCasePath", () => {
+  it.each([
+    ["/Work/Healform", "/work/healform"],
+    ["/WORK/healform/", "/work/healform/"],
+    ["/%C3%89t%C3%A9", "/%C3%A9t%C3%A9"],
+  ])("lowers %s to %s", (pathname, expected) => {
+    expect(lowerCasePath(pathname)).toBe(expected);
+  });
+
+  it.each(["/work/healform", "/caf%C3%A9", "/%E0%A4%A", "/"])("leaves %s alone", (pathname) => {
+    expect(lowerCasePath(pathname)).toBeNull();
+  });
+
+  it("does not lower a path twice", () => {
+    expect(lowerCasePath(lowerCasePath("/%C3%89T%C3%89") ?? "")).toBeNull();
+  });
+});
 
 describe("storySlugForPath", () => {
   it.each([

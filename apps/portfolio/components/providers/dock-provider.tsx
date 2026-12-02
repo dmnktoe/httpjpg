@@ -33,6 +33,15 @@ export interface DockEntry {
   setMinimized: (minimized: boolean) => void;
 }
 
+export interface DockLinkEntry {
+  id: string;
+  label: string;
+  openLabel?: string;
+  href: string;
+  tile: ReactNode;
+  enabled: boolean;
+}
+
 export interface DockMotion {
   id: string;
   direction: "minimize" | "restore";
@@ -47,6 +56,8 @@ interface DockRegistry {
   upsert: (entry: DockEntry) => void;
   remove: (id: string) => void;
   minimize: (id: string) => void;
+  upsertLink: (link: DockLinkEntry) => void;
+  removeLink: (id: string) => void;
 }
 
 const DockRegistryContext = createContext<DockRegistry | null>(null);
@@ -54,6 +65,7 @@ const DockMotionContext = createContext<DockMotion | null>(null);
 
 export function DockProvider({ children }: DockProviderProps) {
   const [entries, setEntries] = useState<Record<string, DockEntry>>({});
+  const [links, setLinks] = useState<Record<string, DockLinkEntry>>({});
   const [motion, setMotion] = useState<DockMotion | null>(null);
   const [order, setOrder] = useState<string[]>([]);
   const [Stage, setStage] = useState<ComponentType<DockStageProps> | null>(null);
@@ -136,12 +148,24 @@ export function DockProvider({ children }: DockProviderProps) {
     setEntries(({ [id]: _removed, ...rest }) => rest);
   }, []);
 
-  const registry = useMemo(() => ({ upsert, remove, minimize }), [upsert, remove, minimize]);
+  const upsertLink = useCallback((link: DockLinkEntry) => {
+    setLinks((current) => ({ ...current, [link.id]: link }));
+  }, []);
+
+  const removeLink = useCallback((id: string) => {
+    setLinks(({ [id]: _removed, ...rest }) => rest);
+  }, []);
+
+  const registry = useMemo(
+    () => ({ upsert, remove, minimize, upsertLink, removeLink }),
+    [upsert, remove, minimize, upsertLink, removeLink],
+  );
 
   const docked = Object.values(entries)
     .filter((entry) => entry.enabled && (entry.minimized || motion?.id === entry.id))
     .sort((a, b) => rank(order, a.id) - rank(order, b.id));
-  const hasDocked = docked.length > 0;
+  const shownLinks = Object.values(links).filter((link) => link.enabled);
+  const hasDocked = docked.length > 0 || shownLinks.length > 0;
 
   useEffect(() => {
     if (hasDocked) {
@@ -153,7 +177,15 @@ export function DockProvider({ children }: DockProviderProps) {
     <DockRegistryContext.Provider value={registry}>
       <DockMotionContext.Provider value={motion}>
         {children}
-        {Stage && <Stage items={docked} motion={motion} onSettle={settle} onOpen={restore} />}
+        {Stage && (
+          <Stage
+            items={docked}
+            links={shownLinks}
+            motion={motion}
+            onSettle={settle}
+            onOpen={restore}
+          />
+        )}
       </DockMotionContext.Provider>
     </DockRegistryContext.Provider>
   );
@@ -178,6 +210,24 @@ export function useDockItem(entry: DockEntry): DockItemControls {
     hidden: entry.enabled && (entry.minimized || motion?.id === entry.id),
     minimize: () => registry.minimize(entry.id),
   };
+}
+
+export function useDockLink(link: DockLinkEntry | null) {
+  const registry = useContext(DockRegistryContext);
+  const id = link?.id;
+
+  useLayoutEffect(() => {
+    if (link) {
+      registry?.upsertLink(link);
+    }
+  });
+
+  useLayoutEffect(() => {
+    if (!id) {
+      return;
+    }
+    return () => registry?.removeLink(id);
+  }, [registry, id]);
 }
 
 function rank(order: string[], id: string): number {

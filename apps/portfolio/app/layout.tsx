@@ -10,7 +10,6 @@ import {
   ImagePreview,
   FeedAuthorProvider,
   LazyMotionProvider,
-  PageActionsProvider,
   parseWorkAccent,
   Userbars,
   pageScaleCssVars,
@@ -23,6 +22,7 @@ import type { CSSProperties, PropsWithChildren } from "react";
 import { ConsentGate } from "@/components/providers/consent-gate";
 import { ConsentProvider } from "@/components/providers/consent-provider";
 import { DockProvider } from "@/components/providers/dock-provider";
+import { DockedPageActionsProvider } from "@/components/providers/docked-page-actions-provider";
 import { StoryblokProvider } from "@/components/providers/storyblok-provider";
 import { TrackedHeader } from "@/components/providers/tracked-header";
 import {
@@ -182,7 +182,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                   showSearch={widgetConfig.askEnabled}
                   showScrollVeil={interfaceConfig.headerScrollVeilEnabled}
                 />
-                <PageActionsProvider draft={draft.isEnabled} inEditor={inStoryblokEditor}>
+                <DockedPageActionsProvider draft={draft.isEnabled} inEditor={inStoryblokEditor}>
                   <TrackedLightboxProvider>
                     <Box
                       as="main"
@@ -191,7 +191,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                       <FeedAuthorProvider author={feedAuthor}>{children}</FeedAuthorProvider>
                     </Box>
                   </TrackedLightboxProvider>
-                </PageActionsProvider>
+                </DockedPageActionsProvider>
                 {feedPanelItems.length > 0 && <FeedPanelWidget items={feedPanelItems} />}
                 <Footer
                   backgroundImage={footerConfig.backgroundImage}

@@ -11,6 +11,14 @@ async function gotoHomeWithPanel(page: Page) {
   }
 }
 
+async function openPanelFromDock(page: Page) {
+  const panel = page.locator("[data-feed-panel]");
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Open the feed window again" }).click();
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
 async function showList(page: Page) {
   const list = page.getByRole("button", { name: "☰ list" });
   await expect(async () => {
@@ -155,12 +163,13 @@ test.describe("feed", () => {
     await expect(page.getByText("straight off the dsc-w5")).toBeVisible();
   });
 
-  test("the panel floats on other pages and leads to the feed", async ({ page }) => {
+  test("the panel starts in the dock, floats once opened and leads to the feed", async ({
+    page,
+  }) => {
     await gotoHomeWithPanel(page);
     await dismissConsent(page);
-    const panel = page.locator("[data-feed-panel]");
+    const panel = await openPanelFromDock(page);
 
-    await expect(panel).toBeVisible();
     await expect(panel).toHaveCSS("position", "fixed");
     const box = await panel.locator("[data-feed-panel-stage]").boundingBox();
     expect(Math.abs((box?.width ?? 0) - (box?.height ?? 1))).toBeLessThan(2);
@@ -177,8 +186,7 @@ test.describe("feed", () => {
   test("dragging the panel moves it without opening the feed", async ({ page }) => {
     await gotoHomeWithPanel(page);
     await dismissConsent(page);
-    const panel = page.locator("[data-feed-panel]");
-    await expect(panel).toBeVisible();
+    const panel = await openPanelFromDock(page);
     const before = await panel.boundingBox();
 
     await panel.hover();

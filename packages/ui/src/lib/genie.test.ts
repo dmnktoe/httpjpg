@@ -351,6 +351,21 @@ describe("playGenie", () => {
     });
   });
 
+  it("shows the copy of a window that is already being hidden for the dock", () => {
+    stubFrames();
+    const element = windowElement();
+    element.setAttribute("data-minimized", "true");
+    element.style.visibility = "hidden";
+
+    playGenie(element, DOCK, { direction: "minimize", slices: 2 });
+
+    for (const copy of document.querySelectorAll<HTMLElement>(
+      '[data-genie] [data-testid="window"]',
+    )) {
+      expect(copy.style.visibility).toBe("visible");
+    }
+  });
+
   it("carries a margin around the box along for a glow that reaches past it", () => {
     stubFrames();
 

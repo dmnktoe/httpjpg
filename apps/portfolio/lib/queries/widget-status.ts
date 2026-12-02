@@ -54,6 +54,8 @@ export const WIDGET_MAX_AGE = {
 /** Edge window of the bundled envelope; each loader keeps its own upstream rate. */
 export const WIDGET_STATUS_MAX_AGE = 60;
 
+export const WIDGET_FAILURE_MAX_AGE = 60;
+
 export interface WidgetStatus {
   letterboxd: { films: LetterboxdFilm[] } | null;
   discogs: { releases: DiscogsRelease[] } | null;
@@ -68,25 +70,24 @@ export interface WidgetStatus {
   wakatime: WakatimeWeek | null;
 }
 
-// Failures return null, so only plain-JSON successes are cached; the widget drops its line.
 async function readLetterboxd(username: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.letterboxd });
   const result = await fetchLetterboxdFilms(username);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.letterboxd : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? { films: result.films } : null;
 }
 
 async function readDiscogs(username: string, token: string | undefined) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.discogs });
   const result = await fetchDiscogsCollection(username, token);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.discogs : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? { releases: result.releases } : null;
 }
 
 async function readListenbrainz(username: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.listenbrainz });
   const result = await fetchListenbrainzListens(username);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.listenbrainz : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
 
@@ -112,43 +113,43 @@ export async function readListenbrainzListens(
 
 async function readSteam(steamId: string, apiKey: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.steam });
   const result = await fetchSteamStatus(steamId, apiKey);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.steam : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? result.status : null;
 }
 
 async function readYoutube(channelId: string, apiKey: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.youtube });
   const result = await fetchYoutubeStatus(channelId, apiKey);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.youtube : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? result.status : null;
 }
 
 async function readGithub(username: string, token: string | undefined) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.github });
   const result = await fetchGithubActivity(username, token);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.github : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? result.status : null;
 }
 
 async function readX(username: string, apiUrl: string, apiKey: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.x });
   const result = await fetchXTimeline({ apiUrl, apiKey, username });
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.x : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? result.timeline : null;
 }
 
 async function readTrophies(npsso: string, username?: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.psnTrophies });
   const result = await fetchRecentTrophies(npsso, username);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.psnTrophies : WIDGET_FAILURE_MAX_AGE });
   return result.ok ? { trophies: result.trophies, avatar: result.avatar } : null;
 }
 
 async function readSchalke() {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.schalke });
   const result = await fetchSchalkeStatus();
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.schalke : WIDGET_FAILURE_MAX_AGE });
   if (!result.ok) {
     return null;
   }
@@ -158,8 +159,8 @@ async function readSchalke() {
 
 async function readWakatime(apiKey: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.wakatime });
   const result = await fetchWakatimeWeek(apiKey);
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.wakatime : WIDGET_FAILURE_MAX_AGE });
   if (!result.ok) {
     return null;
   }

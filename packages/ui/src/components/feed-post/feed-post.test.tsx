@@ -161,7 +161,7 @@ describe("FeedPost", () => {
     expect(container.querySelector("[data-feed-tile]")).toBeNull();
   });
 
-  it("plays a video in the frame, with controls where no link wraps it", () => {
+  it("plays a video in the frame on its own, without the browser's player", () => {
     const clip: FeedPostImage[] = [
       { id: "v", src: "/clip.mp4", alt: "Harbour, moving", video: true },
     ];
@@ -169,8 +169,10 @@ describe("FeedPost", () => {
     const video = own.container.querySelector("video");
 
     expect(video).toHaveAttribute("src", "/clip.mp4");
-    expect(video).toHaveAttribute("controls");
+    expect(video).not.toHaveAttribute("controls");
+    expect(video).toHaveAttribute("autoplay");
     expect(video).toHaveAttribute("aria-label", "Harbour, moving");
+    expect(screen.getByRole("button", { name: "Sound" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /full size/ })).toBeNull();
     own.unmount();
 
@@ -180,6 +182,7 @@ describe("FeedPost", () => {
     expect(inLink).not.toHaveAttribute("controls");
     expect(inLink).toHaveAttribute("autoplay");
     expect(inLink).toHaveAttribute("loop");
+    expect(screen.queryByRole("button", { name: "Sound" })).toBeNull();
   });
 
   it("renders a player on its own, without a frame", () => {
@@ -379,19 +382,22 @@ describe("FeedPost", () => {
       expect(fireEvent.dragStart(track(container))).toBe(false);
     });
 
-    it("leaves a press on a video's controls to the video", () => {
+    it("drags across a video as across a picture", () => {
       const clip: FeedPostImage[] = [
         { id: "v", src: "/clip.mp4", alt: "clip", video: true },
         ...THREE.slice(1),
       ];
       const { container } = render(<FeedPost images={clip} onImageClick={vi.fn()} />);
       const el = track(container);
-      const video = container.querySelector("video") as HTMLVideoElement;
 
-      fireEvent.pointerDown(video, { pointerType: "mouse", button: 0, clientX: 200 });
+      fireEvent.pointerDown(screen.getByRole("button", { name: /the video/ }), {
+        pointerType: "mouse",
+        button: 0,
+        clientX: 200,
+      });
       fireEvent.pointerMove(el, { pointerType: "mouse", buttons: 1, clientX: 60 });
 
-      expect(el).not.toHaveAttribute("data-dragging");
+      expect(el).toHaveAttribute("data-dragging");
     });
 
     it("does not drag a track that shows a single slide, as in a grid", () => {

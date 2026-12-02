@@ -50,16 +50,16 @@ describe("parseWakatimeStats", () => {
 });
 
 describe("fetchWakatimeWeek", () => {
-  it("asks for the last seven days with the key as basic auth", async () => {
+  it("asks for the last seven days with the OAuth token as a bearer", async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse(WEEK));
 
-    const result = await fetchWakatimeWeek("waka_key");
+    const result = await fetchWakatimeWeek("waka_tok_key");
 
     expect(mockFetch).toHaveBeenCalledWith(
       "https://wakatime.com/api/v1/users/current/stats/last_7_days",
       expect.objectContaining({
         headers: expect.objectContaining({
-          Authorization: `Basic ${Buffer.from("waka_key").toString("base64")}`,
+          Authorization: "Bearer waka_tok_key",
         }),
       }),
     );
@@ -76,14 +76,13 @@ describe("fetchWakatimeWeek", () => {
     });
   });
 
-  it("names the key when WakaTime refuses it", async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 401));
+  it("asks for the OAuth token when WakaTime refuses an API key", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 403));
 
-    expect(await fetchWakatimeWeek("bad")).toEqual({
-      ok: false,
-      status: 401,
-      message: "Status 401. Check WAKATIME_API_KEY.",
-    });
+    const result = await fetchWakatimeWeek("waka_write_only");
+
+    expect(result).toMatchObject({ ok: false, status: 403 });
+    expect(!result.ok && result.message).toContain("waka_tok_");
   });
 
   it("reports a body that is not JSON", async () => {

@@ -20,7 +20,7 @@ const WEBSITE_ID = "5f1c2b9a-1d2e-4f3a-9b8c-7d6e5f4a3b2c";
 const CONFIG = {
   apiUrl: "https://analytics.test/api",
   websiteId: WEBSITE_ID,
-  apiKey: "api_key",
+  apiKey: "umami_key",
 };
 
 beforeEach(() => {
@@ -72,7 +72,7 @@ describe("parseUmamiActive", () => {
 });
 
 describe("fetchVisitorCount", () => {
-  it("reads every visitor since the start and who is online with the API key", async () => {
+  it("reads every visitor since the start and who is online with the API key as a bearer", async () => {
     mockFetch
       .mockResolvedValueOnce(jsonResponse({ visitors: 13370, pageviews: 42000 }))
       .mockResolvedValueOnce(jsonResponse({ visitors: 3 }));
@@ -84,7 +84,7 @@ describe("fetchVisitorCount", () => {
       `https://analytics.test/api/websites/${WEBSITE_ID}/stats?startAt=0&endAt=1700000000000`,
     );
     expect(mockFetch.mock.calls[0]?.[1]).toMatchObject({
-      headers: expect.objectContaining({ "x-umami-api-key": "api_key" }),
+      headers: expect.objectContaining({ Authorization: "Bearer umami_key" }),
     });
     expect(mockFetch.mock.calls[1]?.[0]).toBe(
       `https://analytics.test/api/websites/${WEBSITE_ID}/active`,

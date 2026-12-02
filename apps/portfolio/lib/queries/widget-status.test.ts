@@ -233,6 +233,14 @@ describe("getWidgetStatus", () => {
     expect(cacheLife).not.toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.wakatime });
   });
 
+  it("waits out a rate limit for the widget's age instead of asking again every minute", async () => {
+    fetchXTimeline.mockResolvedValueOnce({ ok: false, status: 429, message: "slow down" });
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+
+    expect((await getWidgetStatus()).x).toBeNull();
+    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.x });
+  });
+
   it("skips the upstreams the CMS has switched off", async () => {
     getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, discogs_enabled: false, x_enabled: false });
 

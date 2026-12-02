@@ -1,17 +1,19 @@
 import { afterEach, vi } from "vitest";
 
-import { type GenieRect, type GenieSlice, genieFrame, genieKeyframes, playGenie } from "./genie";
+import {
+  cubicBezier,
+  type GenieQuad,
+  type GenieRect,
+  type GenieSlice,
+  genieFrame,
+  genieQuads,
+  playGenie,
+} from "./genie";
 
 const WINDOW: GenieRect = { left: 1000, top: 150, width: 224, height: 288 };
 const DOCK: GenieRect = { left: 625, top: 752, width: 30, height: 41 };
 const SLICES = 12;
-
-interface ScreenBand {
-  top: number;
-  bottom: number;
-  topEdges: [number, number];
-  bottomEdges: [number, number];
-}
+const BAND = WINDOW.height / SLICES;
 
 interface FakeAnimation {
   keyframes: Keyframe[];
@@ -22,23 +24,14 @@ interface FakeAnimation {
   finish: () => void;
 }
 
-function screenBand(slice: GenieSlice, index: number, source = WINDOW): ScreenBand {
-  const [tx, ty, sx, sy] = (slice.transform.match(/-?[\d.]+/g)?.map(Number) ?? [
-    0, 0, 1, 1,
-  ]) as number[];
-  const points = (slice.clipPath.match(/-?[\d.]+px -?[\d.]+px/g) ?? []).map(
-    (pair) => pair.split(" ").map((value) => Number.parseFloat(value)) as [number, number],
-  );
-  const bandTop = (index * source.height) / SLICES;
-  const toX = (x: number) => source.left + (tx ?? 0) + (sx ?? 1) * x;
-  const toY = (y: number) => source.top + bandTop + (ty ?? 0) + (sy ?? 1) * (y - bandTop);
-  const [topLeft, topRight, bottomRight, bottomLeft] = points as [number, number][];
-  return {
-    top: toY(topLeft?.[1] ?? 0),
-    bottom: toY(bottomLeft?.[1] ?? 0),
-    topEdges: [toX(topLeft?.[0] ?? 0), toX(topRight?.[0] ?? 0)],
-    bottomEdges: [toX(bottomLeft?.[0] ?? 0), toX(bottomRight?.[0] ?? 0)],
-  };
+function project(slice: GenieSlice, index: number, x: number, y: number): [number, number] {
+  const m = (slice.transform.match(/-?[\d.e-]+/g) ?? []).slice(1).map(Number);
+  const [a1 = 1, , , d1 = 0, a2 = 0, b2 = 1, , d2 = 0, , , , , a4 = 0, b4 = 0, , d4 = 1] = m;
+  const w = d1 * x + d2 * y + d4;
+  return [
+    WINDOW.left + (a1 * x + a2 * y + a4) / w,
+    WINDOW.top + index * BAND + ((m[1] ?? 0) * x + b2 * y + b4) / w,
+  ];
 }
 
 function stubAnimate(): FakeAnimation[] {
@@ -52,15 +45,42 @@ function stubAnimate(): FakeAnimation[] {
       options: KeyframeAnimationOptions,
     ) {
       let finish = () => {};
-      const finished = new Promise<void>((resolve) => {
-        finish = resolve;
+      const finished = new Promise<Animation>((resolve) => {
+        finish = () => resolve({} as Animation);
       });
       const animation = { keyframes, options, target: this, finished, cancel: vi.fn(), finish };
-      animations.push(animation);
+      animations.push(animation as unknown as FakeAnimation);
       return animation;
     }),
   });
   return animations;
+}
+
+function stubFrames() {
+  let queue: FrameRequestCallback[] = [];
+  let now = 0;
+  const cancel = vi.fn(() => {
+    queue = [];
+  });
+  vi.stubGlobal(
+    "requestAnimationFrame",
+    vi.fn((callback: FrameRequestCallback) => {
+      queue.push(callback);
+      return queue.length;
+    }),
+  );
+  vi.stubGlobal("cancelAnimationFrame", cancel);
+  return {
+    cancel,
+    step(ms: number) {
+      now += ms;
+      const due = queue;
+      queue = [];
+      for (const callback of due) {
+        callback(now);
+      }
+    },
+  };
 }
 
 function windowElement(): HTMLElement {
@@ -73,6 +93,10 @@ function windowElement(): HTMLElement {
   return element;
 }
 
+function layers(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-genie] > div"));
+}
+
 function stubReducedMotion(matches: boolean) {
   vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches }));
 }
@@ -83,71 +107,104 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("genieFrame", () => {
-  it("leaves every slice in place at the start", () => {
-    const frame = genieFrame(WINDOW, DOCK, 0, SLICES);
+describe("genieQuads", () => {
+  it("leaves every band in place at the start", () => {
+    const quads = genieQuads(WINDOW, DOCK, 0, SLICES);
 
-    expect(frame).toHaveLength(SLICES);
-    for (const [index, slice] of frame.entries()) {
-      expect(slice.transform).toBe("translate(0px, 0px) scale(1, 1)");
-      const band = screenBand(slice, index);
-      expect(band.topEdges).toEqual([1000, 1224]);
-      expect(band.bottomEdges).toEqual([1000, 1224]);
+    expect(quads).toHaveLength(SLICES);
+    for (const [index, quad] of quads.entries()) {
+      expect(quad.top).toBeCloseTo(WINDOW.top + index * BAND, 6);
+      expect(quad.topEdges).toEqual([1000, 1224]);
+      expect(quad.bottomEdges).toEqual([1000, 1224]);
     }
   });
 
-  it("lands every slice inside the target at the end", () => {
-    for (const [index, slice] of genieFrame(WINDOW, DOCK, 1, SLICES).entries()) {
-      const band = screenBand(slice, index);
-      expect(band.top).toBeGreaterThanOrEqual(DOCK.top - 1);
-      expect(band.bottom).toBeLessThanOrEqual(DOCK.top + DOCK.height + 1);
-      expect(band.topEdges[0]).toBeCloseTo(DOCK.left, 1);
-      expect(band.bottomEdges[1]).toBeCloseTo(DOCK.left + DOCK.width, 1);
+  it("lands every band inside the target at the end", () => {
+    for (const quad of genieQuads(WINDOW, DOCK, 1, SLICES)) {
+      expect(quad.top).toBeGreaterThanOrEqual(DOCK.top - 1);
+      expect(quad.bottom).toBeLessThanOrEqual(DOCK.top + DOCK.height + 1);
+      expect(quad.topEdges[0]).toBeCloseTo(DOCK.left, 1);
+      expect(quad.bottomEdges[1]).toBeCloseTo(DOCK.left + DOCK.width, 1);
     }
   });
 
   it("narrows into a funnel that reaches the target before the top lets go", () => {
-    const bands = genieFrame(WINDOW, DOCK, 0.5, SLICES).map((slice, index) =>
-      screenBand(slice, index),
-    );
-    const widths = bands.map((band) => band.bottomEdges[1] - band.bottomEdges[0]);
+    const quads = genieQuads(WINDOW, DOCK, 0.5, SLICES);
+    const widths = quads.map((quad) => quad.bottomEdges[1] - quad.bottomEdges[0]);
 
     expect(widths.at(-1)).toBeCloseTo(DOCK.width, 0);
     expect(widths[0]).toBeGreaterThan(DOCK.width * 3);
     for (let index = 1; index < widths.length; index += 1) {
       expect(widths[index]).toBeLessThanOrEqual((widths[index - 1] ?? 0) + 0.01);
     }
-    expect(Math.abs((bands.at(-1)?.bottom ?? 0) - (DOCK.top + DOCK.height))).toBeLessThan(1);
-    expect(bands[0]?.top).toBeLessThan(DOCK.top - WINDOW.height);
+    expect(Math.abs((quads.at(-1)?.bottom ?? 0) - (DOCK.top + DOCK.height))).toBeLessThan(1);
+    expect(quads[0]?.top).toBeLessThan(DOCK.top - WINDOW.height);
   });
 
-  it("keeps the funnel's sides continuous from one slice to the next", () => {
-    const bands = genieFrame(WINDOW, DOCK, 0.6, SLICES).map((slice, index) =>
-      screenBand(slice, index),
-    );
+  it("shares every edge with the band below", () => {
+    const quads = genieQuads(WINDOW, DOCK, 0.6, SLICES);
 
-    for (let index = 1; index < bands.length; index += 1) {
-      const above = bands[index - 1] as ScreenBand;
-      const below = bands[index] as ScreenBand;
-      expect(below.topEdges[0]).toBeCloseTo(above.bottomEdges[0], 0);
-      expect(below.topEdges[1]).toBeCloseTo(above.bottomEdges[1], 0);
+    for (let index = 1; index < quads.length; index += 1) {
+      const above = quads[index - 1] as GenieQuad;
+      const below = quads[index] as GenieQuad;
+      expect(below.top).toBe(above.bottom);
+      expect(below.topEdges).toEqual(above.bottomEdges);
     }
   });
 });
 
-describe("genieKeyframes", () => {
-  it("samples each slice from in place to the target", () => {
-    const keyframes = genieKeyframes(WINDOW, DOCK, SLICES, 10);
+describe("genieFrame", () => {
+  it("warps each band of the copy onto its quad", () => {
+    const quads = genieQuads(WINDOW, DOCK, 0.45, SLICES);
 
-    expect(keyframes).toHaveLength(SLICES);
-    expect(keyframes[3]).toHaveLength(11);
-    expect(keyframes[3]?.[0]).toEqual({ ...genieFrame(WINDOW, DOCK, 0, SLICES)[3], offset: 0 });
-    expect(keyframes[3]?.[10]).toEqual({ ...genieFrame(WINDOW, DOCK, 1, SLICES)[3], offset: 1 });
+    for (const [index, slice] of genieFrame(WINDOW, DOCK, 0.45, SLICES).entries()) {
+      const quad = quads[index] as GenieQuad;
+      const [topLeft, top] = project(slice, index, 0, 0);
+      const [bottomRight, bottom] = project(slice, index, WINDOW.width, BAND);
+      expect(top).toBeCloseTo(quad.top, 2);
+      expect(topLeft).toBeCloseTo(quad.topEdges[0], 2);
+      expect(bottom).toBeCloseTo(quad.bottom, 2);
+      expect(bottomRight).toBeCloseTo(quad.bottomEdges[1], 2);
+    }
+  });
+
+  it("draws a row where the band above leaves it, so the picture runs on without a step", () => {
+    const frame = genieFrame(WINDOW, DOCK, 0.5, SLICES);
+
+    for (let index = 1; index < frame.length; index += 1) {
+      for (const x of [0, WINDOW.width / 3, WINDOW.width]) {
+        const [aboveX, aboveY] = project(frame[index - 1] as GenieSlice, index - 1, x, BAND);
+        const [belowX, belowY] = project(frame[index] as GenieSlice, index, x, 0);
+        expect(belowX).toBeCloseTo(aboveX, 2);
+        expect(belowY).toBeCloseTo(aboveY, 2);
+      }
+    }
+  });
+
+  it("lets every band but the last reach under the next one so no seam shows", () => {
+    const frame = genieFrame(WINDOW, DOCK, 0.5, SLICES);
+    const reach = (slice: GenieSlice) =>
+      BAND * 1.5 - Number.parseFloat(slice.clipPath.split(" ")[2] ?? "0");
+
+    expect(reach(frame[0] as GenieSlice)).toBeGreaterThan(BAND);
+    expect(reach(frame.at(-1) as GenieSlice)).toBeCloseTo(BAND, 2);
+  });
+});
+
+describe("cubicBezier", () => {
+  it("follows the curve from rest to rest", () => {
+    const ease = cubicBezier(0.42, 0, 0.58, 1);
+
+    expect(ease(0)).toBe(0);
+    expect(ease(0.5)).toBeCloseTo(0.5, 4);
+    expect(ease(1)).toBe(1);
+    expect(ease(0.25)).toBeLessThan(0.25);
   });
 });
 
 describe("playGenie", () => {
   it("settles at once where the browser cannot animate", async () => {
+    vi.stubGlobal("requestAnimationFrame", undefined);
     const element = windowElement();
 
     const playback = playGenie(element, DOCK, { direction: "minimize" });
@@ -158,7 +215,7 @@ describe("playGenie", () => {
   });
 
   it("places a fixed or dragged original's copies by the layer, not by its own offsets", () => {
-    stubAnimate();
+    stubFrames();
     const element = windowElement();
     Object.assign(element.style, {
       position: "fixed",
@@ -183,25 +240,27 @@ describe("playGenie", () => {
   });
 
   it("carries a margin around the box along for a glow that reaches past it", () => {
-    const animations = stubAnimate();
+    stubFrames();
 
     playGenie(windowElement(), DOCK, { direction: "minimize", slices: 2, bleed: 16 });
 
-    const layer = animations[0]?.target as HTMLElement;
-    expect(layer.style).toMatchObject({
+    const [first, second] = layers();
+    expect(first?.style).toMatchObject({
       left: "984px",
       top: "134px",
       width: "256px",
-      height: "320px",
+      height: "240px",
     });
-    expect(layer.querySelector<HTMLElement>('[data-testid="window"]')?.style).toMatchObject({
+    expect(second?.style.top).toBe("294px");
+    expect(second?.querySelector<HTMLElement>("div")?.style.top).toBe("-160px");
+    expect(first?.querySelector<HTMLElement>('[data-testid="window"]')?.style).toMatchObject({
       top: "16px",
       left: "16px",
     });
   });
 
-  it("pours slices of a copy into the target, hidden from assistive tech", () => {
-    const animations = stubAnimate();
+  it("pours bands of a copy into the target, hidden from assistive tech", () => {
+    const frames = stubFrames();
     const element = windowElement();
 
     playGenie(element, DOCK, { direction: "minimize", slices: 6 });
@@ -210,47 +269,54 @@ describe("playGenie", () => {
     expect(overlay).toHaveAttribute("aria-hidden", "true");
     expect(overlay).toHaveAttribute("inert");
     expect(overlay?.querySelectorAll('[data-testid="window"]')).toHaveLength(6);
-    expect(animations).toHaveLength(6);
-    expect(animations[0]?.options).toMatchObject({ direction: "normal", fill: "both" });
-    expect(animations[2]?.target.style.transformOrigin).toBe("0px 96px");
+    expect(layers()[2]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 0, 6)[2]?.transform);
     expect(document.querySelectorAll('[data-testid="window"]')[0]).toBe(element);
+
+    frames.step(16);
+    frames.step(280);
+
+    expect(layers()[2]?.style.transform).not.toBe(genieFrame(WINDOW, DOCK, 0, 6)[2]?.transform);
   });
 
   it("plays the same motion backwards to restore", () => {
-    const animations = stubAnimate();
+    const frames = stubFrames();
 
     playGenie(windowElement(), DOCK, { direction: "restore", slices: 4 });
 
-    expect(animations.every((animation) => animation.options.direction === "reverse")).toBe(true);
+    expect(layers()[1]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 1, 4)[1]?.transform);
+
+    frames.step(16);
+    frames.step(560);
+
+    expect(layers()[1]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 0, 4)[1]?.transform);
   });
 
   it("holds the last frame once it has played until the caller disposes of it", async () => {
-    const animations = stubAnimate();
+    const frames = stubFrames();
     const playback = playGenie(windowElement(), DOCK, { direction: "minimize", slices: 4 });
 
-    for (const animation of animations) {
-      animation.finish();
-    }
+    frames.step(16);
+    frames.step(600);
     await playback.finished;
 
     expect(document.querySelector("[data-genie]")).not.toBeNull();
+    expect(layers()[0]?.style.transform).toBe(genieFrame(WINDOW, DOCK, 1, 4)[0]?.transform);
 
     playback.dispose();
 
     expect(document.querySelector("[data-genie]")).toBeNull();
-    expect(animations[0]?.cancel).toHaveBeenCalled();
+    expect(frames.cancel).toHaveBeenCalled();
   });
 
   it("never settles once disposed", async () => {
-    const animations = stubAnimate();
+    const frames = stubFrames();
     const playback = playGenie(windowElement(), DOCK, { direction: "minimize", slices: 4 });
     const settled = vi.fn();
     playback.finished.then(settled);
 
+    frames.step(16);
     playback.dispose();
-    for (const animation of animations) {
-      animation.finish();
-    }
+    frames.step(600);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(settled).not.toHaveBeenCalled();
@@ -268,7 +334,7 @@ describe("playGenie", () => {
   });
 
   it("copies the picture already showing and drops the ones never loaded", () => {
-    stubAnimate();
+    stubFrames();
     const element = windowElement();
     element.insertAdjacentHTML("beforeend", '<img alt="Later" src="/b.jpg" loading="lazy">');
     const [shown, later] = Array.from(element.querySelectorAll("img"));

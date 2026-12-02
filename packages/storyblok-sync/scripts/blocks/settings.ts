@@ -163,6 +163,11 @@ export const settingsBlocks: BlockDef[] = [
             "A bash window from lg up that starts in the dock: ls, cd, cat and open the work, find and ask.",
           tooltip: true,
         }),
+        buddy_list_enabled: field.boolean("Buddy List · Discord", "false", {
+          description:
+            "An iChat-like window from lg up that starts in the dock: your Discord status, game and status message. Its tile pulses while you are online. Needs the Discord User ID.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

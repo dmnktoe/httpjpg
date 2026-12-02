@@ -7,21 +7,24 @@ export function NostalgiaMiniature() {
     <span data-nostalgia-miniature="" className={FRAME_CLASS}>
       <style>{CHANNEL_CSS}</style>
       <span className={MONITOR_CLASS}>
-        <span data-dock-target="" className={SCREEN_CLASS}>
-          {NOSTALGIA_ICONS.map((icon, index) => (
-            <img
-              key={icon.url}
-              src={icon.url}
-              alt=""
-              draggable={false}
-              data-nostalgia-channel=""
-              className={CHANNEL_CLASS}
-              style={{ animationDelay: `${index * CHANNEL_SECONDS}s` }}
-            />
-          ))}
-          <span aria-hidden="true" className={SCANLINES_CLASS} />
-          <span aria-hidden="true" className={GLARE_CLASS} />
+        <span className={BEZEL_CLASS}>
+          <span data-dock-target="" className={SCREEN_CLASS}>
+            {NOSTALGIA_ICONS.map((icon, index) => (
+              <img
+                key={icon.url}
+                src={icon.url}
+                alt=""
+                draggable={false}
+                data-nostalgia-channel=""
+                className={CHANNEL_CLASS}
+                style={{ animationDelay: `${index * CHANNEL_SECONDS}s` }}
+              />
+            ))}
+            <span aria-hidden="true" className={SCANLINES_CLASS} />
+            <span aria-hidden="true" className={GLARE_CLASS} />
+          </span>
         </span>
+        <span aria-hidden="true" className={VENTS_CLASS} />
         <span aria-hidden="true" data-nostalgia-led="" className={LED_CLASS} />
       </span>
       <span aria-hidden="true" className={NECK_CLASS} />
@@ -70,23 +73,31 @@ const MONITOR_CLASS = css({
   display: "block",
   w: "2.25rem",
   h: "1.875rem",
-  px: "0.25rem",
-  pt: "0.1875rem",
-  pb: "0.4375rem",
-  bg: "linear-gradient(to bottom, #f2ecdc 0%, #e2d9c2 55%, #c9bea2 100%)",
-  borderRadius: "0.3125rem 0.3125rem 0.25rem 0.25rem",
+  px: "0.1875rem",
+  pt: "0.125rem",
+  pb: "0.375rem",
+  bg: "linear-gradient(to bottom, #f4f6f8 0%, #cfd4d9 52%, #aab1b9 100%)",
+  border: "1px solid #6f7780",
+  borderRadius: "0.25rem 0.25rem 0.1875rem 0.1875rem",
   boxShadow:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 0 rgba(120, 108, 80, 0.35), 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.45)",
+    "inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(80, 88, 98, 0.5), 0 0.125rem 0.1875rem rgba(0, 0, 0, 0.35)",
+});
+
+const BEZEL_CLASS = css({
+  display: "block",
+  h: "full",
+  p: "1px",
+  bg: "linear-gradient(to bottom, #5f666e, #e3e7eb)",
+  borderRadius: "0.1875rem",
 });
 
 const SCREEN_CLASS = css({
   position: "relative",
   display: "block",
-  w: "full",
   h: "full",
   bg: "#0c1410",
-  borderRadius: "0.25rem / 0.3125rem",
-  boxShadow: "inset 0 0 0.25rem rgba(120, 255, 180, 0.35), 0 0 0 1px rgba(80, 70, 50, 0.55)",
+  borderRadius: "0.125rem",
+  boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.7)",
   overflow: "hidden",
 });
 
@@ -97,46 +108,56 @@ const CHANNEL_CLASS = css({
   h: "full",
   opacity: 0,
   objectFit: "cover",
-  imageRendering: "pixelated",
 });
 
 const SCANLINES_CLASS = css({
   position: "absolute",
   inset: "0",
-  bg: "repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0, rgba(0, 0, 0, 0.28) 1px, transparent 1px, transparent 2px)",
+  bg: "repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0, rgba(0, 0, 0, 0.16) 1px, transparent 1px, transparent 2px)",
   pointerEvents: "none",
 });
 
 const GLARE_CLASS = css({
   position: "absolute",
   inset: "0",
-  bg: "radial-gradient(ellipse at 30% 18%, rgba(255, 255, 255, 0.35), transparent 55%)",
+  bg: "linear-gradient(118deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.12) 30%, transparent 30.5%), radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.35))",
   pointerEvents: "none",
+});
+
+const VENTS_CLASS = css({
+  position: "absolute",
+  bottom: "0.125rem",
+  left: "0.25rem",
+  w: "0.5rem",
+  h: "0.125rem",
+  bg: "repeating-linear-gradient(to right, rgba(60, 66, 74, 0.55) 0, rgba(60, 66, 74, 0.55) 1px, transparent 1px, transparent 2px)",
 });
 
 const LED_CLASS = css({
   position: "absolute",
-  right: "0.3125rem",
-  bottom: "0.15625rem",
-  w: "0.1875rem",
+  right: "0.25rem",
+  bottom: "0.125rem",
+  w: "0.125rem",
   h: "0.125rem",
   bg: "#5dff8f",
   borderRadius: "full",
-  boxShadow: "0 0 0.1875rem rgba(93, 255, 143, 0.9)",
+  boxShadow: "0 0 0 0.5px rgba(0, 0, 0, 0.45), 0 0 0.1875rem #5dff8f",
 });
 
 const NECK_CLASS = css({
   display: "block",
   w: "0.75rem",
   h: "0.1875rem",
-  bg: "linear-gradient(to bottom, #cfc4a8, #b3a78a)",
+  bg: "linear-gradient(to bottom, #8e959d, #c4c9cf)",
+  boxShadow: "inset 1px 0 0 rgba(80, 88, 98, 0.5), inset -1px 0 0 rgba(80, 88, 98, 0.5)",
 });
 
 const FOOT_CLASS = css({
   display: "block",
-  w: "1.375rem",
-  h: "0.1875rem",
-  bg: "linear-gradient(to bottom, #e2d9c2, #bdb193)",
-  borderRadius: "0.25rem 0.25rem 0.125rem 0.125rem",
-  boxShadow: "0 1px 2px rgba(0, 0, 0, 0.35)",
+  w: "1.5rem",
+  h: "0.25rem",
+  bg: "linear-gradient(to bottom, #e9ecef, #a9b0b8)",
+  border: "1px solid #6f7780",
+  borderRadius: "0.1875rem 0.1875rem 0.125rem 0.125rem",
+  boxShadow: "inset 0 1px 0 #ffffff, 0 1px 1px rgba(0, 0, 0, 0.3)",
 });

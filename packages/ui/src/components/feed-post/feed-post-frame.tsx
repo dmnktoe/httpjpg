@@ -13,6 +13,7 @@ import { css } from "styled-system/css";
 
 import { Box } from "../box/box";
 import { Link } from "../link/link";
+import { FeedPostVideo } from "./feed-post-video";
 
 export interface FeedPostImage {
   id: string;
@@ -21,7 +22,7 @@ export interface FeedPostImage {
   alt: string;
   /** `contain` shows the whole image with bars in the page colour. @default "cover" */
   fit?: "cover" | "contain";
-  /** `src` is a video: muted and looping, with controls where no link wraps it. */
+  /** `src` is a video: muted, looping and playing on its own. */
   video?: boolean;
 }
 
@@ -133,9 +134,6 @@ export function FeedPostFrame({
       return;
     }
     if (event.currentTarget.scrollWidth <= event.currentTarget.clientWidth) {
-      return;
-    }
-    if (event.target instanceof Element && event.target.closest("video")) {
       return;
     }
     dragRef.current = {
@@ -250,32 +248,19 @@ export function FeedPostFrame({
                 <Box
                   key={image.id}
                   data-feed-slide=""
-                  css={{ flex: "0 0 100%", h: "full", scrollSnapAlign: "start" }}
+                  css={{
+                    position: "relative",
+                    flex: "0 0 100%",
+                    h: "full",
+                    scrollSnapAlign: "start",
+                  }}
                 >
-                  <video
-                    src={image.src}
-                    aria-label={image.alt || undefined}
-                    controls
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    className={fitClass}
-                  />
+                  <FeedPostVideo src={image.src} label={image.alt} className={fitClass} controls />
                 </Box>
               );
             }
             const img = image.video ? (
-              <video
-                src={image.src}
-                aria-label={image.alt || undefined}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className={fitClass}
-              />
+              <FeedPostVideo src={image.src} label={image.alt} className={fitClass} />
             ) : (
               <img
                 src={image.src}

@@ -80,7 +80,9 @@ vi.mock("../integrations/psn-trophies", () => ({
   isPsnUsername: isPlainUsername,
 }));
 
-import { getWidgetStatus } from "./widget-status";
+import { cacheLife } from "next/cache";
+
+import { getWidgetStatus, WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "./widget-status";
 
 const ALL_ENABLED = {
   letterboxd_enabled: true,
@@ -216,6 +218,19 @@ describe("getWidgetStatus", () => {
     fetchWakatimeWeek.mockResolvedValueOnce({ ok: false, status: 401, message: "no" });
     getConfig.mockResolvedValueOnce(ALL_ENABLED);
     expect((await getWidgetStatus()).wakatime).toBeNull();
+  });
+
+  it("holds a failed read for a minute and a good one for its widget's age", async () => {
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    await getWidgetStatus();
+    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.wakatime });
+
+    vi.mocked(cacheLife).mockClear();
+    fetchWakatimeWeek.mockResolvedValueOnce({ ok: false, status: 503, message: "pending" });
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    await getWidgetStatus();
+    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_FAILURE_MAX_AGE });
+    expect(cacheLife).not.toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.wakatime });
   });
 
   it("skips the upstreams the CMS has switched off", async () => {

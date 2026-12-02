@@ -219,7 +219,7 @@ export const settingsBlocks: BlockDef[] = [
         build_badge_enabled: field.boolean("Build · Footer Badge"),
         visitors_counter_enabled: field.boolean("Visitors · Footer Counter", "false", {
           description:
-            "Hit counter with every visitor so far and who is online, read from Umami. Needs UMAMI_API_USERNAME and UMAMI_API_PASSWORD.",
+            "Hit counter with every visitor so far and who is online, read from Umami. Needs UMAMI_API_KEY.",
           tooltip: true,
         }),
         prev_next_work_enabled: field.boolean("Prev/Next · Work Navigation", "false"),

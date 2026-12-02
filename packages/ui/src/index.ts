@@ -1,6 +1,7 @@
 export * from "./components";
 export * from "./lib/favicon-url";
 export * from "./lib/format";
+export * from "./lib/genie";
 export * from "./lib/is-external-link";
 export * from "./lib/page-scale";
 export * from "./lib/spacing-var";

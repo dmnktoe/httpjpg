@@ -223,7 +223,7 @@ describe("FeedPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Roll up the feed window" }));
 
-    expect(frame).toHaveAttribute("data-minimized");
+    expect(frame).toHaveAttribute("data-rolled-up");
     expect(screen.getByRole("button", { name: "Unroll the feed window" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -232,7 +232,55 @@ describe("FeedPanel", () => {
     expect(dots(container)).toEqual([true, false]);
 
     fireEvent.click(screen.getByRole("button", { name: "Unroll the feed window" }));
-    expect(frame).not.toHaveAttribute("data-minimized");
+    expect(frame).not.toHaveAttribute("data-rolled-up");
+  });
+
+  it("rolls up as the caller says", () => {
+    const onRollUpChange = vi.fn();
+    const { container, rerender } = render(
+      <FeedPanel items={ITEMS} href="/feed" rolledUp onRollUpChange={onRollUpChange} />,
+    );
+    const frame = container.querySelector("[data-feed-panel-window]");
+
+    expect(frame).toHaveAttribute("data-rolled-up");
+    fireEvent.click(screen.getByRole("button", { name: "Unroll the feed window" }));
+
+    expect(onRollUpChange).toHaveBeenCalledWith(false);
+    expect(frame).toHaveAttribute("data-rolled-up");
+
+    rerender(
+      <FeedPanel items={ITEMS} href="/feed" rolledUp={false} onRollUpChange={onRollUpChange} />,
+    );
+    expect(frame).not.toHaveAttribute("data-rolled-up");
+  });
+
+  it("hands the yellow light to the caller to minimize the window elsewhere", () => {
+    const onMinimize = vi.fn();
+    const { container } = render(<FeedPanel items={ITEMS} href="/feed" onMinimize={onMinimize} />);
+
+    const yellow = screen.getByRole("button", { name: "Minimize the feed window" });
+    expect(yellow).not.toHaveAttribute("aria-pressed");
+
+    fireEvent.click(yellow);
+
+    expect(onMinimize).toHaveBeenCalledTimes(1);
+    expect(container.querySelector("[data-feed-panel-window]")).not.toHaveAttribute(
+      "data-rolled-up",
+    );
+  });
+
+  it("reports the picture in view", () => {
+    const onImageChange = vi.fn();
+    render(<FeedPanel items={ITEMS} href="/feed" interval={1000} onImageChange={onImageChange} />);
+
+    expect(onImageChange).toHaveBeenLastCalledWith(ITEMS[0]?.images[0]);
+
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onImageChange).toHaveBeenLastCalledWith(ITEMS[0]?.images[1]);
+
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onImageChange).toHaveBeenLastCalledWith(ITEMS[1]?.images[0]);
+    expect(onImageChange).toHaveBeenCalledTimes(3);
   });
 
   it("asks the caller to zoom with the green light", () => {

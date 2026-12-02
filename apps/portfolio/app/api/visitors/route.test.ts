@@ -43,8 +43,7 @@ beforeEach(() => {
     NEXT_PUBLIC_UMAMI_ID: WEBSITE_ID,
     NEXT_PUBLIC_UMAMI_SRC: "https://analytics.test/script.js",
     UMAMI_API_URL: undefined,
-    UMAMI_API_USERNAME: "counter",
-    UMAMI_API_PASSWORD: "secret",
+    UMAMI_API_KEY: "api_key",
   });
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -74,8 +73,7 @@ describe("GET /api/visitors", () => {
     expect(fetchVisitorCount).toHaveBeenCalledWith({
       apiUrl: "https://analytics.test/api",
       websiteId: WEBSITE_ID,
-      username: "counter",
-      password: "secret",
+      apiKey: "api_key",
     });
     expect(cacheLife).toHaveBeenCalledWith({ revalidate: 300 });
   });
@@ -89,18 +87,18 @@ describe("GET /api/visitors", () => {
     expect(fetchVisitorCount).not.toHaveBeenCalled();
   });
 
-  it("asks for the Umami user it is missing", async () => {
-    env.UMAMI_API_PASSWORD = undefined;
+  it("asks for the Umami API key it is missing", async () => {
+    env.UMAMI_API_KEY = undefined;
 
     const response = await GET(request);
 
     expect(response.status).toBe(501);
     await expect(response.json()).resolves.toMatchObject({
-      message: expect.stringContaining("UMAMI_API_PASSWORD"),
+      message: expect.stringContaining("UMAMI_API_KEY"),
     });
   });
 
-  it("passes a refused login on and holds it only briefly", async () => {
+  it("passes a refused key on and holds it only briefly", async () => {
     fetchVisitorCount.mockResolvedValueOnce({ ok: false, status: 401, message: "Status 401." });
 
     const response = await GET(request);

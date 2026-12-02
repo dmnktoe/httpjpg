@@ -34,9 +34,13 @@ export interface FeedPanelProps {
   sizes?: string;
   /** Red light: the caller hides the panel. Without it the light is decoration. */
   onClose?: () => void;
+  onMinimize?: () => void;
+  rolledUp?: boolean;
+  onRollUpChange?: (rolledUp: boolean) => void;
   /** Green light: the caller sizes the window. Without it the light is decoration. */
   zoomed?: boolean;
   onZoomChange?: (zoomed: boolean) => void;
+  onImageChange?: (image: FeedPanelImage) => void;
   css?: SystemStyleObject;
 }
 
@@ -68,24 +72,30 @@ export function FeedPanel({
   interval = 4000,
   sizes = "(min-width: 768px) 224px, 100vw",
   onClose,
+  onMinimize,
+  rolledUp: rolledUpProp,
+  onRollUpChange,
   zoomed = false,
   onZoomChange,
+  onImageChange,
   css: cssProp,
 }: FeedPanelProps) {
   const [state, setState] = useState<PanelState>({ post: 0, image: 0, previous: null });
   const [paused, setPaused] = useState(false);
   // Once a visitor steps with the arrows, the panel stops stepping on its own.
   const [held, setHeld] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [ownRolledUp, setOwnRolledUp] = useState(false);
+  const rolledUp = rolledUpProp ?? ownRolledUp;
   const total = items.length;
   const post = total ? state.post % total : 0;
   const imageCount = items[post]?.images.length ?? 0;
   const image = imageCount ? Math.min(state.image, imageCount - 1) : 0;
   const previous = state.previous && state.previous.post < total ? state.previous : null;
   const hasSteps = total > 1 || imageCount > 1;
+  const shown = items[post]?.images[image];
 
   useEffect(() => {
-    if (!hasSteps || paused || held || minimized || prefersReducedMotion()) {
+    if (!hasSteps || paused || held || rolledUp || prefersReducedMotion()) {
       return;
     }
     const timer = window.setInterval(
@@ -93,7 +103,13 @@ export function FeedPanel({
       interval,
     );
     return () => window.clearInterval(timer);
-  }, [hasSteps, paused, held, minimized, interval, items]);
+  }, [hasSteps, paused, held, rolledUp, interval, items]);
+
+  useEffect(() => {
+    if (shown) {
+      onImageChange?.(shown);
+    }
+  }, [shown, onImageChange]);
 
   useEffect(() => {
     if (!state.previous) {
@@ -117,10 +133,15 @@ export function FeedPanel({
     setState((current) => move(current, items));
   };
 
+  const toggleRollUp = () => {
+    setOwnRolledUp(!rolledUp);
+    onRollUpChange?.(!rolledUp);
+  };
+
   return (
     <Box
       data-feed-panel-window=""
-      data-minimized={minimized || undefined}
+      data-rolled-up={rolledUp || undefined}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -139,15 +160,16 @@ export function FeedPanel({
         borderRadius: "0.375rem 0.375rem 0.1875rem 0.1875rem",
         boxShadow: "0 1rem 2.75rem rgba(0, 0, 0, 0.5), 0 0.125rem 0.375rem rgba(0, 0, 0, 0.25)",
         "&:hover [data-window-glyph], &:has(:focus-visible) [data-window-glyph]": { opacity: 1 },
-        "&[data-minimized] [data-feed-panel-body]": { display: "none" },
+        "&[data-rolled-up] [data-feed-panel-body]": { display: "none" },
         ...cssProp,
       }}
     >
       <FeedPanelBar
         label={label}
         onClose={onClose}
-        onMinimize={() => setMinimized((current) => !current)}
-        minimized={minimized}
+        onMinimize={onMinimize ?? toggleRollUp}
+        minimizesToDock={Boolean(onMinimize)}
+        rolledUp={rolledUp}
         onZoom={onZoomChange ? () => onZoomChange(!zoomed) : undefined}
         zoomed={zoomed}
         onBack={hasSteps ? () => step(previousState) : undefined}

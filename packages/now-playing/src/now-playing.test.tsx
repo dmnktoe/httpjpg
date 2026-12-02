@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { NowPlaying } from "./now-playing";
 
@@ -72,6 +72,49 @@ describe("NowPlaying", () => {
     expect(extractVibrantColor).toHaveBeenCalledWith("https://img.test/vibrant.jpg");
     await waitFor(() => {
       expect(container.innerHTML).toContain("rgba(10, 20, 30, 0.9)");
+    });
+  });
+
+  it("has no minimize control unless the caller can minimize it", () => {
+    render(<NowPlaying title="t" artist="a" autoExtractColor={false} />);
+
+    expect(screen.queryByRole("button", { name: "Minimize now playing" })).toBeNull();
+  });
+
+  it("minimizes through its own control, which never starts a drag or a click on the card", () => {
+    const onMinimize = vi.fn();
+    const onCardClick = vi.fn();
+    render(
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+      <div onClick={onCardClick}>
+        <NowPlaying title="t" artist="a" autoExtractColor={false} onMinimize={onMinimize} />
+      </div>,
+    );
+    const control = screen.getByRole("button", { name: "Minimize now playing" });
+
+    fireEvent.click(control);
+
+    expect(onMinimize).toHaveBeenCalledTimes(1);
+    expect(onCardClick).not.toHaveBeenCalled();
+    expect(control).toHaveClass("no-drag");
+    expect(control).toHaveAttribute("data-now-playing-minimize");
+  });
+
+  it("paints the control in the widget's own colours", () => {
+    render(
+      <NowPlaying
+        title="t"
+        artist="a"
+        autoExtractColor={false}
+        vibrantColor="rgba(1, 2, 3, 0.9)"
+        textColor="#123456"
+        onMinimize={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Minimize now playing" })).toHaveStyle({
+      background: "rgba(1, 2, 3, 0.9)",
+      color: "#123456",
     });
   });
 });

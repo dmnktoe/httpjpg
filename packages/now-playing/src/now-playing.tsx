@@ -18,6 +18,7 @@ export interface NowPlayingProps {
   vibrantColor?: string;
   textColor?: string;
   size?: NowPlayingSize;
+  onMinimize?: () => void;
 }
 
 export function NowPlaying({
@@ -30,6 +31,7 @@ export function NowPlaying({
   vibrantColor,
   textColor,
   size = "sm",
+  onMinimize,
 }: NowPlayingProps) {
   const config = sizeConfig[size];
   const nodeRef = useRef<HTMLDivElement>(null);
@@ -95,6 +97,32 @@ export function NowPlaying({
             --np-idle-shadow: ${mix(colors.neutral[700], 0.3)};
             --np-skeleton-base: ${mix(colors.neutral[700], 0.8)};
             --np-skeleton-sheen: ${mix(colors.neutral[600], 0.8)};
+          }
+          [data-now-playing-minimize] {
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+          }
+          [data-now-playing]:hover [data-now-playing-minimize],
+          [data-now-playing]:focus-within [data-now-playing-minimize] {
+            opacity: 1;
+            transform: scale(1);
+          }
+          [data-now-playing-minimize]:hover {
+            filter: brightness(1.15);
+          }
+          [data-now-playing-minimize]:active {
+            transform: scale(0.88);
+          }
+          [data-now-playing-minimize]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+          }
+          @media (hover: none) {
+            [data-now-playing-minimize] {
+              opacity: 1;
+              transform: none;
+            }
           }
           @keyframes skeleton-shimmer {
             0% {
@@ -298,6 +326,41 @@ export function NowPlaying({
               </div>
             )}
           </div>
+
+          {onMinimize && (
+            <button
+              type="button"
+              className="no-drag"
+              data-now-playing-minimize=""
+              aria-label="Minimize now playing"
+              title="Minimize"
+              onClick={(event) => {
+                event.stopPropagation();
+                onMinimize();
+              }}
+              style={{
+                position: "absolute",
+                top: -7,
+                right: 16,
+                display: "grid",
+                placeItems: "center",
+                width: 18,
+                height: 18,
+                padding: 0,
+                color: finalTextColor,
+                background: glowColor,
+                border: "1px solid rgba(255, 255, 255, 0.5)",
+                borderRadius: "9999px",
+                boxShadow: "0 1px 4px rgba(0, 0, 0, 0.35)",
+                backdropFilter: "blur(6px)",
+                cursor: "pointer",
+              }}
+            >
+              <svg aria-hidden="true" viewBox="0 0 10 10" style={{ width: 10, height: 10 }}>
+                <path d="M2.5 5h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
         </div>
       </Draggable>
     </>

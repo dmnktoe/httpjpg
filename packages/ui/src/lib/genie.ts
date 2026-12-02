@@ -51,6 +51,7 @@ const ROOT_RESET: Partial<CSSStyleDeclaration> = {
   bottom: "auto",
   margin: "0",
   transform: "none",
+  visibility: "visible",
 };
 
 const OVERLAY_CLASS = css({

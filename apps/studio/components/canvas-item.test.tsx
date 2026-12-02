@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 
 import { CanvasItem, type CanvasItemProps } from "./canvas-item";
 import { type BuilderItem, emptySpacing } from "./lib";
@@ -68,5 +68,23 @@ describe("CanvasItem", () => {
 
     expect(onStartDrag.mock.calls.map(([mode]) => mode)).toEqual(["move", "resize"]);
     expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it("keeps presses on the delete button and the handle from reaching the block", () => {
+    const { onStartDrag, onSelect } = renderItem({ selected: true });
+
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    const pointerDown = createEvent.pointerDown(deleteButton);
+    const stopPointerDown = vi.spyOn(pointerDown, "stopPropagation");
+    fireEvent(deleteButton, pointerDown);
+    const handle = screen.getByRole("button", { name: "Resize" });
+    const click = createEvent.click(handle);
+    const stopClick = vi.spyOn(click, "stopPropagation");
+    fireEvent(handle, click);
+
+    expect(stopPointerDown).toHaveBeenCalled();
+    expect(stopClick).toHaveBeenCalled();
+    expect(onStartDrag).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });

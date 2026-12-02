@@ -386,6 +386,15 @@ const ITEM_CLASS = css({
     opacity: 1,
   },
   "&:active [data-dock-slot]": { filter: "brightness(0.7)" },
+  "&[data-dock-link] [data-dock-label]": {
+    color: "var(--work-on-accent, white)",
+    fontFamily: "mono",
+    letterSpacing: "wider",
+    bg: "var(--work-accent-fill, rgba(0, 0, 0, 0.72))",
+    border: "1px solid var(--work-accent, rgba(255, 255, 255, 0.28))",
+    boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.30), 0 0.25rem 1rem rgba(0, 0, 0, 0.3)",
+    backdropFilter: "blur(20px) saturate(180%)",
+  },
   "&[data-empty] [data-dock-slot], &[data-empty] [data-dock-reflection], &[data-empty] [data-dock-label]":
     { opacity: 0, transition: "none" },
 });

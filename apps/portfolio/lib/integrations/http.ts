@@ -30,6 +30,16 @@ export async function fetchWithTimeout(
     if ((error as { name?: string } | null)?.name === "AbortError") {
       return { ok: false, status: 504, message: `${label} request timed out.` };
     }
+    if (isNetworkError(error)) {
+      const code = networkErrorCode(error);
+      return {
+        ok: false,
+        status: 502,
+        message: code
+          ? `${label} could not be reached (${code}).`
+          : `${label} could not be reached.`,
+      };
+    }
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -45,6 +55,15 @@ export async function fetchWithTimeout(
   }
 
   return { ok: true, response };
+}
+
+function isNetworkError(error: unknown): error is TypeError {
+  return error instanceof TypeError && error.message === "fetch failed";
+}
+
+function networkErrorCode(error: TypeError): string | null {
+  const code = (error.cause as { code?: unknown } | undefined)?.code;
+  return typeof code === "string" ? code : null;
 }
 
 export async function readJson<T>(

@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { API_ERROR, jsonError } from "@/lib/api-error";
 import { authorizeFeedRequest } from "@/lib/feed/auth";
 import { parseAssetRequest } from "@/lib/feed/publish";
-import { r2Config, signR2Upload, videoContentType } from "@/lib/integrations/r2";
+import { missingR2Env, r2Config, signR2Upload, videoContentType } from "@/lib/integrations/r2";
 import { mapiConfig, signAssetUpload, StoryblokMapiError } from "@/lib/integrations/storyblok-mapi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -37,7 +37,8 @@ export async function POST(request: NextRequest) {
 
   // Storyblok stores videos only with a credit card on the space, so they go to R2.
   const r2 = r2Config();
-  if (r2 && videoContentType(parsed.value.filename)) {
+  const isVideo = videoContentType(parsed.value.filename) !== null;
+  if (r2 && isVideo) {
     return NextResponse.json(signR2Upload(r2, parsed.value.filename), {
       status: 201,
       headers: { "Cache-Control": "no-store" },
@@ -52,7 +53,9 @@ export async function POST(request: NextRequest) {
     if (error instanceof StoryblokMapiError && error.code === "credit_card_required") {
       console.warn("Feed asset refused: Storyblok wants a credit card for this file type");
       return jsonError(API_ERROR.uploadNotAllowed, 422, {
-        message: "Storyblok only stores this file type once the space has a credit card on file.",
+        message: isVideo
+          ? `Videos go to Cloudflare R2, and this deployment is missing ${missingR2Env().join(", ")}.`
+          : "Storyblok only stores this file type once the space has a credit card on file.",
       });
     }
     console.error("Feed asset signing failed:", error);

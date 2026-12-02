@@ -43,6 +43,19 @@ export function r2Config(): R2Config | null {
     : null;
 }
 
+export function missingR2Env(): string[] {
+  const values = {
+    R2_ACCOUNT_ID: env.R2_ACCOUNT_ID,
+    R2_ACCESS_KEY_ID: env.R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY: env.R2_SECRET_ACCESS_KEY,
+    R2_BUCKET: env.R2_BUCKET,
+    R2_PUBLIC_URL: env.R2_PUBLIC_URL,
+  };
+  return Object.entries(values)
+    .filter(([, value]) => !value)
+    .map(([name]) => name);
+}
+
 export function videoContentType(filename: string): string | null {
   const extension = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase() ?? "";
   return VIDEO_TYPES[extension] ?? null;

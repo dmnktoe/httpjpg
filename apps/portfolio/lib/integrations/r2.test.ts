@@ -11,6 +11,7 @@ import {
   deleteR2Object,
   presignUrl,
   type R2Config,
+  missingR2Env,
   r2Config,
   r2KeyOf,
   signR2Upload,
@@ -68,6 +69,20 @@ describe("r2Config", () => {
 
     envObj.R2_PUBLIC_URL = "https://cdn.test/";
     expect(r2Config()).toEqual(CONFIG);
+  });
+});
+
+describe("missingR2Env", () => {
+  it("names the settings a deployment still lacks", () => {
+    envObj.R2_ACCOUNT_ID = "acc";
+    envObj.R2_ACCESS_KEY_ID = "AKID";
+    envObj.R2_SECRET_ACCESS_KEY = "secret";
+    envObj.R2_BUCKET = undefined;
+    envObj.R2_PUBLIC_URL = "https://cdn.test";
+    expect(missingR2Env()).toEqual(["R2_BUCKET"]);
+
+    envObj.R2_BUCKET = "media";
+    expect(missingR2Env()).toEqual([]);
   });
 });
 

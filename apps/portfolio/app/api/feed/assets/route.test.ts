@@ -126,7 +126,7 @@ describe("POST /api/feed/assets", () => {
       new StoryblokMapiError(429, "POST /assets/ failed (429)", "credit_card_required"),
     );
 
-    const response = await POST(post({ filename: "clip.mp4" }));
+    const response = await POST(post({ filename: "track.wav" }));
 
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({
@@ -134,6 +134,22 @@ describe("POST /api/feed/assets", () => {
       message: "Storyblok only stores this file type once the space has a credit card on file.",
     });
     expect(captureServerException).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("names the missing R2 settings when a video falls back to Storyblok", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(signAssetUpload).mockRejectedValue(
+      new StoryblokMapiError(429, "POST /assets/ failed (429)", "credit_card_required"),
+    );
+
+    const response = await POST(post({ filename: "clip.mp4" }));
+
+    expect(response.status).toBe(422);
+    const body = await response.json();
+    expect(body.error).toBe("upload_not_allowed");
+    expect(body.message).toContain("Cloudflare R2");
+    expect(body.message).toContain("R2_PUBLIC_URL");
     warn.mockRestore();
   });
 

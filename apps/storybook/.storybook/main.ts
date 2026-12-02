@@ -31,6 +31,7 @@ const config: StorybookConfig = {
       resolve: {
         alias: {
           "@httpjpg/ui/styles.css": path.resolve(uiPackagePath, "styles.css"),
+          "@httpjpg/ui/dock": path.resolve(uiPackagePath, "src/components/dock/dock.tsx"),
           "@httpjpg/ui": path.resolve(uiPackagePath, "src"),
           "@httpjpg/tokens/dist/tokens.css": path.resolve(tokensPackagePath, "dist/tokens.css"),
           "@httpjpg/tokens": path.resolve(tokensPackagePath, "src"),

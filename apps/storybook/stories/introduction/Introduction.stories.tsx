@@ -263,7 +263,7 @@ export default function MyPage() {
                 {
                   cat: "Widgets",
                   items:
-                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter · FeedPanel · FeedPanelTab · FloatingWidget",
+                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter · Dock · FeedPanel · FeedPanelTab · FloatingWidget",
                 },
                 {
                   cat: "Utilities",

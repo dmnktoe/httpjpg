@@ -7,7 +7,7 @@ import {
   type UmamiConfig,
   umamiApiUrl,
 } from "@/lib/integrations/umami";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 import { getFeatureFlags } from "@/lib/queries/widgets";
 import {
   widgetMissingEnv,
@@ -16,8 +16,6 @@ import {
   widgetRoute,
   widgetUpstreamError,
 } from "@/lib/widget-route";
-
-const RETRY_SECONDS = 60;
 
 export const GET = widgetRoute({ route: "visitors", label: "Visitors" }, async ({ isDraft }) => {
   const flags = await getFeatureFlags();
@@ -47,6 +45,6 @@ export const GET = widgetRoute({ route: "visitors", label: "Visitors" }, async (
 async function readVisitors(config: UmamiConfig) {
   "use cache";
   const result = await fetchVisitorCount(config);
-  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.visitors : RETRY_SECONDS });
+  cacheLife({ revalidate: result.ok ? WIDGET_MAX_AGE.visitors : WIDGET_FAILURE_MAX_AGE });
   return result;
 }

@@ -97,7 +97,7 @@ export const WithThumbnails: Story = {
           still thinking about that one build step
         </FooterStatusLineText>
       </FooterStatusLine>
-      <FooterStatusLine label="last.fm">
+      <FooterStatusLine label="listenbrainz">
         <FooterStatusLineGlyph glyph="♪" />
         <FooterStatusLineText>Boards of Canada — Roygbiv</FooterStatusLineText>
       </FooterStatusLine>

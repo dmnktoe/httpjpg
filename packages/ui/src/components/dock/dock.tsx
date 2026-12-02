@@ -46,12 +46,29 @@ export interface DockProps {
 const WINDOW_FONT =
   '"Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
-export function Dock({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
+export function Dock(props: DockProps) {
+  const reduced = useReducedMotion();
+  return (
+    <AnimatePresence>
+      {props.items.length > 0 && (
+        <m.div
+          key="dock"
+          data-dock-presence=""
+          initial={false}
+          animate={SHOWN}
+          exit={reduced ? FADED : SUNK}
+          transition={reduced ? FADE_TRANSITION : SINK_TRANSITION}
+        >
+          <DockShelf {...props} />
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function DockShelf({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
   const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
   const unitRef = useRef(16 * DOCK_SLOT_REM);
-  if (!items.length) {
-    return null;
-  }
 
   const measureUnit = () => {
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -266,6 +283,16 @@ function isFocusVisible(element: Element): boolean {
 function noop() {}
 
 const SPRING = { stiffness: 420, damping: 30, mass: 0.5 };
+
+const SHOWN = { y: 0, opacity: 1 };
+
+const SUNK = { y: "110%", opacity: 0 };
+
+const FADED = { opacity: 0 };
+
+const SINK_TRANSITION = { duration: 0.32, ease: [0.4, 0, 1, 1] } as const;
+
+const FADE_TRANSITION = { duration: 0.15 } as const;
 
 const PRESENCE_TRANSITION = { type: "spring", stiffness: 260, damping: 32, mass: 0.8 } as const;
 

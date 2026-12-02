@@ -253,6 +253,40 @@ describe("Dock", () => {
     await waitFor(() => expect(leaving).not.toBeInTheDocument());
   });
 
+  it("sinks out of sight once the last window has left, instead of vanishing", async () => {
+    const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);
+
+    rerender(
+      <LazyMotionProvider>
+        <Dock items={[]} onOpen={() => {}} />
+      </LazyMotionProvider>,
+    );
+
+    expect(screen.getByRole("group", { name: "Dock" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Dock" })).toBeNull());
+  });
+
+  it("comes back up when a window joins while it sinks", async () => {
+    const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);
+    rerender(
+      <LazyMotionProvider>
+        <Dock items={[]} onOpen={() => {}} />
+      </LazyMotionProvider>,
+    );
+    rerender(
+      <LazyMotionProvider>
+        <Dock items={ITEMS.slice(1)} onOpen={() => {}} />
+      </LazyMotionProvider>,
+    );
+
+    await waitFor(() =>
+      expect(
+        document.querySelector<HTMLElement>("[data-dock-presence]")?.style.opacity ?? "1",
+      ).toBe("1"),
+    );
+    expect(screen.getByRole("button", { name: "Open Windowlicker again" })).toBeInTheDocument();
+  });
+
   it("adds and drops windows at once for visitors who asked for less motion", () => {
     mockReducedMotion.mockReturnValue(true);
     const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);

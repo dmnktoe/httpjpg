@@ -45,10 +45,6 @@ export function DockStage({ items, motion, onSettle, onOpen }: DockStageProps) {
     };
   }, [motion]);
 
-  if (!items.length) {
-    return null;
-  }
-
   return (
     <Box
       ref={stageRef}

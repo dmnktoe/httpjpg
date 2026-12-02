@@ -87,7 +87,11 @@ async function readRecentPosts(): Promise<FeedPostEntry[]> {
     filter_query: { component: { in: "post" } },
   });
   const posts = toPostEntries((response.stories ?? []) as PostStory[]);
-  cacheLife(posts.length ? "cms" : "seconds");
+  if (posts.length) {
+    cacheLife("cms");
+  } else {
+    cacheLife("seconds");
+  }
   return posts;
 }
 

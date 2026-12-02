@@ -38,6 +38,7 @@ import { AskWidget } from "@/components/widgets/ask-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
 import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
+import { DockPet } from "@/components/widgets/dock-pet";
 import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
@@ -189,6 +190,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                     askEnabled={widgetConfig.askEnabled && Boolean(env.GROQ_API_KEY)}
                   />
                 )}
+                {widgetConfig.dockPetEnabled && <DockPet />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader
                   nav={navigation}

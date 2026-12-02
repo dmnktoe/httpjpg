@@ -19,6 +19,7 @@ export interface WidgetConfig {
   nostalgiaSlideshowEnabled: boolean;
   askEnabled: boolean;
   feedPanelEnabled: boolean;
+  dockPetEnabled: boolean;
 }
 
 export async function getWidgetConfig(): Promise<WidgetConfig> {
@@ -42,6 +43,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     nostalgiaSlideshowEnabled: config?.nostalgia_slideshow_enabled ?? false,
     askEnabled: config?.ask_enabled ?? false,
     feedPanelEnabled: config?.feed_panel_enabled ?? false,
+    dockPetEnabled: config?.dock_pet_enabled ?? false,
   };
 }
 

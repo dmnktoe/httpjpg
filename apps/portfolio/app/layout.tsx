@@ -37,6 +37,7 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { AskWidget } from "@/components/widgets/ask-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
+import { DockPet } from "@/components/widgets/dock-pet";
 import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
@@ -174,6 +175,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.nostalgiaSlideshowEnabled && <NostalgiaSlideshow />}
                 {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
+                {widgetConfig.dockPetEnabled && <DockPet />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader
                   nav={navigation}

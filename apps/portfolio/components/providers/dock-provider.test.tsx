@@ -11,7 +11,14 @@ vi.mock("@httpjpg/ui", async (importOriginal) => ({
   playGenie,
 }));
 
-import { type DockLinkEntry, DockProvider, useDockItem, useDockLink } from "./dock-provider";
+import {
+  type DockLinkEntry,
+  DockProvider,
+  type DockToyEntry,
+  useDockItem,
+  useDockLink,
+  useDockToy,
+} from "./dock-provider";
 
 interface WidgetProps {
   id: string;
@@ -45,6 +52,11 @@ function Widget({ id, flag, enabled = true, bleed }: WidgetProps) {
 
 function Link({ link }: { link: DockLinkEntry | null }) {
   useDockLink(link);
+  return null;
+}
+
+function Toy({ toy }: { toy: DockToyEntry | null }) {
+  useDockToy(toy);
   return null;
 }
 
@@ -301,6 +313,36 @@ describe("DockProvider", () => {
       </DockProvider>,
     );
     expect(screen.queryByRole("link", { name: "Open the live site" })).toBeNull();
+  });
+
+  it("keeps a toy in the dock and lets its click run its own action", async () => {
+    const onOpen = vi.fn();
+    const toy: DockToyEntry = {
+      id: "pet",
+      label: "pet",
+      openLabel: "Let the pet out",
+      tile: <span>basket</span>,
+      enabled: true,
+      onOpen,
+    };
+    const { rerender } = render(
+      <DockProvider>
+        <Toy toy={toy} />
+      </DockProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Let the pet out" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledOnce());
+    expect(playGenie).not.toHaveBeenCalled();
+
+    rerender(
+      <DockProvider>
+        <Toy toy={{ ...toy, enabled: false }} />
+      </DockProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Let the pet out" })).toBeNull(),
+    );
   });
 
   it("forgets a widget that unmounts", async () => {

@@ -256,7 +256,7 @@ Command palette (`⌘K` / `Ctrl+K`) has search + ask sharing one corpus.
 Controlled vocabulary, not free text.
 
 - Catalog: `WORK_TAGS` in `storyblok-utils` (`value` stable, `label` displayed, `group`) → `sync:datasources`. Editors pick from the datasource; never type.
-- Kept small on purpose: 14 tags in three groups — discipline (what was done), platform (where it lives), kind (the context). Technologies and tools are not tags; search finds them in the story text. Add a tag only once several works share it, and merge into an existing value by relabelling it rather than adding a near-duplicate.
+- Kept small on purpose: 16 tags in three groups — discipline (what was done), platform (where it lives), kind (the context). Technologies and tools are not tags; search finds them in the story text. Add a tag only once several works share it, and merge into an existing value by relabelling it rather than adding a near-duplicate.
 - `SearchDocument.tagValues` = canonical · `tags` = display labels. Search matches both. `resolveWorkTags()` drops unknown values.
 - Readers still tolerate missing `tagValues` (the type stays optional; `"use cache"` entries no longer outlive a deploy).
 - Related work: rarity-weighted shared tags (`relatedDocuments`). Untagged → no neighbours; padding with unrelated work would duplicate prev/next. Empty state shows a one-line diagnostic only in draft / `pnpm dev`.

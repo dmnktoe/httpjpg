@@ -70,6 +70,16 @@ describe("GET /api/exit-draft", () => {
     expect(response.headers.get("location")).toBe("http://localhost/");
   });
 
+  it("redirects home when the referer does not parse", async () => {
+    const request = new NextRequest("http://localhost/api/exit-draft", {
+      headers: { referer: "http://[not-a-host" },
+    });
+
+    const response = await GET(request);
+
+    expect(response.headers.get("location")).toBe("http://localhost/");
+  });
+
   it("redirects home when draftMode throws", async () => {
     const { draftMode } = await import("next/headers");
     vi.mocked(draftMode).mockRejectedValueOnce(new Error("boom"));

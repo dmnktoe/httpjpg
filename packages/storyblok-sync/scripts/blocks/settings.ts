@@ -163,6 +163,11 @@ export const settingsBlocks: BlockDef[] = [
             "A bash window from lg up that starts in the dock: ls, cd, cat and open the work, find and ask.",
           tooltip: true,
         }),
+        calendar_enabled: field.boolean("Calendar · Dock iCal", "false", {
+          description:
+            "A month view from lg up that starts in the dock, its tile showing today: days with posts and work carry dots and open them.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

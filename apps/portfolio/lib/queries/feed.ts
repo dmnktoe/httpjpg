@@ -52,11 +52,7 @@ async function readFeedPage(page: number): Promise<FeedPage> {
     filter_query: { component: { in: "post" } },
   });
 
-  const posts = ((response.stories ?? []) as PostStory[])
-    .filter((story): story is PostStory & { content: SbPostData } =>
-      Boolean(story.content && story.content.component === "post"),
-    )
-    .map((story) => ({ id: story.uuid, href: `/${story.full_slug}`, content: story.content }));
+  const posts = toPostEntries((response.stories ?? []) as PostStory[]);
 
   if (posts.length) {
     cacheLife("cms");
@@ -67,3 +63,40 @@ async function readFeedPage(page: number): Promise<FeedPage> {
   const total = Math.max(response.total ?? 0, posts.length);
   return { posts, page, hasMore: page * FEED_PAGE_SIZE < total, total };
 }
+
+export async function getRecentPosts(): Promise<FeedPostEntry[]> {
+  try {
+    return await readRecentPosts();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Error fetching recent posts:", error);
+    captureServerException(error, { tags: { query: "recent-posts" } });
+    return [];
+  }
+}
+
+async function readRecentPosts(): Promise<FeedPostEntry[]> {
+  "use cache";
+  cacheTag(CMS_TAGS.stories);
+
+  const response = await getStoryblokApi({ draftMode: false }).getStories({
+    starts_with: STORYBLOK_SLUGS.FEED_PREFIX,
+    per_page: RECENT_POSTS,
+    sort_by: "content.date:desc",
+    version: "published",
+    filter_query: { component: { in: "post" } },
+  });
+  const posts = toPostEntries((response.stories ?? []) as PostStory[]);
+  cacheLife(posts.length ? "cms" : "seconds");
+  return posts;
+}
+
+function toPostEntries(stories: PostStory[]): FeedPostEntry[] {
+  return stories
+    .filter((story): story is PostStory & { content: SbPostData } =>
+      Boolean(story.content && story.content.component === "post"),
+    )
+    .map((story) => ({ id: story.uuid, href: `/${story.full_slug}`, content: story.content }));
+}
+
+const RECENT_POSTS = 100;

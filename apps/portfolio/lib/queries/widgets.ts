@@ -20,6 +20,7 @@ export interface WidgetConfig {
   askEnabled: boolean;
   feedPanelEnabled: boolean;
   terminalEnabled: boolean;
+  calendarEnabled: boolean;
 }
 
 export async function getWidgetConfig(): Promise<WidgetConfig> {
@@ -44,6 +45,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     askEnabled: config?.ask_enabled ?? false,
     feedPanelEnabled: config?.feed_panel_enabled ?? false,
     terminalEnabled: config?.terminal_enabled ?? false,
+    calendarEnabled: config?.calendar_enabled ?? false,
   };
 }
 

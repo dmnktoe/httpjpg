@@ -12,7 +12,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 
+import { getSiteConfig } from "@/lib/queries/config";
 import { getFeatureFlags } from "@/lib/queries/widgets";
+import { clipText, plainTitle } from "@/lib/seo-text";
 
 interface FeedStory {
   slug: string;
@@ -30,6 +32,7 @@ interface FeedStory {
 
 const FEED_TITLE = "httpjpg / work";
 const FEED_DESCRIPTION = "Latest work — httpjpg portfolio";
+const ITEM_DESCRIPTION_LIMIT = 500;
 
 function escapeXml(s: string): string {
   return s
@@ -70,12 +73,14 @@ export async function GET() {
 
   const items = stories
     .map((s) => {
-      const title = escapeXml(s.content?.title || s.name || s.slug);
+      const title = escapeXml(plainTitle(s.content?.title || s.name || s.slug));
       const link = `${base}/work/${s.slug}`;
       const pubDate = new Date(
         s.content?.date || s.published_at || s.first_published_at || Date.now(),
       ).toUTCString();
-      const desc = escapeXml(extractPlainText(s.content?.description, 500));
+      const desc = escapeXml(
+        clipText(extractPlainText(s.content?.description), ITEM_DESCRIPTION_LIMIT),
+      );
       const img = firstImageFilename(s.content?.images);
       const enclosure = img
         ? `\n      <enclosure url="${escapeXml(imagePreset.og(img))}" type="image/jpeg"/>`
@@ -89,6 +94,10 @@ export async function GET() {
     </item>`;
     })
     .join("\n");
+  const { language } = await getSiteConfig();
+  const languageTag = language
+    ? `\n    <language>${escapeXml(language.toLowerCase())}</language>`
+    : "";
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -96,8 +105,7 @@ export async function GET() {
     <title>${escapeXml(FEED_TITLE)}</title>
     <link>${base}/work</link>
     <atom:link href="${base}/work/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>${escapeXml(FEED_DESCRIPTION)}</description>
-    <language>de</language>
+    <description>${escapeXml(FEED_DESCRIPTION)}</description>${languageTag}
 ${items}
   </channel>
 </rss>`;

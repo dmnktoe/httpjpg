@@ -192,6 +192,7 @@ export function NowPlaying({
           }}
         >
           <div
+            data-genie-glow=""
             style={{
               position: "absolute",
               inset: "-3px",

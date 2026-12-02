@@ -74,7 +74,7 @@ function NowPlayingWidgetComponent() {
     minimized,
     enabled: mounted && floating,
     getWindow: () => containerRef.current?.querySelector<HTMLElement>("[data-now-playing]"),
-    bleed: 16,
+    bleed: 64,
     getFocusTarget: () =>
       containerRef.current?.querySelector<HTMLElement>("[data-now-playing-minimize]"),
     setMinimized: minimizedFlag.write,

@@ -55,4 +55,14 @@ describe("GET /api/draft", () => {
     const location = response.headers.get("location") || "";
     expect(new URL(location).pathname).toBe("/");
   });
+
+  it("stays on the site when the slug parses as another host", async () => {
+    const request = new NextRequest(
+      `http://localhost/api/draft?secret=topsecret&slug=${encodeURIComponent("\\evil.example")}`,
+    );
+    const response = await GET(request);
+    const location = new URL(response.headers.get("location") || "");
+    expect(location.origin).toBe("http://localhost");
+    expect(location.pathname).toBe("/");
+  });
 });

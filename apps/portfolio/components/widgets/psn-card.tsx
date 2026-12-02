@@ -52,8 +52,8 @@ export function PSNCard({ username }: PSNCardProps) {
       floatingQuery={FLOATING_QUERY}
       css={{
         position: "fixed",
-        top: "0",
-        left: "0",
+        bottom: "6.75rem",
+        left: "4",
         zIndex: "widget",
         display: "none",
         w: "15.625rem",

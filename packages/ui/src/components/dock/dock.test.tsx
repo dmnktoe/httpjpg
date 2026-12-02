@@ -38,7 +38,6 @@ function stubAnimate(): FakeBounce[] {
   return bounces;
 }
 
-// Motion values only reach the DOM inside `LazyMotion`, as they do on the site.
 function render(ui: ReactElement) {
   return renderUi(<LazyMotionProvider>{ui}</LazyMotionProvider>);
 }

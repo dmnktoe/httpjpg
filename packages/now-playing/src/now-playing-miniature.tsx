@@ -2,11 +2,9 @@ import { colors } from "@httpjpg/tokens";
 
 export interface NowPlayingMiniatureProps {
   artwork?: string;
-  /** Turns the record and shows the equalizer badge. */
   isPlaying?: boolean;
 }
 
-/** The now-playing widget shrunk to a dock slot: the artwork as a round record. */
 export function NowPlayingMiniature({ artwork, isPlaying = false }: NowPlayingMiniatureProps) {
   return (
     <span

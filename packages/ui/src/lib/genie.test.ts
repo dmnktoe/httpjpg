@@ -22,7 +22,6 @@ interface FakeAnimation {
   finish: () => void;
 }
 
-/** Where a slice's clipped band lands on screen. */
 function screenBand(slice: GenieSlice, index: number, source = WINDOW): ScreenBand {
   const [tx, ty, sx, sy] = (slice.transform.match(/-?[\d.]+/g)?.map(Number) ?? [
     0, 0, 1, 1,

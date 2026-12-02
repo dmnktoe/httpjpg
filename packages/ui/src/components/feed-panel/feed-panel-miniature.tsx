@@ -4,13 +4,10 @@ import { Box } from "../box/box";
 import type { FeedPanelImage } from "./feed-panel";
 
 export interface FeedPanelMiniatureProps {
-  /** The picture the window shows. */
   image?: FeedPanelImage;
-  /** The window's own `sizes`, so the miniature reuses the rendition it already loaded. */
   sizes?: string;
 }
 
-/** The feed window shrunk to a dock slot: bars, the picture in view and the folder badge. */
 export function FeedPanelMiniature({
   image,
   sizes = "(min-width: 768px) 224px, 100vw",

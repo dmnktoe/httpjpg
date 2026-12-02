@@ -42,8 +42,6 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
   const visible =
     items.length > 0 && pathname !== FEED_PATH && !pathname?.startsWith(`${FEED_PATH}/`);
   const sizes = zoomed ? ZOOMED_SIZES : undefined;
-  // From `lg` up the yellow light pours the window into the dock at the bottom of the screen; in
-  // the page flow there is no screen edge to pour it into, so it rolls up where it stands.
   const dock = useDockItem({
     id: "feed",
     label: "feed",

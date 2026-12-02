@@ -58,7 +58,6 @@ function dockButton(id: string): HTMLElement | null {
   return screen.queryByRole("button", { name: `Open ${id} again` });
 }
 
-// The first import transforms the dock and the genie; waits should measure the provider instead.
 beforeAll(() => import("./dock-stage"));
 
 beforeEach(() => {
@@ -124,7 +123,6 @@ describe("DockProvider", () => {
 
     await act(async () => land());
 
-    // The same slot, not a remounted dock whose shelf would fade in again.
     expect(dockButton("feed")).toBe(slot);
     expect(dockButton("feed")).not.toHaveAttribute("data-empty");
     expect(feed.read()).toBe(true);

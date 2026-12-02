@@ -7,7 +7,6 @@ export interface FeedPanelBarProps {
   label: string;
   /** Red light; without it the light is decoration. */
   onClose?: () => void;
-  /** Yellow light: rolls the window up to its bars, or minimizes it into a dock. */
   onMinimize?: () => void;
   minimizesToDock?: boolean;
   rolledUp?: boolean;

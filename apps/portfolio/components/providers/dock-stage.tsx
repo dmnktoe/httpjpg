@@ -9,12 +9,10 @@ import type { DockEntry, DockMotion } from "./dock-provider";
 export interface DockStageProps {
   items: DockEntry[];
   motion: DockMotion | null;
-  /** The genie has landed; the overlay holds its last frame until this commits. */
   onSettle: (motion: DockMotion) => void;
   onOpen: (id: string) => void;
 }
 
-/** The dock and the genie: loaded on demand by `DockProvider`. */
 export function DockStage({ items, motion, onSettle, onOpen }: DockStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +65,6 @@ export function DockStage({ items, motion, onSettle, onOpen }: DockStageProps) {
           id: item.id,
           label: item.label,
           openLabel: item.openLabel,
-          // A tile loads on its own, so the slot is there to land on before its picture is.
           content: <Suspense fallback={null}>{item.tile}</Suspense>,
           empty: motion?.id === item.id,
         }))}

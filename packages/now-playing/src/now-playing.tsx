@@ -18,7 +18,6 @@ export interface NowPlayingProps {
   vibrantColor?: string;
   textColor?: string;
   size?: NowPlayingSize;
-  /** Shows a minimize control; the caller pours the widget away. */
   onMinimize?: () => void;
 }
 

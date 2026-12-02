@@ -31,7 +31,6 @@ function stubViewport(isDesktop: boolean) {
   );
 }
 
-// As in the root layout: the dock lives in a provider around the widgets.
 function render(ui: ReactElement) {
   const result = renderUi(<DockProvider>{ui}</DockProvider>);
   return {
@@ -68,7 +67,6 @@ function clickGoesThrough(): boolean {
   return fireEvent.click(screen.getByRole("link", { name: "Open the feed" }), { detail: 1 });
 }
 
-// The first import transforms the dock and the genie; waits should measure the widget instead.
 beforeAll(() =>
   Promise.all([
     import("@/components/providers/dock-stage"),

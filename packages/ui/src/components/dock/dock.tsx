@@ -17,24 +17,15 @@ import { DOCK_SLOT_REM, dockMagnification } from "./lib";
 
 export interface DockItem {
   id: string;
-  /** Shown in the bubble above the item. */
   label: string;
-  /** The button's accessible name. @default `Open ${label} again` */
   openLabel?: string;
-  /**
-   * The minimized window's miniature, drawn in a `2.5rem` square. An element marked
-   * `data-dock-target` inside it is where a window lands; otherwise the whole square.
-   */
   content: ReactNode;
-  /** Leaves the slot empty while its window pours in or out. */
   empty?: boolean;
 }
 
 export interface DockProps {
   items: DockItem[];
-  /** Fires once the item's bounce has played. */
   onOpen: (id: string) => void;
-  /** @default "Dock" */
   label?: string;
   css?: SystemStyleObject;
 }
@@ -42,10 +33,8 @@ export interface DockProps {
 const WINDOW_FONT =
   '"Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
-/** A Snow Leopard dock: a glass shelf whose items grow under the pointer, labelled and lit. */
 export function Dock({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
   const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
-  // The slot's edge in pixels; read on entry because a scaled page changes what `1rem` is.
   const unitRef = useRef(16 * DOCK_SLOT_REM);
 
   if (!items.length) {
@@ -166,7 +155,6 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
       return;
     }
     bouncingRef.current = true;
-    // A cancelled animation rejects `finished`; the echo has no one waiting on it.
     echoRef.current?.animate?.(BOUNCE_ECHO, BOUNCE_TIMING).finished.catch(noop);
     bounce.finished
       .then(() => onOpen(item.id), noop)
@@ -230,7 +218,6 @@ const SPRING = { stiffness: 420, damping: 30, mass: 0.5 };
 
 const BOUNCE_TIMING: KeyframeAnimationOptions = { duration: 560 };
 
-// Up eases out, down eases in: a hop, then a smaller one, as an app bounces on launch.
 const BOUNCE: Keyframe[] = [
   { transform: "translateY(0)", easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" },
   { transform: "translateY(-0.875rem)", offset: 0.38, easing: "cubic-bezier(0.6, 0, 0.75, 0.4)" },
@@ -253,11 +240,10 @@ const ITEM_CLASS = css({
   border: "none",
   cursor: "pointer",
   "&:focus-visible": {
+    borderRadius: "0.375rem",
     outline: "2px solid #5b9dd9",
     outlineOffset: "2px",
-    borderRadius: "0.375rem",
   },
-  // One bubble at a time: a focused item keeps quiet while the pointer is on the dock.
   "&:hover [data-dock-label], [data-dock]:not(:hover) &:focus-visible [data-dock-label]": {
     opacity: 1,
   },

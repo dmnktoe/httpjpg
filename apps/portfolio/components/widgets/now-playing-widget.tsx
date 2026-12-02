@@ -29,7 +29,6 @@ const ERROR_ARTWORK =
 
 const DANGER_COLOR = "rgba(239, 68, 68, 0.9)";
 const DANGER_TEXT_COLOR = "#ef4444";
-// The widget only shows from `md` up, where it floats over the page; that is where it docks.
 const FLOATING_QUERY = "(min-width: 48rem)";
 const minimizedFlag = createVisitFlag("httpjpg:now-playing-minimized");
 
@@ -75,7 +74,6 @@ function NowPlayingWidgetComponent() {
     minimized,
     enabled: mounted && floating,
     getWindow: () => containerRef.current?.querySelector<HTMLElement>("[data-now-playing]"),
-    // The pill's blurred glow reaches past its box; cut at the box it would turn into a hard edge.
     bleed: 16,
     getFocusTarget: () =>
       containerRef.current?.querySelector<HTMLElement>("[data-now-playing-minimize]"),

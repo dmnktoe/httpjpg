@@ -34,15 +34,12 @@ export interface FeedPanelProps {
   sizes?: string;
   /** Red light: the caller hides the panel. Without it the light is decoration. */
   onClose?: () => void;
-  /** Yellow light: the caller minimizes the window elsewhere (into a dock) instead of rolling it up. */
   onMinimize?: () => void;
-  /** Yellow light without `onMinimize`: rolled up to its bars. Pass it to own the state. */
   rolledUp?: boolean;
   onRollUpChange?: (rolledUp: boolean) => void;
   /** Green light: the caller sizes the window. Without it the light is decoration. */
   zoomed?: boolean;
   onZoomChange?: (zoomed: boolean) => void;
-  /** The picture in view, whenever it changes. */
   onImageChange?: (image: FeedPanelImage) => void;
   css?: SystemStyleObject;
 }

@@ -13,32 +13,24 @@ export interface GenieSlice {
 }
 
 export interface GenieOptions {
-  /** `minimize` pours the element into the target; `restore` plays the same motion backwards. */
   direction: "minimize" | "restore";
-  /** @default 560 */
   duration?: number;
-  /** Horizontal slices of the snapshot; more is smoother. @default 24 */
   slices?: number;
-  /** Pixels copied around the element's box, for a glow or shadow that reaches past it. @default 0 */
   bleed?: number;
 }
 
 export interface GeniePlayback {
-  /** Resolves once the motion has played out; never settles after `dispose`. */
   finished: Promise<void>;
-  /** Removes the overlay. Until then it holds the last frame, so the caller can swap in the real element first. */
   dispose: () => void;
 }
 
 const SAMPLES = 30;
 const REDUCED_DURATION_MS = 200;
-// The sides bend into the funnel first, the bottom edge reaches the dock next, and the top follows it down.
 const BEND_END = 0.35;
 const BOTTOM_END = 0.42;
 const TOP_START = 0.3;
 const SEAM_PX = 0.75;
 const MIN_SIZE_PX = 0.5;
-// Gathers speed on the way into the dock; played backwards it slows into place.
 const GENIE_EASING = "cubic-bezier(0.5, 0.05, 0.75, 0.55)";
 
 const FADE_KEYFRAMES: Keyframe[] = [
@@ -65,10 +57,6 @@ const OVERLAY_CLASS = css({
 
 const LAYER_CLASS = css({ position: "absolute", margin: "0", willChange: "transform, clip-path" });
 
-/**
- * Mac OS X's genie: copies of `element`, one per horizontal slice, bend into a funnel and are
- * sucked down into `target`. The element itself is left alone; hide it while this plays.
- */
 export function playGenie(
   element: HTMLElement,
   target: GenieRect,
@@ -130,7 +118,6 @@ export function playGenie(
   };
 }
 
-/** One keyframe list per slice, top to bottom: offset 0 is in place, 1 is inside `target`. */
 export function genieKeyframes(
   source: GenieRect,
   target: GenieRect,
@@ -145,10 +132,6 @@ export function genieKeyframes(
   );
 }
 
-/**
- * Where each slice sits at `progress`. A slice is a full copy of the source, clipped to its band
- * and placed with `transform-origin: 0 <band top>`; the clip follows the funnel's curved sides.
- */
 export function genieFrame(
   source: GenieRect,
   target: GenieRect,
@@ -184,7 +167,6 @@ export function genieFrame(
     const scaleX = Math.max(Math.max(startRight, endRight) - left, MIN_SIZE_PX) / source.width;
     const scaleY = Math.max(endY - startY, MIN_SIZE_PX) / band;
     const bandTop = index * band;
-    // Neighbours overlap by a fraction of a screen pixel, so no seam shows between them.
     const overlap = Math.min(SEAM_PX / scaleY, band / 2);
     const x = (edge: number) => px((edge - left) / scaleX);
     const upper = px(bandTop - overlap);
@@ -199,7 +181,6 @@ export function genieFrame(
 
 function snapshotOf(element: HTMLElement, box: GenieRect, bleed: number): HTMLElement {
   const copy = element.cloneNode(true) as HTMLElement;
-  // A fixed or dragged original would place its copy by its own offsets; the layer places it.
   Object.assign(copy.style, ROOT_RESET, {
     top: `${bleed}px`,
     left: `${bleed}px`,
@@ -209,13 +190,10 @@ function snapshotOf(element: HTMLElement, box: GenieRect, bleed: number): HTMLEl
   const originals = element.querySelectorAll("img");
   copy.querySelectorAll("img").forEach((image, index) => {
     const original = originals[index];
-    // One the original never loaded is out of sight; copies of it would only start loading it.
     if (!original?.complete || !original.currentSrc) {
       image.remove();
       return;
     }
-    // A copied srcset is resolved again asynchronously and paints blank for a frame or two; the
-    // URL the original shows is already decoded and in the memory cache.
     image.removeAttribute("srcset");
     image.removeAttribute("sizes");
     image.src = original.currentSrc;

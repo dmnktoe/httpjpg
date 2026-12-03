@@ -14,6 +14,7 @@ import { PSNCard } from "./psn-card";
 
 const MINIMIZED_KEY = "httpjpg:psn-card-minimized";
 const CARD_URL = "https://card.psnprofiles.com/1/player1.png";
+const TROPHY_ICON = "https://image.test/trophy.png";
 
 function stubViewport(floating: boolean) {
   vi.stubGlobal(
@@ -46,6 +47,12 @@ beforeAll(() =>
 );
 
 beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({ trophies: [{ type: "gold", image: TROPHY_ICON }], avatar: null }),
+    ),
+  );
   window.sessionStorage.setItem(MINIMIZED_KEY, "0");
   playGenie.mockImplementation(() => ({ finished: Promise.resolve(), dispose: vi.fn() }));
 });
@@ -89,9 +96,10 @@ describe("PSNCard", () => {
     renderDocked();
 
     expect(screen.queryByRole("button", { name: "Minimize the PSN card" })).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("pours itself into the dock as a miniature card and comes back", async () => {
+  it("pours itself into the dock as the latest trophy on a plinth and comes back", async () => {
     stubViewport(true);
     renderDocked();
 
@@ -105,9 +113,14 @@ describe("PSNCard", () => {
     });
     expect(card()).toHaveAttribute("data-minimized");
     expect(card()).toHaveAttribute("inert");
+    expect(fetch).toHaveBeenCalledWith("/api/psn-trophies", expect.anything());
     await waitFor(() =>
-      expect(dock.querySelector("[data-psn-card-miniature] img")).toHaveAttribute("src", CARD_URL),
+      expect(dock.querySelector("[data-trophy-podium-miniature]")).toHaveAttribute(
+        "data-grade",
+        "gold",
+      ),
     );
+    expect(dock.querySelector("[data-dock-target] image")).toHaveAttribute("href", TROPHY_ICON);
     expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
 
     fireEvent.click(dock);

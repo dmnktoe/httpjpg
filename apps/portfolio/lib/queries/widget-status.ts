@@ -25,12 +25,7 @@ import {
 } from "../integrations/listenbrainz";
 import { fetchRecentTrophies, isPsnUsername, type PsnTrophy } from "../integrations/psn-trophies";
 import { readRedditKarma, type RedditKarma } from "../integrations/reddit";
-import {
-  fetchSchalkeMatchday,
-  fetchSchalkeStatus,
-  type SchalkeMatchdayResult,
-  type SchalkeStatus,
-} from "../integrations/schalke";
+import { fetchSchalkeStatus, type SchalkeStatus } from "../integrations/schalke";
 import { fetchSteamStatus, isSteamProfile, type SteamStatus } from "../integrations/steam";
 import { fetchWakatimeWeek, type WakatimeWeek } from "../integrations/wakatime";
 import { fetchWeatherForecast, type WeatherForecastResult } from "../integrations/weather";
@@ -182,13 +177,6 @@ async function readTrophies(npsso: string, username?: string) {
   const result = await fetchRecentTrophies(npsso, username);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.psnTrophies) });
   return result.ok ? { trophies: result.trophies, avatar: result.avatar } : null;
-}
-
-export async function readSchalkeMatchday(): Promise<SchalkeMatchdayResult> {
-  "use cache";
-  const result = await fetchSchalkeMatchday();
-  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.schalke) });
-  return result;
 }
 
 async function readSchalke() {

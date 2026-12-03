@@ -118,9 +118,9 @@ describe("NostalgiaSlideshow", () => {
     expect(widget()).toHaveAttribute("data-minimized");
     expect(widget()).toHaveAttribute("inert");
     await waitFor(() =>
-      expect(dock.querySelectorAll("[data-dock-slot] [data-nostalgia-miniature] img")).toHaveLength(
-        4,
-      ),
+      expect(
+        dock.querySelectorAll("[data-dock-slot] [data-nostalgia-miniature] image"),
+      ).toHaveLength(4),
     );
     expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull();
 

@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
-import { cleanPostText, fetchXTimeline, isXUsername, toPost, toProfile } from "./x-posts";
+import { pixelateImage } from "./pixelate";
+import {
+  cleanPostText,
+  fetchXTimeline,
+  isXUsername,
+  largeAvatar,
+  toPost,
+  toProfile,
+} from "./x-posts";
 
 vi.mock("./pixelate", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./pixelate")>()),
@@ -78,6 +86,20 @@ describe("cleanPostText", () => {
   });
 });
 
+describe("largeAvatar", () => {
+  it("asks X for the 400 px picture instead of a thumbnail", () => {
+    expect(largeAvatar("https://pbs.twimg.com/profile_images/1/a_normal.jpg")).toBe(
+      "https://pbs.twimg.com/profile_images/1/a_400x400.jpg",
+    );
+    expect(largeAvatar("https://pbs.twimg.com/profile_images/1/a_bigger.PNG")).toBe(
+      "https://pbs.twimg.com/profile_images/1/a_400x400.PNG",
+    );
+    expect(largeAvatar("https://pbs.twimg.com/profile_images/1/a.jpg")).toBe(
+      "https://pbs.twimg.com/profile_images/1/a.jpg",
+    );
+  });
+});
+
 describe("toProfile", () => {
   it("maps the author XFlux sends with each post", () => {
     expect(toProfile(USER)).toEqual({
@@ -85,6 +107,7 @@ describe("toProfile", () => {
       username: "dmnktoe",
       name: "Sample User 96991",
       avatar: "https://pbs.twimg.com/profile_images/1/sample_normal.jpg",
+      photo: "https://pbs.twimg.com/profile_images/1/sample_400x400.jpg",
       followerCount: 2,
     });
   });
@@ -95,7 +118,10 @@ describe("toProfile", () => {
   });
 
   it("nulls a missing avatar", () => {
-    expect(toProfile({ ...USER, profile_image_url: "" })).toMatchObject({ avatar: null });
+    expect(toProfile({ ...USER, profile_image_url: "" })).toMatchObject({
+      avatar: null,
+      photo: null,
+    });
   });
 
   it("nulls a follower count that is missing or nonsensical", () => {
@@ -200,6 +226,21 @@ describe("fetchXTimeline", () => {
         posts: [{ id: TWEET.id }],
       },
     });
+  });
+
+  it("cuts the pixel avatar from the thumbnail and a sharp photo from the 400 px picture", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({ data: [TWEET] }));
+
+    await fetchXTimeline(REQUEST);
+
+    expect(pixelateImage).toHaveBeenCalledWith(
+      "https://pbs.twimg.com/profile_images/1/sample_normal.jpg",
+      { width: 12, height: 12 },
+    );
+    expect(pixelateImage).toHaveBeenCalledWith(
+      "https://pbs.twimg.com/profile_images/1/sample_400x400.jpg",
+      { width: 96, height: 96, format: "webp" },
+    );
   });
 
   it("strips a trailing slash from the api url", async () => {

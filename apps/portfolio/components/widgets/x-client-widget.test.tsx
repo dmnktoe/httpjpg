@@ -26,6 +26,7 @@ const PAYLOAD = {
     username: "ganzaltersnack",
     name: "icon",
     avatar: "data:image/png;base64,AAAA",
+    photo: "data:image/webp;base64,BBBB",
     followerCount: 1284,
   },
   posts: [
@@ -106,12 +107,16 @@ afterEach(() => {
 
 describe("XClientWidget", () => {
   it("shows the profile and the posts from /api/x", async () => {
-    renderClient();
+    const { container } = renderClient();
 
     await waitFor(() =>
       expect(screen.getByText("cyberattacke auf transfermarkt de??")).toBeInTheDocument(),
     );
     expect(screen.getByRole("list", { name: "Posts by @ganzaltersnack" })).toBeInTheDocument();
+    expect(container.querySelector("[data-tweet-timeline] img")).toHaveAttribute(
+      "src",
+      "data:image/webp;base64,BBBB",
+    );
     expect(screen.getByText("1.3K followers")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Follow @ganzaltersnack on X" })).toHaveAttribute(
       "href",

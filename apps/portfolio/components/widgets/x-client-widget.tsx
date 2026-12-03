@@ -98,7 +98,7 @@ export function XClientWidget() {
         name={profile?.name ?? handle}
         handle={handle}
         profileHref={profileHref}
-        avatarSrc={profile?.avatar}
+        avatarSrc={profile?.photo}
         followers={profile?.followerCount}
         posts={items}
         loading={!timeline.loaded}

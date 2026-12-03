@@ -7,6 +7,7 @@ export interface XProfile {
   username: string;
   name: string;
   avatar: string | null;
+  photo: string | null;
   followerCount: number | null;
 }
 
@@ -61,6 +62,7 @@ interface XfluxError {
 }
 
 const FETCH_LIMIT = 10;
+const PHOTO_PX = 96;
 const HINT = "Check XFLUX_API_KEY, the X username, and the plan's monthly quota.";
 
 const X_USERNAME = /^\w{1,15}$/;
@@ -76,6 +78,10 @@ export function cleanPostText(raw: string): string {
     .trim();
 }
 
+export function largeAvatar(url: string): string {
+  return url.replace(/_(normal|bigger|mini)(\.[a-z]+)$/i, "_400x400$2");
+}
+
 export function toProfile(user: XfluxUser | undefined): XProfile | null {
   if (!user?.id || !user.username) {
     return null;
@@ -86,6 +92,7 @@ export function toProfile(user: XfluxUser | undefined): XProfile | null {
     username: user.username,
     name: user.name?.trim() || user.username,
     avatar: user.profile_image_url || null,
+    photo: user.profile_image_url ? largeAvatar(user.profile_image_url) : null,
     followerCount:
       typeof followers === "number" && Number.isFinite(followers) && followers >= 0
         ? followers
@@ -177,11 +184,11 @@ export async function fetchXTimeline({
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, limit);
 
-  const avatar = await pixelateImage(profile.avatar, {
-    width: PIXEL_GRID.thumb,
-    height: PIXEL_GRID.thumb,
-  });
-  return { ok: true, timeline: { profile: { ...profile, avatar }, posts } };
+  const [avatar, photo] = await Promise.all([
+    pixelateImage(profile.avatar, { width: PIXEL_GRID.thumb, height: PIXEL_GRID.thumb }),
+    pixelateImage(profile.photo, { width: PHOTO_PX, height: PHOTO_PX, format: "webp" }),
+  ]);
+  return { ok: true, timeline: { profile: { ...profile, avatar, photo }, posts } };
 }
 
 async function describeXfluxError(response: Response): Promise<string | null> {

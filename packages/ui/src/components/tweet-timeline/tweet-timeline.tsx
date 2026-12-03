@@ -468,7 +468,6 @@ const AVATAR_IMAGE_CLASS = css({
   w: "full",
   h: "full",
   objectFit: "cover",
-  imageRendering: "pixelated",
 });
 
 const BODY_CLASS = css({ display: "flex", flexDirection: "column", gap: "0.1875rem", minW: "0" });

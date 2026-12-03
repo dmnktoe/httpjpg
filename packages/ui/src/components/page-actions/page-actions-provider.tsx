@@ -9,6 +9,7 @@ import { PageActionsContext } from "./page-actions-context";
 export interface PagePreview {
   href: string;
   accentColor?: string | null;
+  image?: string | null;
 }
 
 export interface PageActionsProviderProps {
@@ -32,10 +33,11 @@ export function PageActionsProvider({
   const [slot, setSlot] = useState<PageActionsProps | null>(null);
   const href = slot?.href;
   const accentColor = slot?.accentColor;
+  const image = slot?.image;
 
   useEffect(() => {
-    onPreviewChange?.(href ? { href, accentColor } : null);
-  }, [onPreviewChange, href, accentColor]);
+    onPreviewChange?.(href ? { href, accentColor, image } : null);
+  }, [onPreviewChange, href, accentColor, image]);
 
   return (
     <PageActionsContext.Provider value={setSlot}>

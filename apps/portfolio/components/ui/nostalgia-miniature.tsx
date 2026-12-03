@@ -1,13 +1,9 @@
 import { useId } from "react";
 import { css } from "styled-system/css";
 
-import { buildCrt, type CrtFace } from "./nostalgia-crt";
+import { buildCrt } from "./nostalgia-crt";
 import { NOSTALGIA_ICONS } from "./nostalgia-icons";
-
-interface FacesProps {
-  id: string;
-  faces: CrtFace[];
-}
+import { SceneFaces } from "./scene-faces";
 
 export function NostalgiaMiniature() {
   const id = useId().replace(/[^\w-]/g, "");
@@ -105,10 +101,10 @@ export function NostalgiaMiniature() {
           ry={CRT.shadow.ry}
           fill={ref("shadow")}
         />
-        <Faces id={`${id}-foot`} faces={CRT.foot} />
-        <Faces id={`${id}-foot-top`} faces={[CRT.footTop]} />
+        <SceneFaces id={`${id}-foot`} faces={CRT.foot} />
+        <SceneFaces id={`${id}-foot-top`} faces={[CRT.footTop]} />
         <path d={CRT.footTop.d} fill={ref("foot")} />
-        <Faces id={`${id}-neck`} faces={CRT.neck} />
+        <SceneFaces id={`${id}-neck`} faces={CRT.neck} />
         <path
           d={CRT.seams[1]}
           fill="none"
@@ -117,7 +113,7 @@ export function NostalgiaMiniature() {
           strokeWidth="1.4"
           strokeLinejoin="round"
         />
-        <Faces id={`${id}-housing`} faces={CRT.housing} />
+        <SceneFaces id={`${id}-housing`} faces={CRT.housing} />
         {CRT.vents.map(({ slot, lip }) => (
           <g key={slot} strokeLinecap="round">
             <path d={lip} stroke="#ffffff" strokeOpacity="0.85" strokeWidth="0.9" />
@@ -132,7 +128,7 @@ export function NostalgiaMiniature() {
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
-        <Faces id={`${id}-bezel`} faces={CRT.bezel} />
+        <SceneFaces id={`${id}-bezel`} faces={CRT.bezel} />
 
         <g transform={CRT.front}>
           <rect
@@ -241,7 +237,7 @@ export function NostalgiaMiniature() {
           ry={CRT.floppyShadow.ry}
           fill={ref("shadow")}
         />
-        <Faces id={`${id}-floppy`} faces={CRT.floppy} />
+        <SceneFaces id={`${id}-floppy`} faces={CRT.floppy} />
         <g transform={CRT.floppyFront}>
           <path d={DISK} fill={ref("disk")} />
           <rect x="-11.5" y="-15.5" width="20" height="12.4" fill={ref("track")} />
@@ -278,31 +274,6 @@ export function NostalgiaMiniature() {
       </svg>
     </span>
   );
-}
-
-function Faces({ id, faces }: FacesProps) {
-  return faces.map((face, index) => (
-    <g key={face.d}>
-      <linearGradient
-        id={`${id}-${index}`}
-        gradientUnits="userSpaceOnUse"
-        x1={face.from[0]}
-        y1={face.from[1]}
-        x2={face.to[0]}
-        y2={face.to[1]}
-      >
-        <stop offset="0" stopColor={face.near} />
-        <stop offset="1" stopColor={face.far} />
-      </linearGradient>
-      <path
-        d={face.d}
-        fill={`url(#${id}-${index})`}
-        stroke={`url(#${id}-${index})`}
-        strokeWidth="0.35"
-        strokeLinejoin="round"
-      />
-    </g>
-  ));
 }
 
 const CRT = buildCrt();

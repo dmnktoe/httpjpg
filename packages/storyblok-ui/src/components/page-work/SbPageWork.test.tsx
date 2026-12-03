@@ -1,3 +1,4 @@
+import { PageActionsProvider } from "@httpjpg/ui";
 import { render, screen } from "@testing-library/react";
 
 import { SbPageWork } from "./SbPageWork";
@@ -38,6 +39,34 @@ describe("SbPageWork", () => {
     expect(link.style.getPropertyValue("--work-accent")).toBe("#EC6839");
     const cluster = document.body.querySelector("[data-floating-action-bar]") as HTMLElement;
     expect(cluster.style.getPropertyValue("--work-accent")).toBe("");
+  });
+
+  it("hands the work's first picture on with the live URL", () => {
+    const onPreviewChange = vi.fn();
+    render(
+      <PageActionsProvider previewInDock onPreviewChange={onPreviewChange}>
+        <SbPageWork
+          blok={
+            {
+              _uid: "5",
+              component: "page_work",
+              link: { linktype: "url", url: "https://external.dev" },
+              images: [
+                { filename: "https://a.storyblok.com/f/1/1920x1080/abc/clip.mp4" },
+                { filename: "https://a.storyblok.com/f/1/1600x900/def/cover.jpg" },
+              ],
+            } as never
+          }
+        />
+      </PageActionsProvider>,
+    );
+
+    expect(onPreviewChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        href: "https://external.dev",
+        image: expect.stringMatching(/def\/cover\.jpg\/m\/200x0/),
+      }),
+    );
   });
 
   it("adds draft tools and an edit pill when the draft _editable comment is present", () => {

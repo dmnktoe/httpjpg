@@ -11,6 +11,7 @@ export interface PageActionsProps {
   editHref?: string | null;
   /** Tints only the live-URL pill. */
   accentColor?: string | null;
+  image?: string | null;
 }
 
 /** Publishes to `PageActionsProvider`; without one (Storybook, tests) it renders the bar itself. */
@@ -18,6 +19,7 @@ export function PageActions({
   href = null,
   editHref = null,
   accentColor = null,
+  image = null,
 }: PageActionsProps) {
   const setSlot = useContext(PageActionsContext);
 
@@ -25,10 +27,10 @@ export function PageActions({
     if (!setSlot) {
       return;
     }
-    const slot = { href, editHref, accentColor };
+    const slot = { href, editHref, accentColor, image };
     setSlot(slot);
     return () => setSlot((current) => (current === slot ? null : current));
-  }, [setSlot, href, editHref, accentColor]);
+  }, [setSlot, href, editHref, accentColor, image]);
 
   if (setSlot) {
     return null;

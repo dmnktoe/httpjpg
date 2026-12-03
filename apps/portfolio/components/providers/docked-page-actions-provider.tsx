@@ -29,7 +29,7 @@ export function DockedPageActionsProvider(
           label: "preview",
           openLabel: "Open the live site",
           href: preview.href,
-          tile: <WeblocMiniature />,
+          tile: <WeblocMiniature image={preview.image} />,
           enabled: floating,
         }
       : null,

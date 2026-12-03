@@ -1,5 +1,3 @@
-"use client";
-
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { css, cx } from "styled-system/css";
 import { headline } from "styled-system/recipes";

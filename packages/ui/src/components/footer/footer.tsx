@@ -1,15 +1,13 @@
-"use client";
-
-import React, { forwardRef, useCallback, type ReactNode } from "react";
+import React, { forwardRef, type ReactNode } from "react";
 import type { SystemStyleObject } from "styled-system/types";
 
 import { ASCII_DIVIDER_STARS } from "../ascii-art/banners";
 import { Box } from "../box/box";
 import { Link } from "../link/link";
 import { VStack } from "../stack/stack";
+import { FooterCookieButton } from "./footer-cookie-button";
 
-/** Dispatched on `window` to ask the cookie banner to open its settings view. */
-export const OPEN_COOKIE_SETTINGS_EVENT = "openCookieSettings";
+export { OPEN_COOKIE_SETTINGS_EVENT } from "./footer-cookie-button";
 
 export interface FooterProps {
   children?: ReactNode;
@@ -53,14 +51,6 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(
     },
     ref,
   ) => {
-    const handleCookieSettingsClick = useCallback(() => {
-      if (onCookieSettingsClick) {
-        onCookieSettingsClick();
-      } else {
-        window.dispatchEvent(new CustomEvent(OPEN_COOKIE_SETTINGS_EVENT));
-      }
-    }, [onCookieSettingsClick]);
-
     const hasCookieSettings = showCookieSettings || Boolean(onCookieSettingsClick);
 
     return (
@@ -124,25 +114,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(
                         ·
                       </Box>
                     )}
-                    <Box
-                      as="button"
-                      onClick={handleCookieSettingsClick}
-                      css={{
-                        p: 0,
-                        color: "inherit",
-                        fontSize: "inherit",
-                        textDecoration: "underline",
-                        textDecorationThickness: "1px",
-                        bg: "transparent",
-                        border: "none",
-                        transition: "text-decoration-style 150ms ease-in-out",
-                        cursor: "pointer",
-                        textUnderlineOffset: "2px",
-                        _hover: { textDecorationStyle: "wavy" },
-                      }}
-                    >
-                      Cookie Settings
-                    </Box>
+                    <FooterCookieButton onClick={onCookieSettingsClick} />
                     {cookiePolicyHref && (
                       <>
                         <Box as="span" css={{ opacity: 0.3 }}>

@@ -1,5 +1,3 @@
-"use client";
-
 import type { SystemStyleObject } from "styled-system/types";
 
 import { Badge } from "./badge";

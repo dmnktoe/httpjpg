@@ -1,5 +1,3 @@
-"use client";
-
 import { forwardRef, type ImgHTMLAttributes } from "react";
 import type { SystemStyleObject } from "styled-system/types";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import type { SbButtonData } from "@httpjpg/storyblok-utils";
 import { Box, Button } from "@httpjpg/ui";
 import { memo } from "react";

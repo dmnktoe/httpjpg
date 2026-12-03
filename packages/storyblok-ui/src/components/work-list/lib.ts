@@ -44,27 +44,15 @@ export function parseCols(value: string | undefined): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-/** The bridge re-emits `work` as UUIDs after edits, so resolved objects are cached by uuid. */
-export function resolveStories(
-  items: Array<string | WorkStory> | undefined,
-  cache: Map<string, WorkStory>,
-): WorkStory[] {
-  if (!items) {
-    return [];
-  }
-  const out: WorkStory[] = [];
-  for (const item of items) {
-    if (typeof item === "object" && item) {
-      if (item.uuid) {
-        cache.set(item.uuid, item);
-      }
-      out.push(item);
-    } else if (typeof item === "string") {
-      const cached = cache.get(item);
-      if (cached) {
-        out.push(cached);
-      }
-    }
-  }
-  return out;
+/**
+ * The resolved stories of `work`. An unresolved relation arrives as a UUID and is
+ * skipped — the page reads with `PAGE_RELATIONS`, and the live preview hands the same
+ * relations to the bridge, so that only happens for a story that is not published.
+ */
+export function resolveStories(items: Array<string | WorkStory> | undefined): WorkStory[] {
+  return (items ?? []).filter(isStory);
+}
+
+function isStory(item: string | WorkStory): item is WorkStory {
+  return typeof item === "object" && item !== null;
 }

@@ -77,18 +77,20 @@ describe("ActivityMonitorWidget", () => {
     expect(fetch).toHaveBeenCalledWith("/api/activity", expect.anything());
   });
 
-  it("starts in the dock as a meter whose needle stands at today's commits", async () => {
+  it("starts in the dock as a 3D chart with today's column in front", async () => {
     window.sessionStorage.clear();
     renderMonitor();
 
     const tile = await screen.findByRole("button", { name: "Open the activity monitor again" });
     await waitFor(() =>
-      expect(tile.querySelector("[data-activity-miniature]")).toHaveAttribute("data-led", "on"),
+      expect(
+        tile.querySelector("[data-activity-miniature]")?.querySelectorAll("[data-activity-bar]"),
+      ).toHaveLength(7),
     );
-    expect(tile.querySelector("[data-activity-needle]")).toHaveAttribute(
-      "transform",
-      "rotate(-16.7 20 29)",
-    );
+    const bars = tile
+      .querySelector("[data-activity-miniature]")
+      ?.querySelectorAll("[data-activity-bar]");
+    expect(bars?.[6]).toHaveAttribute("data-newest");
   });
 
   it("leaves a graph out when its half is missing", async () => {

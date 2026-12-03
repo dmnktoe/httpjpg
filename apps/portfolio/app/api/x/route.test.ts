@@ -5,8 +5,8 @@ vi.mock("next/server", async (importOriginal) => ({
 }));
 const { env } = vi.hoisted(() => ({
   env: {
-    TWEETAPI_KEY: "secret",
-    TWEETAPI_API_URL: "https://api.tweetapi.com/tw-v2",
+    XFLUX_API_KEY: "xflux_secret",
+    XFLUX_API_URL: "https://www.xfluxapi.com/api/v1",
   } as Record<string, string | undefined>,
 }));
 
@@ -20,16 +20,17 @@ vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),
 }));
 
-const { getConfig, fetchXTimeline, isXUsername, enforceRateLimit } = vi.hoisted(() => ({
+const { getConfig, readX, isXUsername, enforceRateLimit } = vi.hoisted(() => ({
   getConfig: vi.fn(),
-  fetchXTimeline: vi.fn(),
+  readX: vi.fn(),
   isXUsername: vi.fn(() => true),
   enforceRateLimit: vi.fn(async (): Promise<Response | null> => null),
 }));
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
-vi.mock("@/lib/integrations/x-posts", () => ({ fetchXTimeline, isXUsername }));
+vi.mock("@/lib/integrations/x-posts", () => ({ isXUsername }));
+vi.mock("@/lib/queries/widget-status", () => ({ WIDGET_MAX_AGE: { x: 3600 }, readX }));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 import type { NextRequest } from "next/server";
@@ -40,7 +41,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  env.TWEETAPI_KEY = "secret";
+  env.XFLUX_API_KEY = "xflux_secret";
   isXUsername.mockReturnValue(true);
   enforceRateLimit.mockResolvedValue(null);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -54,18 +55,15 @@ afterEach(() => {
 describe("GET /api/x", () => {
   it("returns the timeline when configured", async () => {
     getConfig.mockResolvedValueOnce({ x_username: "dmnktoe" });
-    fetchXTimeline.mockResolvedValueOnce({
-      ok: true,
-      timeline: { profile: { username: "dmnktoe" }, posts: [{ text: "Hello" }] },
-    });
+    readX.mockResolvedValueOnce({ profile: { username: "dmnktoe" }, posts: [{ text: "Hello" }] });
 
     const response = await GET(request);
 
-    expect(fetchXTimeline).toHaveBeenCalledWith({
-      apiUrl: "https://api.tweetapi.com/tw-v2",
-      apiKey: "secret",
-      username: "dmnktoe",
-    });
+    expect(readX).toHaveBeenCalledWith(
+      "dmnktoe",
+      "https://www.xfluxapi.com/api/v1",
+      "xflux_secret",
+    );
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
       profile: { username: "dmnktoe" },
@@ -75,10 +73,7 @@ describe("GET /api/x", () => {
 
   it("caches the response for an hour", async () => {
     getConfig.mockResolvedValueOnce({ x_username: "dmnktoe" });
-    fetchXTimeline.mockResolvedValueOnce({
-      ok: true,
-      timeline: { profile: {}, posts: [] },
-    });
+    readX.mockResolvedValueOnce({ profile: {}, posts: [] });
 
     const response = await GET(request);
 
@@ -96,7 +91,7 @@ describe("GET /api/x", () => {
   });
 
   it("returns 501 without an api key, before touching Storyblok", async () => {
-    env.TWEETAPI_KEY = undefined;
+    env.XFLUX_API_KEY = undefined;
 
     const response = await GET(request);
 
@@ -122,7 +117,7 @@ describe("GET /api/x", () => {
     const response = await GET(request);
 
     expect(response.status).toBe(501);
-    expect(fetchXTimeline).not.toHaveBeenCalled();
+    expect(readX).not.toHaveBeenCalled();
   });
 
   it("returns 503 when the config story cannot be read", async () => {
@@ -133,19 +128,21 @@ describe("GET /api/x", () => {
     expect(response.status).toBe(503);
   });
 
-  it("propagates a rate limit from TweetAPI", async () => {
+  it("answers 502 when XFlux had no posts", async () => {
     getConfig.mockResolvedValueOnce({ x_username: "dmnktoe" });
-    fetchXTimeline.mockResolvedValueOnce({ ok: false, status: 429, message: "rate limit" });
+    readX.mockResolvedValueOnce(null);
 
     const response = await GET(request);
 
-    expect(response.status).toBe(429);
-    await expect(response.json()).resolves.toMatchObject({ message: "rate limit" });
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toMatchObject({
+      message: expect.stringContaining("XFLUX_API_KEY"),
+    });
   });
 
   it("reports unexpected errors and returns a 500", async () => {
     getConfig.mockResolvedValueOnce({ x_username: "dmnktoe" });
-    fetchXTimeline.mockRejectedValueOnce(new Error("boom"));
+    readX.mockRejectedValueOnce(new Error("boom"));
 
     const response = await GET(request);
 
@@ -157,7 +154,7 @@ describe("GET /api/x", () => {
     const { draftMode } = await import("next/headers");
     vi.mocked(draftMode).mockResolvedValueOnce({ isEnabled: true } as never);
     getConfig.mockResolvedValueOnce({ x_username: "dmnktoe" });
-    fetchXTimeline.mockResolvedValueOnce({ ok: true, timeline: { profile: {}, posts: [] } });
+    readX.mockResolvedValueOnce({ profile: {}, posts: [] });
 
     const response = await GET(request);
 

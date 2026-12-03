@@ -1,8 +1,8 @@
 // @vitest-environment node
 const mockEnv = vi.hoisted(() => ({
   PSN_NPSSO: "npsso" as string | undefined,
-  TWEETAPI_KEY: "key" as string | undefined,
-  TWEETAPI_API_URL: "https://api.tweetapi.test",
+  XFLUX_API_KEY: "key" as string | undefined,
+  XFLUX_API_URL: "https://xflux.test/api/v1",
   STEAM_API_KEY: "steam-key" as string | undefined,
   YOUTUBE_API_KEY: "youtube-key" as string | undefined,
   GITHUB_API_TOKEN: undefined as string | undefined,
@@ -82,7 +82,7 @@ vi.mock("../integrations/psn-trophies", () => ({
 
 import { cacheLife } from "next/cache";
 
-import { getWidgetStatus, WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "./widget-status";
+import { getWidgetStatus, readX, WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "./widget-status";
 
 const ALL_ENABLED = {
   letterboxd_enabled: true,
@@ -111,7 +111,7 @@ const ALL_ENABLED = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockEnv.PSN_NPSSO = "npsso";
-  mockEnv.TWEETAPI_KEY = "key";
+  mockEnv.XFLUX_API_KEY = "key";
   mockEnv.STEAM_API_KEY = "steam-key";
   mockEnv.YOUTUBE_API_KEY = "youtube-key";
   mockEnv.GITHUB_API_TOKEN = undefined;
@@ -234,11 +234,32 @@ describe("getWidgetStatus", () => {
   });
 
   it("waits out a rate limit for the widget's age instead of asking again every minute", async () => {
-    fetchXTimeline.mockResolvedValueOnce({ ok: false, status: 429, message: "slow down" });
+    vi.mocked(cacheLife).mockClear();
+    fetchWakatimeWeek.mockResolvedValueOnce({ ok: false, status: 429, message: "slow down" });
     getConfig.mockResolvedValueOnce(ALL_ENABLED);
 
-    expect((await getWidgetStatus()).x).toBeNull();
-    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.x });
+    expect((await getWidgetStatus()).wakatime).toBeNull();
+    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.wakatime });
+  });
+
+  it("holds a failed X read for the hour too, so the free XFlux quota lasts", async () => {
+    vi.mocked(cacheLife).mockClear();
+    fetchXTimeline.mockResolvedValueOnce({ ok: false, status: 404, message: "no posts" });
+
+    await expect(readX("user", "https://xflux.test/api/v1", "key")).resolves.toBeNull();
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith({ revalidate: WIDGET_MAX_AGE.x });
+  });
+
+  it("reads the X timeline from XFlux with the configured handle", async () => {
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+
+    await getWidgetStatus();
+
+    expect(fetchXTimeline).toHaveBeenCalledWith({
+      apiUrl: "https://xflux.test/api/v1",
+      apiKey: "key",
+      username: "user",
+    });
   });
 
   it("skips the upstreams the CMS has switched off", async () => {
@@ -290,7 +311,7 @@ describe("getWidgetStatus", () => {
   });
 
   it("skips X and trophies when their server credentials are missing", async () => {
-    mockEnv.TWEETAPI_KEY = undefined;
+    mockEnv.XFLUX_API_KEY = undefined;
     mockEnv.PSN_NPSSO = undefined;
     getConfig.mockResolvedValueOnce(ALL_ENABLED);
 

@@ -19,7 +19,7 @@ describe("NowPlayingMiniature", () => {
     );
 
     expect(container.querySelector("[data-now-playing-miniature]")).toHaveAttribute("data-playing");
-    expect(container.querySelectorAll("[data-now-playing-equalizer] i")).toHaveLength(3);
+    expect(container.querySelectorAll("[data-now-playing-equalizer] [data-bar]")).toHaveLength(3);
 
     rerender(<NowPlayingMiniature artwork="https://img.test/a.jpg" />);
 

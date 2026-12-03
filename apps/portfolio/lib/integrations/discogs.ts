@@ -1,4 +1,4 @@
-import { fetchWithTimeout, readJson } from "./http";
+import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
 import { PIXEL_GRID, pixelateEach } from "./pixelate";
 
 export interface DiscogsRelease {
@@ -46,6 +46,8 @@ interface DiscogsCollectionResponse {
 }
 
 const DEFAULT_LIMIT = 4;
+const CRATE_SIZE = 12;
+const CRATE_COVER_PX = 192;
 const USER_AGENT = "httpjpg.com/1.0 (+https://www.httpjpg.com)";
 
 const TOKEN_HINT = "Check DISCOGS_TOKEN, the Discogs username, and that the collection is public.";
@@ -88,6 +90,7 @@ export function formatRelease(format: DiscogsFormat | undefined): string | null 
 export function parseCollection(
   body: DiscogsCollectionResponse,
   limit = DEFAULT_LIMIT,
+  image: "thumb" | "cover" = "thumb",
 ): DiscogsRelease[] {
   if (limit <= 0) {
     return [];
@@ -109,18 +112,20 @@ export function parseCollection(
       format: formatRelease(info.formats?.[0]),
       addedAt: item.date_added ?? null,
       url: `https://www.discogs.com/release/${releaseId}`,
-      thumb: info.thumb || info.cover_image || null,
+      thumb:
+        (image === "cover" ? info.cover_image || info.thumb : info.thumb || info.cover_image) ||
+        null,
     });
   }
 
   return releases.slice(0, limit);
 }
 
-export async function fetchDiscogsCollection(
+async function requestCollection(
   username: string,
-  token?: string,
-  limit = DEFAULT_LIMIT,
-): Promise<DiscogsFetchResult> {
+  token: string | undefined,
+  limit: number,
+): Promise<{ ok: true; body: DiscogsCollectionResponse } | HttpFailure> {
   const url =
     `https://api.discogs.com/users/${encodeURIComponent(username)}/collection/folders/0/releases` +
     `?sort=added&sort_order=desc&per_page=${Math.max(1, limit)}`;
@@ -139,10 +144,40 @@ export async function fetchDiscogsCollection(
   }
 
   const body = await readJson<DiscogsCollectionResponse>(result.response, "Discogs");
-  if (!body.ok) {
-    return body;
+  return body.ok ? { ok: true, body: body.data ?? {} } : body;
+}
+
+export async function fetchDiscogsCollection(
+  username: string,
+  token?: string,
+  limit = DEFAULT_LIMIT,
+): Promise<DiscogsFetchResult> {
+  const result = await requestCollection(username, token, limit);
+  if (!result.ok) {
+    return result;
   }
 
-  const releases = parseCollection(body.data ?? {}, limit);
+  const releases = parseCollection(result.body, limit);
   return { ok: true, releases: await pixelateEach(releases, "thumb", { width: PIXEL_GRID.thumb }) };
+}
+
+export async function fetchDiscogsCrate(
+  username: string,
+  token?: string,
+  limit = CRATE_SIZE,
+): Promise<DiscogsFetchResult> {
+  const result = await requestCollection(username, token, limit);
+  if (!result.ok) {
+    return result;
+  }
+
+  const releases = parseCollection(result.body, limit, "cover");
+  return {
+    ok: true,
+    releases: await pixelateEach(releases, "thumb", {
+      width: CRATE_COVER_PX,
+      height: CRATE_COVER_PX,
+      format: "webp",
+    }),
+  };
 }

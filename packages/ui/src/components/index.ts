@@ -72,6 +72,7 @@ export * from "./page-actions/page-actions";
 export * from "./page-actions/page-actions-provider";
 export * from "./page/page";
 export * from "./paragraph/paragraph";
+export * from "./record-crate/record-crate";
 export * from "./scroll-clip-image/scroll-clip-image";
 export * from "./search-trigger/search-trigger";
 export * from "./section/section";

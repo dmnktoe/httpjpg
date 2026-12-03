@@ -168,6 +168,11 @@ export const settingsBlocks: BlockDef[] = [
             "A pixel blob that lives on the dock from lg up: its basket lets it out, it walks the shelf, sits on icons, chases the cursor and can be carried.",
           tooltip: true,
         }),
+        calendar_enabled: field.boolean("Calendar · Dock iCal", "false", {
+          description:
+            "A month view from lg up that starts in the dock, its tile showing today: days with posts and work carry dots and open them.",
+          tooltip: true,
+        }),
         activity_monitor_enabled: field.boolean("Activity Monitor · Dock Graph", "false", {
           description:
             "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile draws the commit graph.",

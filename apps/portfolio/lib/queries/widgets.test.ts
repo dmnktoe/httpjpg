@@ -35,6 +35,7 @@ describe("getWidgetConfig", () => {
       feedPanelEnabled: false,
       terminalEnabled: false,
       dockPetEnabled: false,
+      calendarEnabled: false,
       activityMonitorEnabled: false,
     });
   });
@@ -61,6 +62,7 @@ describe("getWidgetConfig", () => {
       feed_panel_enabled: true,
       terminal_enabled: true,
       dock_pet_enabled: true,
+      calendar_enabled: true,
       activity_monitor_enabled: true,
     } as never);
 
@@ -85,6 +87,7 @@ describe("getWidgetConfig", () => {
       feedPanelEnabled: true,
       terminalEnabled: true,
       dockPetEnabled: true,
+      calendarEnabled: true,
       activityMonitorEnabled: true,
     });
   });

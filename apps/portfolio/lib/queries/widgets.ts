@@ -21,6 +21,7 @@ export interface WidgetConfig {
   feedPanelEnabled: boolean;
   terminalEnabled: boolean;
   dockPetEnabled: boolean;
+  calendarEnabled: boolean;
   activityMonitorEnabled: boolean;
 }
 
@@ -47,6 +48,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     feedPanelEnabled: config?.feed_panel_enabled ?? false,
     terminalEnabled: config?.terminal_enabled ?? false,
     dockPetEnabled: config?.dock_pet_enabled ?? false,
+    calendarEnabled: config?.calendar_enabled ?? false,
     activityMonitorEnabled: config?.activity_monitor_enabled ?? false,
   };
 }

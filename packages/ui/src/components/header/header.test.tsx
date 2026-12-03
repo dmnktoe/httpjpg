@@ -232,6 +232,7 @@ describe("Header", () => {
     );
 
     expect(document.querySelector("header")).toHaveAttribute("data-variant", "slim");
+    expect(document.querySelector("header")?.className).toMatch(/(^| )jpg-pt_4( |$)/);
     const slim = document.querySelector("[data-nav-slim]");
     expect(slim).toHaveTextContent("⇝HE𝓁𝓁O www.httpjpg.com");
     expect(slim?.querySelector('a[href="/work"]')).toHaveTextContent("WORK");

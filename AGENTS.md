@@ -32,7 +32,7 @@ When generating or updating code: read neighboring files first, prefer the exist
 │   │   │   └── work/feed.xml/   # RSS feed
 │   │   ├── components/
 │   │   │   ├── feed/            # Web composer: sign-in, editor, stage, strip
-│   │   │   ├── providers/       # Consent, Storyblok live, registry init
+│   │   │   ├── providers/       # Consent, Storyblok live, dock, tracked media
 │   │   │   ├── ui/              # Layout shell (footer, theme sync, work-nav)
 │   │   │   └── widgets/         # Ask, Discord, Cloudflare, PSN, now-playing, weather, vitals
 │   │   ├── lib/
@@ -188,7 +188,7 @@ New blok checklist:
 
 ## Storyblok
 
-- Registry in `apps/portfolio/lib/storyblok.ts` → `registerBloks()` (imported from layout + `StoryblokProvider`, so server and client graphs both have it). Dev fallback: `SbMissing`.
+- Registry in `apps/portfolio/lib/storyblok.ts` → `registerBloks()`, imported by the root layout and `lib/storyblok-live.tsx` — server only: no client component renders `StoryblokBlock`, and importing the registry into a client module would ship every `Sb*` with every page. Dev fallback: `SbMissing`.
 - Nested bloks render through `StoryblokBlock` (`block={child}`) from `@httpjpg/storyblok-ui`, which wraps `@storyblok/react` 8's `defineStoryblokBlocks` and hands each `Sb*` its blok as `blok`. Fetching stays with `@httpjpg/storyblok-api`, not the SDK.
 - Every `Sb*` spreads `editableAttrs(blok)` on the root (the SDK's `editable` prop is dropped).
 - Live preview: draft and Visual Editor pages render `StoryblokLive` (`StoryblokPreview` from `@storyblok/react/rsc`), which renders on the server and again through the `renderLiveStory` Server Action (`lib/storyblok-live.tsx`) on every edit. A Server Action is a public endpoint that renders whatever story it is sent, so the action itself checks draft mode, `pnpm dev`, or the Storyblok signature the page binds to it (`previewAccess` — only the `_storyblok_tk[*]` params). Pass the relations the story was read with (`PAGE_RELATIONS`) as `relations`, so a live update keeps them resolved. The action body limit is `4mb` (`next.config.ts`): the home posts every work its list resolves.

@@ -160,17 +160,17 @@ export const settingsBlocks: BlockDef[] = [
         }),
         calendar_enabled: field.boolean("Calendar · Dock iCal", "false", {
           description:
-            "A month view from lg up that starts in the dock, its tile showing today: days with posts and work carry dots and open them.",
+            "A month view from lg up that starts in the dock, its tile a desk calendar showing today: days with posts and work carry dots and open them.",
           tooltip: true,
         }),
-        buddy_list_enabled: field.boolean("Buddy List · Discord", "false", {
+        buddy_list_enabled: field.boolean("Messenger · Discord", "false", {
           description:
-            "An iChat-like window from lg up that starts in the dock: your Discord status, game and status message. Its tile pulses while you are online. Needs the Discord User ID.",
+            "An old-school jelly messenger from lg up that starts in the dock: your Discord status, game and status message, and a Buzz! button. Its tile is a webcam whose lamp shows your status and pulses while you are online. Needs the Discord User ID.",
           tooltip: true,
         }),
         activity_monitor_enabled: field.boolean("Activity Monitor · Dock Graph", "false", {
           description:
-            "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile draws the commit graph.",
+            "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile is a chrome dial with the commits as glowing wedges, today at twelve.",
           tooltip: true,
         }),
         record_crate_enabled: field.boolean("Record Crate · Dock Discogs", "false", {
@@ -185,7 +185,7 @@ export const settingsBlocks: BlockDef[] = [
         }),
         weather_dashboard_enabled: field.boolean("Weather · Dock Dashboard", "false", {
           description:
-            "A Snow Leopard Dashboard weather widget from lg up that starts in the dock: the sky now, by day or night, and six days ahead (WEATHER_LATITUDE / WEATHER_LONGITUDE / WEATHER_PLACE). Its tile shows the temperature.",
+            "A Snow Leopard Dashboard weather widget from lg up that starts in the dock: the sky now, by day or night, and six days ahead (WEATHER_LATITUDE / WEATHER_LONGITUDE / WEATHER_PLACE). Its tile is a glass globe with the sky and the temperature.",
           tooltip: true,
         }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
@@ -239,7 +239,7 @@ export const settingsBlocks: BlockDef[] = [
         }),
         schalke_matchday_enabled: field.boolean("Schalke 04 · Dock Matchday Board", "false", {
           description:
-            "A stadium scoreboard from lg up that starts in the dock: a countdown to the next kick-off, the last result and the table position. Its tile is a ball that wiggles on matchday.",
+            "A stadium scoreboard from lg up that starts in the dock: a countdown to the next kick-off, the last result and the table position. Its tile is a blue-and-white ball that wiggles on matchday and bounces while the match is on.",
           tooltip: true,
         }),
         wakatime_enabled: field.boolean("WakaTime · Coding This Week", "false", {

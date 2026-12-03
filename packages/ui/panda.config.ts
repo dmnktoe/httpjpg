@@ -176,6 +176,11 @@ export default defineConfig({
           "0%": { transform: "rotateX(-75deg)", filter: "brightness(0.55)" },
           "100%": { transform: "rotateX(0deg)", filter: "brightness(1)" },
         },
+        buddyBuzz: {
+          "0%, 100%": { transform: "translate(0, 0)" },
+          "10%, 50%, 90%": { transform: "translate(-0.25rem, 0.0625rem)" },
+          "30%, 70%": { transform: "translate(0.25rem, -0.0625rem)" },
+        },
       },
       tokens: {
         colors: toPandaTokens(colors),

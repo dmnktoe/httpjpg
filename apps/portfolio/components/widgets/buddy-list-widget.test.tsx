@@ -94,22 +94,23 @@ describe("BuddyListWidget", () => {
     );
   });
 
-  it("starts in the dock as a speech bubble that pulses while online", async () => {
+  it("starts in the dock with its status on the tile", async () => {
     window.sessionStorage.clear();
     stubPresence({ status: "online" });
     renderBuddies();
 
-    const tile = await screen.findByRole("button", { name: "Open the buddy list again" });
+    const tile = await screen.findByRole("button", { name: "Open the messenger again" });
     await waitFor(() =>
       expect(tile.querySelector("[data-buddy-miniature]")).toHaveAttribute("data-status", "online"),
     );
+    expect(tile.querySelector("[data-buddy-lamp]")).not.toBeNull();
   });
 
-  it("goes back into the dock with the red light", async () => {
+  it("goes back into the dock with the red button", async () => {
     stubPresence({ status: "online" });
     renderBuddies();
 
-    fireEvent.click(screen.getByRole("button", { name: "Close the buddy list window" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the messenger" }));
 
     await waitFor(() => expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull());
   });
@@ -119,7 +120,7 @@ describe("BuddyListWidget", () => {
     stubPresence({ status: "online" });
     renderBuddies();
 
-    expect(screen.queryByRole("button", { name: "Open the buddy list again" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open the messenger again" })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

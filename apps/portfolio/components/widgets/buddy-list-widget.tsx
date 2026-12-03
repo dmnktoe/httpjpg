@@ -4,7 +4,6 @@ import {
   BuddyList,
   type BuddyStatus,
   FloatingWidget,
-  SystemWindow,
   useFeedAuthor,
   useHasMounted,
   useMediaQuery,
@@ -35,14 +34,14 @@ export function BuddyListWidget() {
   const status = presence.data?.status ?? "offline";
   const dock = useDockItem({
     id: "buddy-list",
-    label: "buddies",
-    openLabel: "Open the buddy list again",
+    label: "messenger",
+    openLabel: "Open the messenger again",
     tile: <BuddyMiniature status={status} />,
     minimized,
     enabled,
     getWindow: () => document.querySelector<HTMLElement>("[data-buddy-window]"),
     getFocusTarget: () =>
-      document.querySelector<HTMLElement>("[data-buddy-window] [data-system-window] button"),
+      document.querySelector<HTMLElement>("[data-buddy-window] [data-buddy-minimize]"),
     setMinimized: minimizedFlag.write,
   });
 
@@ -77,21 +76,16 @@ export function BuddyListWidget() {
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >
-      <SystemWindow
-        label="buddy list"
-        title="Buddy List"
-        onClose={() => minimizedFlag.write(true)}
+      <BuddyList
+        name={author?.name ?? presence.data?.username ?? "httpjpg"}
+        avatarSrc={presence.data?.avatar ?? author?.avatarSrc}
+        status={status}
+        activity={activity}
+        message={message}
+        loading={!presence.loaded}
         onMinimize={dock.minimize}
-      >
-        <BuddyList
-          name={author?.name ?? presence.data?.username ?? "httpjpg"}
-          avatarSrc={presence.data?.avatar ?? author?.avatarSrc}
-          status={status}
-          activity={activity}
-          message={message}
-          loading={!presence.loaded}
-        />
-      </SystemWindow>
+        onClose={() => minimizedFlag.write(true)}
+      />
     </FloatingWidget>
   );
 }

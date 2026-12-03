@@ -1,9 +1,15 @@
+import { env } from "@httpjpg/env";
 import * as Sentry from "@sentry/nextjs";
 
 import { getSentryConfig } from "./config";
 
 export function initSentryServer() {
-  const { dsn, environment, release, isProduction, isEnabled } = getSentryConfig("server");
+  const { dsn, environment, release, isProduction, isEnabled } = getSentryConfig({
+    dsn: env.SENTRY_DSN,
+    enableInDev: env.SENTRY_ENABLE_IN_DEV,
+    environment: env.NODE_ENV,
+    appVersion: env.NEXT_PUBLIC_APP_VERSION,
+  });
   if (!dsn || !isEnabled || Sentry.getClient()) {
     return;
   }

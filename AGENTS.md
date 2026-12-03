@@ -383,7 +383,8 @@ Insta-style posts (photo dumps, music), published from the native app's composer
 
 ## Env & observability
 
-- Always `import { env } from "@httpjpg/env"` — never raw `process.env` outside `env.mjs` (except `NODE_ENV`).
+- Always `import { env } from "@httpjpg/env"` — never raw `process.env` outside the env package (except `NODE_ENV`).
+- Client modules read `publicEnv` from `@httpjpg/env/public` instead: the `NEXT_PUBLIC_*` values without zod, which `env` would ship with every page (the server validates the same variables). A new public variable a client reads goes in both.
 - New env: declare in `packages/env/src/env.mjs` + `runtimeEnv` + turbo `globalEnv` / task `env` if build-affecting.
 - Sentry via `capture*Exception` from `@httpjpg/observability/sentry/{client,server,edge}` — not `@sentry/nextjs` directly.
 - Site identity (name, locale, repo URL) lives on the Storyblok config story via `lib/queries/config.ts` — there is no `lib/config.ts`. Secrets and flags live in `@httpjpg/env`. Build knobs (version, CSP) live in `next.config.ts` / `proxy.ts`.

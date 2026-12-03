@@ -61,6 +61,9 @@ function Weather(props: {
   night?: boolean;
   kind?: WeatherKind;
   temperature?: number;
+  condition?: string;
+  high?: number;
+  low?: number;
   loading?: boolean;
 }) {
   const [forecastOpen, setForecastOpen] = useState(true);
@@ -69,10 +72,10 @@ function Weather(props: {
       place="Kassel"
       temperature={props.temperature}
       kind={props.kind}
-      condition="partly cloudy"
+      condition={props.condition ?? "partly cloudy"}
       night={props.night}
-      high={9}
-      low={2}
+      high={props.high ?? 9}
+      low={props.low ?? 2}
       days={props.temperature === undefined ? [] : DAYS}
       forecastOpen={forecastOpen}
       onForecastToggle={() => setForecastOpen((open) => !open)}
@@ -93,7 +96,7 @@ export const ByDay: StoryObj = {
 export const AtNight: StoryObj = {
   render: () => (
     <Dashboard>
-      <Weather kind="clear" temperature={-1.6} night />
+      <Weather kind="clear" condition="clear" temperature={-1.6} high={4} low={-3} night />
     </Dashboard>
   ),
 };

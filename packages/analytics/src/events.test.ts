@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@httpjpg/env", () => ({
-  env: {
-    NEXT_PUBLIC_UMAMI_ID: "test-website-id",
-    NODE_ENV: "production",
-  },
+vi.mock("@httpjpg/env/public", () => ({
+  publicEnv: { NEXT_PUBLIC_UMAMI_ID: "test-website-id" },
 }));
 
 import {

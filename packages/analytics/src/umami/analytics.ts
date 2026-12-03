@@ -1,4 +1,4 @@
-import { env } from "@httpjpg/env";
+import { publicEnv } from "@httpjpg/env/public";
 
 import "./types";
 
@@ -10,7 +10,7 @@ function isUmamiAvailable(): boolean {
   return (
     typeof window !== "undefined" &&
     typeof window.umami !== "undefined" &&
-    !!env.NEXT_PUBLIC_UMAMI_ID
+    !!publicEnv.NEXT_PUBLIC_UMAMI_ID
   );
 }
 

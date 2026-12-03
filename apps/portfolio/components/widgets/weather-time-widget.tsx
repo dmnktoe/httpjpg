@@ -1,6 +1,6 @@
 "use client";
 
-import { env } from "@httpjpg/env";
+import { publicEnv } from "@httpjpg/env/public";
 import { Box } from "@httpjpg/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
@@ -19,7 +19,7 @@ function resolveTimezone(timezone: string | undefined): string {
   }
 }
 
-const TIMEZONE = resolveTimezone(env.NEXT_PUBLIC_WEATHER_TIMEZONE);
+const TIMEZONE = resolveTimezone(publicEnv.NEXT_PUBLIC_WEATHER_TIMEZONE);
 
 function formatTime(): string {
   return new Intl.DateTimeFormat("en-GB", {

@@ -7,8 +7,8 @@ const envMock = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@httpjpg/env", () => ({
-  get env() {
+vi.mock("@httpjpg/env/public", () => ({
+  get publicEnv() {
     return envMock.current;
   },
 }));

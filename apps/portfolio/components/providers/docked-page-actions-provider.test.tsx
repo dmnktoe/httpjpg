@@ -6,6 +6,7 @@ import { DockProvider } from "./dock-provider";
 import { DockedPageActionsProvider } from "./docked-page-actions-provider";
 
 const HREF = "https://example.com/";
+const IMAGE = "https://example.com/cover.jpg";
 const DOCK_LINK = { name: "Open the live site" };
 
 function stubViewport(floating: boolean) {
@@ -23,7 +24,7 @@ function page(href?: string) {
   return (
     <DockProvider>
       <DockedPageActionsProvider>
-        {href && <PageActions href={href} accentColor="#ec6839" />}
+        {href && <PageActions href={href} accentColor="#ec6839" image={IMAGE} />}
       </DockedPageActionsProvider>
     </DockProvider>
   );
@@ -36,13 +37,14 @@ afterEach(() => {
 });
 
 describe("DockedPageActionsProvider", () => {
-  it("carries the live URL into the dock as a webloc from lg up", async () => {
+  it("carries the live URL into the dock as a webloc with the page's picture from lg up", async () => {
     stubViewport(true);
     render(page(HREF));
 
     const link = await screen.findByRole("link", DOCK_LINK);
     expect(link).toHaveAttribute("href", HREF);
     await waitFor(() => expect(link.querySelector("[data-webloc-miniature]")).not.toBeNull());
+    expect(link.querySelector("[data-webloc-miniature] image")).toHaveAttribute("href", IMAGE);
     expect(screen.getByRole("link", { name: /open external preview/ }).className).toContain(
       "lg:jpg-d_none",
     );

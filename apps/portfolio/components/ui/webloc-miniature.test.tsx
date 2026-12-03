@@ -3,14 +3,21 @@ import { render } from "@testing-library/react";
 import { WeblocMiniature } from "./webloc-miniature";
 
 describe("WeblocMiniature", () => {
-  it("draws the preview pill's kaomoji, heart and arrow on a document", () => {
-    const { container } = render(<WeblocMiniature />);
+  it("shows the page's picture on a document", () => {
+    const { container } = render(<WeblocMiniature image="https://example.com/cover.jpg" />);
     const icon = container.querySelector("[data-webloc-miniature] svg");
 
     expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(icon?.querySelector("image")).toHaveAttribute("href", "https://example.com/cover.jpg");
+    expect(icon?.textContent).not.toContain("(っ◔◡◔)っ");
+  });
+
+  it("puts the preview pill's kaomoji in the picture's place on a page without one", () => {
+    const { container } = render(<WeblocMiniature />);
+    const icon = container.querySelector("[data-webloc-miniature] svg");
+
+    expect(icon?.querySelector("image")).toBeNull();
     expect(icon?.textContent).toContain("(っ◔◡◔)っ");
-    expect(icon?.textContent).toContain("♥ ↗");
-    expect(icon?.textContent).toContain("•°*“˜");
   });
 
   it("gives every copy its own gradients, as the dock draws one in the slot and one in the reflection", () => {

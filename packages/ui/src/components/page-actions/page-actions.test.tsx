@@ -85,11 +85,15 @@ describe("PageActionsProvider", () => {
     const onPreviewChange = vi.fn();
     const { rerender } = render(
       <PageActionsProvider previewInDock onPreviewChange={onPreviewChange}>
-        <PageActions href={HREF} accentColor="#ec6839" />
+        <PageActions href={HREF} accentColor="#ec6839" image="/cover.jpg" />
       </PageActionsProvider>,
     );
 
-    expect(onPreviewChange).toHaveBeenLastCalledWith({ href: HREF, accentColor: "#ec6839" });
+    expect(onPreviewChange).toHaveBeenLastCalledWith({
+      href: HREF,
+      accentColor: "#ec6839",
+      image: "/cover.jpg",
+    });
     expect(screen.getByRole("link", { name: /open external preview/ }).className).toContain(
       "lg:jpg-d_none",
     );

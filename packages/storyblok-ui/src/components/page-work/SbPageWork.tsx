@@ -1,4 +1,10 @@
-import { type SbWorkData, storyblokEditHref, type StoryblokLink } from "@httpjpg/storyblok-utils";
+import {
+  firstImageFilename,
+  imagePreset,
+  type SbWorkData,
+  storyblokEditHref,
+  type StoryblokLink,
+} from "@httpjpg/storyblok-utils";
 import {
   Box,
   DesktopDownloads,
@@ -37,10 +43,11 @@ function workDownloadItems(blok: SbWorkData): DesktopDownloadItem[] {
 }
 
 export const SbPageWork = memo(function SbPageWork({ blok }: SbPageWorkProps) {
-  const { body, external_only, link, accentColor } = blok;
+  const { body, external_only, link, accentColor, images, og_image } = blok;
   const href = isExternalPreviewLink(link) ? storyblokHref(link) : null;
   const downloads = workDownloadItems(blok);
   const media = workDesktopMedia(blok);
+  const cover = imagePreset.thumb(firstImageFilename(images) ?? og_image?.filename) || null;
   return (
     <Box {...editableAttrs(blok)}>
       {!external_only &&
@@ -49,6 +56,7 @@ export const SbPageWork = memo(function SbPageWork({ blok }: SbPageWorkProps) {
         href={href}
         editHref={storyblokEditHref(blok._editable)}
         accentColor={accentColor}
+        image={cover}
       />
       {downloads.length > 0 && <DesktopDownloads items={downloads} />}
       {media.length > 0 && <DesktopMedia items={media} />}

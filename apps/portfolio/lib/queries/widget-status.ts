@@ -2,14 +2,18 @@ import { env } from "@httpjpg/env";
 import { cacheLife } from "next/cache";
 
 import {
+  type DiscogsFetchResult,
   type DiscogsRelease,
   fetchDiscogsCollection,
+  fetchDiscogsCrate,
   isDiscogsUsername,
 } from "../integrations/discogs";
 import { fetchGithubActivity, type GithubStatus, isGithubUsername } from "../integrations/github";
 import {
   fetchLetterboxdFilms,
+  fetchLetterboxdShelf,
   isLetterboxdUsername,
+  type LetterboxdFetchResult,
   type LetterboxdFilm,
 } from "../integrations/letterboxd";
 import {
@@ -50,6 +54,7 @@ export const WIDGET_MAX_AGE = {
   wakatime: 1800,
   visitors: 300,
   listenbrainzStats: 3600,
+  activity: 900,
 } as const;
 
 /** Edge window of the bundled envelope; each loader keeps its own upstream rate. */
@@ -88,11 +93,28 @@ async function readLetterboxd(username: string) {
   return result.ok ? { films: result.films } : null;
 }
 
+export async function readLetterboxdShelf(username: string): Promise<LetterboxdFetchResult> {
+  "use cache";
+  const result = await fetchLetterboxdShelf(username);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.letterboxd) });
+  return result;
+}
+
 async function readDiscogs(username: string, token: string | undefined) {
   "use cache";
   const result = await fetchDiscogsCollection(username, token);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.discogs) });
   return result.ok ? { releases: result.releases } : null;
+}
+
+export async function readDiscogsCrate(
+  username: string,
+  token: string | undefined,
+): Promise<DiscogsFetchResult> {
+  "use cache";
+  const result = await fetchDiscogsCrate(username, token);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.discogs) });
+  return result;
 }
 
 async function readListenbrainz(username: string) {

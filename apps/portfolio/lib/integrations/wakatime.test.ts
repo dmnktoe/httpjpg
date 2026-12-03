@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
-import { fetchWakatimeWeek, formatCodingTime, parseWakatimeStats } from "./wakatime";
+import {
+  fetchWakatimeDays,
+  fetchWakatimeWeek,
+  formatCodingTime,
+  parseWakatimeDays,
+  parseWakatimeStats,
+} from "./wakatime";
 
 global.fetch = vi.fn() as MockedFunction<typeof fetch>;
 const mockFetch = global.fetch as MockedFunction<typeof fetch>;
@@ -103,5 +109,45 @@ describe("formatCodingTime", () => {
     expect(formatCodingTime(87180.5)).toBe("24h 13m");
     expect(formatCodingTime(540)).toBe("9m");
     expect(formatCodingTime(-5)).toBe("0m");
+  });
+});
+
+describe("WakaTime days", () => {
+  const SUMMARIES = {
+    data: [
+      { grand_total: { total_seconds: 3600 }, range: { date: "2026-11-30" } },
+      { grand_total: { total_seconds: 5400.5 }, range: { date: "2026-12-01" } },
+      { grand_total: {}, range: { date: "2026-12-02" } },
+    ],
+  };
+
+  it("reads each day's seconds and skips a day without them", () => {
+    expect(parseWakatimeDays(SUMMARIES)).toEqual([
+      { date: "2026-11-30", seconds: 3600 },
+      { date: "2026-12-01", seconds: 5400.5 },
+    ]);
+    expect(parseWakatimeDays({})).toBeNull();
+  });
+
+  it("asks the summaries of the last seven days with the token", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse(SUMMARIES));
+
+    const result = await fetchWakatimeDays("waka_tok_key");
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://wakatime.com/api/v1/users/current/summaries?range=last_7_days",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Bearer waka_tok_key" }),
+      }),
+    );
+    expect(result).toMatchObject({ ok: true, days: [{ seconds: 3600 }, { seconds: 5400.5 }] });
+  });
+
+  it("passes refusals and odd bodies on", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 403));
+    expect(await fetchWakatimeDays("waka_tok_key")).toMatchObject({ ok: false, status: 403 });
+
+    mockFetch.mockResolvedValueOnce(jsonResponse({ data: "nope" }));
+    expect(await fetchWakatimeDays("waka_tok_key")).toMatchObject({ ok: false, status: 502 });
   });
 });

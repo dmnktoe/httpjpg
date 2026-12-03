@@ -143,13 +143,13 @@ const BADGE_STYLE: CSSProperties = {
   display: "flex",
   alignItems: "flex-end",
   justifyContent: "center",
-  gap: "0.0625rem",
+  gap: "0.09375rem",
   width: "1rem",
   height: "1rem",
-  padding: "0.21875rem",
+  padding: "0.25rem 0.21875rem",
   boxSizing: "border-box",
   background: "linear-gradient(to bottom, #707781, #262a30 55%, #0d0f12)",
-  border: "0.09375rem solid #ffffff",
+  border: "0.0625rem solid #ffffff",
   borderRadius: "9999px",
   boxShadow: "0 0.0625rem 0.125rem rgba(0, 0, 0, 0.55)",
 };
@@ -163,12 +163,13 @@ const MINIATURE_CSS = `
     width: 72%;
     height: 46%;
     border-radius: 50%;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.04));
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
   }
   [data-now-playing-equalizer] i {
     position: relative;
     display: block;
-    width: 0.09375rem;
+    flex: none;
+    width: 0.078125rem;
     height: 100%;
     background: #ffffff;
     border-radius: 9999px;

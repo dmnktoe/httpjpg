@@ -34,7 +34,9 @@ import { ConsoleBanner } from "@/components/ui/console-banner";
 import { CustomCursorWrapper } from "@/components/ui/custom-cursor-wrapper";
 import { NostalgiaSlideshow } from "@/components/ui/nostalgia-slideshow";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
+import { ActivityMonitorWidget } from "@/components/widgets/activity-monitor-widget";
 import { AskWidget } from "@/components/widgets/ask-widget";
+import { BuddyListWidget } from "@/components/widgets/buddy-list-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
 import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
@@ -43,6 +45,7 @@ import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
+import { RecordCrateWidget } from "@/components/widgets/record-crate-widget";
 import { TerminalWidget } from "@/components/widgets/terminal-widget";
 import { VideoStoreWidget } from "@/components/widgets/video-store-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
@@ -184,6 +187,8 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
                 {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
+                {widgetConfig.buddyListEnabled && <BuddyListWidget />}
+                {widgetConfig.recordCrateEnabled && <RecordCrateWidget />}
                 {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
                 {widgetConfig.terminalEnabled && (
                   <TerminalWidget
@@ -193,6 +198,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                   />
                 )}
                 {widgetConfig.dockPetEnabled && <DockPet />}
+                {widgetConfig.activityMonitorEnabled && <ActivityMonitorWidget />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader
                   nav={navigation}

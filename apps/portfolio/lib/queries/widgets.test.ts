@@ -36,6 +36,9 @@ describe("getWidgetConfig", () => {
       terminalEnabled: false,
       dockPetEnabled: false,
       calendarEnabled: false,
+      buddyListEnabled: false,
+      activityMonitorEnabled: false,
+      recordCrateEnabled: false,
       videoStoreEnabled: false,
     });
   });
@@ -63,6 +66,9 @@ describe("getWidgetConfig", () => {
       terminal_enabled: true,
       dock_pet_enabled: true,
       calendar_enabled: true,
+      buddy_list_enabled: true,
+      activity_monitor_enabled: true,
+      record_crate_enabled: true,
       video_store_enabled: true,
     } as never);
 
@@ -88,6 +94,9 @@ describe("getWidgetConfig", () => {
       terminalEnabled: true,
       dockPetEnabled: true,
       calendarEnabled: true,
+      buddyListEnabled: true,
+      activityMonitorEnabled: true,
+      recordCrateEnabled: true,
       videoStoreEnabled: true,
     });
   });

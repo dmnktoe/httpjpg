@@ -1,5 +1,5 @@
 import { colors } from "@httpjpg/tokens";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useId } from "react";
 
 export interface NowPlayingMiniatureProps {
   artwork?: string;
@@ -7,6 +7,8 @@ export interface NowPlayingMiniatureProps {
 }
 
 export function NowPlayingMiniature({ artwork, isPlaying = false }: NowPlayingMiniatureProps) {
+  const id = useId().replace(/[^\w-]/g, "");
+
   return (
     <span data-now-playing-miniature="" data-playing={isPlaying || undefined} style={FRAME_STYLE}>
       <style>{MINIATURE_CSS}</style>
@@ -28,11 +30,30 @@ export function NowPlayingMiniature({ artwork, isPlaying = false }: NowPlayingMi
         <span style={GLOSS_STYLE} />
       </span>
       {isPlaying && (
-        <span data-now-playing-equalizer="" style={BADGE_STYLE}>
-          <i />
-          <i />
-          <i />
-        </span>
+        <svg
+          data-now-playing-equalizer=""
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          style={BADGE_STYLE}
+        >
+          <defs>
+            <linearGradient id={`${id}-badge`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#707781" />
+              <stop offset="0.55" stopColor="#262a30" />
+              <stop offset="1" stopColor="#0d0f12" />
+            </linearGradient>
+            <linearGradient id={`${id}-badge-gloss`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.45" />
+              <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="8" cy="8" r="7.5" fill="#ffffff" />
+          <circle cx="8" cy="8" r="6.5" fill={`url(#${id}-badge)`} />
+          <ellipse cx="8" cy="5" rx="4.4" ry="2.9" fill={`url(#${id}-badge-gloss)`} />
+          {BARS.map((x) => (
+            <rect key={x} data-bar="" x={x} y="5" width="1.5" height="6" rx="0.75" fill="#ffffff" />
+          ))}
+        </svg>
       )}
     </span>
   );
@@ -140,46 +161,25 @@ const BADGE_STYLE: CSSProperties = {
   position: "absolute",
   right: "0",
   bottom: "0.0625rem",
-  display: "flex",
-  alignItems: "flex-end",
-  justifyContent: "center",
-  gap: "0.09375rem",
+  display: "block",
   width: "1rem",
   height: "1rem",
-  padding: "0.25rem 0.21875rem",
-  boxSizing: "border-box",
-  background: "linear-gradient(to bottom, #707781, #262a30 55%, #0d0f12)",
-  border: "0.0625rem solid #ffffff",
-  borderRadius: "9999px",
-  boxShadow: "0 0.0625rem 0.125rem rgba(0, 0, 0, 0.55)",
+  overflow: "visible",
+  filter: "drop-shadow(0 0.0625rem 0.0625rem rgba(0, 0, 0, 0.55))",
 };
 
+const BARS = [5, 7.25, 9.5];
+
 const MINIATURE_CSS = `
-  [data-now-playing-equalizer]::before {
-    content: "";
-    position: absolute;
-    top: 6%;
-    left: 14%;
-    width: 72%;
-    height: 46%;
-    border-radius: 50%;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
-  }
-  [data-now-playing-equalizer] i {
-    position: relative;
-    display: block;
-    flex: none;
-    width: 0.078125rem;
-    height: 100%;
-    background: #ffffff;
-    border-radius: 9999px;
+  [data-now-playing-equalizer] [data-bar] {
+    transform-box: fill-box;
     transform-origin: 50% 100%;
     animation: np-equalizer 0.9s ease-in-out infinite;
   }
-  [data-now-playing-equalizer] i:nth-child(2) {
+  [data-now-playing-equalizer] [data-bar]:nth-of-type(2) {
     animation-delay: -0.3s;
   }
-  [data-now-playing-equalizer] i:nth-child(3) {
+  [data-now-playing-equalizer] [data-bar]:nth-of-type(3) {
     animation-delay: -0.6s;
   }
   [data-playing] [data-now-playing-record] {
@@ -193,7 +193,7 @@ const MINIATURE_CSS = `
     to { transform: rotate(1turn); }
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-now-playing-equalizer] i,
+    [data-now-playing-equalizer] [data-bar],
     [data-playing] [data-now-playing-record] {
       animation: none;
     }

@@ -188,6 +188,11 @@ export const settingsBlocks: BlockDef[] = [
             "A crate of the newest Discogs additions from lg up that starts in the dock: flip through the sleeves, the front one opens the release.",
           tooltip: true,
         }),
+        video_store_enabled: field.boolean("Video Store · Dock Letterboxd", "false", {
+          description:
+            "The latest Letterboxd films from lg up as a pile of DVDs that starts in the dock: take one out to see its case, which opens the film.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

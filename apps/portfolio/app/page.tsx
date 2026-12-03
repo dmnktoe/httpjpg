@@ -22,6 +22,7 @@ import { STORYBLOK_SLUGS } from "@/lib/storyblok-slugs";
 export const instant = false;
 
 const MAX_LISTED_WORK = 30;
+const RELATIONS = [STORYBLOK_RELATIONS.WORK_LIST];
 
 export async function generateMetadata(): Promise<Metadata> {
   const [flags, site, seo] = await Promise.all([
@@ -60,17 +61,14 @@ export default async function HomePage({
   const isVisualEditor = await isVisualEditorRequest(search, isEnabled);
   const isDraft = isEnabled || isVisualEditor;
 
-  const story = await readStory(STORYBLOK_SLUGS.HOME, {
-    draft: isDraft,
-    relations: [STORYBLOK_RELATIONS.WORK_LIST],
-  });
+  const story = await readStory(STORYBLOK_SLUGS.HOME, { draft: isDraft, relations: RELATIONS });
 
   if (!story) {
     return notFound();
   }
 
   if (isDraft) {
-    return <StoryblokLive story={story} />;
+    return <StoryblokLive story={story} search={search} relations={RELATIONS} />;
   }
 
   const pageTheme = story.content?.isDark ? "dark" : "light";

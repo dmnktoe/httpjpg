@@ -63,11 +63,14 @@ function toWorkItem(story: WorkStory, publishedUuids: Set<string>): WorkItem {
   };
 }
 
+/** The live preview must resolve the same. */
+export const PAGE_RELATIONS = [STORYBLOK_RELATIONS.WORK_LIST];
+
 export const readPageStory = cache(
   async (fullSlug: string, opts: { draft: boolean; language?: string }) => {
     return readStory(fullSlug, {
       draft: opts.draft,
-      relations: [STORYBLOK_RELATIONS.WORK_LIST],
+      relations: PAGE_RELATIONS,
       ...(opts.language ? { language: opts.language } : {}),
     });
   },

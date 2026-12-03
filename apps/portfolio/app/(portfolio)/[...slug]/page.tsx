@@ -34,7 +34,7 @@ import { isInternalSlug, workPageScale } from "@/lib/page-theme";
 import { getAuthor, getSiteConfig } from "@/lib/queries/config";
 import { getRelatedWork } from "@/lib/queries/related-work";
 import { getFeatureFlags } from "@/lib/queries/widgets";
-import { getAdjacentWork, readPageStory } from "@/lib/queries/work";
+import { getAdjacentWork, PAGE_RELATIONS, readPageStory } from "@/lib/queries/work";
 import { collectSchemaMedia } from "@/lib/schema-media";
 import {
   generateBreadcrumbSchema,
@@ -78,7 +78,7 @@ async function resolvePageRequest(
     visualEditor: isVisualEditor,
   });
   const fetchDraft = isEnabled || isVisualEditor || IS_DEV;
-  return { locale, slug, fetchDraft, isVisualEditor, isEnabled };
+  return { locale, slug, search, fetchDraft, isVisualEditor, isEnabled };
 }
 
 // Draft reads have to wait for request time, so the page blocks like the root layout.
@@ -111,7 +111,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 }
 
 export default async function DynamicPage({ params, searchParams }: PageProps) {
-  const { locale, slug, fetchDraft, isVisualEditor, isEnabled } = await resolvePageRequest(
+  const { locale, slug, search, fetchDraft, isVisualEditor, isEnabled } = await resolvePageRequest(
     params,
     searchParams,
   );
@@ -143,7 +143,7 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
     return (
       <>
         <LocaleSync lang={locale} />
-        <StoryblokLive story={story} />
+        <StoryblokLive story={story} search={search} relations={PAGE_RELATIONS} />
       </>
     );
   }

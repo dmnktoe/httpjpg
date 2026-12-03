@@ -20,9 +20,13 @@ describe("WeblocMiniature", () => {
         <WeblocMiniature />
       </>,
     );
-    const ids = Array.from(container.querySelectorAll("linearGradient"), (gradient) => gradient.id);
+    const ids = Array.from(
+      container.querySelectorAll("linearGradient, radialGradient"),
+      (gradient) => gradient.id,
+    );
 
-    expect(new Set(ids).size).toBe(4);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
     for (const shape of container.querySelectorAll("[fill^='url(#']")) {
       expect(ids).toContain(shape.getAttribute("fill")?.slice(5, -1));
     }

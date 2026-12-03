@@ -91,8 +91,8 @@ describe("VideoStoreWidget", () => {
 
     const tile = await screen.findByRole("button", { name: "Open the video store again" });
     await waitFor(() =>
-      expect(tile.querySelector("[data-dvd-miniature] img")).toHaveAttribute(
-        "src",
+      expect(tile.querySelector("[data-dvd-miniature] image")).toHaveAttribute(
+        "href",
         "data:image/webp;base64,AAAA",
       ),
     );

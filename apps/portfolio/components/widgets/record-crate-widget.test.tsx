@@ -89,8 +89,8 @@ describe("RecordCrateWidget", () => {
 
     const tile = await screen.findByRole("button", { name: "Open the record crate again" });
     await waitFor(() =>
-      expect(tile.querySelector("[data-record-crate-miniature] img")).toHaveAttribute(
-        "src",
+      expect(tile.querySelector("[data-record-crate-miniature] image")).toHaveAttribute(
+        "href",
         "data:image/webp;base64,AAAA",
       ),
     );

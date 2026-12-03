@@ -50,6 +50,7 @@ import { VisitorsCounter } from "@/components/widgets/visitors-counter";
 import { WeatherDashboardWidget } from "@/components/widgets/weather-dashboard-widget";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
+import { XClientWidget } from "@/components/widgets/x-client-widget";
 import { calendarEntries } from "@/lib/calendar/entries";
 import { toFeedPanelItems } from "@/lib/feed/panel";
 import { isStoryblokEditor } from "@/lib/is-storyblok-editor";
@@ -190,6 +191,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
                 {widgetConfig.weatherDashboardEnabled && <WeatherDashboardWidget />}
                 {widgetConfig.activityMonitorEnabled && <ActivityMonitorWidget />}
+                {widgetConfig.xClientEnabled && <XClientWidget />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader
                   nav={navigation}

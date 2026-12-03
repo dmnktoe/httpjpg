@@ -25,6 +25,7 @@ export interface WidgetConfig {
   recordCrateEnabled: boolean;
   videoStoreEnabled: boolean;
   weatherDashboardEnabled: boolean;
+  xClientEnabled: boolean;
 }
 
 export async function getWidgetConfig(): Promise<WidgetConfig> {
@@ -54,6 +55,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     recordCrateEnabled: config?.record_crate_enabled ?? false,
     videoStoreEnabled: config?.video_store_enabled ?? false,
     weatherDashboardEnabled: config?.weather_dashboard_enabled ?? false,
+    xClientEnabled: config?.x_client_enabled ?? false,
   };
 }
 

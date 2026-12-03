@@ -188,6 +188,11 @@ export const settingsBlocks: BlockDef[] = [
             "A Snow Leopard Dashboard weather widget from lg up that starts in the dock: the sky now, by day or night, and six days ahead (WEATHER_LATITUDE / WEATHER_LONGITUDE / WEATHER_PLACE). Its tile is a glass globe with the sky and the temperature.",
           tooltip: true,
         }),
+        x_client_enabled: field.boolean("X · Dock Client", "false", {
+          description:
+            "An X client from lg up that starts in the dock: an Aqua glass speech bubble with a bluebird on its rim, the profile and the latest posts, with a blue dot on the ones a visitor has not read yet. Its tile is the bird on a smaller bubble with a red badge counting them, chirping while there is something new. Needs the X username and XFLUX_API_KEY.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

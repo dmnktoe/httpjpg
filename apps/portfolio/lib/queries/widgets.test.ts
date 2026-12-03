@@ -39,6 +39,7 @@ describe("getWidgetConfig", () => {
       recordCrateEnabled: false,
       videoStoreEnabled: false,
       weatherDashboardEnabled: false,
+      xClientEnabled: false,
     });
   });
 
@@ -68,6 +69,7 @@ describe("getWidgetConfig", () => {
       record_crate_enabled: true,
       video_store_enabled: true,
       weather_dashboard_enabled: true,
+      x_client_enabled: true,
     } as never);
 
     await expect(getWidgetConfig()).resolves.toEqual({
@@ -95,6 +97,7 @@ describe("getWidgetConfig", () => {
       recordCrateEnabled: true,
       videoStoreEnabled: true,
       weatherDashboardEnabled: true,
+      xClientEnabled: true,
     });
   });
 });

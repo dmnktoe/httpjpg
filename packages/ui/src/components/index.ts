@@ -88,6 +88,8 @@ export * from "./tag/tag";
 export * from "./tag/tag-button";
 export * from "./throbber/throbber";
 export * from "./tooltip/tooltip";
+export * from "./tweet-bird/tweet-bird";
+export * from "./tweet-timeline/tweet-timeline";
 export * from "./userbars/userbars";
 export * from "./video/video";
 export * from "./weather-dashboard/weather-dashboard";

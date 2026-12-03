@@ -29,38 +29,40 @@ export type XFetchResult =
   | { ok: true; timeline: XTimeline }
   | { ok: false; status: number; message: string };
 
-interface TweetApiUser {
+interface XfluxUser {
   id?: string;
   username?: string;
   name?: string;
-  avatar?: string;
-  followerCount?: number;
+  profile_image_url?: string;
+  followers_count?: number;
 }
 
-interface TweetApiMedia {
+interface XfluxReference {
   type?: string;
 }
 
-interface TweetApiTweet {
+interface XfluxTweet {
   id?: string;
   text?: string;
-  type?: string;
-  createdAt?: string;
-  author?: TweetApiUser;
-  media?: TweetApiMedia[];
-  possiblySensitive?: boolean;
+  created_at?: string;
+  author?: XfluxUser;
+  referenced_tweets?: XfluxReference[];
+  attachments?: { media_keys?: string[] };
+  possibly_sensitive?: boolean;
 }
 
-interface TweetApiUserResponse {
-  data?: TweetApiUser;
+interface XfluxTweetsResponse {
+  data?: XfluxTweet[];
 }
 
-interface TweetApiTweetsResponse {
-  data?: TweetApiTweet[];
+interface XfluxError {
+  error?: string;
+  code?: string;
 }
 
 const DEFAULT_LIMIT = 4;
-const HINT = "Check TWEETAPI_KEY, the X username, and the plan's rate limit.";
+const FETCH_LIMIT = 10;
+const HINT = "Check XFLUX_API_KEY, the X username, and the plan's monthly quota.";
 
 const X_USERNAME = /^\w{1,15}$/;
 
@@ -75,16 +77,16 @@ export function cleanPostText(raw: string): string {
     .trim();
 }
 
-export function toProfile(user: TweetApiUser | undefined): XProfile | null {
+export function toProfile(user: XfluxUser | undefined): XProfile | null {
   if (!user?.id || !user.username) {
     return null;
   }
-  const followers = user.followerCount;
+  const followers = user.followers_count;
   return {
     id: user.id,
     username: user.username,
     name: user.name?.trim() || user.username,
-    avatar: user.avatar || null,
+    avatar: user.profile_image_url || null,
     followerCount:
       typeof followers === "number" && Number.isFinite(followers) && followers >= 0
         ? followers
@@ -92,13 +94,19 @@ export function toProfile(user: TweetApiUser | undefined): XProfile | null {
   };
 }
 
-export function toPost(tweet: TweetApiTweet, fallbackUsername: string): XPost | null {
-  if (!tweet.id || tweet.type === "retweet") {
+export function toPost(tweet: XfluxTweet, fallbackUsername: string): XPost | null {
+  const rawText = typeof tweet.text === "string" ? tweet.text : "";
+  const references = Array.isArray(tweet.referenced_tweets) ? tweet.referenced_tweets : [];
+  if (
+    !tweet.id ||
+    rawText.startsWith("RT @") ||
+    references.some((reference) => reference?.type === "retweeted")
+  ) {
     return null;
   }
 
-  const text = cleanPostText(typeof tweet.text === "string" ? tweet.text : "");
-  const hasMedia = (tweet.media?.length ?? 0) > 0;
+  const text = cleanPostText(rawText);
+  const hasMedia = (tweet.attachments?.media_keys?.length ?? 0) > 0;
   if (!text && !hasMedia) {
     return null;
   }
@@ -109,10 +117,10 @@ export function toPost(tweet: TweetApiTweet, fallbackUsername: string): XPost | 
     id: tweet.id,
     text,
     url: `https://x.com/${username}/status/${tweet.id}`,
-    createdAt: tweet.createdAt ?? null,
+    createdAt: tweet.created_at ?? null,
     hasMedia,
-    isSensitive: tweet.possiblySensitive === true,
-    isQuote: tweet.type === "quote",
+    isSensitive: tweet.possibly_sensitive === true,
+    isQuote: references.some((reference) => reference?.type === "quoted"),
   };
 }
 
@@ -130,39 +138,21 @@ export async function fetchXTimeline({
   limit = DEFAULT_LIMIT,
 }: XTimelineRequest): Promise<XFetchResult> {
   const base = apiUrl.replace(/\/+$/, "");
-  const headers = { "X-API-Key": apiKey, Accept: "application/json" };
-
-  const lookup = await fetchWithTimeout(
-    `${base}/user/by-username?username=${encodeURIComponent(username)}`,
-    { label: "TweetAPI", hint: HINT, headers },
+  const response = await fetchWithTimeout(
+    `${base}/users/${encodeURIComponent(username)}/tweets?limit=${FETCH_LIMIT}`,
+    {
+      label: "XFlux",
+      hint: HINT,
+      timeoutMs: 15_000,
+      describeError: describeXfluxError,
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+    },
   );
-  if (!lookup.ok) {
-    return lookup;
+  if (!response.ok) {
+    return response;
   }
 
-  const user = await readJson<TweetApiUserResponse>(lookup.response, "TweetAPI");
-  if (!user.ok) {
-    return user;
-  }
-
-  const profile = toProfile(user.data?.data);
-  if (!profile) {
-    return {
-      ok: false,
-      status: 502,
-      message: "Unexpected response from the TweetAPI user endpoint.",
-    };
-  }
-
-  const timeline = await fetchWithTimeout(
-    `${base}/user/tweets?userId=${encodeURIComponent(profile.id)}`,
-    { label: "TweetAPI", hint: HINT, headers },
-  );
-  if (!timeline.ok) {
-    return timeline;
-  }
-
-  const body = await readJson<TweetApiTweetsResponse>(timeline.response, "TweetAPI");
+  const body = await readJson<XfluxTweetsResponse>(response.response, "XFlux");
   if (!body.ok) {
     return body;
   }
@@ -170,12 +160,19 @@ export async function fetchXTimeline({
     return {
       ok: false,
       status: 502,
-      message: "Unexpected response from the TweetAPI tweets endpoint.",
+      message: "Unexpected response from the XFlux timeline endpoint.",
     };
   }
 
-  const posts = body.data.data
-    .filter((tweet): tweet is TweetApiTweet => typeof tweet === "object" && tweet !== null)
+  const tweets = body.data.data.filter(
+    (tweet): tweet is XfluxTweet => typeof tweet === "object" && tweet !== null,
+  );
+  const profile = tweets.map((tweet) => toProfile(tweet.author)).find(Boolean) ?? null;
+  if (!profile) {
+    return { ok: false, status: 404, message: `XFlux has no public posts from @${username}.` };
+  }
+
+  const posts = tweets
     .map((tweet) => toPost(tweet, profile.username))
     .filter((post): post is XPost => post !== null)
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
@@ -186,4 +183,12 @@ export async function fetchXTimeline({
     height: PIXEL_GRID.thumb,
   });
   return { ok: true, timeline: { profile: { ...profile, avatar }, posts } };
+}
+
+async function describeXfluxError(response: Response): Promise<string | null> {
+  const body = (await response.json()) as XfluxError | null;
+  if (typeof body?.code !== "string") {
+    return null;
+  }
+  return `${body.code}. ${HINT}`;
 }

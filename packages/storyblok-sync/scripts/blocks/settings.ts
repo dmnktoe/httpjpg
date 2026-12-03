@@ -221,7 +221,7 @@ export const settingsBlocks: BlockDef[] = [
         reddit_karma: field.number("Reddit · Karma (manual)"),
         x_enabled: field.boolean("X · Latest Post"),
         x_username: field.text("X · Username", {
-          description: "Handle without @, e.g. dmnktoe. Needs TWEETAPI_KEY to be set.",
+          description: "Handle without @, e.g. dmnktoe. Needs XFLUX_API_KEY to be set.",
           tooltip: true,
         }),
         psn_enabled: field.boolean("PSN · Trophy Card", "false", {

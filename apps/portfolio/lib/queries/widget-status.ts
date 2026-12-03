@@ -165,10 +165,14 @@ async function readGithub(username: string, token: string | undefined) {
   return result.ok ? result.status : null;
 }
 
-async function readX(username: string, apiUrl: string, apiKey: string) {
+export async function readX(
+  username: string,
+  apiUrl: string,
+  apiKey: string,
+): Promise<XTimeline | null> {
   "use cache";
   const result = await fetchXTimeline({ apiUrl, apiKey, username });
-  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.x) });
+  cacheLife({ revalidate: WIDGET_MAX_AGE.x });
   return result.ok ? result.timeline : null;
 }
 
@@ -242,7 +246,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   // Optional: narrows the lookup, PSN_NPSSO alone is enough.
   const psnUser = readSetting(config?.psn_username, isPsnUsername);
 
-  const xApiKey = env.TWEETAPI_KEY;
+  const xApiKey = env.XFLUX_API_KEY;
   const steamApiKey = env.STEAM_API_KEY;
   const youtubeApiKey = env.YOUTUBE_API_KEY;
   const npsso = env.PSN_NPSSO;
@@ -264,7 +268,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   const githubLoad =
     config?.github_enabled && githubUser ? readGithub(githubUser, env.GITHUB_API_TOKEN) : null;
   const xLoad =
-    config?.x_enabled && xUser && xApiKey ? readX(xUser, env.TWEETAPI_API_URL, xApiKey) : null;
+    config?.x_enabled && xUser && xApiKey ? readX(xUser, env.XFLUX_API_URL, xApiKey) : null;
   const trophiesLoad = config?.psn_trophy_enabled && npsso ? readTrophies(npsso, psnUser) : null;
   const schalkeLoad = config?.schalke_enabled ? readSchalke() : null;
   const wakatimeApiKey = env.WAKATIME_API_KEY;

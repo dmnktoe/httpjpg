@@ -1,4 +1,5 @@
 export * from "./accordion/accordion";
+export * from "./activity-monitor/activity-monitor";
 export * from "./animate-in-view/animate-in-view";
 export * from "./ascii-art/ascii-art";
 export * from "./ascii-art/banners";
@@ -7,6 +8,7 @@ export * from "./badge/badge";
 export * from "./badge/badge-group";
 export * from "./badge/badges";
 export * from "./box/box";
+export * from "./buddy-list/buddy-list";
 export * from "./button/button";
 export * from "./button/button-group";
 export * from "./calendar-month/calendar-month";

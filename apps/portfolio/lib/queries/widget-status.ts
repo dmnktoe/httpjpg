@@ -51,6 +51,7 @@ export const WIDGET_MAX_AGE = {
   wakatime: 1800,
   visitors: 300,
   listenbrainzStats: 3600,
+  activity: 900,
 } as const;
 
 /** Edge window of the bundled envelope; each loader keeps its own upstream rate. */

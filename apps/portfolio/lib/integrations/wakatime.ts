@@ -23,7 +23,19 @@ interface WakatimeStatsResponse {
   };
 }
 
+export interface WakatimeDay {
+  date: string;
+  seconds: number;
+}
+
+export type WakatimeDaysResult = { ok: true; days: WakatimeDay[] } | HttpFailure;
+
+interface WakatimeSummariesResponse {
+  data?: Array<{ grand_total?: { total_seconds?: number }; range?: { date?: string } }>;
+}
+
 const API_URL = "https://wakatime.com/api/v1/users/current/stats/last_7_days";
+const SUMMARIES_URL = "https://wakatime.com/api/v1/users/current/summaries?range=last_7_days";
 const HINT =
   "Check WAKATIME_API_KEY: it needs your OAuth token (waka_tok_…) from wakatime.com/oauth, an API key can only write.";
 
@@ -69,6 +81,38 @@ export async function fetchWakatimeWeek(apiKey: string): Promise<WakatimeFetchRe
   return week
     ? { ok: true, ...week }
     : { ok: false, status: 503, message: "WakaTime has not added up the week yet." };
+}
+
+export function parseWakatimeDays(body: WakatimeSummariesResponse): WakatimeDay[] | null {
+  if (!Array.isArray(body.data)) {
+    return null;
+  }
+  return body.data.flatMap((day) => {
+    const date = day.range?.date;
+    const seconds = day.grand_total?.total_seconds;
+    return date && typeof seconds === "number" && Number.isFinite(seconds)
+      ? [{ date, seconds }]
+      : [];
+  });
+}
+
+export async function fetchWakatimeDays(apiKey: string): Promise<WakatimeDaysResult> {
+  const result = await fetchWithTimeout(SUMMARIES_URL, {
+    label: "WakaTime",
+    hint: HINT,
+    headers: { Accept: "application/json", Authorization: `Bearer ${apiKey}` },
+  });
+  if (!result.ok) {
+    return result;
+  }
+  const body = await readJson<WakatimeSummariesResponse>(result.response, "WakaTime");
+  if (!body.ok) {
+    return body;
+  }
+  const days = parseWakatimeDays(body.data ?? {});
+  return days
+    ? { ok: true, days }
+    : { ok: false, status: 502, message: "Unexpected response from WakaTime summaries." };
 }
 
 /** `87180` → `24h 13m`, `540` → `9m`. */

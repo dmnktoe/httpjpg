@@ -1,5 +1,3 @@
-"use client";
-
 import { Box } from "../box/box";
 import { CopyrightLabel } from "../copyright-label/copyright-label";
 

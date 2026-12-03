@@ -1,5 +1,3 @@
-"use client";
-
 import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 

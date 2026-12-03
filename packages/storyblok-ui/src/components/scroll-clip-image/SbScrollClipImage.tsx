@@ -1,5 +1,3 @@
-"use client";
-
 import type { SbScrollClipImageData } from "@httpjpg/storyblok-utils";
 import { getResponsiveImage } from "@httpjpg/storyblok-utils";
 import { Box, ScrollClipImage } from "@httpjpg/ui";

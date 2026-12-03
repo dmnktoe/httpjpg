@@ -1,8 +1,8 @@
 import type { SbContainerData } from "@httpjpg/storyblok-utils";
 import { Container } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import { memo } from "react";
 
+import { StoryblokBlock } from "../../lib/blok-registry";
 import { EntranceMotion } from "../../lib/entrance-motion";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
@@ -26,7 +26,7 @@ export const SbContainer = memo(function SbContainer({ blok }: SbContainerProps)
         style={spacing.style}
       >
         {body.map((child) => (
-          <StoryblokServerComponent key={child._uid} blok={child} />
+          <StoryblokBlock key={child._uid} block={child} />
         ))}
       </Container>
     </EntranceMotion>

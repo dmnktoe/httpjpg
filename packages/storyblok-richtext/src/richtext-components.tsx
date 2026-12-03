@@ -10,7 +10,10 @@ import {
   Paragraph,
   UnorderedList,
 } from "@httpjpg/ui";
-import type { SbReactRichTextComponentMap, SbReactRichTextProps } from "@storyblok/react/rsc";
+import type {
+  StoryblokReactRichTextComponentMap,
+  StoryblokReactRichTextProps,
+} from "@storyblok/react";
 
 type RichTextAlign = "left" | "center" | "right" | "justify";
 
@@ -21,7 +24,7 @@ function resolveTextAlign(value: unknown): RichTextAlign | undefined {
   return undefined;
 }
 
-function ParagraphRenderer({ attrs, children }: SbReactRichTextProps<"paragraph">) {
+function ParagraphRenderer({ attrs, children }: StoryblokReactRichTextProps<"paragraph">) {
   return (
     <Paragraph spacing align={resolveTextAlign(attrs?.textAlign)}>
       {children}
@@ -29,7 +32,7 @@ function ParagraphRenderer({ attrs, children }: SbReactRichTextProps<"paragraph"
   );
 }
 
-function HeadingRenderer({ attrs, children }: SbReactRichTextProps<"heading">) {
+function HeadingRenderer({ attrs, children }: StoryblokReactRichTextProps<"heading">) {
   const level = attrs?.level ?? 1;
   const headlineLevel = (level <= 4 ? level : 4) as 1 | 2 | 3 | 4;
   const tag = level > 4 ? (`h${level}` as "h5" | "h6") : undefined;
@@ -46,19 +49,19 @@ function HeadingRenderer({ attrs, children }: SbReactRichTextProps<"heading">) {
   );
 }
 
-function BulletListRenderer({ children }: SbReactRichTextProps<"bullet_list">) {
+function BulletListRenderer({ children }: StoryblokReactRichTextProps<"bullet_list">) {
   return <UnorderedList>{children}</UnorderedList>;
 }
 
-function OrderedListRenderer({ children }: SbReactRichTextProps<"ordered_list">) {
+function OrderedListRenderer({ children }: StoryblokReactRichTextProps<"ordered_list">) {
   return <OrderedList>{children}</OrderedList>;
 }
 
-function ListItemRenderer({ children }: SbReactRichTextProps<"list_item">) {
+function ListItemRenderer({ children }: StoryblokReactRichTextProps<"list_item">) {
   return <ListItem>{children}</ListItem>;
 }
 
-function BlockquoteRenderer({ children }: SbReactRichTextProps<"blockquote">) {
+function BlockquoteRenderer({ children }: StoryblokReactRichTextProps<"blockquote">) {
   return (
     <Box
       as="blockquote"
@@ -77,11 +80,11 @@ function BlockquoteRenderer({ children }: SbReactRichTextProps<"blockquote">) {
   );
 }
 
-function HorizontalRuleRenderer(_props: SbReactRichTextProps<"horizontal_rule">) {
+function HorizontalRuleRenderer(_props: StoryblokReactRichTextProps<"horizontal_rule">) {
   return <Divider variant="ascii" spacing="8" color="neutral.400" />;
 }
 
-function CodeBlockRenderer({ children }: SbReactRichTextProps<"code_block">) {
+function CodeBlockRenderer({ children }: StoryblokReactRichTextProps<"code_block">) {
   return (
     <Box
       as="pre"
@@ -101,7 +104,7 @@ function CodeBlockRenderer({ children }: SbReactRichTextProps<"code_block">) {
   );
 }
 
-function ImageRenderer({ attrs }: SbReactRichTextProps<"image">) {
+function ImageRenderer({ attrs }: StoryblokReactRichTextProps<"image">) {
   const src = attrs?.src ?? "";
   if (!src) {
     return null;
@@ -148,7 +151,7 @@ function dimensionsFromSrc(src: string): { width: number; height: number } | und
   return { width, height };
 }
 
-function EmojiRenderer({ attrs }: SbReactRichTextProps<"emoji">) {
+function EmojiRenderer({ attrs }: StoryblokReactRichTextProps<"emoji">) {
   const fallbackImage = attrs?.fallbackImage;
   const name = attrs?.name;
   const emoji = attrs?.emoji;
@@ -172,7 +175,7 @@ function EmojiRenderer({ attrs }: SbReactRichTextProps<"emoji">) {
   return <>{emoji ?? null}</>;
 }
 
-function LinkRenderer({ attrs, children }: SbReactRichTextProps<"link">) {
+function LinkRenderer({ attrs, children }: StoryblokReactRichTextProps<"link">) {
   const href = attrs?.href;
   if (!href || !isSafeHref(href)) {
     return <>{children}</>;
@@ -191,7 +194,7 @@ function LinkRenderer({ attrs, children }: SbReactRichTextProps<"link">) {
   );
 }
 
-function InlineCodeRenderer({ children }: SbReactRichTextProps<"code">) {
+function InlineCodeRenderer({ children }: StoryblokReactRichTextProps<"code">) {
   return (
     <Box
       as="code"
@@ -213,7 +216,7 @@ function InlineCodeRenderer({ children }: SbReactRichTextProps<"code">) {
   );
 }
 
-export const richTextComponents: SbReactRichTextComponentMap = {
+export const richTextComponents: StoryblokReactRichTextComponentMap = {
   paragraph: ParagraphRenderer,
   heading: HeadingRenderer,
   bullet_list: BulletListRenderer,

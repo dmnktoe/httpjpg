@@ -38,8 +38,13 @@ export { SbVideo, type SbVideoProps } from "./components/video/SbVideo";
 export { SbWorkCard, type SbWorkCardProps } from "./components/work-card/SbWorkCard";
 export { SbWorkList, type SbWorkListProps } from "./components/work-list/SbWorkList";
 
-export { apiPlugin, storyblokInit } from "@storyblok/react/rsc";
-
+export {
+  registerBloks,
+  type SbBlokComponent,
+  type SbBlokRegistry,
+  StoryblokBlock,
+  type StoryblokBlockProps,
+} from "./lib/blok-registry";
 export { storyblokHref } from "./lib/href";
 export {
   type BlokSpacing,

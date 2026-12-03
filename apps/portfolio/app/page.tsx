@@ -1,8 +1,8 @@
 import { env } from "@httpjpg/env";
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 import { readStory } from "@httpjpg/storyblok-next";
+import { StoryblokBlock } from "@httpjpg/storyblok-ui";
 import { imagePreset, STORYBLOK_RELATIONS } from "@httpjpg/storyblok-utils";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
 import { notFound, unstable_rethrow } from "next/navigation";
@@ -80,7 +80,7 @@ export default async function HomePage({
     <>
       <ThemeSync theme={pageTheme} />
       {schema && <JsonLd data={schema} />}
-      <StoryblokServerComponent blok={story.content} />
+      <StoryblokBlock block={story.content} />
     </>
   );
 }

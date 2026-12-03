@@ -3,27 +3,25 @@ interface MockBlok {
   isDark?: boolean;
 }
 
-interface MockStoryblokComponentProps {
-  blok: MockBlok;
+interface MockStoryblokBlockProps {
+  block?: MockBlok;
 }
 
-function MockStoryblokComponent({ blok }: MockStoryblokComponentProps) {
-  return <div data-testid="blok">{blok?.component}</div>;
+function MockStoryblokBlock({ block }: MockStoryblokBlockProps) {
+  return <div data-testid="blok">{block?.component}</div>;
 }
 
 const { useStoryblokState } = vi.hoisted(() => ({ useStoryblokState: vi.fn() }));
 
-vi.mock("@storyblok/react", () => ({
-  useStoryblokState,
-  StoryblokComponent: MockStoryblokComponent,
-}));
+vi.mock("@storyblok/react", () => ({ useStoryblokState }));
+vi.mock("@httpjpg/storyblok-ui", () => ({ StoryblokBlock: MockStoryblokBlock }));
 
-import type { ISbStoryData } from "@storyblok/react";
+import type { Story } from "@storyblok/react";
 import { render, screen, waitFor } from "@testing-library/react";
 
 import { StoryblokLive } from "./storyblok-live";
 
-const story = { content: { component: "page" } } as unknown as ISbStoryData;
+const story = { content: { component: "page" } } as unknown as Story;
 
 beforeEach(() => {
   vi.clearAllMocks();

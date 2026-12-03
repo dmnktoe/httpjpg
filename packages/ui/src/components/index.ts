@@ -87,7 +87,6 @@ export * from "./stats/stats";
 export * from "./system-window/system-window";
 export * from "./tag/tag";
 export * from "./tag/tag-button";
-export * from "./terminal-screen/terminal-screen";
 export * from "./throbber/throbber";
 export * from "./tooltip/tooltip";
 export * from "./userbars/userbars";

@@ -42,15 +42,6 @@ export interface DockLinkEntry {
   enabled: boolean;
 }
 
-export interface DockToyEntry {
-  id: string;
-  label: string;
-  openLabel?: string;
-  tile: ReactNode;
-  enabled: boolean;
-  onOpen: () => void;
-}
-
 export interface DockMotion {
   id: string;
   direction: "minimize" | "restore";
@@ -67,8 +58,6 @@ interface DockRegistry {
   minimize: (id: string) => void;
   upsertLink: (link: DockLinkEntry) => void;
   removeLink: (id: string) => void;
-  upsertToy: (toy: DockToyEntry) => void;
-  removeToy: (id: string) => void;
 }
 
 const DockRegistryContext = createContext<DockRegistry | null>(null);
@@ -77,19 +66,16 @@ const DockMotionContext = createContext<DockMotion | null>(null);
 export function DockProvider({ children }: DockProviderProps) {
   const [entries, setEntries] = useState<Record<string, DockEntry>>({});
   const [links, setLinks] = useState<Record<string, DockLinkEntry>>({});
-  const [toys, setToys] = useState<Record<string, DockToyEntry>>({});
   const [motion, setMotion] = useState<DockMotion | null>(null);
   const [order, setOrder] = useState<string[]>([]);
   const [Stage, setStage] = useState<ComponentType<DockStageProps> | null>(null);
   const entriesRef = useRef(entries);
-  const toysRef = useRef(toys);
   const motionRef = useRef<DockMotion | null>(null);
   const stageRef = useRef<Promise<boolean> | null>(null);
 
   useLayoutEffect(() => {
     entriesRef.current = entries;
-    toysRef.current = toys;
-  }, [entries, toys]);
+  }, [entries]);
 
   const loadStage = useCallback(() => {
     stageRef.current ??= import("./dock-stage").then(
@@ -137,18 +123,6 @@ export function DockProvider({ children }: DockProviderProps) {
 
   const restore = useCallback((id: string) => start({ id, direction: "restore" }), [start]);
 
-  const open = useCallback(
-    (id: string) => {
-      const toy = toysRef.current[id];
-      if (toy) {
-        toy.onOpen();
-      } else {
-        restore(id);
-      }
-    },
-    [restore],
-  );
-
   const settle = useCallback((done: DockMotion) => {
     const entry = entriesRef.current[done.id];
     motionRef.current = null;
@@ -182,25 +156,16 @@ export function DockProvider({ children }: DockProviderProps) {
     setLinks(({ [id]: _removed, ...rest }) => rest);
   }, []);
 
-  const upsertToy = useCallback((toy: DockToyEntry) => {
-    setToys((current) => ({ ...current, [toy.id]: toy }));
-  }, []);
-
-  const removeToy = useCallback((id: string) => {
-    setToys(({ [id]: _removed, ...rest }) => rest);
-  }, []);
-
   const registry = useMemo(
-    () => ({ upsert, remove, minimize, upsertLink, removeLink, upsertToy, removeToy }),
-    [upsert, remove, minimize, upsertLink, removeLink, upsertToy, removeToy],
+    () => ({ upsert, remove, minimize, upsertLink, removeLink }),
+    [upsert, remove, minimize, upsertLink, removeLink],
   );
 
   const docked = Object.values(entries)
     .filter((entry) => entry.enabled && (entry.minimized || motion?.id === entry.id))
     .sort((a, b) => rank(order, a.id) - rank(order, b.id));
   const shownLinks = Object.values(links).filter((link) => link.enabled);
-  const shownToys = Object.values(toys).filter((toy) => toy.enabled);
-  const hasDocked = docked.length > 0 || shownLinks.length > 0 || shownToys.length > 0;
+  const hasDocked = docked.length > 0 || shownLinks.length > 0;
 
   useEffect(() => {
     if (hasDocked) {
@@ -216,10 +181,9 @@ export function DockProvider({ children }: DockProviderProps) {
           <Stage
             items={docked}
             links={shownLinks}
-            toys={shownToys}
             motion={motion}
             onSettle={settle}
-            onOpen={open}
+            onOpen={restore}
           />
         )}
       </DockMotionContext.Provider>
@@ -263,24 +227,6 @@ export function useDockLink(link: DockLinkEntry | null) {
       return;
     }
     return () => registry?.removeLink(id);
-  }, [registry, id]);
-}
-
-export function useDockToy(toy: DockToyEntry | null) {
-  const registry = useContext(DockRegistryContext);
-  const id = toy?.id;
-
-  useLayoutEffect(() => {
-    if (toy) {
-      registry?.upsertToy(toy);
-    }
-  });
-
-  useLayoutEffect(() => {
-    if (!id) {
-      return;
-    }
-    return () => registry?.removeToy(id);
   }, [registry, id]);
 }
 

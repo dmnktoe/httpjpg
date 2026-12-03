@@ -40,14 +40,12 @@ import { BuddyListWidget } from "@/components/widgets/buddy-list-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
 import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
-import { DockPet } from "@/components/widgets/dock-pet";
 import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
 import { RecordCrateWidget } from "@/components/widgets/record-crate-widget";
 import { SchalkeMatchdayWidget } from "@/components/widgets/schalke-matchday-widget";
-import { TerminalWidget } from "@/components/widgets/terminal-widget";
 import { VideoStoreWidget } from "@/components/widgets/video-store-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
 import { WeatherDashboardWidget } from "@/components/widgets/weather-dashboard-widget";
@@ -72,7 +70,6 @@ import { getFeatureFlags, getInterfaceConfig, getWidgetConfig } from "@/lib/quer
 import { getRecentWork } from "@/lib/queries/work";
 import { generateSiteGraph, JsonLd } from "@/lib/schema-org";
 import { feedAlternates, titleTemplate } from "@/lib/seo";
-import { toTerminalFs } from "@/lib/terminal/fs";
 
 import "./globals.css";
 
@@ -194,14 +191,6 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.recordCrateEnabled && <RecordCrateWidget />}
                 {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
                 {widgetConfig.weatherDashboardEnabled && <WeatherDashboardWidget />}
-                {widgetConfig.terminalEnabled && (
-                  <TerminalWidget
-                    fs={toTerminalFs(projectsWork, websitesWork, navigation)}
-                    version={version}
-                    askEnabled={widgetConfig.askEnabled && Boolean(env.GROQ_API_KEY)}
-                  />
-                )}
-                {widgetConfig.dockPetEnabled && <DockPet />}
                 {widgetConfig.activityMonitorEnabled && <ActivityMonitorWidget />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader

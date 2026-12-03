@@ -1,37 +1,24 @@
-"use client";
+import type { Story } from "@storyblok/react";
+import { StoryblokPreview } from "@storyblok/react/rsc";
 
-import { StoryblokBlock } from "@httpjpg/storyblok-ui";
-import { type PageScaleSource, parsePageScale, useHasMounted } from "@httpjpg/ui";
-import { type Story, useStoryblokState } from "@storyblok/react";
-
-import { ThemeSync } from "@/components/ui/theme-sync";
+import { renderLiveStory } from "@/lib/storyblok-live";
+import { type PageSearchParams, previewAccess } from "@/lib/storyblok-preview";
 
 export interface StoryblokLiveProps {
   story: Story;
+  /** The page's query: its Storyblok signature goes along to every live render. */
+  search: PageSearchParams;
+  /** The relations the story was read with, so a live update keeps them resolved. */
+  relations: readonly string[];
 }
 
-export function StoryblokLive({ story: initialStory }: StoryblokLiveProps) {
-  const hasMounted = useHasMounted();
-  const story = useStoryblokState(initialStory);
-
-  if (!story?.content) {
-    return null;
-  }
-
-  const content = story.content as PageScaleSource & {
-    isDark?: boolean;
-    component?: string;
-    accentColor?: string;
-  };
-  const theme = content.isDark ? "dark" : "light";
-  const isWork = content.component === "work";
-  const accent = isWork ? content.accentColor : null;
-  const scale = isWork ? parsePageScale(content) : null;
-
+/** Draft and Visual Editor pages: rendered on the server, again on every edit. */
+export function StoryblokLive({ story, search, relations }: StoryblokLiveProps) {
   return (
-    <>
-      <ThemeSync theme={theme} accent={accent} scale={scale} />
-      {hasMounted ? <StoryblokBlock block={story.content} /> : null}
-    </>
+    <StoryblokPreview
+      story={story}
+      renderContent={renderLiveStory.bind(null, previewAccess(search))}
+      bridgeOptions={{ resolveRelations: [...relations] }}
+    />
   );
 }

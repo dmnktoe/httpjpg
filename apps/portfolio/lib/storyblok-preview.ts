@@ -35,3 +35,18 @@ export async function hasSignedStoryblokToken(search: PageSearchParams): Promise
   await connection();
   return validateStoryblokPreviewToken(params, env.STORYBLOK_PREVIEW_TOKEN);
 }
+
+/** The signature of a Visual Editor request, as a live render hands it back to the server. */
+export type PreviewAccess = Partial<Record<(typeof TOKEN_KEYS)[number], string>>;
+
+/** Only the signature: the rest of the query never travels into the action. */
+export function previewAccess(search: PageSearchParams): PreviewAccess {
+  const access: PreviewAccess = {};
+  for (const key of TOKEN_KEYS) {
+    const value = search[key];
+    if (typeof value === "string") {
+      access[key] = value;
+    }
+  }
+  return access;
+}

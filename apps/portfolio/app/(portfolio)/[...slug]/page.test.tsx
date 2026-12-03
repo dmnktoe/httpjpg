@@ -48,7 +48,11 @@ vi.mock("@/components/providers/storyblok-live", () => ({
 
 vi.mock("@/lib/queries/config", () => ({ getAuthor, getSiteConfig, getSocialProfiles }));
 vi.mock("@/lib/queries/widgets", () => ({ getFeatureFlags }));
-vi.mock("@/lib/queries/work", () => ({ getAdjacentWork, readPageStory }));
+vi.mock("@/lib/queries/work", () => ({
+  getAdjacentWork,
+  PAGE_RELATIONS: ["work_list.work"],
+  readPageStory,
+}));
 
 import { render, screen } from "@testing-library/react";
 

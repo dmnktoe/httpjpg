@@ -76,6 +76,9 @@ export default async (): Promise<NextConfig> => {
     cacheLife: CACHE_LIFE,
     // No generated AGENTS.md per app; the root one is the guide.
     agentRules: false,
+    // The live preview posts the whole story to its action, the home with every work its
+    // list resolves; 1 MB is the default. Outside draft mode the action refuses to render.
+    experimental: { serverActions: { bodySizeLimit: "4mb" } },
 
     transpilePackages: [
       "@httpjpg/ui",

@@ -4,7 +4,6 @@ import {
   type CrateRecord,
   FloatingWidget,
   RecordCrate,
-  SystemWindow,
   useHasMounted,
   useMediaQuery,
 } from "@httpjpg/ui";
@@ -14,6 +13,8 @@ import { useDockItem } from "@/components/providers/dock-provider";
 import type { DiscogsRelease } from "@/lib/integrations/discogs";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
+
+import { MinimizeBadge } from "./minimize-badge";
 
 const RecordCrateMiniature = lazy(() =>
   import("@/components/providers/dock-tiles").then((tiles) => ({
@@ -41,7 +42,7 @@ export function RecordCrateWidget() {
     enabled: mounted && floating,
     getWindow: () => document.querySelector<HTMLElement>("[data-record-crate-window]"),
     getFocusTarget: () =>
-      document.querySelector<HTMLElement>("[data-record-crate-window] [data-place=front]"),
+      document.querySelector<HTMLElement>("[data-record-crate-window] [data-minimize-badge]"),
     setMinimized: minimizedFlag.write,
   });
   const [index, setIndex] = useState(0);
@@ -58,31 +59,27 @@ export function RecordCrateWidget() {
       aria-hidden={dock.hidden || undefined}
       inert={dock.hidden || undefined}
       floatingQuery={FLOATING_QUERY}
-      noDragSelector="[data-record-crate]"
       css={{
         position: "fixed",
         top: "6rem",
         left: "19.5rem",
         zIndex: "widget",
         display: "none",
-        w: "16rem",
+        w: "15rem",
+        userSelect: "none",
         lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >
-      <SystemWindow
-        label="record crate"
-        title="Crate"
-        onClose={() => minimizedFlag.write(true)}
-        onMinimize={dock.minimize}
-      >
-        <RecordCrate
-          records={records}
-          index={Math.min(index, Math.max(records.length - 1, 0))}
-          onIndexChange={setIndex}
-          loading={!loaded}
-        />
-      </SystemWindow>
+      <RecordCrate
+        records={records}
+        index={Math.min(index, Math.max(records.length - 1, 0))}
+        onIndexChange={setIndex}
+        loading={!loaded}
+      />
+      {floating && dock.minimize && (
+        <MinimizeBadge label="Minimize the record crate" onMinimize={dock.minimize} />
+      )}
     </FloatingWidget>
   );
 }

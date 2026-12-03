@@ -59,7 +59,7 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
       data-record-crate=""
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
-      css={{ display: "flex", flexDirection: "column", bg: "#ffffff" }}
+      css={{ position: "relative", w: "15rem", pt: "1.25rem" }}
     >
       <fieldset data-record-crate-stage="" aria-label="New additions" className={STAGE_CLASS}>
         {records.map((record, position) => {
@@ -107,64 +107,54 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
             </button>
           );
         })}
-        <span aria-hidden="true" data-record-crate-box="" className={CRATE_CLASS}>
-          <span className={HANDLE_CLASS} />
-          <span className={STAMP_CLASS}>new in</span>
-        </span>
+        <div data-record-crate-box="" className={CRATE_CLASS}>
+          <span aria-hidden="true" className={HANDLE_CLASS} />
+          <div className={HOLDER_CLASS}>
+            <div data-record-crate-card="" className={CARD_CLASS}>
+              <div className={CARD_HEAD_CLASS}>
+                <span className={STAMP_CLASS}>new in</span>
+                {records.length > 1 && (
+                  <span className={css({ display: "flex", alignItems: "center", gap: "0.25rem" })}>
+                    <button
+                      type="button"
+                      aria-label="Previous record"
+                      disabled={index === 0}
+                      onClick={() => step(-1)}
+                      className={ARROW_CLASS}
+                    >
+                      ◀
+                    </button>
+                    <span data-record-crate-count="" className={COUNT_CLASS}>
+                      {index + 1}/{records.length}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next record"
+                      disabled={index === last}
+                      onClick={() => step(1)}
+                      className={ARROW_CLASS}
+                    >
+                      ▶
+                    </button>
+                  </span>
+                )}
+              </div>
+              <div aria-live="polite">
+                {current ? (
+                  <>
+                    <p className={TITLE_CLASS}>{current.title}</p>
+                    <p className={DETAIL_CLASS}>
+                      {[current.artist, current.meta].filter(Boolean).join(" · ")}
+                    </p>
+                  </>
+                ) : (
+                  <p className={TITLE_CLASS}>{loading ? "Digging…" : "The crate is empty."}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </fieldset>
-      <Box
-        css={{
-          display: "grid",
-          gridTemplateColumns: "1fr auto",
-          alignItems: "center",
-          gap: "2",
-          minH: "2.75rem",
-          px: "0.5rem",
-          py: "0.375rem",
-          bg: "linear-gradient(to bottom, #fbfbfb, #ededed)",
-          borderTop: "1px solid #c9c9c9",
-        }}
-      >
-        <Box aria-live="polite" css={{ minW: "0" }}>
-          {current ? (
-            <>
-              <p className={TITLE_CLASS}>{current.title}</p>
-              <p className={DETAIL_CLASS}>
-                {[current.artist, current.meta].filter(Boolean).join(" · ")}
-              </p>
-            </>
-          ) : (
-            <p className={DETAIL_CLASS}>{loading ? "Digging…" : "The crate is empty."}</p>
-          )}
-        </Box>
-        {records.length > 1 && (
-          <Box css={{ display: "flex", alignItems: "center", gap: "1.5" }}>
-            <span data-record-crate-count="" className={COUNT_CLASS}>
-              {index + 1}/{records.length}
-            </span>
-            <span className={css({ display: "flex" })}>
-              <button
-                type="button"
-                aria-label="Previous record"
-                disabled={index === 0}
-                onClick={() => step(-1)}
-                className={SEGMENT_CLASS}
-              >
-                ◀
-              </button>
-              <button
-                type="button"
-                aria-label="Next record"
-                disabled={index === last}
-                onClick={() => step(1)}
-                className={SEGMENT_CLASS}
-              >
-                ▶
-              </button>
-            </span>
-          </Box>
-        )}
-      </Box>
     </Box>
   );
 }
@@ -188,20 +178,18 @@ const WHEEL_PAUSE_MS = 140;
 const STAGE_CLASS = css({
   position: "relative",
   minW: "0",
-  h: "11.5rem",
+  h: "11rem",
   m: "0",
   p: "0",
-  bg: "radial-gradient(ellipse at 50% 30%, #4a4440 0%, #2a2624 70%, #1d1a19 100%)",
   border: "none",
   outline: "none",
   perspective: "40rem",
   perspectiveOrigin: "50% 10%",
-  overflow: "hidden",
 });
 
 const SLEEVE_CLASS = css({
   position: "absolute",
-  bottom: "1.25rem",
+  bottom: "2.25rem",
   left: "50%",
   w: "7rem",
   h: "7rem",
@@ -227,7 +215,7 @@ const SLEEVE_CLASS = css({
   "&[data-place=back]:hover, &[data-place=back]:focus-visible": {
     filter: "brightness(1)",
     transform:
-      "translateY(max(calc(var(--depth) * -0.5rem - 2.25rem), -3.25rem)) translateZ(calc(var(--depth) * -0.875rem)) rotateX(-4deg)",
+      "translateY(max(calc(var(--depth) * -0.5rem - 1.75rem), -3.75rem)) translateZ(calc(var(--depth) * -0.875rem)) rotateX(-4deg)",
   },
   "&[data-place=gone]": {
     opacity: "0",
@@ -293,20 +281,21 @@ const CRATE_CLASS = css({
   left: "50%",
   zIndex: "100",
   display: "flex",
-  justifyContent: "center",
-  w: "10rem",
-  h: "3.75rem",
-  ml: "-5rem",
-  bg: "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 47%, rgba(40, 20, 6, 0.75) 47% 53%, rgba(0, 0, 0, 0) 53%), repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.05) 0 0.1875rem, rgba(0, 0, 0, 0.06) 0.1875rem 0.4375rem), linear-gradient(to bottom, #c08a55, #9a6634)",
+  flexDirection: "column",
+  alignItems: "center",
+  w: "13rem",
+  h: "4.75rem",
+  ml: "-6.5rem",
+  pt: "0.375rem",
+  bg: "repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.05) 0 0.1875rem, rgba(0, 0, 0, 0.06) 0.1875rem 0.4375rem), linear-gradient(to bottom, #c08a55, #9a6634)",
   borderTop: "2px solid #d9a878",
-  borderRadius: "0.1875rem 0.1875rem 0 0",
+  borderRadius: "0.25rem",
   boxShadow:
-    "inset 0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.45), inset -0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.45), 0 -0.125rem 0.5rem rgba(0, 0, 0, 0.5)",
+    "inset 0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.45), inset -0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.45), inset 0 -0.25rem 0.375rem -0.125rem rgba(0, 0, 0, 0.35), 0 0.5rem 1rem rgba(0, 0, 0, 0.35)",
 });
 
 const HANDLE_CLASS = css({
-  position: "absolute",
-  top: "0.5rem",
+  flexShrink: 0,
   w: "2.25rem",
   h: "0.5rem",
   bg: "#2a1608",
@@ -314,24 +303,68 @@ const HANDLE_CLASS = css({
   boxShadow: "inset 0 0.125rem 0.1875rem rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.25)",
 });
 
-const STAMP_CLASS = css({
-  position: "absolute",
-  bottom: "0.5rem",
+const HOLDER_CLASS = css({
+  position: "relative",
+  w: "10rem",
+  mt: "0.3125rem",
+  p: "0.125rem",
+  bg: "linear-gradient(to bottom, #e8cf86, #b8913a 50%, #8f6c22)",
+  borderRadius: "0.1875rem",
+  boxShadow: "0 1px 0.125rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5)",
+  _before: {
+    position: "absolute",
+    top: "50%",
+    left: "-0.3125rem",
+    content: '""',
+    w: "0.25rem",
+    h: "0.25rem",
+    mt: "-0.125rem",
+    bg: "radial-gradient(circle at 35% 35%, #f6e2a8, #8f6c22)",
+    borderRadius: "full",
+  },
+  _after: {
+    position: "absolute",
+    top: "50%",
+    right: "-0.3125rem",
+    content: '""',
+    w: "0.25rem",
+    h: "0.25rem",
+    mt: "-0.125rem",
+    bg: "radial-gradient(circle at 35% 35%, #f6e2a8, #8f6c22)",
+    borderRadius: "full",
+  },
+});
+
+const CARD_CLASS = css({
   px: "0.375rem",
-  color: "rgba(40, 18, 4, 0.7)",
+  py: "0.25rem",
+  color: "#2a2a2a",
   fontFamily: "mono",
-  fontSize: "0.5625rem",
+  bg: "#f8f3e2",
+  borderRadius: "0.0625rem",
+  boxShadow: "inset 0 1px 0.125rem rgba(0, 0, 0, 0.25)",
+});
+
+const CARD_HEAD_CLASS = css({
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  mb: "0.125rem",
+  pb: "0.0625rem",
+  borderBottom: "1px solid #e07a6f",
+});
+
+const STAMP_CLASS = css({
+  color: "#c0392b",
+  fontSize: "0.4375rem",
   fontWeight: "bold",
   letterSpacing: "0.2em",
   textTransform: "uppercase",
-  border: "1px solid rgba(40, 18, 4, 0.55)",
-  transform: "rotate(-3deg)",
 });
 
 const TITLE_CLASS = css({
   m: "0",
-  color: "#1a1a1a",
-  fontSize: "0.6875rem",
+  fontSize: "0.5625rem",
   fontWeight: "bold",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -340,33 +373,29 @@ const TITLE_CLASS = css({
 
 const DETAIL_CLASS = css({
   m: "0",
-  color: "#6a6a6a",
-  fontSize: "0.625rem",
+  color: "#5a5a5a",
+  fontSize: "0.5rem",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
   overflow: "hidden",
 });
 
 const COUNT_CLASS = css({
-  color: "#8a8a8a",
-  fontSize: "0.5625rem",
+  color: "#6a6a6a",
+  fontSize: "0.4375rem",
   fontVariantNumeric: "tabular-nums",
 });
 
-const SEGMENT_CLASS = css({
-  h: "1rem",
-  px: "0.375rem",
-  color: "#4a4a4a",
-  fontSize: "0.5625rem",
+const ARROW_CLASS = css({
+  p: "0",
+  color: "#2a2a2a",
+  fontFamily: "mono",
+  fontSize: "0.4375rem",
   lineHeight: "1",
-  bg: "linear-gradient(to bottom, #fefefe 0%, #f1f1f1 45%, #dedede 55%, #d2d2d2 100%)",
-  border: "1px solid #858585",
-  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.95)",
+  bg: "transparent",
+  border: "none",
   cursor: "pointer",
-  "&:first-of-type": { borderRadius: "0.25rem 0 0 0.25rem" },
-  "&:not(:first-of-type)": { borderLeft: "none" },
-  "&:last-of-type": { borderRadius: "0 0.25rem 0.25rem 0" },
-  _active: { bg: "linear-gradient(to bottom, #c4c4c4 0%, #d0d0d0 45%, #dadada 55%, #e6e6e6 100%)" },
-  _disabled: { color: "#b4b4b4", cursor: "default" },
-  _focusVisible: { outline: "2px solid #5b9dd9", outlineOffset: "1px" },
+  _hover: { color: "#000000" },
+  _disabled: { color: "#c9c1a8", cursor: "default" },
+  _focusVisible: { outline: "1px solid #2a2a2a", outlineOffset: "1px" },
 });

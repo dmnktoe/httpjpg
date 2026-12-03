@@ -121,12 +121,16 @@ describe("RecordCrateWidget", () => {
     expect(await screen.findByText("The crate is empty.")).toBeInTheDocument();
   });
 
-  it("goes back into the dock with the red light", async () => {
+  it("pours itself into the dock through its minimize badge", async () => {
     stubCrate(RELEASES);
     renderCrate();
 
-    fireEvent.click(screen.getByRole("button", { name: "Close the record crate window" }));
+    fireEvent.click(screen.getByRole("button", { name: "Minimize the record crate" }));
 
+    expect(
+      await screen.findByRole("button", { name: "Open the record crate again" }),
+    ).toBeVisible();
+    expect(playGenie).toHaveBeenCalled();
     await waitFor(() => expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBeNull());
   });
 

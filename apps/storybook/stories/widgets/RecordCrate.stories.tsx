@@ -1,12 +1,14 @@
-import { type CrateRecord, RecordCrate, SystemWindow } from "@httpjpg/ui";
+import { type CrateRecord, RecordCrate } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
 /**
- * The Discogs crate: the newest addition stands in front, the next five peek
- * out behind it. Hovering tips a sleeve forward (the front one lets its disc
- * slide out), a click on a sleeve behind flips to it, the wheel and the arrow
- * keys flip through, and the front sleeve opens the release on Discogs.
+ * The Discogs crate, an object of its own: the newest addition stands in
+ * front, the next five peek out behind it, and an index card in a brass holder
+ * on the crate names it. Hovering tips a sleeve forward (the front one lets its
+ * disc slide out), a click on a sleeve behind flips to it, the wheel, the arrow
+ * keys and the card's arrows flip through, and the front sleeve opens the
+ * release on Discogs.
  */
 const meta = {
   title: "Widgets/RecordCrate",
@@ -57,20 +59,14 @@ const RECORDS: CrateRecord[] = [
 
 function Crate({ records, loading }: { records: CrateRecord[]; loading?: boolean }) {
   const [index, setIndex] = useState(0);
-  return (
-    <SystemWindow label="record crate" title="Crate" css={{ w: "16rem" }}>
-      <RecordCrate records={records} index={index} onIndexChange={setIndex} loading={loading} />
-    </SystemWindow>
-  );
+  return <RecordCrate records={records} index={index} onIndexChange={setIndex} loading={loading} />;
 }
 
 function Desk({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{ padding: 32, background: "linear-gradient(#5b7fa8, #2c4a6e)" }}>{children}</div>
-  );
+  return <div style={{ padding: 32, background: "#f3f0e8" }}>{children}</div>;
 }
 
-export const InAWindow: StoryObj = {
+export const InTheCrate: StoryObj = {
   render: () => (
     <Desk>
       <Crate records={RECORDS} />

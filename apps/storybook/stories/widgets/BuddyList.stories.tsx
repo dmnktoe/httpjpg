@@ -1,9 +1,11 @@
-import { BuddyList, SystemWindow } from "@httpjpg/ui";
+import { BuddyList } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
 /**
- * The buddy list: the visitor as `guest`, then one buddy with a status gem
- * (Available · Away · Busy · Offline), the game they play or their status line.
+ * The messenger: a lime jelly skin in the manner of the 2000s instant
+ * messengers. The visitor as `guest`, then one buddy with a status bubble
+ * (Online · Away · Busy · Offline), the game they play or their status line.
+ * Buzz shakes the window; nothing is sent.
  */
 const meta = {
   title: "Widgets/BuddyList",
@@ -17,13 +19,15 @@ const meta = {
     name: "Domenik",
     status: "online",
     activity: { text: "Playing Elden Ring", meta: "1h 12m" },
+    onMinimize: () => {},
+    onClose: () => {},
   },
   decorators: [
     (Story) => (
       <div style={{ padding: 32, background: "linear-gradient(#5b7fa8, #2c4a6e)" }}>
-        <SystemWindow label="buddy list" title="Buddy List" css={{ w: "15rem" }}>
+        <div style={{ width: "15rem" }}>
           <Story />
-        </SystemWindow>
+        </div>
       </div>
     ),
   ],

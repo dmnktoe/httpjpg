@@ -27,16 +27,27 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
             <stop offset="1" stopColor="#c7ced6" stopOpacity="0.75" />
           </radialGradient>
           <linearGradient id={`${id}-front`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2a2d32" />
-            <stop offset="1" stopColor="#08090a" />
+            <stop offset="0" stopColor="#33373d" />
+            <stop offset="0.5" stopColor="#141619" />
+            <stop offset="1" stopColor="#060607" />
           </linearGradient>
           <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5c6168" />
+            <stop offset="0" stopColor="#6c7178" />
             <stop offset="1" stopColor="#2a2d31" />
           </linearGradient>
           <linearGradient id={`${id}-side`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#1c1e21" />
             <stop offset="1" stopColor="#060607" />
+          </linearGradient>
+          <linearGradient id={`${id}-edge`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3a3e44" />
+            <stop offset="0.4" stopColor="#1a1c1f" />
+            <stop offset="1" stopColor="#060607" />
+          </linearGradient>
+          <linearGradient id={`${id}-lip`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#000000" stopOpacity="0.85" />
+            <stop offset="0.5" stopColor="#000000" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0.18" />
           </linearGradient>
           <linearGradient id={`${id}-spine`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#050506" />
@@ -48,8 +59,8 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
             <stop offset="1" stopColor="#12141c" />
           </linearGradient>
           <linearGradient id={`${id}-glare`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.42" />
-            <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.1" />
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.36" />
+            <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.08" />
             <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
           <radialGradient id={`${id}-sticker`} cx="0.38" cy="0.32" r="0.75">
@@ -69,7 +80,7 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
             <circle cx={DISC.x} cy={DISC.y} r={DISC.r} fill={ref("fade")} />
           </mask>
           <clipPath id={`${id}-poster`}>
-            <rect x="18" y="19" width="58" height="88" rx="1" />
+            <rect x="19.4" y="22.4" width="55.6" height="86.4" rx="1" />
           </clipPath>
         </defs>
 
@@ -106,44 +117,52 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
         />
         <circle cx={DISC.x} cy={DISC.y} r="4.2" fill="none" stroke="#7d8692" strokeWidth="0.6" />
 
-        <path d="M12.5 18L17.5 14H83L78 18Z" fill={ref("top")} />
-        <path d="M78 18L83 14V106L78 110Z" fill={ref("side")} />
-        <path d="M18 14.6H82.4" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.5" />
+        <rect x="18" y="15" width="65" height="91" rx="3.5" fill={ref("side")} />
+        <path d="M15.5 20L21.5 15H79.5L83 18.5V102.5L77 107.5V23.5Z" fill={ref("side")} />
+        <path d="M15.5 20L21.5 15H79.5Q82 15 82.6 17.4L74 20Z" fill={ref("top")} />
+        <path d="M77 23.5L83 18.5V102.5L77 107.5Z" fill={ref("edge")} />
+        <path d="M18.6 17.4H77.4" stroke="#000000" strokeOpacity="0.7" strokeWidth="0.6" />
+        <path d="M18.6 16.6H77.6" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="0.4" />
+        <path d="M80 21V104.9" stroke="#000000" strokeOpacity="0.75" strokeWidth="0.6" />
+        <path d="M80.8 20.4V104.2" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="0.4" />
+        <path d="M21.6 15.2H79.4" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.5" />
 
         <rect
           data-dock-target=""
           x="12"
-          y="18"
-          width="66"
-          height="92"
-          rx="2.5"
+          y="20"
+          width="65"
+          height="91"
+          rx="3.5"
           fill={ref("front")}
           stroke="#000000"
           strokeWidth="0.6"
         />
-        <rect x="12" y="18" width="5" height="92" rx="2" fill={ref("spine")} />
-        <g stroke="#ffffff" strokeOpacity="0.08" strokeWidth="0.5">
+        <rect x="12" y="20" width="5.5" height="91" rx="3" fill={ref("spine")} />
+        <g stroke="#ffffff" strokeOpacity="0.09" strokeWidth="0.5">
           {SPINE_RIDGES.map((y) => (
-            <path key={y} d={`M12.8 ${y}H16.2`} />
+            <path key={y} d={`M12.8 ${y}H16.6`} />
           ))}
         </g>
+        <path d="M17.6 21V110" stroke="#000000" strokeOpacity="0.6" strokeWidth="0.5" />
+        <path d="M18.2 21V110" stroke="#ffffff" strokeOpacity="0.12" strokeWidth="0.4" />
 
-        <rect x="18" y="19" width="58" height="88" rx="1" fill={ref("art")} />
+        <rect x="19.4" y="22.4" width="55.6" height="86.4" rx="1" fill={ref("art")} />
         {poster && (
           <image
             href={poster}
-            x="18"
-            y="19"
-            width="58"
-            height="88"
+            x="19.4"
+            y="22.4"
+            width="55.6"
+            height="86.4"
             preserveAspectRatio="xMidYMid slice"
             clipPath={`url(#${id}-poster)`}
           />
         )}
-        <rect x="18" y="19" width="58" height="8" fill="#050506" opacity="0.92" />
+        <rect x="19.4" y="22.4" width="55.6" height="8" fill="#050506" opacity="0.92" />
         <text
-          x="47"
-          y="25.4"
+          x="47.2"
+          y="28.8"
           textAnchor="middle"
           fill="#d7dce2"
           fontFamily='"Helvetica Neue", Helvetica, Arial, sans-serif'
@@ -154,13 +173,13 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
         >
           DVD
         </text>
-        <path d="M18 27.2H76" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="0.4" />
+        <path d="M19.4 30.6H75" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="0.4" />
 
-        <circle cx="66" cy="96" r="7.6" fill="#000000" opacity="0.3" />
-        <circle cx="66" cy="95.4" r="7.4" fill={ref("sticker")} />
+        <circle cx="66" cy="99" r="7.6" fill="#000000" opacity="0.3" />
+        <circle cx="66" cy="98.4" r="7.4" fill={ref("sticker")} />
         <text
           x="66"
-          y="97.4"
+          y="100.4"
           textAnchor="middle"
           fill="#6b3a00"
           fontFamily='"Helvetica Neue", Helvetica, Arial, sans-serif'
@@ -170,24 +189,32 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
         >
           NEW
         </text>
-        <ellipse cx="63.8" cy="91.8" rx="3" ry="1.6" fill="#ffffff" opacity="0.6" />
+        <ellipse cx="63.8" cy="94.8" rx="3" ry="1.6" fill="#ffffff" opacity="0.6" />
 
-        <path d="M18 19H56L18 72Z" fill={ref("glare")} />
         <rect
-          x="18"
-          y="19"
-          width="58"
-          height="88"
+          x="19.4"
+          y="22.4"
+          width="55.6"
+          height="86.4"
           rx="1"
           fill="none"
+          stroke={ref("lip")}
+          strokeWidth="1.4"
+        />
+        <path d="M19.4 22.4H75L19.4 76Z" fill={ref("glare")} />
+        <path d="M44 108.8L75 63V73L51 108.8Z" fill="#ffffff" opacity="0.07" />
+        <path d="M58 108.8L75 83.5V86.5L60.2 108.8Z" fill="#ffffff" opacity="0.1" />
+        <path
+          d="M20.2 22.9H74.4M74.5 23.2V108"
+          fill="none"
           stroke="#ffffff"
-          strokeOpacity="0.18"
-          strokeWidth="0.6"
+          strokeOpacity="0.45"
+          strokeWidth="0.4"
         />
         <path
-          d="M14 19.2Q14 18.6 15 18.6H76.5"
+          d="M14 21.4Q14 20.6 15.5 20.6H75.5Q76.4 20.6 76.4 21.6"
           stroke="#ffffff"
-          strokeOpacity="0.5"
+          strokeOpacity="0.55"
           strokeWidth="0.6"
           fill="none"
         />
@@ -221,7 +248,7 @@ const RAINBOW = ["#ff5a7a", "#ffb84d", "#fff25c", "#6dff9b", "#53d8ff", "#7b8cff
 
 const SHEEN = [...fan(-62, [...RAINBOW, ...RAINBOW]), ...fan(118, [...RAINBOW, ...RAINBOW])];
 
-const SPINE_RIDGES = Array.from({ length: 22 }, (_, index) => 24 + index * 3.8);
+const SPINE_RIDGES = Array.from({ length: 22 }, (_, index) => 26 + index * 3.8);
 
 const FRAME_CLASS = css({
   display: "flex",

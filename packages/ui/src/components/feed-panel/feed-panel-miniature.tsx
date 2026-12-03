@@ -94,23 +94,52 @@ export function FeedPanelMiniature({
         </Box>
         <svg
           aria-hidden="true"
-          viewBox="0 0 16 13"
+          viewBox="0 0 18 16"
           style={{
             position: "absolute",
-            right: "-0.4375rem",
-            bottom: "-0.125rem",
-            width: "0.875rem",
-            height: "0.75rem",
-            filter: "drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45))",
+            right: "-0.5rem",
+            bottom: "-0.1875rem",
+            width: "1rem",
+            height: "0.875rem",
+            overflow: "visible",
+            filter: "drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5))",
           }}
         >
-          <path
-            d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3.6l1.5 1.6h5.9A1.5 1.5 0 0 1 15 4.1v6.9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 11z"
-            fill="#8fb6e3"
-            stroke="#4f78ad"
-            strokeWidth="0.8"
-          />
-          <path d="M1.6 5.2h12.8" stroke="#b9d3f0" strokeWidth="0.8" />
+          {STACK.map((angle) => (
+            <rect
+              key={angle}
+              x="3.5"
+              y="2.5"
+              width="11"
+              height="11.5"
+              rx="0.6"
+              fill="#f4f2ec"
+              stroke="#000000"
+              strokeOpacity="0.35"
+              strokeWidth="0.4"
+              transform={`rotate(${angle} 9 8.25)`}
+            />
+          ))}
+          <g transform="rotate(-4 9 8.75)">
+            <rect
+              x="3.5"
+              y="3"
+              width="11"
+              height="12"
+              rx="0.6"
+              fill="#ffffff"
+              stroke="#000000"
+              strokeOpacity="0.4"
+              strokeWidth="0.4"
+            />
+            <rect x="4.6" y="4.1" width="8.8" height="7.6" fill="#3f8ee0" />
+            <rect x="4.6" y="4.1" width="8.8" height="3.4" fill="#79b8f2" />
+            <circle cx="11.4" cy="6" r="1.1" fill="#ffe46b" />
+            <path d="M4.6 11.7V9.4Q7 7.6 9.4 9.2T13.4 8.6V11.7Z" fill="#3fa34d" />
+            <path d="M4.6 11.7V10.4Q8 9.2 13.4 10.6V11.7Z" fill="#2c7f3a" />
+            <path d="M4.6 4.1H13.4L4.6 9Z" fill="#ffffff" opacity="0.35" />
+            <path d="M4 3.5H14" stroke="#ffffff" strokeWidth="0.5" strokeLinecap="round" />
+          </g>
         </svg>
       </Box>
     </Box>
@@ -136,3 +165,5 @@ const FIT_CLASS = {
 } as const;
 
 const MINI_LIGHTS = ["#e8483c", "#f4b324", "#45c238"] as const;
+
+const STACK = [-16, 10] as const;

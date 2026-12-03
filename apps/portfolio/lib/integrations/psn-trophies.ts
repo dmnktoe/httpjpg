@@ -3,6 +3,7 @@ import {
   exchangeNpssoForCode,
   exchangeRefreshTokenForAuthTokens,
   getProfileFromAccountId,
+  getProfileFromUserName,
   getTitleTrophies,
   getUserTitles,
   getUserTrophiesEarnedForTitle,
@@ -93,6 +94,21 @@ function pickAvatar(avatars?: Array<{ size: string; url: string }>): string | nu
     }
   }
   return avatars[0].url;
+}
+
+async function readAvatar(auth: AuthorizationPayload, username?: string): Promise<string | null> {
+  const profile = await getProfileFromAccountId(auth, "me").catch(() => null);
+  const avatar = pickAvatar(profile?.avatars);
+  if (avatar) {
+    return avatar;
+  }
+  const legacy = await getProfileFromUserName(
+    auth,
+    username && isPsnUsername(username) ? username : "me",
+  ).catch(() => null);
+  return pickAvatar(
+    legacy?.profile.avatarUrls?.map(({ size, avatarUrl }) => ({ size, url: avatarUrl })),
+  );
 }
 
 export function buildTrophy(
@@ -227,11 +243,10 @@ export async function fetchRecentTrophies(
   try {
     const auth = await authorize(npsso);
 
-    const [{ trophyTitles }, profile] = await Promise.all([
+    const [{ trophyTitles }, avatar] = await Promise.all([
       getUserTitles(auth, "me", { headerOverrides: LANGUAGE_HEADERS }),
-      getProfileFromAccountId(auth, "me").catch(() => null),
+      readAvatar(auth, username),
     ]);
-    const avatar = pickAvatar(profile?.avatars);
 
     const titles = trophyTitles
       .filter((title) => countEarned(title.earnedTrophies) > 0)

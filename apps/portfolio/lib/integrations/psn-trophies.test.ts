@@ -23,6 +23,9 @@ const psn = vi.hoisted(() => ({
   getProfileFromAccountId: vi.fn(async () => ({
     avatars: [{ size: "l", url: "https://avatar.test/l.png" }],
   })),
+  getProfileFromUserName: vi.fn(async () => ({
+    profile: { avatarUrls: [{ size: "l", avatarUrl: "https://avatar.test/legacy-l.png" }] },
+  })),
   getUserTitles: vi.fn(),
   getUserTrophiesEarnedForTitle: vi.fn(),
   getTitleTrophies: vi.fn(),
@@ -134,6 +137,7 @@ describe("fetchRecentTrophies", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.avatar).toBe("https://avatar.test/l.png");
+      expect(psn.getProfileFromUserName).not.toHaveBeenCalled();
       expect(result.trophies.map((trophy) => trophy.name)).toEqual([
         "Stolz der Nation",
         "First Step",
@@ -198,6 +202,35 @@ describe("fetchRecentTrophies", () => {
       expect.objectContaining({ npServiceName: "trophy2" }),
     );
     expect(result.ok && result.trophies).toHaveLength(1);
+  });
+
+  it("reads the avatar from the legacy profile when the account profile has none", async () => {
+    psn.getUserTitles.mockResolvedValueOnce({ trophyTitles: [] });
+    psn.getProfileFromAccountId.mockRejectedValueOnce(new Error("Not found"));
+
+    const result = await fetchRecentTrophies("npsso", "bullensohn6");
+
+    expect(psn.getProfileFromUserName).toHaveBeenCalledWith(expect.anything(), "bullensohn6");
+    expect(result).toEqual({ ok: true, trophies: [], avatar: "https://avatar.test/legacy-l.png" });
+  });
+
+  it("asks the legacy profile for the signed-in account without a username", async () => {
+    psn.getUserTitles.mockResolvedValueOnce({ trophyTitles: [] });
+    psn.getProfileFromAccountId.mockResolvedValueOnce({ avatars: [] });
+
+    await fetchRecentTrophies("npsso");
+
+    expect(psn.getProfileFromUserName).toHaveBeenCalledWith(expect.anything(), "me");
+  });
+
+  it("leaves the avatar out when neither profile answers", async () => {
+    psn.getUserTitles.mockResolvedValueOnce({ trophyTitles: [] });
+    psn.getProfileFromAccountId.mockRejectedValueOnce(new Error("Not found"));
+    psn.getProfileFromUserName.mockRejectedValueOnce(new Error("Not found"));
+
+    const result = await fetchRecentTrophies("npsso", "bullensohn6");
+
+    expect(result).toEqual({ ok: true, trophies: [], avatar: null });
   });
 
   it("returns an empty list with the avatar when nothing is earned", async () => {

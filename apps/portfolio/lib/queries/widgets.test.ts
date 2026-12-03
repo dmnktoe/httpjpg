@@ -36,6 +36,7 @@ describe("getWidgetConfig", () => {
       terminalEnabled: false,
       dockPetEnabled: false,
       calendarEnabled: false,
+      buddyListEnabled: false,
     });
   });
 
@@ -62,6 +63,7 @@ describe("getWidgetConfig", () => {
       terminal_enabled: true,
       dock_pet_enabled: true,
       calendar_enabled: true,
+      buddy_list_enabled: true,
     } as never);
 
     await expect(getWidgetConfig()).resolves.toEqual({
@@ -86,6 +88,7 @@ describe("getWidgetConfig", () => {
       terminalEnabled: true,
       dockPetEnabled: true,
       calendarEnabled: true,
+      buddyListEnabled: true,
     });
   });
 });

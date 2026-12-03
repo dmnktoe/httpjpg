@@ -35,6 +35,7 @@ import { CustomCursorWrapper } from "@/components/ui/custom-cursor-wrapper";
 import { NostalgiaSlideshow } from "@/components/ui/nostalgia-slideshow";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { AskWidget } from "@/components/widgets/ask-widget";
+import { BuddyListWidget } from "@/components/widgets/buddy-list-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
 import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
@@ -183,6 +184,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
                 {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
+                {widgetConfig.buddyListEnabled && <BuddyListWidget />}
                 {widgetConfig.terminalEnabled && (
                   <TerminalWidget
                     fs={toTerminalFs(projectsWork, websitesWork, navigation)}

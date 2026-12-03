@@ -158,16 +158,6 @@ export const settingsBlocks: BlockDef[] = [
             "Square panel cycling through the newest feed posts: draggable on desktop, a block above the footer on a phone. Hidden on the feed itself.",
           tooltip: true,
         }),
-        terminal_enabled: field.boolean("Terminal · Dock Shell", "false", {
-          description:
-            "A bash window from lg up that starts in the dock: ls, cd, cat and open the work, find and ask.",
-          tooltip: true,
-        }),
-        dock_pet_enabled: field.boolean("Dock · Pet", "false", {
-          description:
-            "A pixel blob that lives on the dock from lg up: its basket lets it out, it walks the shelf, sits on icons, chases the cursor and can be carried.",
-          tooltip: true,
-        }),
         calendar_enabled: field.boolean("Calendar · Dock iCal", "false", {
           description:
             "A month view from lg up that starts in the dock, its tile showing today: days with posts and work carry dots and open them.",

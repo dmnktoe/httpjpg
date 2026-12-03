@@ -4,25 +4,17 @@ import { Box, playGenie } from "@httpjpg/ui";
 import { Dock } from "@httpjpg/ui/dock";
 import { Suspense, useLayoutEffect, useRef } from "react";
 
-import type { DockEntry, DockLinkEntry, DockMotion, DockToyEntry } from "./dock-provider";
+import type { DockEntry, DockLinkEntry, DockMotion } from "./dock-provider";
 
 export interface DockStageProps {
   items: DockEntry[];
   links?: DockLinkEntry[];
-  toys?: DockToyEntry[];
   motion: DockMotion | null;
   onSettle: (motion: DockMotion) => void;
   onOpen: (id: string) => void;
 }
 
-export function DockStage({
-  items,
-  links = [],
-  toys = [],
-  motion,
-  onSettle,
-  onOpen,
-}: DockStageProps) {
+export function DockStage({ items, links = [], motion, onSettle, onOpen }: DockStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -73,12 +65,6 @@ export function DockStage({
             openLabel: item.openLabel,
             content: <Suspense fallback={null}>{item.tile}</Suspense>,
             empty: motion?.id === item.id,
-          })),
-          ...toys.map((toy) => ({
-            id: toy.id,
-            label: toy.label,
-            openLabel: toy.openLabel,
-            content: <Suspense fallback={null}>{toy.tile}</Suspense>,
           })),
           ...links.map((link) => ({
             id: link.id,

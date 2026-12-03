@@ -8,7 +8,9 @@ describe("NotFoundScreen", () => {
 
   it("renders the 404 message", () => {
     render(<NotFoundScreen />);
-    expect(screen.getByText("404")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "⇝404⇝" })).toBeInTheDocument();
+    expect(screen.getByLabelText("404 — page not found")).toBeInTheDocument();
+    expect(screen.queryByText("page_not_found")).not.toBeInTheDocument();
   });
 
   it("links back to the home page", () => {

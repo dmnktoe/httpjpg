@@ -37,7 +37,9 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { AskWidget } from "@/components/widgets/ask-widget";
 import { BuddyListWidget } from "@/components/widgets/buddy-list-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
+import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
+import { DockPet } from "@/components/widgets/dock-pet";
 import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
@@ -46,6 +48,7 @@ import { TerminalWidget } from "@/components/widgets/terminal-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
+import { calendarEntries } from "@/lib/calendar/entries";
 import { toFeedPanelItems } from "@/lib/feed/panel";
 import { isStoryblokEditor } from "@/lib/is-storyblok-editor";
 import { htmlLangForPath } from "@/lib/locale";
@@ -58,7 +61,7 @@ import {
   getSiteConfig,
   getSocialProfiles,
 } from "@/lib/queries/config";
-import { getFeedPage } from "@/lib/queries/feed";
+import { getFeedPage, getRecentPosts } from "@/lib/queries/feed";
 import { getLastUpdated } from "@/lib/queries/last-updated";
 import { getFeatureFlags, getInterfaceConfig, getWidgetConfig } from "@/lib/queries/widgets";
 import { getRecentWork } from "@/lib/queries/work";
@@ -145,6 +148,9 @@ export default async function RootLayout({ children }: PropsWithChildren) {
   const feedPanelItems = widgetConfig.feedPanelEnabled
     ? toFeedPanelItems((await getFeedPage(1)).posts)
     : [];
+  const calendar = widgetConfig.calendarEnabled
+    ? calendarEntries([...projectsWork, ...websitesWork], await getRecentPosts())
+    : [];
   const lastUpdated = flags.lastUpdatedBadgeEnabled ? await getLastUpdated() : undefined;
 
   const rawVersion = env.NEXT_PUBLIC_APP_VERSION;
@@ -177,6 +183,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.nostalgiaSlideshowEnabled && <NostalgiaSlideshow />}
                 {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
+                {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
                 {widgetConfig.buddyListEnabled && <BuddyListWidget />}
                 {widgetConfig.terminalEnabled && (
                   <TerminalWidget
@@ -185,6 +192,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                     askEnabled={widgetConfig.askEnabled && Boolean(env.GROQ_API_KEY)}
                   />
                 )}
+                {widgetConfig.dockPetEnabled && <DockPet />}
                 {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
                 <TrackedHeader
                   nav={navigation}

@@ -163,6 +163,16 @@ export const settingsBlocks: BlockDef[] = [
             "A bash window from lg up that starts in the dock: ls, cd, cat and open the work, find and ask.",
           tooltip: true,
         }),
+        dock_pet_enabled: field.boolean("Dock · Pet", "false", {
+          description:
+            "A pixel blob that lives on the dock from lg up: its basket lets it out, it walks the shelf, sits on icons, chases the cursor and can be carried.",
+          tooltip: true,
+        }),
+        calendar_enabled: field.boolean("Calendar · Dock iCal", "false", {
+          description:
+            "A month view from lg up that starts in the dock, its tile showing today: days with posts and work carry dots and open them.",
+          tooltip: true,
+        }),
         buddy_list_enabled: field.boolean("Buddy List · Discord", "false", {
           description:
             "An iChat-like window from lg up that starts in the dock: your Discord status, game and status message. Its tile pulses while you are online. Needs the Discord User ID.",

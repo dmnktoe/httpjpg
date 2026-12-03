@@ -247,6 +247,11 @@ export const settingsBlocks: BlockDef[] = [
           description: "One-line footer status with the last fixture and the league position.",
           tooltip: true,
         }),
+        schalke_matchday_enabled: field.boolean("Schalke 04 · Dock Matchday Board", "false", {
+          description:
+            "A stadium scoreboard from lg up that starts in the dock: a countdown to the next kick-off, the last result and the table position. Its tile is a ball that wiggles on matchday.",
+          tooltip: true,
+        }),
         wakatime_enabled: field.boolean("WakaTime · Coding This Week", "false", {
           description:
             "One-line footer status with the time coded in the last 7 days and the top language. Needs WAKATIME_API_KEY (a WakaTime OAuth token).",

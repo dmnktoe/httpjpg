@@ -14,6 +14,7 @@ export interface WidgetConfig {
   redditEnabled: boolean;
   xEnabled: boolean;
   schalkeEnabled: boolean;
+  schalkeMatchdayEnabled: boolean;
   wakatimeEnabled: boolean;
   spotifyEnabled: boolean;
   nostalgiaSlideshowEnabled: boolean;
@@ -45,6 +46,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     redditEnabled: config?.reddit_enabled ?? false,
     xEnabled: config?.x_enabled ?? false,
     schalkeEnabled: config?.schalke_enabled ?? false,
+    schalkeMatchdayEnabled: config?.schalke_matchday_enabled ?? false,
     wakatimeEnabled: config?.wakatime_enabled ?? false,
     spotifyEnabled: config?.spotify_enabled ?? false,
     nostalgiaSlideshowEnabled: config?.nostalgia_slideshow_enabled ?? false,

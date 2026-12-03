@@ -14,6 +14,7 @@ vi.mock("./favicon", async (importOriginal) => ({
 }));
 
 import {
+  fetchSchalkeMatchday,
   fetchSchalkeStatus,
   type OpenLigaMatch,
   type OpenLigaTableRow,
@@ -493,5 +494,64 @@ describe("fetchSchalkeStatus", () => {
     mockFetch.mockResolvedValueOnce(jsonResponse({ message: "nope" }));
 
     await expect(fetchSchalkeStatus()).resolves.toMatchObject({ ok: false, status: 502 });
+  });
+});
+
+describe("fetchSchalkeMatchday", () => {
+  it("keeps the last result beside the next match", async () => {
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse([LAST, NEXT]))
+      .mockResolvedValueOnce(jsonResponse(TABLE))
+      .mockResolvedValueOnce(jsonResponse([LAST]));
+
+    const result = await fetchSchalkeMatchday(Date.parse("2026-11-16T12:00:00Z"));
+
+    expect(result).toMatchObject({
+      ok: true,
+      last: { home: "Hoffenheim", away: "S04", homeGoals: 2, awayGoals: 1, outcome: "loss" },
+      next: { home: "S04", away: "Köln", kickoff: "2026-11-21T17:30:00Z", competition: "bl1" },
+      standing: { position: 3, points: 6 },
+      url: "https://schalke04.de",
+    });
+  });
+
+  it("keeps a match that kicked off in the last hours as the next one", async () => {
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse([LAST, NEXT]))
+      .mockResolvedValueOnce(jsonResponse(TABLE))
+      .mockResolvedValueOnce(jsonResponse([LAST]));
+
+    const result = await fetchSchalkeMatchday(Date.parse("2026-11-21T18:30:00Z"));
+
+    expect(result).toMatchObject({ next: { away: "Köln" } });
+  });
+
+  it("answers without a next match in the summer break", async () => {
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse([LAST]))
+      .mockResolvedValueOnce(jsonResponse(TABLE))
+      .mockResolvedValueOnce(jsonResponse([LAST]));
+
+    const result = await fetchSchalkeMatchday(Date.parse("2026-11-16T12:00:00Z"));
+
+    expect(result).toMatchObject({ ok: true, last: { home: "Hoffenheim" }, next: null });
+  });
+
+  it("answers empty without asking for a table", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse([]));
+
+    await expect(fetchSchalkeMatchday()).resolves.toMatchObject({
+      ok: true,
+      last: null,
+      next: null,
+      standing: null,
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("propagates an upstream failure", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse(null, false, 503));
+
+    await expect(fetchSchalkeMatchday()).resolves.toMatchObject({ ok: false, status: 503 });
   });
 });

@@ -46,6 +46,15 @@ export interface SchalkeStatus {
 
 export type SchalkeFetchResult = ({ ok: true } & SchalkeStatus) | HttpFailure;
 
+export interface SchalkeMatchday {
+  last: SchalkeFixture | null;
+  next: SchalkeUpcoming | null;
+  standing: SchalkeStanding | null;
+  url: string;
+}
+
+export type SchalkeMatchdayResult = ({ ok: true } & SchalkeMatchday) | HttpFailure;
+
 interface OpenLigaTeam {
   teamId?: number;
   teamName?: string;
@@ -314,7 +323,7 @@ async function fetchStanding(match: OpenLigaMatch): Promise<SchalkeStanding | nu
   return readStanding(table.data, played, league);
 }
 
-export async function fetchSchalkeStatus(now = Date.now()): Promise<SchalkeFetchResult> {
+async function fetchTeamMatches(): Promise<{ ok: true; data: OpenLigaMatch[] } | HttpFailure> {
   const matches = await fetchOpenLiga<OpenLigaMatch[]>(
     `/getmatchesbyteamid/${TEAM_ID}/${WEEKS_BACK}/${WEEKS_AHEAD}`,
   );
@@ -324,11 +333,23 @@ export async function fetchSchalkeStatus(now = Date.now()): Promise<SchalkeFetch
   if (!Array.isArray(matches.data)) {
     return { ok: false, status: 502, message: "Malformed OpenLigaDB response." };
   }
+  return matches;
+}
+
+function lastLeagueMatchOf(recent: OpenLigaMatch[]): OpenLigaMatch | undefined {
+  return recent.find((match) => LEAGUES.includes(match.leagueShortcut ?? ""));
+}
+
+export async function fetchSchalkeStatus(now = Date.now()): Promise<SchalkeFetchResult> {
+  const matches = await fetchTeamMatches();
+  if (!matches.ok) {
+    return matches;
+  }
 
   const recent = recentMatches(matches.data);
   const next = upcomingMatches(matches.data, now)[0];
   const showNext = prefersUpcoming(recent[0], next, now);
-  const lastLeagueMatch = recent.find((match) => LEAGUES.includes(match.leagueShortcut ?? ""));
+  const lastLeagueMatch = lastLeagueMatchOf(recent);
 
   const [fixture, upcoming, standing] = await Promise.all([
     !showNext && recent[0] ? withCrests(recent[0], parseFixture(recent[0])) : null,
@@ -337,4 +358,23 @@ export async function fetchSchalkeStatus(now = Date.now()): Promise<SchalkeFetch
   ]);
 
   return { ok: true, fixture, upcoming, standing, url: CLUB_URL };
+}
+
+export async function fetchSchalkeMatchday(now = Date.now()): Promise<SchalkeMatchdayResult> {
+  const matches = await fetchTeamMatches();
+  if (!matches.ok) {
+    return matches;
+  }
+
+  const recent = recentMatches(matches.data);
+  const next = upcomingMatches(matches.data, now)[0];
+  const lastLeagueMatch = lastLeagueMatchOf(recent);
+
+  const [last, upcoming, standing] = await Promise.all([
+    recent[0] ? withCrests(recent[0], parseFixture(recent[0])) : null,
+    next ? withCrests(next, parseUpcoming(next)) : null,
+    lastLeagueMatch ? fetchStanding(lastLeagueMatch) : null,
+  ]);
+
+  return { ok: true, last, next: upcoming, standing, url: CLUB_URL };
 }

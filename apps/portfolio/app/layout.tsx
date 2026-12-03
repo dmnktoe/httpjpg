@@ -46,6 +46,7 @@ import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
 import { RecordCrateWidget } from "@/components/widgets/record-crate-widget";
+import { SchalkeMatchdayWidget } from "@/components/widgets/schalke-matchday-widget";
 import { TerminalWidget } from "@/components/widgets/terminal-widget";
 import { VideoStoreWidget } from "@/components/widgets/video-store-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
@@ -189,6 +190,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
                 {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
                 {widgetConfig.buddyListEnabled && <BuddyListWidget />}
+                {widgetConfig.schalkeMatchdayEnabled && <SchalkeMatchdayWidget />}
                 {widgetConfig.recordCrateEnabled && <RecordCrateWidget />}
                 {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
                 {widgetConfig.weatherDashboardEnabled && <WeatherDashboardWidget />}

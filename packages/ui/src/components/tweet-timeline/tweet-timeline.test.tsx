@@ -82,7 +82,7 @@ describe("TweetTimeline", () => {
     expect(screen.getByText("Nothing new")).toBeInTheDocument();
   });
 
-  it("draws the avatar pixelated, or a face without one", () => {
+  it("draws the avatar, or a face without one", () => {
     const { container, rerender } = render(
       <TweetTimeline
         name="icon"

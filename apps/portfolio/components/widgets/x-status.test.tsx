@@ -16,6 +16,7 @@ const profile: XProfile = {
   username: "dmnktoe",
   name: "dmnk",
   avatar: "https://example.com/avatar.jpg",
+  photo: null,
   followerCount: 1234,
 };
 

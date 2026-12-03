@@ -35,6 +35,7 @@ describe("getWidgetConfig", () => {
       feedPanelEnabled: false,
       terminalEnabled: false,
       dockPetEnabled: false,
+      calendarEnabled: false,
     });
   });
 
@@ -60,6 +61,7 @@ describe("getWidgetConfig", () => {
       feed_panel_enabled: true,
       terminal_enabled: true,
       dock_pet_enabled: true,
+      calendar_enabled: true,
     } as never);
 
     await expect(getWidgetConfig()).resolves.toEqual({
@@ -83,6 +85,7 @@ describe("getWidgetConfig", () => {
       feedPanelEnabled: true,
       terminalEnabled: true,
       dockPetEnabled: true,
+      calendarEnabled: true,
     });
   });
 });

@@ -22,7 +22,7 @@ import { captureServerException } from "@httpjpg/observability/sentry/server.ts"
 import { getStoryblokApi } from "@httpjpg/storyblok-api";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { FEED_PAGE_SIZE, getFeedPage } from "./feed";
+import { FEED_PAGE_SIZE, getFeedPage, getRecentPosts } from "./feed";
 
 const mockGetStoryblokApi = vi.mocked(getStoryblokApi);
 
@@ -117,5 +117,35 @@ describe("getFeedPage", () => {
 
     expect(await getFeedPage(4)).toEqual({ posts: [], page: 4, hasMore: false, total: 0 });
     expect(captureServerException).toHaveBeenCalledWith(failure, { tags: { query: "feed" } });
+  });
+});
+
+describe("getRecentPosts", () => {
+  it("reads up to a hundred posts, newest first, for the hour", async () => {
+    const getStories = mockStories([post("a"), { ...post("b"), content: { component: "page" } }]);
+
+    const posts = await getRecentPosts();
+
+    expect(getStories).toHaveBeenCalledWith(
+      expect.objectContaining({
+        starts_with: "feed/",
+        per_page: 100,
+        sort_by: "content.date:desc",
+      }),
+    );
+    expect(posts.map((entry) => entry.href)).toEqual(["/feed/a"]);
+    expect(cacheLife).toHaveBeenCalledWith("cms");
+  });
+
+  it("holds an empty answer for seconds and survives a failure", async () => {
+    mockStories([]);
+    await expect(getRecentPosts()).resolves.toEqual([]);
+    expect(cacheLife).toHaveBeenCalledWith("seconds");
+
+    mockGetStoryblokApi.mockReturnValue({
+      getStories: vi.fn().mockRejectedValue(new Error("down")),
+    } as never);
+    await expect(getRecentPosts()).resolves.toEqual([]);
+    expect(captureServerException).toHaveBeenCalled();
   });
 });

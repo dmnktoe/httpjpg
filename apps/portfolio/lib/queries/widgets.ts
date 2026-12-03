@@ -22,6 +22,7 @@ export interface WidgetConfig {
   terminalEnabled: boolean;
   dockPetEnabled: boolean;
   calendarEnabled: boolean;
+  buddyListEnabled: boolean;
   activityMonitorEnabled: boolean;
 }
 
@@ -49,6 +50,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     terminalEnabled: config?.terminal_enabled ?? false,
     dockPetEnabled: config?.dock_pet_enabled ?? false,
     calendarEnabled: config?.calendar_enabled ?? false,
+    buddyListEnabled: config?.buddy_list_enabled ?? false,
     activityMonitorEnabled: config?.activity_monitor_enabled ?? false,
   };
 }

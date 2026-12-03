@@ -38,6 +38,7 @@ describe("getWidgetConfig", () => {
       calendarEnabled: false,
       buddyListEnabled: false,
       activityMonitorEnabled: false,
+      recordCrateEnabled: false,
     });
   });
 
@@ -66,6 +67,7 @@ describe("getWidgetConfig", () => {
       calendar_enabled: true,
       buddy_list_enabled: true,
       activity_monitor_enabled: true,
+      record_crate_enabled: true,
     } as never);
 
     await expect(getWidgetConfig()).resolves.toEqual({
@@ -92,6 +94,7 @@ describe("getWidgetConfig", () => {
       calendarEnabled: true,
       buddyListEnabled: true,
       activityMonitorEnabled: true,
+      recordCrateEnabled: true,
     });
   });
 });

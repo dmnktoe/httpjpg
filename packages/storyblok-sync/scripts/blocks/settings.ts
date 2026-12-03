@@ -183,6 +183,11 @@ export const settingsBlocks: BlockDef[] = [
             "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile draws the commit graph.",
           tooltip: true,
         }),
+        record_crate_enabled: field.boolean("Record Crate · Dock Discogs", "false", {
+          description:
+            "A crate of the newest Discogs additions from lg up that starts in the dock: flip through the sleeves, the front one opens the release.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

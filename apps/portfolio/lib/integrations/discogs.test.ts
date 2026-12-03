@@ -3,6 +3,7 @@ import { beforeEach, type MockedFunction, vi } from "vitest";
 
 import {
   fetchDiscogsCollection,
+  fetchDiscogsCrate,
   formatArtists,
   formatRelease,
   isDiscogsUsername,
@@ -133,6 +134,24 @@ describe("parseCollection", () => {
     expect(release.thumb).toBe("https://i.discogs.com/cover.jpeg");
   });
 
+  it("prefers the large cover image when asked for covers", () => {
+    const item = {
+      ...ITEM,
+      basic_information: {
+        ...ITEM.basic_information,
+        cover_image: "https://i.discogs.com/cover.jpeg",
+      },
+    };
+
+    expect(parseCollection({ releases: [item] }, 4, "cover")[0].thumb).toBe(
+      "https://i.discogs.com/cover.jpeg",
+    );
+    expect(parseCollection({ releases: [item] })[0].thumb).toBe("https://i.discogs.com/thumb.jpeg");
+    expect(parseCollection({ releases: [ITEM] }, 4, "cover")[0].thumb).toBe(
+      "https://i.discogs.com/thumb.jpeg",
+    );
+  });
+
   it("skips items without a title or an id", () => {
     expect(parseCollection({ releases: [{ basic_information: { title: "No id" } }] })).toEqual([]);
     expect(parseCollection({ releases: [{ id: 1, basic_information: {} }] })).toEqual([]);
@@ -230,5 +249,35 @@ describe("fetchDiscogsCollection", () => {
     const result = await fetchDiscogsCollection("dmnktoe");
 
     expect(result).toEqual({ ok: false, status: 502, message: "Malformed Discogs response." });
+  });
+});
+
+describe("fetchDiscogsCrate", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("asks for a dozen additions and shrinks their covers", async () => {
+    const { pixelateEach } = await import("./pixelate");
+    mockFetch.mockResolvedValueOnce(collectionResponse({ releases: [ITEM] }));
+
+    const result = await fetchDiscogsCrate("dmnktoe", "tok");
+
+    expect(mockFetch.mock.calls[0][0]).toContain("per_page=12");
+    expect(pixelateEach).toHaveBeenCalledWith(expect.any(Array), "thumb", {
+      width: 192,
+      height: 192,
+      format: "webp",
+    });
+    expect(result).toMatchObject({ ok: true, releases: [{ title: "Endtroducing....." }] });
+  });
+
+  it("passes an upstream failure through", async () => {
+    mockFetch.mockResolvedValueOnce(collectionResponse("", false, 404));
+
+    await expect(fetchDiscogsCrate("dmnktoe", "tok")).resolves.toMatchObject({
+      ok: false,
+      status: 404,
+    });
   });
 });

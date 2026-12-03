@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
-import { fetchGithubActivity, isGithubUsername, parseEvents, toActivity } from "./github";
+import {
+  commitDays,
+  fetchGithubActivity,
+  fetchGithubCommitDays,
+  isGithubUsername,
+  parseEvents,
+  toActivity,
+} from "./github";
 
 vi.mock("./pixelate", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./pixelate")>()),
@@ -168,5 +175,55 @@ describe("isGithubUsername", () => {
     expect(isGithubUsername("../admin")).toBe(false);
     expect(isGithubUsername("a".repeat(40))).toBe(false);
     expect(isGithubUsername(undefined)).toBe(false);
+  });
+});
+
+describe("commitDays", () => {
+  it("counts each day's pushed commits, at least one per push", () => {
+    const days = commitDays(
+      [
+        { ...PUSH, created_at: "2026-11-24T08:00:00Z", payload: { distinct_size: 3, size: 5 } },
+        { ...PUSH, created_at: "2026-11-24T20:00:00Z", payload: {} },
+        { ...PUSH, created_at: "2026-11-22T10:00:00Z", payload: { size: 2 } },
+        { ...PUSH, created_at: "2026-11-01T10:00:00Z", payload: { size: 9 } },
+        { type: "WatchEvent", repo: REPO, created_at: "2026-11-24T09:00:00Z" },
+      ],
+      3,
+      new Date("2026-11-24T23:00:00Z"),
+    );
+
+    expect(days).toEqual([
+      { date: "2026-11-22", commits: 2 },
+      { date: "2026-11-23", commits: 0 },
+      { date: "2026-11-24", commits: 4 },
+    ]);
+  });
+});
+
+describe("fetchGithubCommitDays", () => {
+  beforeEach(() => {
+    mockFetch.mockReset();
+  });
+
+  it("reads a hundred events into fourteen days", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse([PUSH]));
+
+    const result = await fetchGithubCommitDays("dmnktoe", undefined, 14, new Date(CREATED));
+
+    expect(mockFetch.mock.calls[0]?.[0]).toBe(
+      "https://api.github.com/users/dmnktoe/events/public?per_page=100",
+    );
+    expect(result).toMatchObject({ ok: true, profileUrl: "https://github.com/dmnktoe" });
+    expect(result.ok && result.days).toHaveLength(14);
+    expect(result.ok && result.days.at(-1)).toEqual({ date: "2026-11-24", commits: 1 });
+  });
+
+  it("passes failures on and reads a non-array as no pushes", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 404));
+    expect(await fetchGithubCommitDays("ghost")).toMatchObject({ ok: false, status: 404 });
+
+    mockFetch.mockResolvedValueOnce(jsonResponse({ message: "odd" }));
+    const result = await fetchGithubCommitDays("dmnktoe", "token", 2);
+    expect(result.ok && result.days.map((day) => day.commits)).toEqual([0, 0]);
   });
 });

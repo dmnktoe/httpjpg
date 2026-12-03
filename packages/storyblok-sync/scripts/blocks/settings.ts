@@ -178,6 +178,11 @@ export const settingsBlocks: BlockDef[] = [
             "An iChat-like window from lg up that starts in the dock: your Discord status, game and status message. Its tile pulses while you are online. Needs the Discord User ID.",
           tooltip: true,
         }),
+        activity_monitor_enabled: field.boolean("Activity Monitor · Dock Graph", "false", {
+          description:
+            "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile draws the commit graph.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

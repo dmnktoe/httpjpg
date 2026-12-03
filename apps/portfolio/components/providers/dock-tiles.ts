@@ -7,3 +7,4 @@ export { TerminalMiniature } from "@/components/widgets/terminal-miniature";
 export { DockPetMiniature } from "@/components/widgets/dock-pet-miniature";
 export { CalendarMiniature } from "@/components/widgets/calendar-miniature";
 export { BuddyMiniature } from "@/components/widgets/buddy-miniature";
+export { ActivityMiniature } from "@/components/widgets/activity-miniature";

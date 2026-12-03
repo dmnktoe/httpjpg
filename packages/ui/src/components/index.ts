@@ -1,4 +1,5 @@
 export * from "./accordion/accordion";
+export * from "./activity-monitor/activity-monitor";
 export * from "./animate-in-view/animate-in-view";
 export * from "./ascii-art/ascii-art";
 export * from "./ascii-art/banners";

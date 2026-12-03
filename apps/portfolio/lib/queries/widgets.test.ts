@@ -41,6 +41,7 @@ describe("getWidgetConfig", () => {
       activityMonitorEnabled: false,
       recordCrateEnabled: false,
       videoStoreEnabled: false,
+      weatherDashboardEnabled: false,
     });
   });
 
@@ -72,6 +73,7 @@ describe("getWidgetConfig", () => {
       activity_monitor_enabled: true,
       record_crate_enabled: true,
       video_store_enabled: true,
+      weather_dashboard_enabled: true,
     } as never);
 
     await expect(getWidgetConfig()).resolves.toEqual({
@@ -101,6 +103,7 @@ describe("getWidgetConfig", () => {
       activityMonitorEnabled: true,
       recordCrateEnabled: true,
       videoStoreEnabled: true,
+      weatherDashboardEnabled: true,
     });
   });
 });

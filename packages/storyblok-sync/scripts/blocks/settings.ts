@@ -193,6 +193,11 @@ export const settingsBlocks: BlockDef[] = [
             "The latest Letterboxd films from lg up as a pile of DVDs that starts in the dock: take one out to see its case, which opens the film.",
           tooltip: true,
         }),
+        weather_dashboard_enabled: field.boolean("Weather · Dock Dashboard", "false", {
+          description:
+            "A Snow Leopard Dashboard weather widget from lg up that starts in the dock: the sky now, by day or night, and six days ahead (WEATHER_LATITUDE / WEATHER_LONGITUDE / WEATHER_PLACE). Its tile shows the temperature.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

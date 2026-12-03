@@ -27,6 +27,7 @@ export interface WidgetConfig {
   activityMonitorEnabled: boolean;
   recordCrateEnabled: boolean;
   videoStoreEnabled: boolean;
+  weatherDashboardEnabled: boolean;
 }
 
 export async function getWidgetConfig(): Promise<WidgetConfig> {
@@ -58,6 +59,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     activityMonitorEnabled: config?.activity_monitor_enabled ?? false,
     recordCrateEnabled: config?.record_crate_enabled ?? false,
     videoStoreEnabled: config?.video_store_enabled ?? false,
+    weatherDashboardEnabled: config?.weather_dashboard_enabled ?? false,
   };
 }
 

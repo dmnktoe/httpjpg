@@ -63,6 +63,7 @@
         "PSN_NPSSO",
         "WEATHER_LATITUDE",
         "WEATHER_LONGITUDE",
+        "WEATHER_PLACE",
         "TWEETAPI_API_URL",
         "TWEETAPI_KEY",
         "DISCOGS_TOKEN",

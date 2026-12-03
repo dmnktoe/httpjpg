@@ -92,5 +92,7 @@ export * from "./throbber/throbber";
 export * from "./tooltip/tooltip";
 export * from "./userbars/userbars";
 export * from "./video/video";
+export * from "./weather-dashboard/weather-dashboard";
+export * from "./weather-glyph/weather-glyph";
 export * from "./work-card/work-card";
 export * from "./work-list/work-list";

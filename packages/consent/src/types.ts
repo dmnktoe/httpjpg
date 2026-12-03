@@ -129,6 +129,14 @@ export const SITE_COOKIES: readonly SiteCookieInfo[] = [
     duration: "until cleared",
   },
   {
+    name: "httpjpg.x-read",
+    provider: "httpjpg (first-party)",
+    purpose:
+      "Local storage, not a cookie: remembers the newest X post you have seen in the tweets window, so its dock badge only counts newer ones. It stays on this device and is never sent to the server",
+    category: "preferences",
+    duration: "until cleared",
+  },
+  {
     name: "httpjpg_feed_session, httpjpg_feed_editor",
     provider: "httpjpg (first-party)",
     purpose:

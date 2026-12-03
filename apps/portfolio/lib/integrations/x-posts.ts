@@ -60,7 +60,6 @@ interface XfluxError {
   code?: string;
 }
 
-const DEFAULT_LIMIT = 4;
 const FETCH_LIMIT = 10;
 const HINT = "Check XFLUX_API_KEY, the X username, and the plan's monthly quota.";
 
@@ -135,7 +134,7 @@ export async function fetchXTimeline({
   apiUrl,
   apiKey,
   username,
-  limit = DEFAULT_LIMIT,
+  limit = FETCH_LIMIT,
 }: XTimelineRequest): Promise<XFetchResult> {
   const base = apiUrl.replace(/\/+$/, "");
   const response = await fetchWithTimeout(

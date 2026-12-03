@@ -24,6 +24,7 @@ import { readRedditKarma, type RedditKarma } from "../integrations/reddit";
 import { fetchSchalkeStatus, type SchalkeStatus } from "../integrations/schalke";
 import { fetchSteamStatus, isSteamProfile, type SteamStatus } from "../integrations/steam";
 import { fetchWakatimeWeek, type WakatimeWeek } from "../integrations/wakatime";
+import { fetchWeatherForecast, type WeatherForecastResult } from "../integrations/weather";
 import { fetchXTimeline, isXUsername, type XTimeline } from "../integrations/x-posts";
 import {
   fetchYoutubeStatus,
@@ -68,6 +69,16 @@ export interface WidgetStatus {
   trophies: { trophies: PsnTrophy[]; avatar: string | null } | null;
   schalke: SchalkeStatus | null;
   wakatime: WakatimeWeek | null;
+}
+
+export async function readWeatherForecast(
+  latitude: number,
+  longitude: number,
+): Promise<WeatherForecastResult> {
+  "use cache";
+  const result = await fetchWeatherForecast(latitude, longitude);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.weather) });
+  return result;
 }
 
 async function readLetterboxd(username: string) {

@@ -39,6 +39,7 @@ describe("getWidgetConfig", () => {
       buddyListEnabled: false,
       activityMonitorEnabled: false,
       recordCrateEnabled: false,
+      videoStoreEnabled: false,
     });
   });
 
@@ -68,6 +69,7 @@ describe("getWidgetConfig", () => {
       buddy_list_enabled: true,
       activity_monitor_enabled: true,
       record_crate_enabled: true,
+      video_store_enabled: true,
     } as never);
 
     await expect(getWidgetConfig()).resolves.toEqual({
@@ -95,6 +97,7 @@ describe("getWidgetConfig", () => {
       buddyListEnabled: true,
       activityMonitorEnabled: true,
       recordCrateEnabled: true,
+      videoStoreEnabled: true,
     });
   });
 });

@@ -25,6 +25,7 @@ export interface WidgetConfig {
   buddyListEnabled: boolean;
   activityMonitorEnabled: boolean;
   recordCrateEnabled: boolean;
+  videoStoreEnabled: boolean;
 }
 
 export async function getWidgetConfig(): Promise<WidgetConfig> {
@@ -54,6 +55,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     buddyListEnabled: config?.buddy_list_enabled ?? false,
     activityMonitorEnabled: config?.activity_monitor_enabled ?? false,
     recordCrateEnabled: config?.record_crate_enabled ?? false,
+    videoStoreEnabled: config?.video_store_enabled ?? false,
   };
 }
 

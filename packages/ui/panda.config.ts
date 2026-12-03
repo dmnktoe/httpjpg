@@ -172,6 +172,10 @@ export default defineConfig({
           "0%": { maskPosition: "0% 0" },
           "100%": { maskPosition: "100% 0" },
         },
+        flapDown: {
+          "0%": { transform: "rotateX(-75deg)", filter: "brightness(0.55)" },
+          "100%": { transform: "rotateX(0deg)", filter: "brightness(1)" },
+        },
       },
       tokens: {
         colors: toPandaTokens(colors),

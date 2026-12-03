@@ -10,3 +10,4 @@ export { BuddyMiniature } from "@/components/widgets/buddy-miniature";
 export { ActivityMiniature } from "@/components/widgets/activity-miniature";
 export { RecordCrateMiniature } from "@/components/widgets/record-crate-miniature";
 export { DvdMiniature } from "@/components/widgets/dvd-miniature";
+export { SchalkeMiniature } from "@/components/widgets/schalke-miniature";

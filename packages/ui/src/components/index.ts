@@ -65,6 +65,7 @@ export * from "./list/ordered-list";
 export * from "./list/unordered-list";
 export * from "./loading/loading";
 export * from "./marquee/marquee";
+export * from "./matchday-board/matchday-board";
 export * from "./mouse-trail/mouse-trail";
 export * from "./music-player/audio-player-context";
 export * from "./music-player/audio-player-provider";

@@ -1,12 +1,13 @@
 "use client";
 
+import { StoryblokBlock } from "@httpjpg/storyblok-ui";
 import { type PageScaleSource, parsePageScale, useHasMounted } from "@httpjpg/ui";
-import { StoryblokComponent, type ISbStoryData, useStoryblokState } from "@storyblok/react";
+import { type Story, useStoryblokState } from "@storyblok/react";
 
 import { ThemeSync } from "@/components/ui/theme-sync";
 
 export interface StoryblokLiveProps {
-  story: ISbStoryData;
+  story: Story;
 }
 
 export function StoryblokLive({ story: initialStory }: StoryblokLiveProps) {
@@ -30,7 +31,7 @@ export function StoryblokLive({ story: initialStory }: StoryblokLiveProps) {
   return (
     <>
       <ThemeSync theme={theme} accent={accent} scale={scale} />
-      {hasMounted ? <StoryblokComponent blok={story.content} /> : null}
+      {hasMounted ? <StoryblokBlock block={story.content} /> : null}
     </>
   );
 }

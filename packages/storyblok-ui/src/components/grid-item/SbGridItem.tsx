@@ -1,9 +1,9 @@
 import type { SbGridItemData } from "@httpjpg/storyblok-utils";
 import { GridItem, type GridPlacement } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import { type CSSProperties, memo } from "react";
 import { css } from "styled-system/css";
 
+import { StoryblokBlock } from "../../lib/blok-registry";
 import { EntranceMotion } from "../../lib/entrance-motion";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
@@ -51,7 +51,7 @@ export const SbGridItem = memo(function SbGridItem({ blok }: SbGridItemProps) {
       {/* Animate inside the cell: an outer wrapper would become the grid child and drop the placement. */}
       <EntranceMotion blok={blok}>
         {content?.map((child) => (
-          <StoryblokServerComponent key={child._uid} blok={child} />
+          <StoryblokBlock key={child._uid} block={child} />
         ))}
       </EntranceMotion>
     </GridItem>

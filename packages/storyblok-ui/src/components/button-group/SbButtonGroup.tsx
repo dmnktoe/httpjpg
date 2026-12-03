@@ -1,8 +1,8 @@
 import type { SbButtonGroupData } from "@httpjpg/storyblok-utils";
 import { ButtonGroup } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import { memo } from "react";
 
+import { StoryblokBlock } from "../../lib/blok-registry";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbButtonGroupProps {
@@ -33,7 +33,7 @@ export const SbButtonGroup = memo(function SbButtonGroup({ blok }: SbButtonGroup
       style={spacing.style}
     >
       {buttons.map((button) => (
-        <StoryblokServerComponent key={button._uid} blok={button} />
+        <StoryblokBlock key={button._uid} block={button} />
       ))}
     </ButtonGroup>
   );

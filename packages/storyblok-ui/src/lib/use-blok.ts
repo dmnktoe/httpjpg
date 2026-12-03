@@ -1,6 +1,6 @@
 import { type BlokSpacing, spacingToken } from "@httpjpg/storyblok-utils";
 import { spacingVar } from "@httpjpg/ui";
-import { storyblokEditable } from "@storyblok/react/rsc";
+import { storyblokEditable } from "@storyblok/react";
 import type { CSSProperties } from "react";
 import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";

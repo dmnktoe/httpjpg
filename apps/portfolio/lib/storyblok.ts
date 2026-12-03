@@ -1,6 +1,5 @@
-import { env } from "@httpjpg/env";
 import {
-  apiPlugin,
+  registerBloks,
   SbAccordion,
   SbBadges,
   SbButton,
@@ -32,7 +31,6 @@ import {
   SbVideo,
   SbWorkCard,
   SbWorkList,
-  storyblokInit,
 } from "@httpjpg/storyblok-ui";
 
 const components = {
@@ -68,24 +66,8 @@ const components = {
   work_list: SbWorkList,
 };
 
-let initialized = false;
-
-// Imported from both server and client entries so the registry exists on both.
-function initStoryblok() {
-  if (initialized) {
-    return;
-  }
-  const isDev = process.env.NODE_ENV === "development";
-  storyblokInit({
-    accessToken: env.NEXT_PUBLIC_STORYBLOK_TOKEN,
-    use: [apiPlugin],
-    components,
-    enableFallbackComponent: isDev,
-    ...(isDev && { customFallbackComponent: SbMissing }),
-    apiOptions: { region: "eu" },
-    bridge: true,
-  });
-  initialized = true;
-}
-
-initStoryblok();
+// Imported from both server and client entries so the registry exists in both graphs.
+registerBloks({
+  components,
+  fallback: process.env.NODE_ENV === "development" ? SbMissing : undefined,
+});

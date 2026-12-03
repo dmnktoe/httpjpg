@@ -63,7 +63,7 @@ When generating or updating code: read neighboring files first, prefer the exist
 | `@httpjpg/storyblok-api`      | Raw CDN client (`getStoryblokApi`) — no Next coupling                                                                               |
 | `@httpjpg/storyblok-next`     | Cache Components layer: `readStory()` (`"use cache"`, draft bypass), `CMS_TAGS`, `CACHE_LIFE.cms`, `expireStory` / `expireConfig`   |
 | `@httpjpg/storyblok-richtext` | Richtext → React via `@storyblok/react` + UI tag map                                                                                |
-| `@httpjpg/storyblok-ui`       | `Sb*` blok components; re-exports utils types; `storyblokInit` / `apiPlugin`                                                        |
+| `@httpjpg/storyblok-ui`       | `Sb*` blok components; re-exports utils types; `registerBloks` / `StoryblokBlock`                                                   |
 | `@httpjpg/storyblok-sync`     | CLI: push schemas/datasources from `CMS_OPTIONS` + tokens — not imported at runtime                                                 |
 | `@httpjpg/spotify`            | Spotify API + `useNowPlaying` + vibrant color extraction                                                                            |
 | `@httpjpg/now-playing`        | Draggable widget UI (`@httpjpg/ui` peer for `Marquee`) — UI only                                                                    |
@@ -188,8 +188,9 @@ New blok checklist:
 
 ## Storyblok
 
-- Registry in `apps/portfolio/lib/storyblok.ts` (imported from layout + `StoryblokProvider`). Dev `_fallback: SbMissing`.
-- Every `Sb*` spreads `editableAttrs(blok)` on the root.
+- Registry in `apps/portfolio/lib/storyblok.ts` → `registerBloks()` (imported from layout + `StoryblokProvider`, so server and client graphs both have it). Dev fallback: `SbMissing`.
+- Nested bloks render through `StoryblokBlock` (`block={child}`) from `@httpjpg/storyblok-ui`, which wraps `@storyblok/react` 8's `defineStoryblokBlocks` and hands each `Sb*` its blok as `blok`. Fetching stays with `@httpjpg/storyblok-api`, not the SDK.
+- Every `Sb*` spreads `editableAttrs(blok)` on the root (the SDK's `editable` prop is dropped).
 - Spacing: `withSpacing()` (sync, 24-field matrix) ↔ `BlokSpacing` + `spacingStyle()` (runtime) — keep in lock-step.
 - Negative margins are stored as `−4` (U+2212): Storyblok rejects datasource names and values starting with `-`, `=` or `@`. `spacingToken()` turns them back into Panda's `-4`.
 - Draft: `getStoryblokApi({ draftMode: true })` uses preview token + `version: "draft"`; `proxy.ts` validates the preview-token hash.

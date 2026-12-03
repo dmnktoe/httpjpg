@@ -1,4 +1,5 @@
 import { env } from "@httpjpg/env";
+import { StoryblokBlock } from "@httpjpg/storyblok-ui";
 import {
   imagePreset,
   type SbPostData,
@@ -6,7 +7,6 @@ import {
   workTagLabels,
 } from "@httpjpg/storyblok-utils";
 import { Box } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
 import { notFound, unstable_rethrow } from "next/navigation";
@@ -188,7 +188,7 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
           <LanguagePicker locale={locale} slug={slug} />
         </Box>
       )}
-      <StoryblokServerComponent blok={story.content} />
+      <StoryblokBlock block={story.content} />
       {isWorkPage && flags.relatedWorkEnabled && (
         <RelatedWork {...related} isPreview={fetchDraft} />
       )}

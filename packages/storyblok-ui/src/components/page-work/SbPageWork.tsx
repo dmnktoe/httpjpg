@@ -12,9 +12,9 @@ import {
   DesktopMedia,
   PageActions,
 } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import { memo } from "react";
 
+import { StoryblokBlock } from "../../lib/blok-registry";
 import { storyblokHref } from "../../lib/href";
 import { editableAttrs } from "../../lib/use-blok";
 import { workDesktopMedia } from "./work-desktop-media";
@@ -50,8 +50,7 @@ export const SbPageWork = memo(function SbPageWork({ blok }: SbPageWorkProps) {
   const cover = imagePreset.thumb(firstImageFilename(images) ?? og_image?.filename) || null;
   return (
     <Box {...editableAttrs(blok)}>
-      {!external_only &&
-        body?.map((child) => <StoryblokServerComponent key={child._uid} blok={child} />)}
+      {!external_only && body?.map((child) => <StoryblokBlock key={child._uid} block={child} />)}
       <PageActions
         href={href}
         editHref={storyblokEditHref(blok._editable)}

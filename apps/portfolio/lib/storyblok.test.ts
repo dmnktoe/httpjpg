@@ -1,13 +1,8 @@
-vi.mock("@httpjpg/env", () => ({ env: { NEXT_PUBLIC_STORYBLOK_TOKEN: "token" } }));
-
-const { storyblokInit, apiPlugin } = vi.hoisted(() => ({
-  storyblokInit: vi.fn(),
-  apiPlugin: { name: "api-plugin" },
-}));
+const { registerBloks } = vi.hoisted(() => ({ registerBloks: vi.fn() }));
 
 vi.mock("@httpjpg/storyblok-ui", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@httpjpg/storyblok-ui")>();
-  return { ...actual, storyblokInit, apiPlugin };
+  return { ...actual, registerBloks };
 });
 
 beforeEach(() => {
@@ -16,17 +11,17 @@ beforeEach(() => {
 });
 
 describe("storyblok registry", () => {
-  it("initialises the SDK once per module instance", async () => {
+  it("registers once per module instance", async () => {
     await import("./storyblok");
     await import("./storyblok");
 
-    expect(storyblokInit).toHaveBeenCalledOnce();
+    expect(registerBloks).toHaveBeenCalledOnce();
   });
 
   it("registers every blok component under its CMS name", async () => {
     await import("./storyblok");
 
-    const { components } = storyblokInit.mock.calls[0][0];
+    const { components } = registerBloks.mock.calls[0][0];
     expect(Object.keys(components)).toEqual(
       expect.arrayContaining([
         "accordion",
@@ -46,34 +41,20 @@ describe("storyblok registry", () => {
     }
   });
 
-  it("passes the access token, the api plugin and the eu region", async () => {
-    await import("./storyblok");
-
-    expect(storyblokInit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        accessToken: "token",
-        use: [apiPlugin],
-        apiOptions: { region: "eu" },
-        bridge: true,
-      }),
-    );
-  });
-
-  it("enables the fallback component only in development", async () => {
+  it("falls back to SbMissing only in development", async () => {
     const previous = process.env.NODE_ENV;
+    const { SbMissing } = await import("@httpjpg/storyblok-ui");
 
     vi.stubEnv("NODE_ENV", "production");
     await import("./storyblok");
-    expect(storyblokInit.mock.calls[0][0].enableFallbackComponent).toBe(false);
-    expect(storyblokInit.mock.calls[0][0].customFallbackComponent).toBeUndefined();
+    expect(registerBloks.mock.calls[0][0].fallback).toBeUndefined();
 
     vi.resetModules();
-    storyblokInit.mockClear();
+    registerBloks.mockClear();
 
     vi.stubEnv("NODE_ENV", "development");
     await import("./storyblok");
-    expect(storyblokInit.mock.calls[0][0].enableFallbackComponent).toBe(true);
-    expect(storyblokInit.mock.calls[0][0].customFallbackComponent).toBeTruthy();
+    expect(registerBloks.mock.calls[0][0].fallback?.displayName).toBe(SbMissing.displayName);
 
     vi.stubEnv("NODE_ENV", previous ?? "test");
   });

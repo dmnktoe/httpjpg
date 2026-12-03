@@ -77,7 +77,7 @@ describe("ActivityMonitorWidget", () => {
     expect(fetch).toHaveBeenCalledWith("/api/activity", expect.anything());
   });
 
-  it("starts in the dock as a 3D chart with today's column in front", async () => {
+  it("starts in the dock as a dial with a wedge for each of 14 days, today last", async () => {
     window.sessionStorage.clear();
     renderMonitor();
 
@@ -85,12 +85,12 @@ describe("ActivityMonitorWidget", () => {
     await waitFor(() =>
       expect(
         tile.querySelector("[data-activity-miniature]")?.querySelectorAll("[data-activity-bar]"),
-      ).toHaveLength(7),
+      ).toHaveLength(14),
     );
     const bars = tile
       .querySelector("[data-activity-miniature]")
       ?.querySelectorAll("[data-activity-bar]");
-    expect(bars?.[6]).toHaveAttribute("data-newest");
+    expect(bars?.[13]).toHaveAttribute("data-newest");
   });
 
   it("leaves a graph out when its half is missing", async () => {

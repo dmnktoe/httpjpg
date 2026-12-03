@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
-import { fetchWeather, weatherCondition, weatherEmoji } from "./weather";
+import {
+  fetchWeather,
+  fetchWeatherForecast,
+  weatherCondition,
+  weatherEmoji,
+  weatherKind,
+} from "./weather";
 
 global.fetch = vi.fn() as MockedFunction<typeof fetch>;
 const mockFetch = global.fetch as MockedFunction<typeof fetch>;
@@ -197,5 +203,135 @@ describe("fetchWeather", () => {
 
     await expect(pending).resolves.toMatchObject({ ok: false, status: 504 });
     vi.useRealTimers();
+  });
+});
+
+describe("weatherKind", () => {
+  it("sorts WMO codes into the skies the glyphs draw", () => {
+    expect(weatherKind(0)).toBe("clear");
+    expect(weatherKind(1)).toBe("partly");
+    expect(weatherKind(2)).toBe("partly");
+    expect(weatherKind(3)).toBe("cloudy");
+    expect(weatherKind(45)).toBe("fog");
+    expect(weatherKind(53)).toBe("drizzle");
+    expect(weatherKind(63)).toBe("rain");
+    expect(weatherKind(81)).toBe("rain");
+    expect(weatherKind(75)).toBe("snow");
+    expect(weatherKind(86)).toBe("snow");
+    expect(weatherKind(96)).toBe("storm");
+    expect(weatherKind(4)).toBe("cloudy");
+  });
+});
+
+describe("fetchWeatherForecast", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const daily = {
+    time: [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+    ],
+    weather_code: [2, 61, 3, 71, 0, 45, 95],
+    temperature_2m_max: [9.1, 8, 6.5, 1.2, 4, 5, 7],
+    temperature_2m_min: [2.4, 3, 1, -3.5, -1, 0, 2],
+  };
+
+  it("reads the sky now, today's range and six days ahead in local days", async () => {
+    mockFetch.mockResolvedValueOnce(
+      weatherResponse({ current: { temperature_2m: 7.4, weather_code: 2, is_day: 0 }, daily }),
+    );
+
+    const result = await fetchWeatherForecast(51.3127, 9.4797);
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining("daily=weather_code,temperature_2m_max,temperature_2m_min"),
+      expect.anything(),
+    );
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining("timezone=auto&forecast_days=7"),
+      expect.anything(),
+    );
+    expect(result).toEqual({
+      ok: true,
+      temperature: 7.4,
+      kind: "partly",
+      condition: "partly cloudy",
+      isDay: false,
+      high: 9.1,
+      low: 2.4,
+      days: [
+        { date: "2026-12-04", kind: "rain", high: 8, low: 3 },
+        { date: "2026-12-05", kind: "cloudy", high: 6.5, low: 1 },
+        { date: "2026-12-06", kind: "snow", high: 1.2, low: -3.5 },
+        { date: "2026-12-07", kind: "clear", high: 4, low: -1 },
+        { date: "2026-12-08", kind: "fog", high: 5, low: 0 },
+        { date: "2026-12-09", kind: "storm", high: 7, low: 2 },
+      ],
+    });
+  });
+
+  it("skips a day with a gap instead of reading it as zero", async () => {
+    mockFetch.mockResolvedValueOnce(
+      weatherResponse({
+        current: { temperature_2m: 7, weather_code: 3, is_day: 1 },
+        daily: {
+          time: ["2026-12-03", "2026-12-04", "2026-12-05"],
+          weather_code: [3, null, 61],
+          temperature_2m_max: [null, 8, 6],
+          temperature_2m_min: [2, 3, 1],
+        },
+      }),
+    );
+
+    const result = await fetchWeatherForecast(0, 0);
+
+    expect(result).toMatchObject({
+      ok: true,
+      high: undefined,
+      low: undefined,
+      days: [{ date: "2026-12-05", kind: "rain", high: 6, low: 1 }],
+    });
+  });
+
+  it("shows the sky now when the daily table is missing", async () => {
+    mockFetch.mockResolvedValueOnce(
+      weatherResponse({ current: { temperature_2m: 7, weather_code: 0, is_day: 1 } }),
+    );
+
+    const result = await fetchWeatherForecast(0, 0);
+
+    expect(result).toEqual({
+      ok: true,
+      temperature: 7,
+      kind: "clear",
+      condition: "clear",
+      isDay: true,
+      high: undefined,
+      low: undefined,
+      days: [],
+    });
+  });
+
+  it("fails on a payload without a current block", async () => {
+    mockFetch.mockResolvedValueOnce(weatherResponse({ daily }));
+
+    const result = await fetchWeatherForecast(0, 0);
+
+    expect(result).toMatchObject({ ok: false, status: 502 });
+  });
+
+  it("surfaces a non-200 response as a failure", async () => {
+    mockFetch.mockResolvedValueOnce(weatherResponse("", false, 503));
+
+    const result = await fetchWeatherForecast(0, 0);
+
+    expect(result).toMatchObject({ ok: false, status: 503 });
   });
 });

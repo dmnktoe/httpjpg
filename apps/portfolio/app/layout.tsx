@@ -49,6 +49,7 @@ import { RecordCrateWidget } from "@/components/widgets/record-crate-widget";
 import { TerminalWidget } from "@/components/widgets/terminal-widget";
 import { VideoStoreWidget } from "@/components/widgets/video-store-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
+import { WeatherDashboardWidget } from "@/components/widgets/weather-dashboard-widget";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
 import { calendarEntries } from "@/lib/calendar/entries";
@@ -190,6 +191,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.buddyListEnabled && <BuddyListWidget />}
                 {widgetConfig.recordCrateEnabled && <RecordCrateWidget />}
                 {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
+                {widgetConfig.weatherDashboardEnabled && <WeatherDashboardWidget />}
                 {widgetConfig.terminalEnabled && (
                   <TerminalWidget
                     fs={toTerminalFs(projectsWork, websitesWork, navigation)}

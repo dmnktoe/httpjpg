@@ -51,6 +51,7 @@ export const env = createEnv({
 
     WEATHER_LATITUDE: z.coerce.number().default(51.3127),
     WEATHER_LONGITUDE: z.coerce.number().default(9.4797),
+    WEATHER_PLACE: z.string().min(1).default("Kassel"),
 
     TWEETAPI_API_URL: z.string().url().default("https://api.tweetapi.com/tw-v2"),
     TWEETAPI_KEY: z.string().optional(),
@@ -121,6 +122,7 @@ export const env = createEnv({
 
     WEATHER_LATITUDE: process.env.WEATHER_LATITUDE,
     WEATHER_LONGITUDE: process.env.WEATHER_LONGITUDE,
+    WEATHER_PLACE: process.env.WEATHER_PLACE,
 
     TWEETAPI_API_URL: process.env.TWEETAPI_API_URL,
     TWEETAPI_KEY: process.env.TWEETAPI_KEY,

@@ -7,8 +7,10 @@ test.describe("storyblok rendering", () => {
 
     const main = page.locator("main");
     await expect(main).toBeVisible();
-    const text = (await main.textContent())?.trim() ?? "";
-    expect(text.length).toBeGreaterThan(20);
+    // A cold cache streams `loading.tsx` into <main> first; wait for the story.
+    await expect
+      .poll(async () => ((await main.textContent())?.trim() ?? "").length)
+      .toBeGreaterThan(20);
   });
 
   test("body resets default margin (brutalist shell ships with margin: 0)", async ({ page }) => {

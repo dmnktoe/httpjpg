@@ -1,7 +1,7 @@
 export { FeedPanelMiniature } from "@httpjpg/ui";
 export { NowPlayingMiniature } from "@httpjpg/now-playing";
 export { NostalgiaMiniature } from "@/components/ui/nostalgia-miniature";
-export { PsnCardMiniature } from "@/components/widgets/psn-card-miniature";
+export { TrophyPodiumMiniature } from "@/components/widgets/trophy-podium-miniature";
 export { WeblocMiniature } from "@/components/ui/webloc-miniature";
 export { CalendarMiniature } from "@/components/widgets/calendar-miniature";
 export { BuddyMiniature } from "@/components/widgets/buddy-miniature";

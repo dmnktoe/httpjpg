@@ -4,6 +4,8 @@ import { FloatingWidget, Image, useHasMounted, useMediaQuery } from "@httpjpg/ui
 import { lazy } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import type { PsnTrophy } from "@/lib/integrations/psn-trophies";
+import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
 import { MinimizeBadge } from "./minimize-badge";
@@ -12,9 +14,9 @@ export interface PSNCardProps {
   username?: string;
 }
 
-const PsnCardMiniature = lazy(() =>
+const TrophyPodiumMiniature = lazy(() =>
   import("@/components/providers/dock-tiles").then((tiles) => ({
-    default: tiles.PsnCardMiniature,
+    default: tiles.TrophyPodiumMiniature,
   })),
 );
 
@@ -25,11 +27,15 @@ export function PSNCard({ username }: PSNCardProps) {
   const mounted = useHasMounted();
   const minimized = useVisitFlag(minimizedFlag);
   const floating = useMediaQuery(FLOATING_QUERY) === true;
+  const { data } = useWidgetData<{ trophies?: PsnTrophy[] }>("/api/psn-trophies", {
+    enabled: mounted && floating && Boolean(username),
+  });
+  const trophy = data?.trophies?.[0];
   const dock = useDockItem({
     id: "psn",
     label: "psn",
     openLabel: "Open the PSN card again",
-    tile: <PsnCardMiniature src={username ? psnCardUrl(username) : undefined} />,
+    tile: <TrophyPodiumMiniature grade={trophy?.type} icon={trophy?.image} />,
     minimized,
     enabled: mounted && floating && Boolean(username),
     getWindow: () => document.querySelector<HTMLElement>("[data-psn-card]"),

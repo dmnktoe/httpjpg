@@ -173,6 +173,11 @@ export const settingsBlocks: BlockDef[] = [
             "A month view from lg up that starts in the dock, its tile showing today: days with posts and work carry dots and open them.",
           tooltip: true,
         }),
+        video_store_enabled: field.boolean("Video Store · Dock Letterboxd", "false", {
+          description:
+            "The latest Letterboxd films from lg up as a pile of DVDs that starts in the dock: take one out to see its case, which opens the film.",
+          tooltip: true,
+        }),
         discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",

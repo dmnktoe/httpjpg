@@ -22,6 +22,7 @@ export * from "./custom-cursor/custom-cursor";
 export * from "./desktop-downloads/desktop-downloads";
 export * from "./desktop-media/desktop-media";
 export * from "./divider/divider";
+export * from "./dvd-stack/dvd-stack";
 export * from "./feed-app-bar/feed-app-bar";
 export * from "./feed-author-provider/feed-author-provider";
 export * from "./feed-grid/feed-grid";

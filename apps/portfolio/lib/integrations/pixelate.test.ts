@@ -56,6 +56,19 @@ describe("pixelateImage", () => {
     });
   });
 
+  it("encodes a larger cover as WebP when asked", async () => {
+    safeFetch.mockResolvedValueOnce({ ok: true });
+    readLimited.mockResolvedValueOnce(await image(600, 600));
+
+    const uri = await pixelateImage(COVER, { width: 192, height: 192, format: "webp" });
+
+    expect(uri).toMatch(/^data:image\/webp;base64,/);
+    const { width, height, format } = await sharp(
+      Buffer.from(uri!.split(",")[1], "base64"),
+    ).metadata();
+    expect({ width, height, format }).toEqual({ width: 192, height: 192, format: "webp" });
+  });
+
   it("letterboxes into the grid with contain", async () => {
     safeFetch.mockResolvedValueOnce({ ok: true });
     readLimited.mockResolvedValueOnce(await image(200, 100));

@@ -6,6 +6,7 @@ export interface PixelateOptions {
   width: number;
   height?: number;
   fit?: "cover" | "contain";
+  format?: "png" | "webp";
 }
 
 const TIMEOUT_MS = 5000;
@@ -13,7 +14,7 @@ const MAX_SOURCE_BYTES = 4 * 1024 * 1024;
 
 export async function pixelateImage(
   source: string | null | undefined,
-  { width, height, fit = "cover" }: PixelateOptions,
+  { width, height, fit = "cover", format = "png" }: PixelateOptions,
 ): Promise<string | null> {
   const target = source ? isHttpUrl(source) : null;
   if (!target) {
@@ -29,14 +30,14 @@ export async function pixelateImage(
     if (!bytes) {
       return null;
     }
-    const pixels = await sharp(bytes)
-      .resize(width, height, {
-        fit,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .png()
-      .toBuffer();
-    return `data:image/png;base64,${pixels.toString("base64")}`;
+    const resized = sharp(bytes).resize(width, height, {
+      fit,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    });
+    const pixels = await (
+      format === "webp" ? resized.webp({ quality: 72 }) : resized.png()
+    ).toBuffer();
+    return `data:image/${format};base64,${pixels.toString("base64")}`;
   } catch {
     return null;
   }

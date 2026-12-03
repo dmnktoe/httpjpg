@@ -44,6 +44,7 @@ import { FooterStatus } from "@/components/widgets/footer-status";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
 import { TerminalWidget } from "@/components/widgets/terminal-widget";
+import { VideoStoreWidget } from "@/components/widgets/video-store-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
@@ -183,6 +184,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
                 {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
                 {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
+                {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
                 {widgetConfig.terminalEnabled && (
                   <TerminalWidget
                     fs={toTerminalFs(projectsWork, websitesWork, navigation)}

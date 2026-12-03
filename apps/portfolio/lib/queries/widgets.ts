@@ -22,6 +22,7 @@ export interface WidgetConfig {
   terminalEnabled: boolean;
   dockPetEnabled: boolean;
   calendarEnabled: boolean;
+  videoStoreEnabled: boolean;
 }
 
 export async function getWidgetConfig(): Promise<WidgetConfig> {
@@ -48,6 +49,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     terminalEnabled: config?.terminal_enabled ?? false,
     dockPetEnabled: config?.dock_pet_enabled ?? false,
     calendarEnabled: config?.calendar_enabled ?? false,
+    videoStoreEnabled: config?.video_store_enabled ?? false,
   };
 }
 

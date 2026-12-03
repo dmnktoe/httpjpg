@@ -9,7 +9,9 @@ import {
 import { fetchGithubActivity, type GithubStatus, isGithubUsername } from "../integrations/github";
 import {
   fetchLetterboxdFilms,
+  fetchLetterboxdShelf,
   isLetterboxdUsername,
+  type LetterboxdFetchResult,
   type LetterboxdFilm,
 } from "../integrations/letterboxd";
 import {
@@ -75,6 +77,13 @@ async function readLetterboxd(username: string) {
   const result = await fetchLetterboxdFilms(username);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.letterboxd) });
   return result.ok ? { films: result.films } : null;
+}
+
+export async function readLetterboxdShelf(username: string): Promise<LetterboxdFetchResult> {
+  "use cache";
+  const result = await fetchLetterboxdShelf(username);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.letterboxd) });
+  return result;
 }
 
 async function readDiscogs(username: string, token: string | undefined) {

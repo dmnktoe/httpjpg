@@ -18,6 +18,8 @@ export type LetterboxdFetchResult =
   | { ok: false; status: number; message: string };
 
 const DEFAULT_LIMIT = 4;
+const SHELF_SIZE = 8;
+const SHELF_POSTER = { width: 160, height: 240 };
 
 const LETTERBOXD_USERNAME = /^\w{1,30}$/;
 
@@ -72,15 +74,34 @@ export async function fetchLetterboxdFilms(
   username: string,
   limit = DEFAULT_LIMIT,
 ): Promise<LetterboxdFetchResult> {
-  const result = await fetchWithTimeout(`https://letterboxd.com/${username}/rss/`, {
-    label: "Letterboxd",
-    hint: "Check the Letterboxd username and that the profile is public.",
-  });
+  const result = await requestFeed(username);
   if (!result.ok) {
     return result;
   }
 
-  const xml = await result.response.text();
-  const films = parseLetterboxdFeed(xml, limit);
+  const films = parseLetterboxdFeed(await result.response.text(), limit);
   return { ok: true, films: await pixelateEach(films, "poster", { width: PIXEL_GRID.thumb }) };
+}
+
+export async function fetchLetterboxdShelf(
+  username: string,
+  limit = SHELF_SIZE,
+): Promise<LetterboxdFetchResult> {
+  const result = await requestFeed(username);
+  if (!result.ok) {
+    return result;
+  }
+
+  const films = parseLetterboxdFeed(await result.response.text(), limit);
+  return {
+    ok: true,
+    films: await pixelateEach(films, "poster", { ...SHELF_POSTER, format: "webp" }),
+  };
+}
+
+function requestFeed(username: string) {
+  return fetchWithTimeout(`https://letterboxd.com/${username}/rss/`, {
+    label: "Letterboxd",
+    hint: "Check the Letterboxd username and that the profile is public.",
+  });
 }

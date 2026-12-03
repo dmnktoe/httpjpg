@@ -1,6 +1,12 @@
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
-import { fetchLetterboxdFilms, isLetterboxdUsername, parseLetterboxdFeed } from "./letterboxd";
+import {
+  fetchLetterboxdFilms,
+  fetchLetterboxdShelf,
+  isLetterboxdUsername,
+  parseLetterboxdFeed,
+} from "./letterboxd";
+import { pixelateEach } from "./pixelate";
 
 vi.mock("./pixelate", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./pixelate")>()),
@@ -152,6 +158,40 @@ describe("fetchLetterboxdFilms", () => {
     if (!result.ok) {
       expect(result.status).toBe(404);
     }
+  });
+});
+
+describe("fetchLetterboxdShelf", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("keeps the posters large enough for a case, as WebP", async () => {
+    mockFetch.mockResolvedValueOnce(rssResponse(feed(FILM_ITEM)));
+
+    const result = await fetchLetterboxdShelf("dom");
+
+    expect(mockFetch).toHaveBeenCalledWith("https://letterboxd.com/dom/rss/", expect.anything());
+    expect(pixelateEach).toHaveBeenCalledWith(expect.any(Array), "poster", {
+      width: 160,
+      height: 240,
+      format: "webp",
+    });
+    expect(result).toMatchObject({ ok: true, films: [{ title: "Dune: Part Two" }] });
+  });
+
+  it("takes up to eight films", async () => {
+    mockFetch.mockResolvedValueOnce(rssResponse(feed(...Array(10).fill(FILM_ITEM))));
+
+    const result = await fetchLetterboxdShelf("dom");
+
+    expect(result.ok && result.films).toHaveLength(8);
+  });
+
+  it("passes a failed feed through", async () => {
+    mockFetch.mockResolvedValueOnce(rssResponse("", false, 404));
+
+    await expect(fetchLetterboxdShelf("ghost")).resolves.toMatchObject({ ok: false, status: 404 });
   });
 });
 

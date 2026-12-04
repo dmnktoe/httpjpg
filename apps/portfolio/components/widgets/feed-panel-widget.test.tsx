@@ -19,7 +19,6 @@ import { FeedPanelWidget } from "./feed-panel-widget";
 
 const ITEMS: FeedPanelItem[] = [{ id: "a", images: [{ id: "a1", src: "/a.jpg", alt: "Harbour" }] }];
 const MINIMIZED_KEY = "httpjpg:feed-panel-minimized";
-const ROLLED_UP_KEY = "httpjpg:feed-panel-rolled-up";
 
 function stubViewport(isDesktop: boolean) {
   vi.stubGlobal(
@@ -127,16 +126,6 @@ describe("FeedPanelWidget", () => {
     expect(clickGoesThrough()).toBe(true);
   });
 
-  it("does not drag while it sits in the page flow on a phone", () => {
-    stubViewport(false);
-    render(<FeedPanelWidget items={ITEMS} />);
-
-    drag(panel(), [50, 50], [120, 90]);
-
-    expect(panel().style.left).toBe("");
-    expect(clickGoesThrough()).toBe(true);
-  });
-
   it("closes for the visit and comes back from its tab", () => {
     render(<FeedPanelWidget items={ITEMS} />);
 
@@ -163,14 +152,27 @@ describe("FeedPanelWidget", () => {
     expect(playGenie).not.toHaveBeenCalled();
   });
 
-  it("starts open where it sits in the page flow on a phone", () => {
+  it("stays hidden and out of the dock on a phone", () => {
     window.sessionStorage.clear();
     stubViewport(false);
     render(<FeedPanelWidget items={ITEMS} />);
 
-    expect(panel()).not.toHaveAttribute("data-minimized");
-    expect(screen.getByRole("button", { name: "Roll up the feed window" })).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "Latest from the feed" })).toHaveClass(
+      "jpg-d_none",
+      "lg:jpg-d_block",
+    );
     expect(dock()).toBeNull();
+  });
+
+  it("keeps its tab hidden on a phone too", () => {
+    window.sessionStorage.setItem("httpjpg:feed-panel-closed", "1");
+    stubViewport(false);
+    render(<FeedPanelWidget items={ITEMS} />);
+
+    expect(screen.getByRole("complementary", { name: "Latest from the feed" })).toHaveClass(
+      "jpg-d_none",
+      "lg:jpg-d_block",
+    );
   });
 
   it("stays closed on the next page of the visit", () => {
@@ -265,39 +267,6 @@ describe("FeedPanelWidget", () => {
     await act(async () => {});
 
     expect(dock()).toBeNull();
-  });
-
-  it("rolls up where it stands in the page flow, for the visit", () => {
-    stubViewport(false);
-    const { unmount } = render(<FeedPanelWidget items={ITEMS} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Roll up the feed window" }));
-
-    expect(document.querySelector("[data-feed-panel-window]")).toHaveAttribute("data-rolled-up");
-    expect(dock()).toBeNull();
-    expect(playGenie).not.toHaveBeenCalled();
-    expect(window.sessionStorage.getItem(ROLLED_UP_KEY)).toBe("1");
-
-    unmount();
-    render(<FeedPanelWidget items={ITEMS} />);
-
-    expect(screen.getByRole("button", { name: "Unroll the feed window" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-  });
-
-  it("opens a closed window unrolled", () => {
-    stubViewport(false);
-    render(<FeedPanelWidget items={ITEMS} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Roll up the feed window" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close the feed window" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open the feed window again" }));
-
-    expect(screen.getByRole("button", { name: "Roll up the feed window" })).toBeInTheDocument();
-    expect(window.sessionStorage.getItem(ROLLED_UP_KEY)).toBeNull();
-    expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("0");
   });
 
   it("grows with the green light", () => {

@@ -30,13 +30,11 @@ const FLOATING_QUERY = "(min-width: 64rem)";
 const ZOOMED_SIZES = "(min-width: 768px) 384px, 100vw";
 const closedFlag = createVisitFlag("httpjpg:feed-panel-closed");
 const minimizedFlag = createVisitFlag("httpjpg:feed-panel-minimized", true);
-const rolledUpFlag = createVisitFlag("httpjpg:feed-panel-rolled-up");
 
 export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
   const pathname = usePathname();
   const closed = useVisitFlag(closedFlag);
   const minimized = useVisitFlag(minimizedFlag);
-  const rolledUp = useVisitFlag(rolledUpFlag);
   const floating = useMediaQuery(FLOATING_QUERY) === true;
   const [zoomed, setZoomed] = useState(false);
   const [shown, setShown] = useState<FeedPanelImage>();
@@ -56,7 +54,6 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
       asideRef.current?.querySelector('[data-traffic-light="minimize"]')?.closest("button"),
     setMinimized: minimizedFlag.write,
   });
-  const docks = floating && dock.minimize !== undefined;
 
   if (!visible) {
     return null;
@@ -68,12 +65,12 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
         as="aside"
         aria-label="Latest from the feed"
         css={{
-          display: "flex",
-          justifyContent: "center",
-          px: "4",
-          py: "4",
-          bg: "pageBg",
-          lg: { position: "fixed", top: "36", right: "6", zIndex: "widget", p: "0" },
+          position: "fixed",
+          top: "36",
+          right: "6",
+          zIndex: "widget",
+          display: "none",
+          lg: { display: "block" },
         }}
       >
         <FeedPanelTab onOpen={() => closedFlag.write(false)} />
@@ -86,7 +83,7 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
       as="aside"
       ref={asideRef}
       aria-label="Latest from the feed"
-      css={{ px: "4", py: "10", bg: "pageBg", lg: { p: "0" } }}
+      css={{ display: "none", lg: { display: "block" } }}
     >
       <FloatingWidget
         data-feed-panel=""
@@ -97,24 +94,18 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
         inert={dock.hidden || undefined}
         floatingQuery={FLOATING_QUERY}
         css={{
-          w: "full",
-          maxW: "80",
-          mx: "auto",
-          transition: "max-width 0.25s ease, width 0.25s ease",
-          "&[data-zoomed]": { maxW: "lg" },
+          position: "fixed",
+          top: "36",
+          right: "6",
+          zIndex: "widget",
+          w: "56",
+          transition: "width 0.25s ease",
+          cursor: "grab",
+          userSelect: "none",
+          touchAction: "none",
+          "&[data-zoomed]": { w: "96" },
           "&[data-minimized]": { visibility: "hidden" },
-          lg: {
-            position: "fixed",
-            top: "36",
-            right: "6",
-            zIndex: "widget",
-            w: "56",
-            cursor: "grab",
-            userSelect: "none",
-            touchAction: "none",
-            "&[data-zoomed]": { w: "96" },
-            "&[data-docked]": { visibility: "hidden" },
-          },
+          "&[data-docked]": { visibility: "hidden" },
         }}
       >
         <FeedPanel
@@ -123,12 +114,9 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
           sizes={sizes}
           onClose={() => {
             minimizedFlag.write(false);
-            rolledUpFlag.write(false);
             closedFlag.write(true);
           }}
-          onMinimize={docks ? dock.minimize : undefined}
-          rolledUp={rolledUp && !docks}
-          onRollUpChange={rolledUpFlag.write}
+          onMinimize={floating ? dock.minimize : undefined}
           zoomed={zoomed}
           onZoomChange={setZoomed}
           onImageChange={setShown}

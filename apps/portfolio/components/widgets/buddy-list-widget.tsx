@@ -45,7 +45,7 @@ export function BuddyListWidget() {
     setMinimized: minimizedFlag.write,
   });
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -70,9 +70,7 @@ export function BuddyListWidget() {
         right: "1.5rem",
         bottom: "4.75rem",
         zIndex: "widget",
-        display: "none",
         w: "15rem",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

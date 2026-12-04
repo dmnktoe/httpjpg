@@ -34,12 +34,15 @@ export function NostalgiaSlideshow() {
     setMinimized: minimizedFlag.write,
   });
 
+  if (!floating) {
+    return null;
+  }
+
   return (
     <FloatingWidget
       data-nostalgia=""
       data-dock-window=""
       data-minimized={dock.hidden || undefined}
-      data-docked={minimized || undefined}
       aria-hidden={dock.hidden || undefined}
       inert={dock.hidden || undefined}
       floatingQuery={FLOATING_QUERY}
@@ -48,13 +51,11 @@ export function NostalgiaSlideshow() {
         bottom: "4",
         left: "4",
         zIndex: "widget",
-        display: "none",
         w: "4.375rem",
         h: "auto",
         cursor: "grab",
         userSelect: "none",
         touchAction: "none",
-        lg: { display: "block", "&[data-docked]": { visibility: "hidden" } },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >
@@ -83,7 +84,7 @@ export function NostalgiaSlideshow() {
           }}
         />
       </Box>
-      {floating && dock.minimize && (
+      {dock.minimize && (
         <MinimizeBadge
           label="Minimize the nostalgia slideshow"
           onMinimize={dock.minimize}

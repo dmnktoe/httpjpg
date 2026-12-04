@@ -87,11 +87,11 @@ describe("NostalgiaSlideshow", () => {
     }
   });
 
-  it("offers a minimize but no maximize, and only where it floats", () => {
+  it("offers a minimize but no maximize, and renders nothing where it does not float", () => {
     stubViewport(false);
     const { unmount } = renderDocked();
 
-    expect(screen.queryByRole("button", { name: "Minimize the nostalgia slideshow" })).toBeNull();
+    expect(widget()).toBeNull();
 
     unmount();
     stubViewport(true);
@@ -135,12 +135,11 @@ describe("NostalgiaSlideshow", () => {
     expect(window.sessionStorage.getItem(MINIMIZED_KEY)).toBe("0");
   });
 
-  it("starts in the dock on a visit's first page, hidden before the dock has loaded", async () => {
+  it("starts in the dock on a visit's first page", async () => {
     window.sessionStorage.clear();
     stubViewport(true);
     renderDocked();
 
-    expect(widget()).toHaveAttribute("data-docked");
     expect(
       await screen.findByRole("button", { name: "Open the nostalgia slideshow again" }),
     ).not.toHaveAttribute("data-empty");

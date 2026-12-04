@@ -47,7 +47,7 @@ export function RecordCrateWidget() {
   });
   const [index, setIndex] = useState(0);
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -64,10 +64,8 @@ export function RecordCrateWidget() {
         top: "6rem",
         left: "19.5rem",
         zIndex: "widget",
-        display: "none",
         w: "15rem",
         userSelect: "none",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

@@ -137,6 +137,7 @@ describe("VideoStoreWidget", () => {
     const fetchMock = stubShelf(FILMS);
     renderStore();
 
+    expect(document.querySelector("[data-video-store]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the video store again" })).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });

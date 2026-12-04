@@ -139,6 +139,7 @@ describe("RecordCrateWidget", () => {
     const fetchMock = stubCrate(RELEASES);
     renderCrate();
 
+    expect(document.querySelector("[data-record-crate-window]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the record crate again" })).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });

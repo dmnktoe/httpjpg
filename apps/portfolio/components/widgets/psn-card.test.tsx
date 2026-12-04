@@ -72,6 +72,7 @@ describe("PSNCard", () => {
   });
 
   it("renders the psnprofiles card for the given username", () => {
+    stubViewport(true);
     render(<PSNCard username="player1" />);
 
     const image = screen.getByAltText("PSN Profile: player1");
@@ -91,11 +92,11 @@ describe("PSNCard", () => {
     expect(card().style.right).toBe("auto");
   });
 
-  it("offers no minimize where it does not float", () => {
+  it("renders nothing where it does not float", () => {
     stubViewport(false);
     renderDocked();
 
-    expect(screen.queryByRole("button", { name: "Minimize the PSN card" })).toBeNull();
+    expect(document.querySelector("[data-psn-card]")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 

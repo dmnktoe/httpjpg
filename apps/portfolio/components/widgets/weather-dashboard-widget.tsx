@@ -60,7 +60,7 @@ export function WeatherDashboardWidget() {
   });
   const [forecastOpen, setForecastOpen] = useState(true);
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -77,10 +77,8 @@ export function WeatherDashboardWidget() {
         top: "6rem",
         left: "calc(50% - 8rem)",
         zIndex: "widget",
-        display: "none",
         w: "16rem",
         userSelect: "none",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

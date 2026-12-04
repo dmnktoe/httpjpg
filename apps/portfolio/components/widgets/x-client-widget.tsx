@@ -58,7 +58,7 @@ export function XClientWidget() {
     return () => clearTimeout(timer);
   }, [enabled, dock.hidden, newest]);
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -88,9 +88,7 @@ export function XClientWidget() {
         top: "6.5rem",
         left: "calc(50% + 4rem)",
         zIndex: "widget",
-        display: "none",
         w: "20rem",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

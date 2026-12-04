@@ -61,7 +61,7 @@ export function CalendarWidget({ entries }: CalendarWidgetProps) {
   }));
   const [selected, setSelected] = useState(today);
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -95,9 +95,7 @@ export function CalendarWidget({ entries }: CalendarWidgetProps) {
         top: "6rem",
         left: "1.5rem",
         zIndex: "widget",
-        display: "none",
         w: "17rem",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

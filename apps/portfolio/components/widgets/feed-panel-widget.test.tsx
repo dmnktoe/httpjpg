@@ -144,7 +144,6 @@ describe("FeedPanelWidget", () => {
     window.sessionStorage.clear();
     render(<FeedPanelWidget items={ITEMS} />);
 
-    expect(panel()).toHaveAttribute("data-docked");
     expect(
       await screen.findByRole("button", { name: "Open the feed window again" }),
     ).not.toHaveAttribute("data-empty");
@@ -152,27 +151,23 @@ describe("FeedPanelWidget", () => {
     expect(playGenie).not.toHaveBeenCalled();
   });
 
-  it("stays hidden and out of the dock on a phone", () => {
+  it("renders nothing and stays out of the dock on a phone", async () => {
     window.sessionStorage.clear();
     stubViewport(false);
-    render(<FeedPanelWidget items={ITEMS} />);
+    const { container } = render(<FeedPanelWidget items={ITEMS} />);
 
-    expect(screen.getByRole("complementary", { name: "Latest from the feed" })).toHaveClass(
-      "jpg-d_none",
-      "lg:jpg-d_block",
-    );
+    await act(async () => {});
+
+    expect(container).toBeEmptyDOMElement();
     expect(dock()).toBeNull();
   });
 
-  it("keeps its tab hidden on a phone too", () => {
+  it("renders no tab on a phone either", () => {
     window.sessionStorage.setItem("httpjpg:feed-panel-closed", "1");
     stubViewport(false);
-    render(<FeedPanelWidget items={ITEMS} />);
+    const { container } = render(<FeedPanelWidget items={ITEMS} />);
 
-    expect(screen.getByRole("complementary", { name: "Latest from the feed" })).toHaveClass(
-      "jpg-d_none",
-      "lg:jpg-d_block",
-    );
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("stays closed on the next page of the visit", () => {

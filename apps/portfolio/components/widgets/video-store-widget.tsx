@@ -41,7 +41,7 @@ export function VideoStoreWidget() {
   });
   const [index, setIndex] = useState(0);
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -58,10 +58,8 @@ export function VideoStoreWidget() {
         top: "8rem",
         left: "21rem",
         zIndex: "widget",
-        display: "none",
         w: "16rem",
         userSelect: "none",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

@@ -55,7 +55,7 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
     setMinimized: minimizedFlag.write,
   });
 
-  if (!visible) {
+  if (!visible || !floating) {
     return null;
   }
 
@@ -64,14 +64,7 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
       <Box
         as="aside"
         aria-label="Latest from the feed"
-        css={{
-          position: "fixed",
-          top: "36",
-          right: "6",
-          zIndex: "widget",
-          display: "none",
-          lg: { display: "block" },
-        }}
+        css={{ position: "fixed", top: "36", right: "6", zIndex: "widget" }}
       >
         <FeedPanelTab onOpen={() => closedFlag.write(false)} />
       </Box>
@@ -79,17 +72,11 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
   }
 
   return (
-    <Box
-      as="aside"
-      ref={asideRef}
-      aria-label="Latest from the feed"
-      css={{ display: "none", lg: { display: "block" } }}
-    >
+    <Box as="aside" ref={asideRef} aria-label="Latest from the feed">
       <FloatingWidget
         data-feed-panel=""
         data-zoomed={zoomed || undefined}
         data-minimized={dock.hidden || undefined}
-        data-docked={minimized || undefined}
         aria-hidden={dock.hidden || undefined}
         inert={dock.hidden || undefined}
         floatingQuery={FLOATING_QUERY}
@@ -105,7 +92,6 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
           touchAction: "none",
           "&[data-zoomed]": { w: "96" },
           "&[data-minimized]": { visibility: "hidden" },
-          "&[data-docked]": { visibility: "hidden" },
         }}
       >
         <FeedPanel
@@ -116,7 +102,7 @@ export function FeedPanelWidget({ items }: FeedPanelWidgetProps) {
             minimizedFlag.write(false);
             closedFlag.write(true);
           }}
-          onMinimize={floating ? dock.minimize : undefined}
+          onMinimize={dock.minimize}
           zoomed={zoomed}
           onZoomChange={setZoomed}
           onImageChange={setShown}

@@ -120,6 +120,7 @@ describe("BuddyListWidget", () => {
     stubPresence({ status: "online" });
     renderBuddies();
 
+    expect(document.querySelector("[data-buddy-window]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the messenger again" })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });

@@ -49,7 +49,7 @@ export function ActivityMonitorWidget() {
     setMinimized: minimizedFlag.write,
   });
 
-  if (!mounted) {
+  if (!mounted || !floating) {
     return null;
   }
 
@@ -76,9 +76,7 @@ export function ActivityMonitorWidget() {
         top: "6rem",
         left: "calc(50% - 12rem)",
         zIndex: "widget",
-        display: "none",
         w: "24rem",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >

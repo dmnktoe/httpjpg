@@ -129,6 +129,7 @@ describe("WeatherDashboardWidget", () => {
     const fetchMock = stubForecast(FORECAST);
     renderWeather();
 
+    expect(document.querySelector("[data-weather-window]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the weather again" })).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });

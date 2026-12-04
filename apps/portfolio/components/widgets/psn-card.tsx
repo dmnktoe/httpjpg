@@ -44,7 +44,7 @@ export function PSNCard({ username }: PSNCardProps) {
     setMinimized: minimizedFlag.write,
   });
 
-  if (!mounted || !username) {
+  if (!mounted || !floating || !username) {
     return null;
   }
 
@@ -61,12 +61,10 @@ export function PSNCard({ username }: PSNCardProps) {
         bottom: "6.75rem",
         left: "4",
         zIndex: "widget",
-        display: "none",
         w: "15.625rem",
         cursor: "grab",
         userSelect: "none",
         touchAction: "none",
-        lg: { display: "block" },
         "&[data-minimized]": { visibility: "hidden" },
       }}
     >
@@ -80,9 +78,7 @@ export function PSNCard({ username }: PSNCardProps) {
         }}
         draggable={false}
       />
-      {floating && dock.minimize && (
-        <MinimizeBadge label="Minimize the PSN card" onMinimize={dock.minimize} />
-      )}
+      {dock.minimize && <MinimizeBadge label="Minimize the PSN card" onMinimize={dock.minimize} />}
     </FloatingWidget>
   );
 }

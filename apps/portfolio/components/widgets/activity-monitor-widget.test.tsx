@@ -116,6 +116,7 @@ describe("ActivityMonitorWidget", () => {
     stubViewport(false);
     renderMonitor();
 
+    expect(document.querySelector("[data-activity-window]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the activity monitor again" })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });

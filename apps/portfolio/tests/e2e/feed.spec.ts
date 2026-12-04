@@ -6,7 +6,14 @@ async function dismissConsent(page: Page) {
 
 async function gotoHomeWithPanel(page: Page) {
   await page.goto("/");
-  if ((await page.locator("[data-feed-panel]").count()) === 0) {
+  const shown = await page
+    .locator("[data-feed-panel]")
+    .waitFor({ state: "attached", timeout: 10_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!shown) {
     test.skip(true, "feed panel disabled via feature flag");
   }
 }
@@ -199,12 +206,12 @@ test.describe("feed", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("a phone shows no panel and no dock tile for it", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("a phone renders no panel and no dock tile for it", async ({ page }) => {
     await gotoHomeWithPanel(page);
 
-    await expect(page.getByRole("complementary", { name: "Latest from the feed" })).toBeHidden();
-    await expect(page.locator("[data-feed-panel]")).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await expect(page.getByRole("complementary", { name: "Latest from the feed" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Open the feed window again" })).toHaveCount(0);
   });
 

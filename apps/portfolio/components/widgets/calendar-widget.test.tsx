@@ -121,6 +121,7 @@ describe("CalendarWidget", () => {
     stubViewport(false);
     renderCalendar();
 
+    expect(document.querySelector("[data-calendar]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the calendar again" })).toBeNull();
   });
 });

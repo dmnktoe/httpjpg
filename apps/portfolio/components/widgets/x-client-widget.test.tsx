@@ -178,6 +178,7 @@ describe("XClientWidget", () => {
     stubViewport(false);
     renderClient();
 
+    expect(document.querySelector("[data-x-client-window]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open the tweets window again" })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });

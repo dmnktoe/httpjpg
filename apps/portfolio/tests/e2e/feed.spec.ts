@@ -199,15 +199,13 @@ test.describe("feed", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("on a phone the panel is a block above the footer", async ({ page }) => {
+  test("a phone shows no panel and no dock tile for it", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoHomeWithPanel(page);
 
-    const panel = page.locator("[data-feed-panel]");
-    await expect(panel).toHaveCSS("position", "static");
-    const panelBox = await panel.boundingBox();
-    const footerBox = await page.locator("footer").first().boundingBox();
-    expect((panelBox?.y ?? 0) + (panelBox?.height ?? 0)).toBeLessThanOrEqual(footerBox?.y ?? 0);
+    await expect(page.getByRole("complementary", { name: "Latest from the feed" })).toBeHidden();
+    await expect(page.locator("[data-feed-panel]")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open the feed window again" })).toHaveCount(0);
   });
 
   test("load more is served as JSON", async ({ request }) => {

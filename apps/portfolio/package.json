@@ -17,8 +17,8 @@
     "test:e2e:debug": "playwright test --debug"
   },
   "dependencies": {
-    "@arcjet/next": "^1.16.0",
-    "@hookform/resolvers": "^7.0.9",
+    "@arcjet/next": "^1.17.0",
+    "@hookform/resolvers": "^7.0.10",
     "@httpjpg/ai": "workspace:*",
     "@httpjpg/analytics": "workspace:*",
     "@httpjpg/consent": "workspace:*",

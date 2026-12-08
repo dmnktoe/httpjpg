@@ -210,6 +210,29 @@ describe("getRecentWork", () => {
     expect(result.projectsWork[0]?.title).toBe("Fallback Name");
   });
 
+  it("lists drafts, flagged as such, under pnpm dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.resetModules();
+    try {
+      const { getRecentWork: getDevRecentWork } = await import("./work");
+      setupRecentWork(
+        [published({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })],
+        [
+          workStory({ uuid: "live", slug: "live-one", full_slug: "work/live-one" }),
+          workStory({ uuid: "wip", slug: "wip", full_slug: "work/wip", name: "WIP", content: {} }),
+        ],
+      );
+      const result = await getDevRecentWork();
+      expect(result.projectsWork.map((w) => [w.id, w.isDraft])).toEqual([
+        ["live", false],
+        ["wip", true],
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
   it("returns empty arrays and logs when the API throws", async () => {
     mockGetStoryblokApi.mockReturnValue({
       getStories: vi.fn(async () => {

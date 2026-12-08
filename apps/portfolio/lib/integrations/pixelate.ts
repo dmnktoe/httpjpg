@@ -1,6 +1,6 @@
 import sharp from "sharp";
 
-import { isHttpUrl, readLimited, safeFetch } from "./favicon";
+import { isHttpUrl, readLimited, safeFetch } from "./safe-fetch";
 
 export interface PixelateOptions {
   width: number;

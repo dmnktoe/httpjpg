@@ -7,8 +7,8 @@ const { safeFetch, readLimited } = vi.hoisted(() => ({
   readLimited: vi.fn(),
 }));
 
-vi.mock("./favicon", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./favicon")>()),
+vi.mock("./safe-fetch", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./safe-fetch")>()),
   safeFetch,
   readLimited,
 }));

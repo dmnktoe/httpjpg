@@ -209,9 +209,16 @@ export async function isAssetUsedElsewhere(
 
 function assetSearchTerm(filename: string): string | null {
   const segments = filename.split("/").filter(Boolean);
+  // An R2 upload is `feed/<date>-<12 hex>-<name>`: its random part names it, the folder does not.
+  const r2Id = segments.at(-1)?.match(R2_UPLOAD_NAME)?.[1];
+  if (r2Id) {
+    return r2Id;
+  }
   const hash = segments.at(-2);
   return hash && /^[a-z0-9]{8,}$/i.test(hash) ? hash : null;
 }
+
+const R2_UPLOAD_NAME = /^\d{8}-([0-9a-f]{12})-/;
 
 const ASSET_USAGE_PAGE = 5;
 

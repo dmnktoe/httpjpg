@@ -1,4 +1,4 @@
-import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
+import { API_USER_AGENT, fetchWithTimeout, type HttpFailure, readJson } from "./http";
 import { PIXEL_GRID, pixelateImage } from "./pixelate";
 
 export type GithubActivityKind = "push" | "pull_request" | "release" | "create" | "star";
@@ -54,7 +54,6 @@ interface GithubEvent {
 
 const DEFAULT_LIMIT = 4;
 const API_URL = "https://api.github.com";
-const USER_AGENT = "httpjpg.com/1.0 (+https://www.httpjpg.com)";
 
 const GITHUB_USERNAME = /^[A-Za-z\d](?:[A-Za-z\d]|-(?=[A-Za-z\d])){0,38}$/;
 
@@ -223,7 +222,7 @@ function fetchEvents(username: string, token: string | undefined, perPage: numbe
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": USER_AGENT,
+    "User-Agent": API_USER_AGENT,
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;

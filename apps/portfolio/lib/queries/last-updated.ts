@@ -25,6 +25,10 @@ async function readLastPublishedAt(): Promise<string | undefined> {
   });
   const story = res.stories?.[0] as { published_at?: string } | undefined;
   // The client answers a failed read with no stories: keep that out of the cms hour.
-  cacheLife(story?.published_at ? "cms" : "seconds");
+  if (story?.published_at) {
+    cacheLife("cms");
+  } else {
+    cacheLife("seconds");
+  }
   return story?.published_at;
 }

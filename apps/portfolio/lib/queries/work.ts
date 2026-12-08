@@ -94,7 +94,11 @@ async function readRecentWork() {
   const work = await loadRecentWork();
   // Dev lists drafts and gets no webhook; an empty list is a failed read: hold either for seconds.
   const isEmpty = work.projectsWork.length === 0 && work.websitesWork.length === 0;
-  cacheLife(IS_DEV || isEmpty ? "seconds" : "cms");
+  if (IS_DEV || isEmpty) {
+    cacheLife("seconds");
+  } else {
+    cacheLife("cms");
+  }
   return work;
 }
 
@@ -166,7 +170,11 @@ async function readAdjacentWork(
     version: "published",
   });
   const stories = (res.stories ?? []) as WorkStory[];
-  cacheLife(stories.length > 0 ? "cms" : "seconds");
+  if (stories.length > 0) {
+    cacheLife("cms");
+  } else {
+    cacheLife("seconds");
+  }
   const direct = stories.filter((s) => {
     const full = s.full_slug || s.slug;
     const rest = full.replace(/^work\//, "");

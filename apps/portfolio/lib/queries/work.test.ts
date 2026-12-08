@@ -245,10 +245,11 @@ describe("getRecentWork", () => {
   });
 
   it("holds a list with work for the cms hour", async () => {
-    setupRecentWork(
-      [workStory({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })],
-      [{ ...workStory({ uuid: "live", slug: "live-one" }), first_published_at: "2026-01-01" }],
-    );
+    const live = {
+      ...workStory({ uuid: "live", slug: "live-one", full_slug: "work/live-one" }),
+      first_published_at: "2026-01-01",
+    };
+    setupRecentWork([live], [live]);
     await getRecentWork();
     expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("cms");
   });

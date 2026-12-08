@@ -1,5 +1,10 @@
 // @vitest-environment node
-import { isHttpUrl, isPrivateAddress } from "./safe-fetch";
+import { vi } from "vitest";
+
+const { lookup } = vi.hoisted(() => ({ lookup: vi.fn() }));
+vi.mock("node:dns/promises", () => ({ lookup }));
+
+import { isHttpUrl, isPrivateAddress, safeFetch } from "./safe-fetch";
 
 describe("isHttpUrl", () => {
   it("accepts http and https", () => {
@@ -55,5 +60,24 @@ describe("isPrivateAddress", () => {
     expect(isPrivateAddress("fe90::1")).toBe(true);
     expect(isPrivateAddress("fea0::1")).toBe(true);
     expect(isPrivateAddress("feb0::1")).toBe(true);
+  });
+});
+
+describe("safeFetch", () => {
+  it("gives up after three redirects", async () => {
+    lookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(null, { status: 302, headers: { location: "https://example.com/next" } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await expect(
+        safeFetch(new URL("https://example.com/"), "image/*", Date.now() + 5000),
+      ).resolves.toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -101,33 +101,35 @@ async function readRecentWork() {
 }
 
 async function loadRecentWork(): Promise<{ projectsWork: WorkItem[]; websitesWork: WorkItem[] }> {
+  // Production lists what is published, as published: a draft edit stays out of the public header.
   const [draftResponse, publishedResponse] = await Promise.all([
-    getStoryblokApi({ draftMode: true }).getStories({
-      starts_with: STORYBLOK_SLUGS.WORK_PREFIX,
-      per_page: 100,
-      sort_by: "content.date:desc",
-      cv: Date.now(),
-    }),
+    IS_DEV
+      ? getStoryblokApi({ draftMode: true }).getStories({
+          starts_with: STORYBLOK_SLUGS.WORK_PREFIX,
+          per_page: 100,
+          sort_by: "content.date:desc",
+          cv: Date.now(),
+        })
+      : null,
     getStoryblokApi({ draftMode: false }).getStories({
       starts_with: STORYBLOK_SLUGS.WORK_PREFIX,
       per_page: 100,
+      sort_by: "content.date:desc",
       version: "published",
     }),
   ]);
 
+  const publishedStories = (publishedResponse.stories ?? []) as Array<
+    WorkStory & { first_published_at?: string | null }
+  >;
   const publishedUuids = new Set<string>(
-    (publishedResponse.stories ?? [])
-      .filter((s: WorkStory & { first_published_at?: string | null }) =>
-        Boolean(s.first_published_at),
-      )
-      .map((s: WorkStory) => s.uuid),
+    publishedStories.filter((s) => Boolean(s.first_published_at)).map((s) => s.uuid),
   );
 
-  const workStories = ((draftResponse.stories ?? []) as WorkStory[]).filter((s) =>
-    isDirectWorkSlug(s.full_slug || s.slug),
-  );
-
-  const visible = IS_DEV ? workStories : workStories.filter((s) => publishedUuids.has(s.uuid));
+  const listed = draftResponse
+    ? ((draftResponse.stories ?? []) as WorkStory[])
+    : publishedStories.filter((s) => publishedUuids.has(s.uuid));
+  const visible = listed.filter((s) => isDirectWorkSlug(s.full_slug || s.slug));
 
   const isProjects = (story: WorkStory) => {
     const tags = story.tag_list ?? [];

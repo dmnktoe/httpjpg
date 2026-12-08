@@ -75,8 +75,8 @@ describe("getRecentWork", () => {
   });
 
   function setupRecentWork(
-    draftStories: ReturnType<typeof workStory>[],
     publishedStories: Array<ReturnType<typeof workStory> & { first_published_at?: string | null }>,
+    draftStories: ReturnType<typeof workStory>[] = [],
   ) {
     const getStories = vi.fn(async (args: { version?: string }) => {
       if (args.version === "published") {
@@ -88,34 +88,26 @@ describe("getRecentWork", () => {
     return getStories;
   }
 
+  function published(overrides: Record<string, unknown> = {}) {
+    return { ...workStory(overrides), first_published_at: "2026-01-01" };
+  }
+
   it("partitions stories into projects vs websites by tag", async () => {
-    setupRecentWork(
-      [
-        workStory({
-          uuid: "p1",
-          slug: "projects-1",
-          full_slug: "work/projects-1",
-          tag_list: ["Projects"],
-        }),
-        workStory({
-          uuid: "c1",
-          slug: "websites-1",
-          full_slug: "work/websites-1",
-          tag_list: ["Websites"],
-        }),
-        workStory({
-          uuid: "u1",
-          slug: "untagged",
-          full_slug: "work/untagged",
-          tag_list: [],
-        }),
-      ],
-      [
-        { ...workStory({ uuid: "p1", slug: "projects-1" }), first_published_at: "2026-01-01" },
-        { ...workStory({ uuid: "c1", slug: "websites-1" }), first_published_at: "2026-01-02" },
-        { ...workStory({ uuid: "u1", slug: "untagged" }), first_published_at: "2026-01-03" },
-      ],
-    );
+    setupRecentWork([
+      published({
+        uuid: "p1",
+        slug: "projects-1",
+        full_slug: "work/projects-1",
+        tag_list: ["Projects"],
+      }),
+      published({
+        uuid: "c1",
+        slug: "websites-1",
+        full_slug: "work/websites-1",
+        tag_list: ["Websites"],
+      }),
+      published({ uuid: "u1", slug: "untagged", full_slug: "work/untagged", tag_list: [] }),
+    ]);
 
     const result = await getRecentWork();
     const projectsIds = result.projectsWork.map((w) => w.id);
@@ -126,16 +118,10 @@ describe("getRecentWork", () => {
   });
 
   it("filters out stories nested deeper than work/<slug>", async () => {
-    setupRecentWork(
-      [
-        workStory({ uuid: "ok", slug: "direct", full_slug: "work/direct" }),
-        workStory({ uuid: "nested", slug: "nested", full_slug: "work/nested/child" }),
-      ],
-      [
-        { ...workStory({ uuid: "ok", slug: "direct" }), first_published_at: "x" },
-        { ...workStory({ uuid: "nested", slug: "nested" }), first_published_at: "x" },
-      ],
-    );
+    setupRecentWork([
+      published({ uuid: "ok", slug: "direct", full_slug: "work/direct" }),
+      published({ uuid: "nested", slug: "nested", full_slug: "work/nested/child" }),
+    ]);
     const result = await getRecentWork();
     const ids = [...result.projectsWork, ...result.websitesWork].map((w) => w.id);
     expect(ids).toContain("ok");
@@ -144,44 +130,50 @@ describe("getRecentWork", () => {
 
   it("hides unpublished stories in production", async () => {
     setupRecentWork(
-      [workStory({ uuid: "draft", slug: "draft-one", full_slug: "work/draft-one" })],
       [{ ...workStory({ uuid: "draft", slug: "draft-one" }), first_published_at: null }],
+      [workStory({ uuid: "draft", slug: "draft-one", full_slug: "work/draft-one" })],
     );
     const result = await getRecentWork();
     expect(result.projectsWork).toEqual([]);
     expect(result.websitesWork).toEqual([]);
   });
 
-  it("marks stories with first_published_at as not draft", async () => {
-    setupRecentWork(
-      [workStory({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })],
-      [{ ...workStory({ uuid: "live", slug: "live-one" }), first_published_at: "2026-01-01" }],
+  it("lists the published version, not a draft edit, in production", async () => {
+    const getStories = setupRecentWork(
+      [published({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })],
+      [
+        workStory({
+          uuid: "live",
+          slug: "live-one",
+          full_slug: "work/live-one",
+          content: { title: "Unreleased rename", images: [{ filename: "https://a.test/new.jpg" }] },
+        }),
+      ],
     );
+    const result = await getRecentWork();
+    expect(result.projectsWork[0]?.title).toBe("Demo");
+    expect(result.projectsWork[0]?.imageUrl).toBeUndefined();
+    expect(getStories).toHaveBeenCalledTimes(1);
+    expect(getStories).toHaveBeenCalledWith(
+      expect.objectContaining({ version: "published", sort_by: "content.date:desc" }),
+    );
+  });
+
+  it("marks stories with first_published_at as not draft", async () => {
+    setupRecentWork([published({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })]);
     const result = await getRecentWork();
     expect(result.projectsWork[0]?.isDraft).toBe(false);
   });
 
   it("uses the external link as the slug when external_only is true", async () => {
-    setupRecentWork(
-      [
-        workStory({
-          uuid: "ext",
-          slug: "external-1",
-          full_slug: "work/external-1",
-          content: {
-            title: "Ext",
-            external_only: true,
-            link: { url: "https://example.com/case" },
-          },
-        }),
-      ],
-      [
-        {
-          ...workStory({ uuid: "ext", slug: "external-1" }),
-          first_published_at: "2026-01-01",
-        },
-      ],
-    );
+    setupRecentWork([
+      published({
+        uuid: "ext",
+        slug: "external-1",
+        full_slug: "work/external-1",
+        content: { title: "Ext", external_only: true, link: { url: "https://example.com/case" } },
+      }),
+    ]);
     const result = await getRecentWork();
     expect(result.projectsWork[0]?.slug).toBe("https://example.com/case");
     expect(result.projectsWork[0]?.isExternal).toBe(true);
@@ -189,26 +181,15 @@ describe("getRecentWork", () => {
   });
 
   it("exposes externalUrl when the story has a link but is not external_only", async () => {
-    setupRecentWork(
-      [
-        workStory({
-          uuid: "prev",
-          slug: "internal-1",
-          full_slug: "work/internal-1",
-          tag_list: ["Websites"],
-          content: {
-            title: "Website case",
-            link: { url: "https://client.example/preview" },
-          },
-        }),
-      ],
-      [
-        {
-          ...workStory({ uuid: "prev", slug: "internal-1" }),
-          first_published_at: "2026-01-01",
-        },
-      ],
-    );
+    setupRecentWork([
+      published({
+        uuid: "prev",
+        slug: "internal-1",
+        full_slug: "work/internal-1",
+        tag_list: ["Websites"],
+        content: { title: "Website case", link: { url: "https://client.example/preview" } },
+      }),
+    ]);
     const result = await getRecentWork();
     expect(result.websitesWork[0]?.slug).toBe("internal-1");
     expect(result.websitesWork[0]?.isExternal).toBe(false);
@@ -216,23 +197,15 @@ describe("getRecentWork", () => {
   });
 
   it("falls back to story.name when content.title is missing", async () => {
-    setupRecentWork(
-      [
-        workStory({
-          uuid: "fallback",
-          slug: "fallback-slug",
-          full_slug: "work/fallback-slug",
-          name: "Fallback Name",
-          content: {},
-        }),
-      ],
-      [
-        {
-          ...workStory({ uuid: "fallback", slug: "fallback-slug" }),
-          first_published_at: "2026-01-01",
-        },
-      ],
-    );
+    setupRecentWork([
+      published({
+        uuid: "fallback",
+        slug: "fallback-slug",
+        full_slug: "work/fallback-slug",
+        name: "Fallback Name",
+        content: {},
+      }),
+    ]);
     const result = await getRecentWork();
     expect(result.projectsWork[0]?.title).toBe("Fallback Name");
   });

@@ -1,13 +1,14 @@
 import { env } from "@httpjpg/env";
-import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 
 import { API_ERROR, jsonError } from "@/lib/api-error";
-import { fetchRecentTrophies, isPsnUsername } from "@/lib/integrations/psn-trophies";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isPsnUsername } from "@/lib/integrations/psn-trophies";
+import { readPsnTrophies, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   settingValue,
   widgetMissingEnv,
+  widgetNotConfigured,
   widgetPayload,
   widgetRoute,
 } from "@/lib/widget-route";
@@ -15,6 +16,12 @@ import {
 export const GET = widgetRoute(
   { route: "psn-trophies", label: "PSN trophies" },
   async ({ isDraft }) => {
+    // The PSN card and the footer's trophy line both read this route.
+    const { psnEnabled, psnTrophyEnabled } = await getWidgetConfig();
+    if (!psnEnabled && !psnTrophyEnabled) {
+      return widgetNotConfigured("PSN trophies", "psn_enabled or psn_trophy_enabled");
+    }
+
     if (!env.PSN_NPSSO) {
       return widgetMissingEnv("PSN", "PSN_NPSSO");
     }
@@ -25,14 +32,8 @@ export const GET = widgetRoute(
       validate: isPsnUsername,
     });
 
-    const result = await fetchRecentTrophies(env.PSN_NPSSO, settingValue(username));
+    const result = await readPsnTrophies(env.PSN_NPSSO, settingValue(username));
     if (!result.ok) {
-      if (result.reportable) {
-        console.warn(`PSN trophy fetch failed (${result.reason}): ${result.message}`, result.error);
-        captureServerException(result.error, {
-          tags: { route: "psn-trophies", reason: result.reason },
-        });
-      }
       return jsonError(API_ERROR.upstream, result.status, {
         message: "Failed to fetch PSN trophies",
         reason: result.reason,

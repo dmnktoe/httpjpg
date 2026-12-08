@@ -1,4 +1,5 @@
 import { env } from "@httpjpg/env";
+import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 import { cacheLife } from "next/cache";
 
 import {
@@ -25,14 +26,24 @@ import {
 } from "../integrations/listenbrainz";
 import { fetchRecentTrophies, isPsnUsername, type PsnTrophy } from "../integrations/psn-trophies";
 import { readRedditKarma, type RedditKarma } from "../integrations/reddit";
-import { fetchSchalkeStatus, type SchalkeStatus } from "../integrations/schalke";
-import { fetchSteamStatus, isSteamProfile, type SteamStatus } from "../integrations/steam";
+import {
+  fetchSchalkeStatus,
+  type SchalkeFetchResult,
+  type SchalkeStatus,
+} from "../integrations/schalke";
+import {
+  fetchSteamStatus,
+  isSteamProfile,
+  type SteamFetchResult,
+  type SteamStatus,
+} from "../integrations/steam";
 import { fetchWakatimeWeek, type WakatimeWeek } from "../integrations/wakatime";
 import { fetchWeatherForecast, type WeatherForecastResult } from "../integrations/weather";
 import { fetchXTimeline, isXUsername, type XTimeline } from "../integrations/x-posts";
 import {
   fetchYoutubeStatus,
   isYoutubeChannelId,
+  type YoutubeFetchResult,
   type YoutubeStatus,
 } from "../integrations/youtube";
 import { getConfig } from "./config";
@@ -144,17 +155,30 @@ export async function readListenbrainzListens(
   return { ...listens, playCount: playCountOf(listens.tracks[0], counts) };
 }
 
-async function readSteam(steamId: string, apiKey: string) {
+export async function readSteamStatus(steamId: string, apiKey: string): Promise<SteamFetchResult> {
   "use cache";
   const result = await fetchSteamStatus(steamId, apiKey);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.steam) });
+  return result;
+}
+
+async function readSteam(steamId: string, apiKey: string) {
+  const result = await readSteamStatus(steamId, apiKey);
   return result.ok ? result.status : null;
 }
 
-async function readYoutube(channelId: string, apiKey: string) {
+export async function readYoutubeStatus(
+  channelId: string,
+  apiKey: string,
+): Promise<YoutubeFetchResult> {
   "use cache";
   const result = await fetchYoutubeStatus(channelId, apiKey);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.youtube) });
+  return result;
+}
+
+async function readYoutube(channelId: string, apiKey: string) {
+  const result = await readYoutubeStatus(channelId, apiKey);
   return result.ok ? result.status : null;
 }
 
@@ -176,17 +200,45 @@ export async function readX(
   return result.ok ? result.timeline : null;
 }
 
-async function readTrophies(npsso: string, username?: string) {
+export type PsnTrophiesReadResult =
+  | { ok: true; trophies: PsnTrophy[]; avatar: string | null }
+  | { ok: false; status: number; reason: "auth" | "upstream"; message: string };
+
+/** Reports a failure where it happens, so a held failure is reported once, not per request. */
+export async function readPsnTrophies(
+  npsso: string,
+  username?: string,
+): Promise<PsnTrophiesReadResult> {
   "use cache";
   const result = await fetchRecentTrophies(npsso, username);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.psnTrophies) });
+  if (result.ok) {
+    return { ok: true, trophies: result.trophies, avatar: result.avatar };
+  }
+  if (result.reportable) {
+    console.warn(`PSN trophy fetch failed (${result.reason}): ${result.message}`, result.error);
+    captureServerException(result.error, {
+      tags: { route: "psn-trophies", reason: result.reason },
+    });
+  }
+  const { status, reason, message } = result;
+  return { ok: false, status, reason, message };
+}
+
+async function readTrophies(npsso: string, username?: string) {
+  const result = await readPsnTrophies(npsso, username);
   return result.ok ? { trophies: result.trophies, avatar: result.avatar } : null;
 }
 
-async function readSchalke() {
+export async function readSchalkeStatus(): Promise<SchalkeFetchResult> {
   "use cache";
   const result = await fetchSchalkeStatus();
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.schalke) });
+  return result;
+}
+
+async function readSchalke() {
+  const result = await readSchalkeStatus();
   if (!result.ok) {
     return null;
   }

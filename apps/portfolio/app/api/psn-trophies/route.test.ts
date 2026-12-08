@@ -24,6 +24,10 @@ const { getConfig, enforceRateLimit, fetchRecentTrophies, isPsnUsername } = vi.h
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/integrations/psn-trophies", () => ({ fetchRecentTrophies, isPsnUsername }));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
@@ -34,6 +38,7 @@ import { GET } from "./route";
 const request = {} as NextRequest;
 
 beforeEach(() => {
+  getWidgetConfig.mockResolvedValue({ psnEnabled: true });
   vi.clearAllMocks();
   enforceRateLimit.mockResolvedValue(null);
   mockEnv.PSN_NPSSO = "npsso-token";
@@ -47,6 +52,25 @@ afterEach(() => {
 });
 
 describe("GET /api/psn-trophies", () => {
+  it("serves the footer's trophy line while the PSN card is off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ psnEnabled: false, psnTrophyEnabled: true });
+    getConfig.mockResolvedValueOnce({});
+    fetchRecentTrophies.mockResolvedValueOnce({ ok: true, trophies: [], avatar: null });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(200);
+  });
+
+  it("answers 501 without asking upstream while the widget is off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ psnEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    expect(fetchRecentTrophies).not.toHaveBeenCalled();
+  });
+
   it("returns 501 when PSN_NPSSO is not configured", async () => {
     mockEnv.PSN_NPSSO = undefined;
 

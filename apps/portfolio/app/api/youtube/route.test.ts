@@ -26,6 +26,10 @@ const { getConfig, fetchYoutubeStatus, isYoutubeChannelId, enforceRateLimit } = 
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/integrations/youtube", () => ({ fetchYoutubeStatus, isYoutubeChannelId }));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
@@ -36,6 +40,7 @@ import { GET } from "./route";
 const request = {} as NextRequest;
 
 beforeEach(() => {
+  getWidgetConfig.mockResolvedValue({ youtubeEnabled: true });
   vi.clearAllMocks();
   env.YOUTUBE_API_KEY = "secret";
   isYoutubeChannelId.mockReturnValue(true);
@@ -49,6 +54,15 @@ afterEach(() => {
 });
 
 describe("GET /api/youtube", () => {
+  it("answers 501 without asking upstream while the widget is off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ youtubeEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    expect(fetchYoutubeStatus).not.toHaveBeenCalled();
+  });
+
   it("returns the channel and uploads when configured", async () => {
     getConfig.mockResolvedValueOnce({ youtube_channel_id: "UC_x5XG1OV2P6uZZ5FSM9Ttw" });
     fetchYoutubeStatus.mockResolvedValueOnce({

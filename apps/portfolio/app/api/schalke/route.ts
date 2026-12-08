@@ -1,11 +1,21 @@
-import { fetchSchalkeStatus } from "@/lib/integrations/schalke";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
-import { widgetPayload, widgetRoute, widgetUpstreamError } from "@/lib/widget-route";
+import { readSchalkeStatus, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
+import {
+  widgetNotConfigured,
+  widgetPayload,
+  widgetRoute,
+  widgetUpstreamError,
+} from "@/lib/widget-route";
 
 export const GET = widgetRoute(
   { route: "schalke", label: "Schalke status" },
   async ({ isDraft }) => {
-    const result = await fetchSchalkeStatus();
+    const { schalkeEnabled } = await getWidgetConfig();
+    if (!schalkeEnabled) {
+      return widgetNotConfigured("Schalke 04", "schalke_enabled");
+    }
+
+    const result = await readSchalkeStatus();
     if (!result.ok) {
       return widgetUpstreamError("OpenLigaDB", result);
     }

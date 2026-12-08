@@ -21,9 +21,13 @@ export function featuredSteamGame(status: SteamStatus): SteamGame | null {
       minutesTotal: 0,
       lastPlayedAt: null,
       icon: null,
-      url: `https://store.steampowered.com/app/${inGame.appId}/`,
+      url: steamStoreUrl(inGame.appId),
     }
   );
+}
+
+export function steamStoreUrl(appId: number): string {
+  return `https://store.steampowered.com/app/${appId}/`;
 }
 
 export function formatPlaytime(minutes: number): string {

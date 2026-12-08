@@ -1,5 +1,6 @@
 import { fetchWithTimeout, readJson } from "./http";
 import { PIXEL_GRID, pixelateEach, pixelateImage } from "./pixelate";
+import { steamStoreUrl } from "./steam-game";
 
 export interface SteamGame {
   appId: number;
@@ -73,10 +74,6 @@ export function isSteamProfile(value: unknown): value is string {
   return typeof value === "string" && (STEAM_ID.test(value) || STEAM_VANITY.test(value));
 }
 
-function storeUrl(appId: number): string {
-  return `https://store.steampowered.com/app/${appId}/`;
-}
-
 function iconUrl(appId: number, hash: string | undefined): string | null {
   return hash
     ? `https://media.steampowered.com/steamcommunity/public/images/apps/${appId}/${hash}.jpg`
@@ -119,7 +116,7 @@ export function parseOwnedGames(body: SteamOwnedGamesResponse, limit = DEFAULT_L
         minutesTotal: game.playtime_forever ?? 0,
         lastPlayedAt: new Date((game.rtime_last_played as number) * 1000).toISOString(),
         icon: iconUrl(appId, game.img_icon_url),
-        url: storeUrl(appId),
+        url: steamStoreUrl(appId),
       };
     });
 }

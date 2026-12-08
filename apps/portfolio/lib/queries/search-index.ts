@@ -85,6 +85,7 @@ export async function getSearchIndex(): Promise<SearchDocument[]> {
 
   const api = getStoryblokApi({ draftMode: false });
   const stories: IndexableStory[] = [];
+  let expected = 0;
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const response = await api.getStories({
@@ -96,6 +97,9 @@ export async function getSearchIndex(): Promise<SearchDocument[]> {
 
     const perPage = response.perPage || PER_PAGE;
     const total = response.total ?? stories.length;
+    if (page === 1) {
+      expected = Math.min(total, MAX_PAGES * perPage);
+    }
     if (stories.length >= total || page * perPage >= total) {
       break;
     }
@@ -104,6 +108,12 @@ export async function getSearchIndex(): Promise<SearchDocument[]> {
   // An empty answer is an outage (`getStories` swallows errors): don't cache it.
   if (stories.length === 0) {
     throw new Error("Storyblok returned no published stories for the search index");
+  }
+  // So is a later page that came back empty: the index would miss its stories for the hour.
+  if (stories.length < expected) {
+    throw new Error(
+      `Storyblok returned ${stories.length} of ${expected} published stories for the search index`,
+    );
   }
 
   return stories

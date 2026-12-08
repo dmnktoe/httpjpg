@@ -17,6 +17,7 @@ vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
 import { getStoryblokApi } from "@httpjpg/storyblok-api";
 import { readStory } from "@httpjpg/storyblok-next";
+import { cacheLife } from "next/cache";
 
 import { getAdjacentWork, readPageStory, getRecentWork } from "./work";
 
@@ -237,6 +238,21 @@ describe("getRecentWork", () => {
     expect(result.projectsWork[0]?.title).toBe("Fallback Name");
   });
 
+  it("holds an empty list for seconds instead of the cms hour", async () => {
+    setupRecentWork([], []);
+    await expect(getRecentWork()).resolves.toEqual({ projectsWork: [], websitesWork: [] });
+    expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("seconds");
+  });
+
+  it("holds a list with work for the cms hour", async () => {
+    setupRecentWork(
+      [workStory({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })],
+      [{ ...workStory({ uuid: "live", slug: "live-one" }), first_published_at: "2026-01-01" }],
+    );
+    await getRecentWork();
+    expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("cms");
+  });
+
   it("returns empty arrays and logs when the API throws", async () => {
     mockGetStoryblokApi.mockReturnValue({
       getStories: vi.fn(async () => {
@@ -312,6 +328,18 @@ describe("getAdjacentWork", () => {
     ]);
     const result = await getAdjacentWork("a");
     expect(result.next).toEqual({ slug: "b", title: "B Name" });
+  });
+
+  it("holds a failed read for seconds and a list for the cms hour", async () => {
+    mockGetStoryblokApi.mockReturnValue({
+      getStories: vi.fn(async () => ({ stories: [] })),
+    } as never);
+    await expect(getAdjacentWork("any")).resolves.toEqual({});
+    expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("seconds");
+
+    setupAdjacent([workStory({ uuid: "a", slug: "a", full_slug: "work/a" })]);
+    await getAdjacentWork("a");
+    expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("cms");
   });
 
   it("returns an empty object when the API throws", async () => {

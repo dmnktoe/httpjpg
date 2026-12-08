@@ -90,14 +90,12 @@ export async function getRecentWork(): Promise<{
 
 async function readRecentWork() {
   "use cache";
-  // Dev lists drafts and gets no webhook: hold for seconds only.
-  if (IS_DEV) {
-    cacheLife("seconds");
-  } else {
-    cacheLife("cms");
-  }
   cacheTag(CMS_TAGS.stories);
-  return loadRecentWork();
+  const work = await loadRecentWork();
+  // Dev lists drafts and gets no webhook; an empty list is a failed read: hold either for seconds.
+  const isEmpty = work.projectsWork.length === 0 && work.websitesWork.length === 0;
+  cacheLife(IS_DEV || isEmpty ? "seconds" : "cms");
+  return work;
 }
 
 async function loadRecentWork(): Promise<{ projectsWork: WorkItem[]; websitesWork: WorkItem[] }> {
@@ -160,7 +158,6 @@ async function readAdjacentWork(
   currentSlug: string,
 ): Promise<{ prev?: AdjacentWork; next?: AdjacentWork }> {
   "use cache";
-  cacheLife("cms");
   cacheTag(CMS_TAGS.stories);
   const res = await getStoryblokApi({ draftMode: false }).getStories({
     starts_with: STORYBLOK_SLUGS.WORK_PREFIX,
@@ -169,6 +166,7 @@ async function readAdjacentWork(
     version: "published",
   });
   const stories = (res.stories ?? []) as WorkStory[];
+  cacheLife(stories.length > 0 ? "cms" : "seconds");
   const direct = stories.filter((s) => {
     const full = s.full_slug || s.slug;
     const rest = full.replace(/^work\//, "");

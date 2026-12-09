@@ -13,9 +13,37 @@ const consentPackagePath = path.resolve(rootPath, "packages/consent");
 
 const config: StorybookConfig = {
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(ts|tsx)"],
-  addons: ["@storybook/addon-docs"],
+  storySorts: [
+    {
+      order: [
+        "Introduction",
+        "Foundations",
+        [
+          "Colors",
+          "Typography",
+          "Spacing",
+          "Sizes",
+          "Border Radius",
+          "Shadows",
+          "Opacity",
+          "Z-Index",
+          "Transitions",
+        ],
+        "Layout",
+        "Typography",
+        "Navigation",
+        "Inputs",
+        "Media",
+        "Motion",
+        "Display",
+        "Widgets",
+        "Utilities",
+      ],
+    },
+  ],
+  addons: [getAbsolutePath("@storybook/addon-docs")],
   framework: {
-    name: "@storybook/react-vite",
+    name: getAbsolutePath("@storybook/react-vite"),
     options: {},
   },
   // Same public files the site serves, so `/images/footer/cloudflare_logo.png` resolves.
@@ -56,3 +84,9 @@ const config: StorybookConfig = {
 };
 
 export default config;
+
+// pnpm keeps each package beside its own dependencies, so Storybook gets the
+// folder it resolves from here rather than a bare name it would resolve elsewhere.
+function getAbsolutePath(value: string): string {
+  return path.dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}

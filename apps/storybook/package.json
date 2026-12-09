@@ -31,10 +31,11 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "chromatic": "^18.17.0",
     "motion": "catalog:",
     "storybook": "^11.0.2",
-    "typescript": "catalog:",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.1"
   }
 }

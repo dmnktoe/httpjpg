@@ -47,7 +47,6 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       description: "Toggle pageBg / pageFg semantic tokens",
-      defaultValue: "light",
       toolbar: {
         title: "Theme",
         icon: "paintbrush",
@@ -60,34 +59,6 @@ const preview: Preview = {
     },
   },
   parameters: {
-    options: {
-      storySort: {
-        order: [
-          "Introduction",
-          "Foundations",
-          [
-            "Colors",
-            "Typography",
-            "Spacing",
-            "Sizes",
-            "Border Radius",
-            "Shadows",
-            "Opacity",
-            "Z-Index",
-            "Transitions",
-          ],
-          "Layout",
-          "Typography",
-          "Navigation",
-          "Inputs",
-          "Media",
-          "Motion",
-          "Display",
-          "Widgets",
-          "Utilities",
-        ],
-      },
-    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -95,14 +66,13 @@ const preview: Preview = {
       },
     },
     backgrounds: {
-      default: "white",
-      values: [
-        { name: "white", value: "#ffffff" },
-        { name: "black", value: "#000000" },
-      ],
+      options: {
+        white: { name: "white", value: "#ffffff" },
+        black: { name: "black", value: "#000000" },
+      },
     },
     viewport: {
-      viewports: {
+      options: {
         mobile: {
           name: "Mobile",
           styles: { width: "390px", height: "844px" },
@@ -155,6 +125,10 @@ const preview: Preview = {
       );
     },
   ],
+  initialGlobals: {
+    theme: "light",
+    backgrounds: { value: "white" },
+  },
 };
 
 export default preview;

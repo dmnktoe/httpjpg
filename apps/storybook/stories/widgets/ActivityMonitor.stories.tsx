@@ -1,11 +1,12 @@
 import { ActivityMonitor, SystemWindow } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /**
  * Snow Leopard's CPU history for the site: a legend of totals beside black
  * graphs, green commits of the last 14 days and red coding hours of the last 7.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/ActivityMonitor",
   component: ActivityMonitor,
   parameters: { layout: "centered" },
@@ -46,14 +47,11 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof ActivityMonitor>;
-
-export default meta;
+});
 
 function dayLabel(offset: number): string {
   const day = new Date(Date.UTC(2026, 11, 2 + offset));
   return `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day.getUTCDay()]} ${day.getUTCDate()}`;
 }
-type Story = StoryObj<typeof meta>;
 
-export const Week: Story = {};
+export const Week = meta.story();

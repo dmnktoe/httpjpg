@@ -1,9 +1,10 @@
 import { Checkbox } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
+import preview from "#.storybook/preview";
+
 /** ASCII checkbox: `‹ ›` empty, `‹◆›` checked. Controlled — drive `checked`. */
-const meta = {
+const meta = preview.meta({
   title: "Inputs/Checkbox",
   component: Checkbox,
   parameters: {
@@ -44,14 +45,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Checkbox>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** Wired to local state so the controls toggle it live. */
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     checked: false,
     label: "Join the tribe",
@@ -62,41 +59,48 @@ export const Basic: Story = {
     const [checked, setChecked] = useState(args.checked);
     return <Checkbox {...args} checked={checked} onCheckedChange={setChecked} />;
   },
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
   args: { checked: true, label: "Checked" },
-};
+});
 
-export const Unchecked: Story = {
+export const Unchecked = meta.story({
   args: { checked: false, label: "Unchecked" },
-};
+});
 
-export const WithoutLabel: Story = {
+export const WithoutLabel = meta.story({
   args: { checked: true },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { checked: true, disabled: true, label: "Disabled (required)" },
-};
+});
 
-export const CustomMarker: Story = {
+export const CustomMarker = meta.story({
   args: { checked: true, label: "Custom marker", marker: "✦" },
-};
+});
 
-export const AllStates: Story = {
+export const AllStates = meta.story({
   args: { checked: false },
   render: () => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 16,
+        alignItems: "flex-start",
+      }}
+    >
       <Checkbox checked={false} label="Unchecked" />
       <Checkbox checked label="Checked" />
       <Checkbox checked={false} disabled label="Disabled, unchecked" />
       <Checkbox checked disabled label="Disabled, checked" />
     </div>
   ),
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     checked: true,
     label: "Edit me in controls!",
@@ -108,4 +112,4 @@ export const Playground: Story = {
     const [checked, setChecked] = useState(args.checked);
     return <Checkbox {...args} checked={checked} onCheckedChange={setChecked} />;
   },
-};
+});

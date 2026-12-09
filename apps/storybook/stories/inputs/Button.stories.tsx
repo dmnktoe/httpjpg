@@ -1,10 +1,12 @@
 import { Button } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { BUTTON_VARIANT_OPTIONS } from "../shared/storybook-helpers";
 
 /** Token-colored button. `href` renders an anchor; external URLs get an arrow. */
-const meta = {
+// `disabled` belongs to the button branch of the union only, so it is declared here.
+const meta = preview.type<{ args: { disabled?: boolean } }>().meta({
   title: "Inputs/Button",
   component: Button,
   parameters: {
@@ -51,13 +53,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Button>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     variant: "primary",
     children: "Click me",
@@ -65,56 +63,56 @@ export const Basic: Story = {
     disabled: false,
     type: "button",
   },
-};
+});
 
-export const Primary: Story = {
+export const Primary = meta.story({
   args: {
     variant: "primary",
     children: "Primary Button",
   },
-};
+});
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     variant: "secondary",
     children: "Secondary Button",
   },
-};
+});
 
-export const Accent: Story = {
+export const Accent = meta.story({
   args: {
     variant: "accent",
     children: "Accent Button",
   },
-};
+});
 
-export const Danger: Story = {
+export const Danger = meta.story({
   args: {
     variant: "danger",
     children: "Danger Button",
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     children: "Disabled Button",
   },
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   args: { size: "sm", children: "Small Button" },
-};
+});
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: { size: "md", children: "Medium Button" },
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   args: { size: "lg", children: "Large Button" },
-};
+});
 
-export const AllSizes: Story = {
+export const AllSizes = meta.story({
   args: {
     children: "Button",
   },
@@ -131,9 +129,9 @@ export const AllSizes: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const AllVariants: Story = {
+export const AllVariants = meta.story({
   args: {
     children: "Button",
   },
@@ -196,13 +194,13 @@ export const AllVariants: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     variant: "primary",
     size: "md",
     children: "Edit me in controls!",
     disabled: false,
   },
-};
+});

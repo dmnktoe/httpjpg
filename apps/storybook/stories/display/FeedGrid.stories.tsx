@@ -1,5 +1,6 @@
 import { FeedGrid, FeedPost } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_FEED_AUTHOR, MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
@@ -9,7 +10,7 @@ import { MOCK_FEED_AUTHOR, MOCK_FEED_POSTS } from "../shared/storybook-fixtures"
  * `data-feed-*` hooks, so both views share one DOM. `auto` is a list on a
  * phone and a grid from `md` up.
  */
-const meta = {
+const meta = preview.meta({
   title: "Display/FeedGrid",
   component: FeedGrid,
   parameters: { layout: "padded" },
@@ -36,17 +37,14 @@ const meta = {
       />
     )),
   },
-} satisfies Meta<typeof FeedGrid>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Auto = meta.story();
 
-export const Auto: Story = {};
-
-export const Grid: Story = {
+export const Grid = meta.story({
   args: { view: "grid" },
-};
+});
 
-export const List: Story = {
+export const List = meta.story({
   args: { view: "list" },
-};
+});

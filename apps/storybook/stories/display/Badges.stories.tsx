@@ -1,5 +1,6 @@
 import { Badge, BadgeGroup, Badges } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 const BADGES = [
   {
@@ -19,14 +20,17 @@ const BADGES = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Display/Badges",
   component: Badges,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
   argTypes: {
     items: { control: { type: "object" as const } },
-    gap: { control: { type: "text" as const }, table: { defaultValue: { summary: "2" } } },
+    gap: {
+      control: { type: "text" as const },
+      table: { defaultValue: { summary: "2" } },
+    },
     align: {
       control: { type: "select" as const },
       options: ["start", "center", "end"],
@@ -37,7 +41,10 @@ const meta = {
       options: ["start", "center", "end"],
       table: { defaultValue: { summary: "start" } },
     },
-    wrap: { control: { type: "boolean" as const }, table: { defaultValue: { summary: "true" } } },
+    wrap: {
+      control: { type: "boolean" as const },
+      table: { defaultValue: { summary: "true" } },
+    },
     inline: {
       control: { type: "boolean" as const },
       table: { defaultValue: { summary: "false" } },
@@ -47,35 +54,36 @@ const meta = {
       table: { defaultValue: { summary: "1.5em" } },
     },
   },
-} satisfies Meta<typeof Badges>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     items: BADGES,
   },
-};
+});
 
-export const Taller: Story = {
+export const Taller = meta.story({
   args: {
     items: BADGES,
     height: "28px",
     gap: "3",
   },
-};
+});
 
-export const Wrapping: Story = {
+export const Wrapping = meta.story({
   args: {
     items: [...BADGES, ...BADGES, ...BADGES],
   },
   parameters: {
-    docs: { description: { story: "Badges wrap onto new lines when the row runs out of space." } },
+    docs: {
+      description: {
+        story: "Badges wrap onto new lines when the row runs out of space.",
+      },
+    },
   },
-};
+});
 
-export const Inline: Story = {
+export const Inline = meta.story({
   args: { items: BADGES, inline: true },
   render: (args) => (
     <p style={{ maxWidth: "60ch", lineHeight: 1.7 }}>
@@ -89,18 +97,20 @@ export const Inline: Story = {
       },
     },
   },
-};
+});
 
-export const SingleBadge: StoryObj<typeof Badge> = {
+export const SingleBadge = meta.story({
   render: () => <Badge src={BADGES[0].src} alt={BADGES[0].alt} href={BADGES[0].href} />,
   parameters: {
     docs: {
-      description: { story: "The `Badge` primitive renders a single external badge image." },
+      description: {
+        story: "The `Badge` primitive renders a single external badge image.",
+      },
     },
   },
-};
+});
 
-export const ComposedGroup: StoryObj<typeof BadgeGroup> = {
+export const ComposedGroup = meta.story({
   render: () => (
     <BadgeGroup gap="4" justify="center">
       {BADGES.map((badge) => (
@@ -115,4 +125,4 @@ export const ComposedGroup: StoryObj<typeof BadgeGroup> = {
       },
     },
   },
-};
+});

@@ -1,7 +1,8 @@
 import { Box, ICON_NAMES, IconButton, Stack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Inputs/IconButton",
   component: IconButton,
   parameters: { layout: "centered" },
@@ -28,21 +29,18 @@ const meta = {
     },
     disabled: { control: "boolean" },
   },
-} satisfies Meta<typeof IconButton>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     icon: "arrow-right",
     "aria-label": "Next slide",
     variant: "default",
     size: "md",
   },
-};
+});
 
-export const Variants: Story = {
+export const Variants = meta.story({
   args: { icon: "play", "aria-label": "Play" },
   render: () => (
     <Stack direction="horizontal" gap="6" align="center">
@@ -57,9 +55,9 @@ export const Variants: Story = {
       </Box>
     </Stack>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: { icon: "arrow-right", "aria-label": "Next" },
   render: () => (
     <Stack direction="horizontal" gap="4" align="center">
@@ -68,13 +66,13 @@ export const Sizes: Story = {
       <IconButton icon="arrow-right" aria-label="Next (lg)" size="lg" />
     </Stack>
   ),
-};
+});
 
-export const CustomIconSize: Story = {
+export const CustomIconSize = meta.story({
   args: {
     icon: "volume",
     "aria-label": "Volume",
     iconSize: "40px",
     variant: "ghost",
   },
-};
+});

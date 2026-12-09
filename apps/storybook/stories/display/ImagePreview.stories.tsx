@@ -1,9 +1,10 @@
 import { Box, ImagePreview, Stack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-const meta = {
+const meta = preview.meta({
   title: "Display/ImagePreview",
   component: ImagePreview,
   parameters: { layout: "fullscreen" },
@@ -20,12 +21,9 @@ const meta = {
       table: { defaultValue: { summary: "{ x: 5, y: 5 }" } },
     },
   },
-} satisfies Meta<typeof ImagePreview>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     width: 160,
     offset: { x: 20, y: 20 },
@@ -65,9 +63,9 @@ export const Basic: Story = {
       <ImagePreview {...args} />
     </Box>
   ),
-};
+});
 
-export const LargePreview: Story = {
+export const LargePreview = meta.story({
   args: {
     width: 280,
     offset: { x: 24, y: 24 },
@@ -93,4 +91,4 @@ export const LargePreview: Story = {
       <ImagePreview {...args} />
     </Box>
   ),
-};
+});

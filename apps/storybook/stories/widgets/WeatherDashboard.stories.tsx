@@ -4,8 +4,9 @@ import {
   WeatherGlyph,
   type WeatherKind,
 } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { type ReactNode, useState } from "react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The weather as a Snow Leopard Dashboard widget, an object of its own: the sky
@@ -13,14 +14,12 @@ import { type ReactNode, useState } from "react";
  * over its corner, and six days ahead in the dark strip below. A click on the
  * panel folds the strip away, as the Dashboard's did; the "i" credits the data.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/WeatherDashboard",
   component: WeatherDashboard,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof WeatherDashboard>;
-
-export default meta;
+});
 
 const DAYS: WeatherDashboardDay[] = [
   { label: "Fri", kind: "rain", high: 8, low: 3 },
@@ -31,7 +30,10 @@ const DAYS: WeatherDashboardDay[] = [
   { label: "Wed", kind: "storm", high: 7, low: 2 },
 ];
 
-const CREDIT = { href: "https://open-meteo.com/", label: "Weather data by Open-Meteo" };
+const CREDIT = {
+  href: "https://open-meteo.com/",
+  label: "Weather data by Open-Meteo",
+};
 
 const KINDS: WeatherKind[] = [
   "clear",
@@ -85,31 +87,31 @@ function Weather(props: {
   );
 }
 
-export const ByDay: StoryObj = {
+export const ByDay = meta.story({
   render: () => (
     <Dashboard>
       <Weather kind="partly" temperature={7.4} />
     </Dashboard>
   ),
-};
+});
 
-export const AtNight: StoryObj = {
+export const AtNight = meta.story({
   render: () => (
     <Dashboard>
       <Weather kind="clear" condition="clear" temperature={-1.6} high={4} low={-3} night />
     </Dashboard>
   ),
-};
+});
 
-export const CheckingTheSky: StoryObj = {
+export const CheckingTheSky = meta.story({
   render: () => (
     <Dashboard>
       <Weather loading />
     </Dashboard>
   ),
-};
+});
 
-export const EverySky: StoryObj = {
+export const EverySky = meta.story({
   render: () => (
     <Dashboard>
       {[false, true].map((night) => (
@@ -122,4 +124,4 @@ export const EverySky: StoryObj = {
       <style>{".glyph { width: 56px; height: 56px; }"}</style>
     </Dashboard>
   ),
-};
+});

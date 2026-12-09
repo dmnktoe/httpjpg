@@ -1,15 +1,19 @@
 import { Tag, TagButton } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
+import preview from "#.storybook/preview";
+
 /** `Tag` is the static span; `TagButton` is the same shape as a button for the work-list filter. */
-const meta = {
+const meta = preview.meta({
   title: "Display/Tag",
   component: Tag,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
   argTypes: {
-    children: { control: "text", description: "Tag label, in its authored casing" },
+    children: {
+      control: "text",
+      description: "Tag label, in its authored casing",
+    },
     showMarker: {
       control: "boolean",
       description: "Renders the dimmed `#` marker",
@@ -17,34 +21,45 @@ const meta = {
     },
   },
   args: { children: "TypeScript", showMarker: true },
-} satisfies Meta<typeof Tag>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithoutMarker: Story = {
+export const WithoutMarker = meta.story({
   args: { children: "Case Study", showMarker: false },
-};
+});
 
-export const Row: Story = {
+export const Row = meta.story({
   render: () => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", maxWidth: 480 }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "0.5rem",
+        maxWidth: 480,
+      }}
+    >
       {["TypeScript", "React", "Next.js", "Panda CSS", "Storyblok", "Vercel"].map((tag) => (
         <Tag key={tag}>{tag}</Tag>
       ))}
     </div>
   ),
-};
+});
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   render: function InteractiveStory() {
     const tags = ["Frontend", "TypeScript", "React", "iOS"];
     const [active, setActive] = useState<string | null>("TypeScript");
 
     return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", maxWidth: 480 }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "0.5rem",
+          maxWidth: 480,
+        }}
+      >
         {tags.map((tag) => (
           <TagButton
             key={tag}
@@ -57,12 +72,19 @@ export const Interactive: Story = {
       </div>
     );
   },
-};
+});
 
 /** Counts render in digit lookalikes; the plain number stays in the accessible name. */
-export const WithCounts: Story = {
+export const WithCounts = meta.story({
   render: () => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", maxWidth: 480 }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "0.5rem",
+        maxWidth: 480,
+      }}
+    >
       <TagButton showMarker={false} isActive count={1024}>
         all
       </TagButton>
@@ -80,9 +102,9 @@ export const WithCounts: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
       <Tag>static</Tag>
@@ -91,4 +113,4 @@ export const States: Story = {
       <TagButton showMarker={false}>all</TagButton>
     </div>
   ),
-};
+});

@@ -1,18 +1,16 @@
 import { Box, Headline, Page, Paragraph, Section } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Full-page shell with header and footer slots. Used by Storyblok page bloks. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Page",
   component: Page,
   parameters: {
     layout: "fullscreen",
   },
   tags: ["autodocs"],
-} satisfies Meta<typeof Page>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const sampleNav = [
   { name: "Home", href: "/" },
@@ -33,7 +31,7 @@ const sampleWebsitesWork = [
 ];
 
 /** Default page with header and footer. */
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: null,
     header: {
@@ -65,9 +63,9 @@ export const Default: Story = {
       </Section>
     </Page>
   ),
-};
+});
 
-export const WithSections: Story = {
+export const WithSections = meta.story({
   args: {
     children: null,
     header: {
@@ -155,9 +153,9 @@ export const WithSections: Story = {
       </Section>
     </Page>
   ),
-};
+});
 
-export const HeaderOnly: Story = {
+export const HeaderOnly = meta.story({
   args: {
     children: null,
     header: {
@@ -172,9 +170,9 @@ export const HeaderOnly: Story = {
       </Section>
     </Page>
   ),
-};
+});
 
-export const FooterOnly: Story = {
+export const FooterOnly = meta.story({
   args: {
     children: null,
     footer: {
@@ -189,9 +187,9 @@ export const FooterOnly: Story = {
       </Section>
     </Page>
   ),
-};
+});
 
-export const ContentOnly: Story = {
+export const ContentOnly = meta.story({
   args: { children: null },
   render: () => (
     <Page>
@@ -203,4 +201,4 @@ export const ContentOnly: Story = {
       </Section>
     </Page>
   ),
-};
+});

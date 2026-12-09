@@ -1,9 +1,10 @@
 import { Video } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-const meta = {
+const meta = preview.meta({
   title: "Media/Video",
   component: Video,
   parameters: {
@@ -66,12 +67,9 @@ const meta = {
       description: "How the native file fills its box. Ignored when the layout is intrinsic.",
     },
   },
-} satisfies Meta<typeof Video>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const YouTube: Story = {
+export const YouTube = meta.story({
   args: {
     src: "dQw4w9WgXcQ",
     source: "youtube",
@@ -83,9 +81,9 @@ export const YouTube: Story = {
     copyright: "2025 YouTube Video",
     copyrightPosition: "below",
   },
-};
+});
 
-export const Vimeo: Story = {
+export const Vimeo = meta.story({
   args: {
     src: "76979871",
     source: "vimeo",
@@ -97,10 +95,10 @@ export const Vimeo: Story = {
     copyright: "2025 Vimeo Video",
     copyrightPosition: "below",
   },
-};
+});
 
 /** Native file without `aspectRatio` — height follows the media, not a fixed box. */
-export const NativeIntrinsic: Story = {
+export const NativeIntrinsic = meta.story({
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
     source: "native",
@@ -109,10 +107,10 @@ export const NativeIntrinsic: Story = {
     loop: false,
     muted: false,
   },
-};
+});
 
 /** Native video with custom controls. */
-export const Native: Story = {
+export const Native = meta.story({
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
     source: "native",
@@ -125,9 +123,9 @@ export const Native: Story = {
     copyright: "2008 Blender Foundation | www.bigbuckbunny.org",
     copyrightPosition: "below",
   },
-};
+});
 
-export const NativeWithCopyrightSource: Story = {
+export const NativeWithCopyrightSource = meta.story({
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
     source: "native",
@@ -141,9 +139,9 @@ export const NativeWithCopyrightSource: Story = {
     copyrightSource: "peach.blender.org",
     copyrightPosition: "below",
   },
-};
+});
 
-export const NativeWithOverlayCopyright: Story = {
+export const NativeWithOverlayCopyright = meta.story({
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
     source: "native",
@@ -156,10 +154,10 @@ export const NativeWithOverlayCopyright: Story = {
     copyright: "2008 Blender Foundation",
     copyrightPosition: "overlay",
   },
-};
+});
 
 /** Square aspect ratio (1:1). */
-export const SquareAspectRatio: Story = {
+export const SquareAspectRatio = meta.story({
   args: {
     src: "dQw4w9WgXcQ",
     source: "youtube",
@@ -169,10 +167,10 @@ export const SquareAspectRatio: Story = {
     loop: false,
     muted: false,
   },
-};
+});
 
 /** Ultrawide aspect ratio (21:9). */
-export const UltrawideAspectRatio: Story = {
+export const UltrawideAspectRatio = meta.story({
   args: {
     src: "dQw4w9WgXcQ",
     source: "youtube",
@@ -182,10 +180,10 @@ export const UltrawideAspectRatio: Story = {
     loop: false,
     muted: false,
   },
-};
+});
 
 /** Autoplay and muted (recommended for autoplay). */
-export const AutoplayMuted: Story = {
+export const AutoplayMuted = meta.story({
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
     source: "native",
@@ -196,9 +194,9 @@ export const AutoplayMuted: Story = {
     loop: true,
     muted: true,
   },
-};
+});
 
-export const WithoutControls: Story = {
+export const WithoutControls = meta.story({
   args: {
     src: "dQw4w9WgXcQ",
     source: "youtube",
@@ -208,4 +206,4 @@ export const WithoutControls: Story = {
     loop: false,
     muted: false,
   },
-};
+});

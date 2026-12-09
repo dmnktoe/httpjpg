@@ -1,7 +1,8 @@
 import { ListItem, OrderedList, Paragraph, UnorderedList } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Display/List",
   component: UnorderedList,
   parameters: {
@@ -14,13 +15,10 @@ const meta = {
   },
   tags: ["autodocs"],
   args: { children: null },
-} satisfies Meta<typeof UnorderedList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Unordered list with default disc bullets. */
-export const UnorderedBasic: Story = {
+export const UnorderedBasic = meta.story({
   render: () => (
     <UnorderedList>
       <ListItem>
@@ -30,10 +28,10 @@ export const UnorderedBasic: Story = {
       <ListItem>Betreuung einer Praktikantin (Leitungs- & Mentoringerfahrung).</ListItem>
     </UnorderedList>
   ),
-};
+});
 
 /** Unordered list with different bullet styles. */
-export const UnorderedVariants: Story = {
+export const UnorderedVariants = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -73,10 +71,10 @@ export const UnorderedVariants: Story = {
       </div>
     </div>
   ),
-};
+});
 
 /** Ordered list with decimal numbers. */
-export const OrderedBasic: Story = {
+export const OrderedBasic = meta.story({
   render: () => (
     <OrderedList>
       <ListItem>
@@ -86,10 +84,10 @@ export const OrderedBasic: Story = {
       <ListItem>Betreuung einer Praktikantin (Leitungs- & Mentoringerfahrung).</ListItem>
     </OrderedList>
   ),
-};
+});
 
 /** Ordered list with different numbering styles. */
-export const OrderedVariants: Story = {
+export const OrderedVariants = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -129,9 +127,9 @@ export const OrderedVariants: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -159,9 +157,9 @@ export const Sizes: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const Spacing: Story = {
+export const Spacing = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -192,9 +190,9 @@ export const Spacing: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const NestedLists: Story = {
+export const NestedLists = meta.story({
   render: () => (
     <UnorderedList>
       <ListItem>
@@ -213,9 +211,9 @@ export const NestedLists: Story = {
       <ListItem>First level item</ListItem>
     </UnorderedList>
   ),
-};
+});
 
-export const WithParagraphs: Story = {
+export const WithParagraphs = meta.story({
   render: () => (
     <UnorderedList>
       <ListItem>
@@ -235,10 +233,10 @@ export const WithParagraphs: Story = {
       </ListItem>
     </UnorderedList>
   ),
-};
+});
 
 /** Mixed ordered and unordered nested lists. */
-export const MixedNested: Story = {
+export const MixedNested = meta.story({
   render: () => (
     <OrderedList>
       <ListItem>
@@ -258,4 +256,4 @@ export const MixedNested: Story = {
       <ListItem>Third ordered item</ListItem>
     </OrderedList>
   ),
-};
+});

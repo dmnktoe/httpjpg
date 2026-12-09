@@ -1,10 +1,11 @@
 import { AnimateInView, Box, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Scroll-triggered entrance via `motion/react`. Skips the tween under reduced motion. */
-const meta = {
+const meta = preview.meta({
   title: "Motion/AnimateInView",
   component: AnimateInView,
   parameters: {
@@ -49,13 +50,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof AnimateInView>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Default fade-in animation. */
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     animation: "fadeIn",
     duration: 0.6,
@@ -67,24 +65,31 @@ export const Default: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const ZoomIn: Story = {
+export const ZoomIn = meta.story({
   args: {
     animation: "zoomIn",
     duration: 0.8,
     children: (
-      <Box css={{ p: "48px", color: "white", textAlign: "center", bg: "primary.500" }}>
+      <Box
+        css={{
+          p: "48px",
+          color: "white",
+          textAlign: "center",
+          bg: "primary.500",
+        }}
+      >
         <Headline level={1} css={{ color: "white" }}>
           Zoom!
         </Headline>
       </Box>
     ),
   },
-};
+});
 
 /** Sharpen effect (blur to clear). */
-export const Sharpen: Story = {
+export const Sharpen = meta.story({
   args: {
     animation: "sharpen",
     duration: 1.2,
@@ -97,9 +102,9 @@ export const Sharpen: Story = {
       />
     ),
   },
-};
+});
 
-export const ZoomSharpen: Story = {
+export const ZoomSharpen = meta.story({
   args: {
     animation: "zoomSharpen",
     duration: 1,
@@ -112,9 +117,9 @@ export const ZoomSharpen: Story = {
       />
     ),
   },
-};
+});
 
-export const SlideLeft: Story = {
+export const SlideLeft = meta.story({
   args: {
     animation: "slideInFromLeft",
     duration: 0.6,
@@ -126,9 +131,9 @@ export const SlideLeft: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const SlideRight: Story = {
+export const SlideRight = meta.story({
   args: {
     animation: "slideInFromRight",
     duration: 0.6,
@@ -140,23 +145,30 @@ export const SlideRight: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const SlideUp: Story = {
+export const SlideUp = meta.story({
   args: {
     animation: "slideUp",
     duration: 0.8,
     children: (
-      <Box css={{ p: "48px", color: "white", textAlign: "center", bg: "neutral.900" }}>
+      <Box
+        css={{
+          p: "48px",
+          color: "white",
+          textAlign: "center",
+          bg: "neutral.900",
+        }}
+      >
         <Headline level={2} css={{ color: "white" }}>
           Rising Up ↑
         </Headline>
       </Box>
     ),
   },
-};
+});
 
-export const WithDelay: Story = {
+export const WithDelay = meta.story({
   args: {
     animation: "fadeIn",
     duration: 0.6,
@@ -167,10 +179,10 @@ export const WithDelay: Story = {
       </Box>
     ),
   },
-};
+});
 
 /** Multiple animated elements (scroll down to see). */
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: { children: null },
   render: () => (
     <Box
@@ -212,10 +224,10 @@ export const Multiple: Story = {
       </AnimateInView>
     </Box>
   ),
-};
+});
 
 /** No animation (instant). */
-export const None: Story = {
+export const None = meta.story({
   args: {
     animation: "none",
     children: (
@@ -224,4 +236,4 @@ export const None: Story = {
       </Box>
     ),
   },
-};
+});

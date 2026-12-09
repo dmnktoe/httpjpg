@@ -1,5 +1,6 @@
 import { BuddyList } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The messenger: a lime jelly skin in the manner of the 2000s instant
@@ -7,13 +8,16 @@ import type { Meta, StoryObj } from "@storybook/react";
  * (Online · Away · Busy · Offline), the game they play or their status line.
  * Buzz shakes the window; nothing is sent.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/BuddyList",
   component: BuddyList,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
   argTypes: {
-    status: { control: "inline-radio", options: ["online", "idle", "dnd", "offline"] },
+    status: {
+      control: "inline-radio",
+      options: ["online", "idle", "dnd", "offline"],
+    },
   },
   args: {
     name: "Domenik",
@@ -31,17 +35,14 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof BuddyList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playing = meta.story();
 
-export const Playing: Story = {};
-
-export const StatusLine: Story = {
+export const StatusLine = meta.story({
   args: { status: "idle", activity: null, message: "☕ back in five" },
-};
+});
 
-export const Offline: Story = {
+export const Offline = meta.story({
   args: { status: "offline", activity: null },
-};
+});

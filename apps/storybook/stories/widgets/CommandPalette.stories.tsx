@@ -1,6 +1,7 @@
 import { CommandPalette, type CommandPaletteResult } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useEffect, useState } from "react";
+
+import preview from "#.storybook/preview";
 
 /** Inline so the strip renders identically offline and in CI snapshots. */
 function swatch(fill: string): string {
@@ -18,7 +19,12 @@ const RESULTS: CommandPaletteResult[] = [
     excerpt: "A stark, type-led site driven by Storyblok and Next.js.",
     media: [
       { id: "1a", kind: "image", thumb: swatch("#111111"), label: "Home page" },
-      { id: "1b", kind: "image", thumb: swatch("#3b3b3b"), label: "Work index" },
+      {
+        id: "1b",
+        kind: "image",
+        thumb: swatch("#3b3b3b"),
+        label: "Work index",
+      },
     ],
   },
   {
@@ -37,7 +43,14 @@ const RESULTS: CommandPaletteResult[] = [
     title: "Nostalgia Slideshow",
     href: "/work/nostalgia-slideshow",
     kind: "work",
-    media: [{ id: "3a", kind: "video", thumb: swatch("#2b6cd9"), label: "Loop still" }],
+    media: [
+      {
+        id: "3a",
+        kind: "video",
+        thumb: swatch("#2b6cd9"),
+        label: "Loop still",
+      },
+    ],
   },
   {
     id: "4",
@@ -57,12 +70,12 @@ const ANSWER =
   "The portfolio is a brutalist, type-led site built on Next.js and Storyblok [1]. Most of the work listed is print and web design [1][2].";
 
 /** Presentational search/ask overlay. The portfolio's `AskWidget` owns state. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/CommandPalette",
   component: CommandPalette,
   parameters: {
     layout: "fullscreen",
-    docs: { story: { inline: false, iframeHeight: 640 } },
+    docs: { story: { inline: false, iframeHeight: "640px" } },
   },
   tags: ["autodocs"],
   // Fully controlled: static stories take no-ops; Playground swaps in real state.
@@ -92,13 +105,10 @@ const meta = {
     answer: { control: "text" },
     errorMessage: { control: "text" },
   },
-} satisfies Meta<typeof CommandPalette>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Typing filters the fixtures and chips like the real index, so keyboard nav can be tried. */
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     query: "poster",
     results: RESULTS,
@@ -132,66 +142,66 @@ export const Playground: Story = {
 
     return <InteractiveDemo />;
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     query: "",
     results: [],
   },
-};
+});
 
-export const NoMatches: Story = {
+export const NoMatches = meta.story({
   args: {
     query: "kubernetes",
     results: [],
   },
-};
+});
 
-export const Searching: Story = {
+export const Searching = meta.story({
   args: {
     query: "brutal",
     results: [],
     status: "searching",
   },
-};
+});
 
 /** One thumbnail per matching page before a second from any; artless tracks get a glyph tile. */
-export const MediaStrip: Story = {
+export const MediaStrip = meta.story({
   args: {
     query: "poster",
     results: RESULTS,
   },
-};
+});
 
 /** Ranked terms marked where they start a word; the excerpt opens near the first match. */
-export const Highlighted: Story = {
+export const Highlighted = meta.story({
   args: {
     query: "poster",
     results: RESULTS,
     highlightTerms: ["poster"],
   },
-};
+});
 
 /** Empty input: the searches that led somewhere, newest first, with a way to clear them. */
-export const Recents: Story = {
+export const Recents = meta.story({
   args: {
     query: "",
     results: [],
     recents: ["blence", "innenstadt", "poster series"],
   },
-};
+});
 
 /** Autocomplete only — suggestions arrive before the ranked results do. */
-export const Autocomplete: Story = {
+export const Autocomplete = meta.story({
   args: {
     query: "pos",
     results: [],
     suggestions: ["Poster Series", "Posters", "Print"],
   },
-};
+});
 
-export const WithAnswer: Story = {
+export const WithAnswer = meta.story({
   args: {
     query: "what is this site?",
     results: RESULTS.slice(0, 2),
@@ -199,10 +209,10 @@ export const WithAnswer: Story = {
     sources: SOURCES,
     status: "idle",
   },
-};
+});
 
 /** Action from the first cited source; withheld while streaming or when uncited / off-site. */
-export const WithNavigateAction: Story = {
+export const WithNavigateAction = meta.story({
   args: {
     query: "what is this site?",
     results: RESULTS.slice(0, 2),
@@ -216,28 +226,28 @@ export const WithNavigateAction: Story = {
     },
     status: "idle",
   },
-};
+});
 
-export const AnswerFailed: Story = {
+export const AnswerFailed = meta.story({
   args: {
     query: "what is this site?",
     results: RESULTS.slice(0, 2),
     status: "error",
     errorMessage: "The model is busy. Try again in a moment.",
   },
-};
+});
 
 /** Search-only build: no Groq key, so the ask affordance is withheld. */
-export const AskDisabled: Story = {
+export const AskDisabled = meta.story({
   args: {
     query: "poster",
     results: RESULTS,
     askEnabled: false,
   },
-};
+});
 
 /** Types the answer out token by token, the way the real stream renders. */
-export const StreamingAnswer: Story = {
+export const StreamingAnswer = meta.story({
   args: {
     query: "what is this site?",
     results: RESULTS.slice(0, 2),
@@ -266,10 +276,10 @@ export const StreamingAnswer: Story = {
 
     return <StreamingDemo />;
   },
-};
+});
 
 /** Toggle `open`: blur fades in as the dialog lifts; exit is faster. Reduced motion only fades. */
-export const OpenClose: Story = {
+export const OpenClose = meta.story({
   args: {
     query: "poster",
     results: RESULTS,
@@ -289,4 +299,4 @@ export const OpenClose: Story = {
 
     return <ToggleDemo />;
   },
-};
+});

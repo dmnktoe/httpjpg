@@ -1,6 +1,7 @@
 import { getResponsiveImage, imagePreset } from "@httpjpg/storyblok-utils";
 import { Box, CodeBlock, Headline, Paragraph, Stack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_IMAGES } from "../shared/storybook-fixtures";
 
@@ -15,7 +16,7 @@ function Playground(_args: PlaygroundArgs) {
   return null;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Utilities/Storyblok Image CDN",
   component: Playground,
   tags: ["autodocs"],
@@ -53,12 +54,9 @@ const meta = {
       description: "Storyblok filter chain (chain with `:` for multiple)",
     },
   },
-} satisfies Meta<typeof Playground>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const ResponsivePlayground: Story = {
+export const ResponsivePlayground = meta.story({
   args: {
     imageSrc: MOCK_IMAGES.videoStill1,
     aspectRatio: "16/9",
@@ -113,9 +111,9 @@ export const ResponsivePlayground: Story = {
       </Stack>
     );
   },
-};
+});
 
-export const Presets: Story = {
+export const Presets = meta.story({
   args: {
     imageSrc: MOCK_IMAGES.landscape,
     aspectRatio: "auto",
@@ -138,7 +136,14 @@ export const Presets: Story = {
           <Headline level={3} css={{ mb: "2" }}>
             ◇ og (1200×630 smart-crop)
           </Headline>
-          <Box css={{ maxW: "600px", mb: "3", border: "2px solid", borderColor: "pageFg" }}>
+          <Box
+            css={{
+              maxW: "600px",
+              mb: "3",
+              border: "2px solid",
+              borderColor: "pageFg",
+            }}
+          >
             <img
               src={og}
               alt="og preset"
@@ -153,7 +158,12 @@ export const Presets: Story = {
             ◇ thumb (200px wide)
           </Headline>
           <Box
-            css={{ display: "inline-block", mb: "3", border: "2px solid", borderColor: "pageFg" }}
+            css={{
+              display: "inline-block",
+              mb: "3",
+              border: "2px solid",
+              borderColor: "pageFg",
+            }}
           >
             <img src={thumb} alt="thumb preset" style={{ display: "block", height: "auto" }} />
           </Box>
@@ -165,12 +175,22 @@ export const Presets: Story = {
             ◇ blur (20px low-res placeholder)
           </Headline>
           <Box
-            css={{ display: "inline-block", mb: "3", border: "2px solid", borderColor: "pageFg" }}
+            css={{
+              display: "inline-block",
+              mb: "3",
+              border: "2px solid",
+              borderColor: "pageFg",
+            }}
           >
             <img
               src={blur}
               alt="blur preset"
-              style={{ display: "block", width: "200px", height: "auto", filter: "blur(8px)" }}
+              style={{
+                display: "block",
+                width: "200px",
+                height: "auto",
+                filter: "blur(8px)",
+              }}
             />
           </Box>
           <CodeBlock code={blur} language="text" filename="blur url" copyable={false} />
@@ -178,9 +198,9 @@ export const Presets: Story = {
       </Stack>
     );
   },
-};
+});
 
-export const ExternalPassthrough: Story = {
+export const ExternalPassthrough = meta.story({
   args: {
     imageSrc: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
     aspectRatio: "auto",
@@ -211,4 +231,4 @@ export const ExternalPassthrough: Story = {
       </Stack>
     );
   },
-};
+});

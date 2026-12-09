@@ -10,10 +10,11 @@ import {
   Link,
   Paragraph,
 } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Site footer. Pass widgets as children; texture is optional. */
-const meta = {
+const meta = preview.meta({
   title: "Navigation/Footer",
   component: Footer,
   parameters: {
@@ -68,14 +69,11 @@ const meta = {
       description: "Optional Cookie Policy link next to Cookie Settings",
     },
   },
-} satisfies Meta<typeof Footer>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const hideOnMobile = { display: { base: "none", md: "block" } } as const;
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",
     footerLinks: [
@@ -88,9 +86,9 @@ export const Default: Story = {
     versionHref: "https://github.com/dmnktoe/httpjpg/releases/tag/v1.0.0",
     lastUpdated: "last updated 2026-05-27",
   },
-};
+});
 
-export const WithCookieSettings: Story = {
+export const WithCookieSettings = meta.story({
   args: {
     backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",
     footerLinks: [
@@ -101,9 +99,9 @@ export const WithCookieSettings: Story = {
     showCookieSettings: true,
     cookiePolicyHref: "/cookie-policy",
   },
-};
+});
 
-export const WithWidgets: Story = {
+export const WithWidgets = meta.story({
   args: {
     backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",
     footerLinks: [
@@ -144,7 +142,12 @@ export const WithWidgets: Story = {
         </FooterStatusLine>
         <AsciiArt
           label="signoff"
-          css={{ my: "5", opacity: 0.3, fontSize: "xs", letterSpacing: "0.2em" }}
+          css={{
+            my: "5",
+            opacity: 0.3,
+            fontSize: "xs",
+            letterSpacing: "0.2em",
+          }}
         >
           {ASCII_DIVIDER_WAVE}
         </AsciiArt>
@@ -154,10 +157,10 @@ export const WithWidgets: Story = {
     version: "v1.0.0",
     versionHref: "https://github.com/dmnktoe/httpjpg/releases/tag/v1.0.0",
   },
-};
+});
 
 /** Footer without background image. */
-export const NoBackground: Story = {
+export const NoBackground = meta.story({
   args: {
     footerLinks: [
       { name: "Legal", href: "/legal", isExternal: false },
@@ -165,9 +168,9 @@ export const NoBackground: Story = {
     ],
   },
   render: (args) => <Footer {...args} css={{ bg: "neutral.100" }} />,
-};
+});
 
-export const CustomContent: Story = {
+export const CustomContent = meta.story({
   args: {
     backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",
   },
@@ -190,9 +193,9 @@ export const CustomContent: Story = {
       </Box>
     </Footer>
   ),
-};
+});
 
-export const MultiSection: Story = {
+export const MultiSection = meta.story({
   args: {
     backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",
   },
@@ -209,7 +212,14 @@ export const MultiSection: Story = {
         }}
       >
         <Box>
-          <Box css={{ mb: "4", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>
+          <Box
+            css={{
+              mb: "4",
+              opacity: 0.5,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
             NAVIGATION
           </Box>
           <Box css={{ fontSize: "sm" }}>
@@ -224,7 +234,16 @@ export const MultiSection: Story = {
         </Box>
 
         <Box>
-          <Box css={{ mb: "4", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>LEGAL</Box>
+          <Box
+            css={{
+              mb: "4",
+              opacity: 0.5,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
+            LEGAL
+          </Box>
           <Box css={{ fontSize: "sm" }}>
             <Link href="/legal">Legal</Link>
             <br />
@@ -235,7 +254,16 @@ export const MultiSection: Story = {
         </Box>
 
         <Box>
-          <Box css={{ mb: "4", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>SOCIAL</Box>
+          <Box
+            css={{
+              mb: "4",
+              opacity: 0.5,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
+            SOCIAL
+          </Box>
           <Box css={{ fontSize: "sm" }}>
             <Link href="https://instagram.com" isExternal>
               Instagram
@@ -260,13 +288,13 @@ export const MultiSection: Story = {
       </Box>
     </Footer>
   ),
-};
+});
 
-export const Minimal: Story = {
+export const Minimal = meta.story({
   args: {},
   render: (args) => (
     <Footer {...args} css={{ py: "12", bg: "neutral.50" }}>
       <Box css={{ opacity: 0.7, fontSize: "sm" }}>⋆.˚ httpjpg × 2025 ･ﾟ⋆</Box>
     </Footer>
   ),
-};
+});

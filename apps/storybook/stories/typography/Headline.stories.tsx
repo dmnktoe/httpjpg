@@ -1,10 +1,11 @@
 import { Headline } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { HEADLINE_LEVEL_OPTIONS } from "../shared/storybook-helpers";
 
 /** Fluid `clamp()` headings. `level` sets the tag; size follows the type scale. */
-const meta = {
+const meta = preview.meta({
   title: "Typography/Headline",
   component: Headline,
   parameters: {
@@ -51,48 +52,44 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Headline>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     level: 1,
     children: "This is a Headline",
   },
-};
+});
 
-export const H1: Story = {
+export const H1 = meta.story({
   args: {
     level: 1,
     children: "This is a Headline Level 1",
   },
-};
+});
 
-export const H2: Story = {
+export const H2 = meta.story({
   args: {
     level: 2,
     children: "This is a Headline Level 2",
   },
-};
+});
 
-export const H3: Story = {
+export const H3 = meta.story({
   args: {
     level: 3,
     children: "This is a Headline Level 3",
   },
-};
+});
 
-export const H4: Story = {
+export const H4 = meta.story({
   args: {
     level: 4,
     children: "This is a Headline Level 4",
   },
-};
+});
 
-export const AllLevels: Story = {
+export const AllLevels = meta.story({
   args: {
     children: "Responsive Typography",
   },
@@ -119,9 +116,9 @@ export const AllLevels: Story = {
       </Headline>
     </div>
   ),
-};
+});
 
-export const SemanticFlexibility: Story = {
+export const SemanticFlexibility = meta.story({
   args: {
     children: "SEO-Friendly Heading",
   },
@@ -145,11 +142,11 @@ export const SemanticFlexibility: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     level: 1,
     children: "Edit me in controls!",
   },
-};
+});

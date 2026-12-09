@@ -1,10 +1,11 @@
 import { Box, ImageComparisonSlider, Stack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Before / after slider with ASCII chrome (`[ BEFORE ]`, `[ ↔ ]`). Drag or use the arrow keys. */
-const meta = {
+const meta = preview.meta({
   title: "Media/ImageComparisonSlider",
   component: ImageComparisonSlider,
   parameters: {
@@ -31,12 +32,9 @@ const meta = {
       description: "Fires once on the first drag or key move",
     },
   },
-} satisfies Meta<typeof ImageComparisonSlider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     beforeSrc: OPTIMIZED_IMAGES.outletStore1,
     afterSrc: OPTIMIZED_IMAGES.outletStore2,
@@ -47,9 +45,9 @@ export const Default: Story = {
     showLabels: true,
     showPosition: true,
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     beforeSrc: OPTIMIZED_IMAGES.portrait,
     afterSrc: OPTIMIZED_IMAGES.videoStill1,
@@ -67,9 +65,9 @@ export const Vertical: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const Square: Story = {
+export const Square = meta.story({
   args: {
     beforeSrc: OPTIMIZED_IMAGES.videoStill2,
     afterSrc: OPTIMIZED_IMAGES.videoStill3,
@@ -87,9 +85,9 @@ export const Square: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const Minimal: Story = {
+export const Minimal = meta.story({
   args: {
     beforeSrc: OPTIMIZED_IMAGES.landscape,
     afterSrc: OPTIMIZED_IMAGES.videoStill1,
@@ -99,9 +97,9 @@ export const Minimal: Story = {
     showLabels: false,
     showPosition: false,
   },
-};
+});
 
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: {
     beforeSrc: OPTIMIZED_IMAGES.outletStore2,
     afterSrc: OPTIMIZED_IMAGES.outletStore3,
@@ -112,9 +110,9 @@ export const CustomLabels: Story = {
     afterLabel: "NIGHT",
     initialPosition: 62,
   },
-};
+});
 
-export const Pair: Story = {
+export const Pair = meta.story({
   args: {
     beforeSrc: OPTIMIZED_IMAGES.outletStore1,
     afterSrc: OPTIMIZED_IMAGES.outletStore2,
@@ -142,4 +140,4 @@ export const Pair: Story = {
       />
     </Stack>
   ),
-};
+});

@@ -1,7 +1,8 @@
 import { Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Typography/Paragraph",
   component: Paragraph,
   parameters: {
@@ -62,7 +63,9 @@ const meta = {
       description:
         "Max width: `true` → 65ch, preset (`narrow|readable|wide|extra-wide`), or any CSS length",
       table: {
-        type: { summary: "boolean | 'narrow' | 'readable' | 'wide' | 'extra-wide' | string" },
+        type: {
+          summary: "boolean | 'narrow' | 'readable' | 'wide' | 'extra-wide' | string",
+        },
         defaultValue: { summary: "false" },
       },
     },
@@ -78,10 +81,7 @@ const meta = {
       description: "Paragraph content",
     },
   },
-} satisfies Meta<typeof Paragraph>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const longText =
   "Typography is the art and technique of arranging type to make written language legible, readable, and appealing when displayed. The arrangement of type involves selecting typefaces, point sizes, line lengths, line spacing, letter spacing, and spaces between pairs of letters.";
@@ -91,7 +91,7 @@ const mediumText =
 
 const shortText = "A brief statement about design principles.";
 
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     size: "sm",
     align: "left",
@@ -101,114 +101,114 @@ export const Basic: Story = {
     spacing: false,
     children: mediumText,
   },
-};
+});
 
 /** Medium size for standard body text. */
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     size: "md",
     children: mediumText,
   },
-};
+});
 
 /** Large paragraph for emphasis or introductory text. */
-export const Large: Story = {
+export const Large = meta.story({
   args: {
     size: "lg",
     children: longText,
   },
-};
+});
 
 /** Extra large paragraph for hero or prominent text. */
-export const ExtraLarge: Story = {
+export const ExtraLarge = meta.story({
   args: {
     size: "xl",
     children: longText,
   },
-};
+});
 
 /** Centered paragraph, useful for quotes or callouts. */
-export const Centered: Story = {
+export const Centered = meta.story({
   args: {
     align: "center",
     maxWidth: false,
     children: shortText,
   },
-};
+});
 
-export const RightAligned: Story = {
+export const RightAligned = meta.story({
   args: {
     align: "right",
     maxWidth: false,
     children: shortText,
   },
-};
+});
 
 /** Justified paragraph for formal layouts. */
-export const Justified: Story = {
+export const Justified = meta.story({
   args: {
     align: "justify",
     children: longText,
   },
-};
+});
 
 /** Muted color for secondary text. */
-export const MutedColor: Story = {
+export const MutedColor = meta.story({
   args: {
     color: "muted",
     children: mediumText,
   },
-};
+});
 
 /** Dimmed color for tertiary text. */
-export const DimmedColor: Story = {
+export const DimmedColor = meta.story({
   args: {
     color: "dimmed",
     children: mediumText,
   },
-};
+});
 
 /** Medium weight for emphasis. */
-export const MediumWeight: Story = {
+export const MediumWeight = meta.story({
   args: {
     weight: "medium",
     children: mediumText,
   },
-};
+});
 
 /** Semibold weight for strong emphasis. */
-export const SemiboldWeight: Story = {
+export const SemiboldWeight = meta.story({
   args: {
     weight: "semibold",
     children: mediumText,
   },
-};
+});
 
 /** No max-width: spans the full container width. */
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   args: {
     maxWidth: false,
     children: longText,
   },
-};
+});
 
-export const CustomMaxWidth: Story = {
+export const CustomMaxWidth = meta.story({
   args: {
     maxWidth: "80ch",
     children: longText,
   },
-};
+});
 
-export const AsSpan: Story = {
+export const AsSpan = meta.story({
   args: {
     as: "span",
     size: "sm",
     children: "This renders as a <span> element.",
   },
-};
+});
 
 /** Multiple paragraphs demonstrating typical content flow. */
-export const MultiParagraph: Story = {
+export const MultiParagraph = meta.story({
   args: {
     children: null,
   },
@@ -228,9 +228,9 @@ export const MultiParagraph: Story = {
       </Paragraph>
     </>
   ),
-};
+});
 
-export const CombinedFeatures: Story = {
+export const CombinedFeatures = meta.story({
   args: {
     children: null,
   },
@@ -250,10 +250,10 @@ export const CombinedFeatures: Story = {
       </Paragraph>
     </>
   ),
-};
+});
 
 /** Custom styling with the `css` prop; use `{token}` references for design tokens. */
-export const CustomStyled: Story = {
+export const CustomStyled = meta.story({
   args: {
     children: "This paragraph uses the css prop for custom styling with token references.",
   },
@@ -269,4 +269,4 @@ export const CustomStyled: Story = {
       }}
     />
   ),
-};
+});

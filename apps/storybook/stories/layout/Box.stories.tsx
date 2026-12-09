@@ -1,8 +1,9 @@
 import { Box, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Layout primitive. Pass `css` for one-off styles; `as` changes the element. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Box",
   component: Box,
   parameters: {
@@ -19,12 +20,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Box>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     as: "div",
     children: (
@@ -43,10 +41,10 @@ export const Basic: Story = {
     },
   },
   render: (args) => <Box {...args} />,
-};
+});
 
 /** Static variant of Basic. */
-export const OldBasic: Story = {
+export const OldBasic = meta.story({
   render: () => (
     <Box
       style={{
@@ -59,9 +57,9 @@ export const OldBasic: Story = {
       <Paragraph style={{ marginTop: "0.5rem" }}>A simple container with custom styling.</Paragraph>
     </Box>
   ),
-};
+});
 
-export const SemanticElements: Story = {
+export const SemanticElements = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <Box
@@ -116,9 +114,9 @@ export const SemanticElements: Story = {
       </Box>
     </div>
   ),
-};
+});
 
-export const NestedBoxes: Story = {
+export const NestedBoxes = meta.story({
   render: () => (
     <Box
       style={{
@@ -149,9 +147,9 @@ export const NestedBoxes: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const BrutalistCard: Story = {
+export const BrutalistCard = meta.story({
   render: () => (
     <Box
       as="article"
@@ -202,9 +200,9 @@ export const BrutalistCard: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const GridOfBoxes: Story = {
+export const GridOfBoxes = meta.story({
   render: () => (
     <div
       style={{
@@ -231,4 +229,4 @@ export const GridOfBoxes: Story = {
       ))}
     </div>
   ),
-};
+});

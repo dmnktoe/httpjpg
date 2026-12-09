@@ -1,5 +1,6 @@
 import { TweetBird } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The bluebird shared by the X client window and its dock tile. It is an SVG
@@ -7,7 +8,7 @@ import type { Meta, StoryObj } from "@storybook/react";
  * `chirping` opens the beak with sound marks while posts are unread (still for
  * reduced motion).
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/TweetBird",
   component: TweetBird,
   parameters: { layout: "centered" },
@@ -26,13 +27,10 @@ const meta = {
       </svg>
     ),
   ],
-} satisfies Meta<typeof TweetBird>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Perched = meta.story();
 
-export const Perched: Story = {};
-
-export const Chirping: Story = {
+export const Chirping = meta.story({
   args: { chirping: true },
-};
+});

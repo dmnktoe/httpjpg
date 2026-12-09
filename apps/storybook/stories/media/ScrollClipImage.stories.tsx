@@ -1,9 +1,10 @@
 import { Box, Headline, Paragraph, ScrollClipImage, Stack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-const meta = {
+const meta = preview.meta({
   title: "Media/ScrollClipImage",
   component: ScrollClipImage,
   parameters: { layout: "fullscreen" },
@@ -45,10 +46,7 @@ const meta = {
       description: "Asset source/credit, shown as a second line below the copyright",
     },
   },
-} satisfies Meta<typeof ScrollClipImage>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const Spacer = ({ label }: { label: string }) => (
   <Box
@@ -69,7 +67,7 @@ const Spacer = ({ label }: { label: string }) => (
   </Box>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.landscape,
     alt: "Klosterkirche Nordshausen",
@@ -96,9 +94,9 @@ export const Default: Story = {
       <Spacer label="more content" />
     </Stack>
   ),
-};
+});
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.landscape,
     alt: "",
@@ -138,9 +136,9 @@ export const Gallery: Story = {
       <Spacer label="end" />
     </Stack>
   ),
-};
+});
 
-export const CopyrightWithSource: Story = {
+export const CopyrightWithSource = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.landscape,
     alt: "Landscape",
@@ -159,9 +157,9 @@ export const CopyrightWithSource: Story = {
       <Spacer label="end" />
     </Stack>
   ),
-};
+});
 
-export const Linked: Story = {
+export const Linked = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill1,
     alt: "Linked image",
@@ -178,9 +176,9 @@ export const Linked: Story = {
       <Spacer label="…" />
     </Stack>
   ),
-};
+});
 
-export const Pinned: Story = {
+export const Pinned = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.landscape,
     alt: "Pinned landscape",
@@ -209,9 +207,9 @@ export const Pinned: Story = {
       <Spacer label="released — keep going" />
     </Stack>
   ),
-};
+});
 
-export const PinnedLong: Story = {
+export const PinnedLong = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill1,
     alt: "Long pinned reveal",
@@ -230,9 +228,9 @@ export const PinnedLong: Story = {
       <Spacer label="end" />
     </Stack>
   ),
-};
+});
 
-export const PinnedMinimal: Story = {
+export const PinnedMinimal = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill3,
     alt: "Minimal pinned reveal",
@@ -251,4 +249,4 @@ export const PinnedMinimal: Story = {
       <Spacer label="end" />
     </Stack>
   ),
-};
+});

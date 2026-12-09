@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 import { mergeConfig } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -11,7 +11,7 @@ const uiPackagePath = path.resolve(rootPath, "packages/ui");
 const tokensPackagePath = path.resolve(rootPath, "packages/tokens");
 const consentPackagePath = path.resolve(rootPath, "packages/consent");
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(ts|tsx)"],
   storySorts: [
     {
@@ -81,9 +81,7 @@ const config: StorybookConfig = {
       },
     });
   },
-};
-
-export default config;
+});
 
 // pnpm keeps each package beside its own dependencies, so Storybook gets the
 // folder it resolves from here rather than a bare name it would resolve elsewhere.

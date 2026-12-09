@@ -1,13 +1,17 @@
 import { Button, ButtonGroup } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Inputs/ButtonGroup",
   component: ButtonGroup,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
   argTypes: {
-    gap: { control: { type: "text" as const }, table: { defaultValue: { summary: "3" } } },
+    gap: {
+      control: { type: "text" as const },
+      table: { defaultValue: { summary: "3" } },
+    },
     direction: {
       control: { type: "radio" as const },
       options: ["row", "column"],
@@ -23,7 +27,10 @@ const meta = {
       options: ["start", "center", "end", "between"],
       table: { defaultValue: { summary: "start" } },
     },
-    wrap: { control: { type: "boolean" as const }, table: { defaultValue: { summary: "true" } } },
+    wrap: {
+      control: { type: "boolean" as const },
+      table: { defaultValue: { summary: "true" } },
+    },
     stretch: {
       control: { type: "boolean" as const },
       table: { defaultValue: { summary: "false" } },
@@ -37,26 +44,23 @@ const meta = {
       </Button>,
     ],
   },
-} satisfies Meta<typeof ButtonGroup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Column: Story = {
+export const Column = meta.story({
   args: { direction: "column", align: "start" },
-};
+});
 
-export const Centered: Story = {
+export const Centered = meta.story({
   args: { justify: "center" },
-};
+});
 
-export const Stretched: Story = {
+export const Stretched = meta.story({
   args: { stretch: true },
-};
+});
 
-export const MixedSizes: Story = {
+export const MixedSizes = meta.story({
   args: {
     children: [
       <Button key="lg" size="lg">
@@ -70,4 +74,4 @@ export const MixedSizes: Story = {
       </Button>,
     ],
   },
-};
+});

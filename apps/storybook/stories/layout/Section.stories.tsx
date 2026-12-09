@@ -1,10 +1,11 @@
 import { Box, Container, Headline, Paragraph, Section } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { extendedSpacingArgType } from "../shared/storybook-helpers";
 
 /** Semantic `<section>` with token spacing. Prefer this over a padded `Box`. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Section",
   component: Section,
   parameters: {
@@ -41,12 +42,9 @@ const meta = {
       table: { defaultValue: { summary: "center" } },
     },
   },
-} satisfies Meta<typeof Section>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     pt: 16,
     pb: 16,
@@ -76,10 +74,10 @@ export const Basic: Story = {
       </Paragraph>
     </Section>
   ),
-};
+});
 
 /** Large padding for hero sections. */
-export const LargePadding: Story = {
+export const LargePadding = meta.story({
   args: {
     pt: 32,
     pb: 32,
@@ -99,9 +97,9 @@ export const LargePadding: Story = {
       </Container>
     ),
   },
-};
+});
 
-export const Compact: Story = {
+export const Compact = meta.story({
   args: {
     pt: 4,
     pb: 4,
@@ -112,9 +110,9 @@ export const Compact: Story = {
       </Container>
     ),
   },
-};
+});
 
-export const WithHorizontalPadding: Story = {
+export const WithHorizontalPadding = meta.story({
   args: {
     pt: 16,
     pb: 16,
@@ -129,10 +127,10 @@ export const WithHorizontalPadding: Story = {
       </Box>
     ),
   },
-};
+});
 
 /** Multiple sections with different backgrounds. */
-export const MultipleSections: Story = {
+export const MultipleSections = meta.story({
   args: {
     children: null,
   },
@@ -177,9 +175,9 @@ export const MultipleSections: Story = {
       </Section>
     </>
   ),
-};
+});
 
-export const BrutalistPortfolio: Story = {
+export const BrutalistPortfolio = meta.story({
   args: {
     children: null,
   },
@@ -311,10 +309,10 @@ export const BrutalistPortfolio: Story = {
       </Container>
     </Section>
   ),
-};
+});
 
 /** Fluid container: full-width content. */
-export const FluidContainer: Story = {
+export const FluidContainer = meta.story({
   args: {
     pt: 16,
     pb: 16,
@@ -343,9 +341,9 @@ export const FluidContainer: Story = {
       </>
     ),
   },
-};
+});
 
-export const WithoutContainer: Story = {
+export const WithoutContainer = meta.story({
   args: {
     pt: 16,
     pb: 16,
@@ -360,10 +358,10 @@ export const WithoutContainer: Story = {
       </Box>
     ),
   },
-};
+});
 
 /** No padding: full-bleed section. */
-export const FullBleed: Story = {
+export const FullBleed = meta.story({
   args: {
     pt: 0,
     pb: 0,
@@ -384,4 +382,4 @@ export const FullBleed: Story = {
       </Box>
     ),
   },
-};
+});

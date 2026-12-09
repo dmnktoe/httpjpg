@@ -1,5 +1,6 @@
 import { Box, CodeBlock } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 const SAMPLE_TS = `import { useState } from "react";
 
@@ -15,7 +16,7 @@ function Counter() {
 const SAMPLE_SH = `pnpm install
 pnpm dev`;
 
-const meta = {
+const meta = preview.meta({
   title: "Display/CodeBlock",
   component: CodeBlock,
   parameters: { layout: "padded" },
@@ -25,14 +26,14 @@ const meta = {
     language: { control: "text" },
     filename: { control: "text" },
     showLineNumbers: { control: "boolean" },
-    copyable: { control: "boolean", table: { defaultValue: { summary: "true" } } },
+    copyable: {
+      control: "boolean",
+      table: { defaultValue: { summary: "true" } },
+    },
   },
-} satisfies Meta<typeof CodeBlock>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     code: SAMPLE_TS,
     language: "typescript",
@@ -40,38 +41,38 @@ export const Playground: Story = {
     showLineNumbers: true,
     copyable: true,
   },
-};
+});
 
-export const Plain: Story = {
+export const Plain = meta.story({
   args: {
     code: SAMPLE_SH,
     copyable: false,
   },
-};
+});
 
-export const WithFilename: Story = {
+export const WithFilename = meta.story({
   args: {
     code: SAMPLE_TS,
     filename: "counter.tsx",
   },
-};
+});
 
-export const WithLanguageOnly: Story = {
+export const WithLanguageOnly = meta.story({
   args: {
     code: SAMPLE_SH,
     language: "bash",
   },
-};
+});
 
-export const WithLineNumbers: Story = {
+export const WithLineNumbers = meta.story({
   args: {
     code: SAMPLE_TS,
     language: "typescript",
     showLineNumbers: true,
   },
-};
+});
 
-export const Stacked: Story = {
+export const Stacked = meta.story({
   args: { code: SAMPLE_TS },
   render: () => (
     <Box css={{ display: "flex", flexDirection: "column", gap: "4" }}>
@@ -79,4 +80,4 @@ export const Stacked: Story = {
       <CodeBlock code={SAMPLE_TS} language="typescript" filename="counter.tsx" showLineNumbers />
     </Box>
   ),
-};
+});

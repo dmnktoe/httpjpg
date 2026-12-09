@@ -1,7 +1,8 @@
 import { NowPlaying } from "@httpjpg/now-playing";
 import type { ExtractedColor } from "@httpjpg/spotify";
-import type { Meta } from "@storybook/react";
 import { useEffect, useState } from "react";
+
+import preview from "#.storybook/preview";
 
 const ColorDebugBadge = ({ data }: { data: { artwork: string } | null }) => {
   const [color, setColor] = useState<ExtractedColor | null>(null);
@@ -41,19 +42,17 @@ const ColorDebugBadge = ({ data }: { data: { artwork: string } | null }) => {
   );
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Widgets/NowPlaying/Spotify",
   component: NowPlaying,
   parameters: {
     layout: "fullscreen",
   },
   tags: ["autodocs"],
-} satisfies Meta<typeof NowPlaying>;
-
-export default meta;
+});
 
 /** Live Spotify poll (needs the dev server and credentials). Glow is extracted; don't pass one. */
-export const LiveData = {
+export const LiveData = meta.story({
   render: () => {
     const [data, setData] = useState<{
       title: string;
@@ -147,4 +146,4 @@ export const LiveData = {
       </>
     );
   },
-};
+});

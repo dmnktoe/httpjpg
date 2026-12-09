@@ -1,11 +1,11 @@
 import { LazyMotionProvider } from "@httpjpg/ui";
-import type { Preview } from "@storybook/react-vite";
+import addonDocs from "@storybook/addon-docs";
+import { definePreview } from "@storybook/react-vite";
 import { create } from "storybook/theming/create";
-
-import { setMockPathname } from "./next-navigation-mock";
 
 import "@httpjpg/tokens/dist/tokens.css";
 import "@httpjpg/ui/styles.css";
+import { setMockPathname } from "./next-navigation-mock";
 
 const brutalistTheme = create({
   base: "light",
@@ -43,7 +43,7 @@ const brutalistTheme = create({
   booleanSelectedBg: "#000000",
 });
 
-const preview: Preview = {
+export default definePreview({
   globalTypes: {
     theme: {
       description: "Toggle pageBg / pageFg semantic tokens",
@@ -129,6 +129,5 @@ const preview: Preview = {
     theme: "light",
     backgrounds: { value: "white" },
   },
-};
-
-export default preview;
+  addons: [addonDocs()],
+});

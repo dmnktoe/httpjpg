@@ -1,9 +1,10 @@
 import { MiniPlayer } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
 
+import preview from "#.storybook/preview";
+
 /** Header transport for the page-wide queue; on the site it is wired through `AudioPlayerProvider`. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/MiniPlayer",
   component: MiniPlayer,
   parameters: {
@@ -13,13 +14,25 @@ const meta = {
   argTypes: {
     title: { control: "text", description: "Track title" },
     artist: { control: "text", description: "Artist name" },
-    artwork: { control: "text", description: "Artwork URL shown on the spinning record" },
+    artwork: {
+      control: "text",
+      description: "Artwork URL shown on the spinning record",
+    },
     href: { control: "text", description: "Page the record links back to" },
     currentTime: { control: "number", description: "Elapsed seconds" },
-    duration: { control: "number", description: "Track length in seconds; 0 renders -:--" },
-    isPlaying: { control: "boolean", description: "Spins the record and flips the play control" },
+    duration: {
+      control: "number",
+      description: "Track length in seconds; 0 renders -:--",
+    },
+    isPlaying: {
+      control: "boolean",
+      description: "Spins the record and flips the play control",
+    },
     hasNext: { control: "boolean", description: "Enables the next control" },
-    hasPrevious: { control: "boolean", description: "Enables the previous control" },
+    hasPrevious: {
+      control: "boolean",
+      description: "Enables the previous control",
+    },
     onToggle: { action: "toggle" },
     onNext: { action: "next" },
     onPrevious: { action: "previous" },
@@ -38,43 +51,40 @@ const meta = {
     onPrevious: fn(),
     onStop: fn(),
   },
-} satisfies Meta<typeof MiniPlayer>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** As it sits in the header, right behind the ⌘+K trigger. */
-export const Playing: Story = {};
+export const Playing = meta.story();
 
 /** Paused: the record holds still and the control offers play again. */
-export const Paused: Story = {
+export const Paused = meta.story({
   args: { isPlaying: false },
-};
+});
 
 /** Before the metadata lands there is no clock to show yet. */
-export const UnknownLength: Story = {
+export const UnknownLength = meta.story({
   args: { currentTime: 0, duration: 0 },
-};
+});
 
 /** A single track on the page — both ends of the queue are disabled. */
-export const SingleTrack: Story = {
+export const SingleTrack = meta.story({
   args: { hasNext: false, hasPrevious: false },
-};
+});
 
 /** With artwork the record shows the cover instead of the glyph. */
-export const WithArtwork: Story = {
+export const WithArtwork = meta.story({
   args: {
     href: "/work/night-drive",
     artwork:
       "https://a.storyblok.com/f/292817/1000x1000/0f2e0b0c8a/placeholder.jpg/m/64x64/filters:format(webp)",
   },
-};
+});
 
 /** How it reads inside a line of header copy. */
-export const InHeaderCopy: Story = {
+export const InHeaderCopy = meta.story({
   render: (args) => (
     <span style={{ fontFamily: "monospace", fontSize: 12 }}>
       ꫝꪊꫝꪊꪊꪊ ꫝꪻꪻρ &&& ꠹ρᧁ! 🎀 • ⌘+𝙆 • <MiniPlayer {...args} />
     </span>
   ),
-};
+});

@@ -1,15 +1,14 @@
 import { Box, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta } from "@storybook/react";
 import type { ReactNode } from "react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Foundations/Typography",
   parameters: {
     layout: "fullscreen",
   },
-} satisfies Meta;
-
-export default meta;
+});
 
 interface FontSizeRowProps {
   size: string;
@@ -36,7 +35,7 @@ function FontSizeRow({ size, rem, px, desc, children }: FontSizeRowProps) {
   );
 }
 
-export const TypographyGuide = {
+export const TypographyGuide = meta.story({
   render: () => (
     <Box css={{ maxW: "6xl", mx: "auto", p: "12", bg: "white" }}>
       <Headline level={1} css={{ mb: "6" }}>
@@ -60,7 +59,13 @@ export const TypographyGuide = {
           Stack: Arial, Helvetica, sans-serif
         </Paragraph>
         <Box
-          css={{ p: "4", fontFamily: "sans", fontSize: "lg", bg: "neutral.50", borderRadius: "md" }}
+          css={{
+            p: "4",
+            fontFamily: "sans",
+            fontSize: "lg",
+            bg: "neutral.50",
+            borderRadius: "md",
+          }}
         >
           The quick brown fox jumps over the lazy dog. 0123456789
         </Box>
@@ -230,7 +235,14 @@ export const TypographyGuide = {
             <Paragraph css={{ mb: "2", fontWeight: "bold" }}>
               {name} ({height})
             </Paragraph>
-            <Box css={{ p: "4", lineHeight: height, bg: "neutral.50", borderRadius: "md" }}>
+            <Box
+              css={{
+                p: "4",
+                lineHeight: height,
+                bg: "neutral.50",
+                borderRadius: "md",
+              }}
+            >
               The quick brown fox jumps over the lazy dog. Lorem ipsum dolor sit amet, consectetur
               adipiscing elit. Sed do eiusmod tempor incididunt.
             </Box>
@@ -361,4 +373,4 @@ export const TypographyGuide = {
       </Box>
     </Box>
   ),
-};
+});

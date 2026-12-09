@@ -1,10 +1,11 @@
 import { Box, Button, CustomCursor, Headline, Link, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Replaces the system cursor. Hover targets can show a label. */
-const meta = {
+const meta = preview.meta({
   title: "Motion/CustomCursor",
   component: CustomCursor,
   parameters: {
@@ -48,12 +49,9 @@ const meta = {
       </Box>
     ),
   ],
-} satisfies Meta<typeof CustomCursor>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -81,10 +79,10 @@ export const Default: Story = {
     </>
   ),
   args: {},
-};
+});
 
 /** Custom labels on interactive elements. */
-export const WithLabels: Story = {
+export const WithLabels = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -114,7 +112,12 @@ export const WithLabels: Story = {
 
         <Box
           data-cursor="EXPLORE"
-          css={{ mb: "32px", p: "32px", bg: "neutral.50", border: "2px solid black" }}
+          css={{
+            mb: "32px",
+            p: "32px",
+            bg: "neutral.50",
+            border: "2px solid black",
+          }}
         >
           <Headline level={3}>Interactive Area</Headline>
           <Paragraph>This entire box has a custom cursor label.</Paragraph>
@@ -125,9 +128,9 @@ export const WithLabels: Story = {
   args: {
     showLabel: true,
   },
-};
+});
 
-export const LargeSymbols: Story = {
+export const LargeSymbols = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -149,9 +152,9 @@ export const LargeSymbols: Story = {
   args: {
     size: 40,
   },
-};
+});
 
-export const SmallSymbols: Story = {
+export const SmallSymbols = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -171,9 +174,9 @@ export const SmallSymbols: Story = {
   args: {
     size: 16,
   },
-};
+});
 
-export const NoLabels: Story = {
+export const NoLabels = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -191,10 +194,10 @@ export const NoLabels: Story = {
   args: {
     showLabel: false,
   },
-};
+});
 
 /** Image preview on hover, like the work navigation. */
-export const WithImagePreview: Story = {
+export const WithImagePreview = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -277,9 +280,9 @@ export const WithImagePreview: Story = {
     </>
   ),
   args: {},
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <>
       <CustomCursor {...args} />
@@ -337,4 +340,4 @@ export const Playground: Story = {
     </>
   ),
   args: {},
-};
+});

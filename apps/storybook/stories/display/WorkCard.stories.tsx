@@ -1,10 +1,11 @@
 import { WorkCard } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_TAGGED_WORK, OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** One work entry: media, title, date, tags. Headlines stay below page widgets. */
-const meta = {
+const meta = preview.meta({
   title: "Display/WorkCard",
   component: WorkCard,
   parameters: {
@@ -13,7 +14,7 @@ const meta = {
     docs: {
       story: {
         inline: false,
-        iframeHeight: 800,
+        iframeHeight: "800px",
       },
     },
   },
@@ -29,7 +30,10 @@ const meta = {
       description: "Project description (can be rich text / ReactNode)",
     },
     date: { control: "text", description: "Project date (ISO string or Date)" },
-    dateEnd: { control: "text", description: "Optional end date for date ranges" },
+    dateEnd: {
+      control: "text",
+      description: "Optional end date for date ranges",
+    },
     slug: { control: "text", description: "Project URL slug" },
     baseUrl: {
       control: "text",
@@ -81,12 +85,9 @@ const meta = {
       table: { defaultValue: { summary: "false" } },
     },
   },
-} satisfies Meta<typeof WorkCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     title: "BLENCE NETWORK™ INC., 2025",
     description: (
@@ -135,9 +136,9 @@ export const Default: Story = {
       },
     ],
   },
-};
+});
 
-export const SingleImage: Story = {
+export const SingleImage = meta.story({
   args: {
     title: "E-Commerce Redesign",
     description:
@@ -151,9 +152,9 @@ export const SingleImage: Story = {
       },
     ],
   },
-};
+});
 
-export const NoDescription: Story = {
+export const NoDescription = meta.story({
   args: {
     title: "Creative Exhibition",
     date: "2024-01-10",
@@ -166,9 +167,9 @@ export const NoDescription: Story = {
       },
     ],
   },
-};
+});
 
-export const NoDate: Story = {
+export const NoDate = meta.story({
   args: {
     title: "Magazine Layout",
     description:
@@ -181,10 +182,10 @@ export const NoDate: Story = {
       },
     ],
   },
-};
+});
 
 /** Multiple images render as a slideshow. */
-export const MultipleImages: Story = {
+export const MultipleImages = meta.story({
   args: {
     title: "Photo Series",
     description:
@@ -211,9 +212,9 @@ export const MultipleImages: Story = {
       },
     ],
   },
-};
+});
 
-export const Minimal: Story = {
+export const Minimal = meta.story({
   args: {
     title: "Project Title",
     slug: "project-title",
@@ -224,14 +225,14 @@ export const Minimal: Story = {
       },
     ],
   },
-};
+});
 
 /** Tags from the curated vocabulary, in authored casing: `TypeScript`, not `typescript`. */
-export const WithTags: Story = {
+export const WithTags = meta.story({
   args: MOCK_TAGGED_WORK,
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     title: "Brand Identity",
     description:
@@ -250,4 +251,4 @@ export const Playground: Story = {
       },
     ],
   },
-};
+});

@@ -21,12 +21,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Inline link. After mount the shortcut reads `⌘+𝙆` (Apple), `^+𝙆`, or a word on touch. */
 export const Playground: Story = {};
 
 export const CustomTouchLabel: Story = {
   args: { label: "search or ask" },
 };
 
+/** In the nav's decorative line, which is where it actually lives. */
 export const InNavLine: Story = {
   render: (args) => (
     <Box

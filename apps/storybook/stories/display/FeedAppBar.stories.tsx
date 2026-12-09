@@ -1,6 +1,11 @@
 import { Box, FeedAppBar } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/**
+ * The status and navigation bar of a 2010 iPhone app that heads `/feed`: a
+ * status row, a glossy primary bar with the title in the script face, and an
+ * optional back button.
+ */
 const meta = {
   title: "Display/FeedAppBar",
   component: FeedAppBar,

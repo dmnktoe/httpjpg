@@ -13,4 +13,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Default rainbow loading text animation. */
 export const Default: Story = {};

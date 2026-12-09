@@ -1,6 +1,7 @@
 import { FeedPanelTab } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/** What is left of a closed `FeedPanel`: a small glossy tab that opens it again. */
 const meta = {
   title: "Widgets/FeedPanelTab",
   component: FeedPanelTab,

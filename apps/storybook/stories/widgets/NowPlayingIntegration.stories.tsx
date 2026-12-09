@@ -52,6 +52,7 @@ const meta = {
 
 export default meta;
 
+/** Live Spotify poll (needs the dev server and credentials). Glow is extracted; don't pass one. */
 export const LiveData = {
   render: () => {
     const [data, setData] = useState<{

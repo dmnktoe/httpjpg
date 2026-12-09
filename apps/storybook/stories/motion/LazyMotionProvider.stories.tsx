@@ -2,6 +2,7 @@ import { Box, LazyMotionProvider } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { m } from "motion/react";
 
+/** Loads the `domMax` bundle once for `m.*` below it. Mount once at the app root. */
 const meta = {
   title: "Motion/LazyMotionProvider",
   component: LazyMotionProvider,
@@ -18,6 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** `strict` makes a full `motion.*` component throw inside the provider, so only `m.*` ships. */
 export const WithMotionChild: Story = {
   render: () => (
     <LazyMotionProvider>

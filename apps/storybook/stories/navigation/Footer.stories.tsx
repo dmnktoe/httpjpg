@@ -12,6 +12,7 @@ import {
 } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/** Site footer. Pass widgets as children; texture is optional. */
 const meta = {
   title: "Navigation/Footer",
   component: Footer,
@@ -155,6 +156,7 @@ export const WithWidgets: Story = {
   },
 };
 
+/** Footer without background image. */
 export const NoBackground: Story = {
   args: {
     footerLinks: [

@@ -33,6 +33,7 @@ export const Playground: Story = {
   args: { startOnView: false },
 };
 
+/** One sweep and done — how the header's ⌘+𝙆 announces itself. */
 export const SingleSweep: Story = {
   args: {
     text: "⌘+𝙆",
@@ -55,6 +56,7 @@ export const Looping: Story = {
   },
 };
 
+/** Scroll the panel to trigger the sweep; `once` keeps it from replaying. */
 export const OnScrollIntoView: Story = {
   args: { text: "Appears when scrolled into view", startOnView: true, once: true },
   render: (args) => (
@@ -78,6 +80,7 @@ export const OnScrollIntoView: Story = {
   ),
 };
 
+/** Reduced motion drops the gradient entirely and renders the plain string. */
 export const CustomColors: Story = {
   args: {
     text: "Custom Shimmer",

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_TAGGED_WORK, OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
+/** One work entry: media, title, date, tags. Headlines stay below page widgets. */
 const meta = {
   title: "Display/WorkCard",
   component: WorkCard,
@@ -181,6 +182,7 @@ export const NoDate: Story = {
   },
 };
 
+/** Multiple images render as a slideshow. */
 export const MultipleImages: Story = {
   args: {
     title: "Photo Series",
@@ -223,6 +225,7 @@ export const Minimal: Story = {
   },
 };
 
+/** Tags from the curated vocabulary, in authored casing: `TypeScript`, not `typescript`. */
 export const WithTags: Story = {
   args: MOCK_TAGGED_WORK,
 };

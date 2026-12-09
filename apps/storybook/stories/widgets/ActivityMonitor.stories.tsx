@@ -1,6 +1,10 @@
 import { ActivityMonitor, SystemWindow } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/**
+ * Snow Leopard's CPU history for the site: a legend of totals beside black
+ * graphs, green commits of the last 14 days and red coding hours of the last 7.
+ */
 const meta = {
   title: "Widgets/ActivityMonitor",
   component: ActivityMonitor,

@@ -3,6 +3,12 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_FEED_AUTHOR, MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
+/**
+ * Lays out `FeedPost`s. `list` is one column of whole posts, `grid` three
+ * columns of square tiles with the caption on hover — CSS only, through the
+ * `data-feed-*` hooks, so both views share one DOM. `auto` is a list on a
+ * phone and a grid from `md` up.
+ */
 const meta = {
   title: "Display/FeedGrid",
   component: FeedGrid,

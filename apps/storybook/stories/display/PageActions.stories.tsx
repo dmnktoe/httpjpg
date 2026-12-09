@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 const HREF = "https://example.com";
 const EDIT_HREF = "https://app.storyblok.com/#/me/spaces/1/stories/0/0/2";
 
+/** The page's one pill row; in draft it adds status · edit · exit · grid (`G` toggles the overlay). */
 const meta = {
   title: "Display/PageActions",
   component: PageActions,
@@ -45,6 +46,7 @@ const Stage = ({ children }: { children: ReactNode }) => (
   </Box>
 );
 
+/** Published work page. */
 export const WorkPreview: Story = {
   args: { href: HREF, accentColor: "#EC6839" },
   render: (args) => (
@@ -56,6 +58,7 @@ export const WorkPreview: Story = {
   ),
 };
 
+/** Draft work page: accented live URL + draft tools on the default glass. */
 export const DraftWorkPage: Story = {
   args: { href: HREF, editHref: EDIT_HREF, accentColor: "#EC6839" },
   render: (args) => (
@@ -67,6 +70,7 @@ export const DraftWorkPage: Story = {
   ),
 };
 
+/** Draft Mode on a page without a story (e.g. cookie policy): status, exit, grid. */
 export const DraftOnly: Story = {
   render: () => (
     <Stage>
@@ -75,6 +79,7 @@ export const DraftOnly: Story = {
   ),
 };
 
+/** Inside the Visual Editor iframe: no edit link, no exit. */
 export const InVisualEditor: Story = {
   args: { editHref: EDIT_HREF },
   render: (args) => (

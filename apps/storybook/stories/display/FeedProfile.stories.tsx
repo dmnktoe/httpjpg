@@ -3,6 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_FEED_AUTHOR } from "../shared/storybook-fixtures";
 
+/**
+ * The head of `/feed`: a ringed avatar, the name, a row of counters and a line
+ * of bio as children.
+ */
 const meta = {
   title: "Display/FeedProfile",
   component: FeedProfile,

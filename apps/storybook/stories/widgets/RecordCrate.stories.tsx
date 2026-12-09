@@ -2,6 +2,14 @@ import { type CrateRecord, RecordCrate } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
+/**
+ * The Discogs crate, an object of its own: the newest addition stands in
+ * front, the next five peek out behind it, and an index card in a brass holder
+ * on the crate names it. Hovering tips a sleeve forward (the front one lets its
+ * disc slide out), a click on a sleeve behind flips to it, the wheel, the arrow
+ * keys and the card's arrows flip through, and the front sleeve opens the
+ * release on Discogs.
+ */
 const meta = {
   title: "Widgets/RecordCrate",
   component: RecordCrate,

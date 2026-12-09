@@ -9,6 +9,7 @@ import {
   spacingArgType,
 } from "../shared/storybook-helpers";
 
+/** 12-column grid. Pair with `GridItem` for span and placement. */
 const meta = {
   title: "Layout/Grid",
   component: Grid,
@@ -171,6 +172,7 @@ export const Basic: Story = {
   ),
 };
 
+/** Colored boxes for trying the layout controls. */
 export const BasicWithBoxes: Story = {
   args: {
     columns: 3,
@@ -315,6 +317,7 @@ export const BasicWithBoxes: Story = {
   ),
 };
 
+/** Magazine-style 12-column editorial layout. */
 export const MagazineLayout: Story = {
   args: {
     children: null,
@@ -452,6 +455,7 @@ export const MagazineLayout: Story = {
   ),
 };
 
+/** Brutalist overlapping layers, magazine-inspired. */
 export const OverlappingLayout: Story = {
   args: {
     children: null,
@@ -547,6 +551,7 @@ export const OverlappingLayout: Story = {
   ),
 };
 
+/** Auto-fit responsive gallery with real images. */
 export const AutoFit: Story = {
   args: {
     children: null,
@@ -571,6 +576,7 @@ export const AutoFit: Story = {
   ),
 };
 
+/** Minimalist editorial grid with various spans. */
 export const ComplexGrid: Story = {
   args: {
     children: null,

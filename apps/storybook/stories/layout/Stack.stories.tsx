@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { alignArgType, justifyArgType, spacingArgType } from "../shared/storybook-helpers";
 
+/** Flex stack. `VStack` / `HStack` are direction presets of the same primitive. */
 const meta = {
   title: "Layout/Stack",
   component: VStack,
@@ -36,6 +37,7 @@ export const Basic: Story = {
   ),
 };
 
+/** Try different gap, align and justify values. */
 export const Playground: Story = {
   args: {
     gap: "4",
@@ -56,6 +58,7 @@ export const Playground: Story = {
   },
 };
 
+/** Vertical stack (`VStack`). */
 export const Vertical: Story = {
   args: {
     children: null,
@@ -69,6 +72,7 @@ export const Vertical: Story = {
   ),
 };
 
+/** Horizontal stack (`HStack`). */
 export const Horizontal: Story = {
   args: {
     children: null,
@@ -82,6 +86,7 @@ export const Horizontal: Story = {
   ),
 };
 
+/** Card layout with `VStack`. */
 export const CardLayout: Story = {
   args: {
     children: null,
@@ -104,6 +109,7 @@ export const CardLayout: Story = {
   ),
 };
 
+/** Button group with `HStack`. */
 export const ButtonGroup: Story = {
   args: {
     children: null,

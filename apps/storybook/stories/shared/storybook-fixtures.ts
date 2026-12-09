@@ -122,6 +122,7 @@ function toHeaderWork(items: typeof MOCK_WORK_ITEMS, tag: string) {
 export const MOCK_HEADER_PROJECTS_WORK = toHeaderWork(MOCK_WORK_ITEMS, "Projects");
 export const MOCK_HEADER_WEBSITES_WORK = toHeaderWork(MOCK_WORK_ITEMS, "Websites");
 
+/** CMS-shaped: labels resolve through the site's catalog, so no story shows an unknown tag. */
 const TAGGED_WORK_SOURCE = [
   {
     title: "Brand Identity",

@@ -7,6 +7,7 @@ import {
 } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/** Glossy Cloudflare lockup for a footer status line. 12px tall by default; width follows the PNG. */
 const meta = {
   title: "Widgets/CloudflareLogo",
   component: CloudflareLogo,
@@ -17,10 +18,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Classic glossy lockup from `public/images/footer/cloudflare_logo.png`. */
 export const Playground: Story = {};
 
 const hideOnMobile = { display: { base: "none", md: "block" } } as const;
 
+/** How the live footer line reads: location, lockup, then analytics extras. */
 export const AttributionLine: Story = {
   render: () => (
     <Box css={{ display: "flex", flexDirection: "column", alignItems: "center", w: "32rem" }}>

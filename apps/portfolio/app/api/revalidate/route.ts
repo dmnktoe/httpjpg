@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "No story slug provided" }, { status: 400 });
     }
     const revalidatedPaths: string[] = [];
+    // Flush first: the Storyblok client keeps published answers in memory and would refill an expired scope with the old content.
     await flushClientCache();
     const revalidatedTags = expireStory(storySlug);
 

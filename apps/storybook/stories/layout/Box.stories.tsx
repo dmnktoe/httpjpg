@@ -1,6 +1,7 @@
 import { Box, Headline, Paragraph } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/** Layout primitive. Pass `css` for one-off styles; `as` changes the element. */
 const meta = {
   title: "Layout/Box",
   component: Box,
@@ -44,6 +45,7 @@ export const Basic: Story = {
   render: (args) => <Box {...args} />,
 };
 
+/** Static variant of Basic. */
 export const OldBasic: Story = {
   render: () => (
     <Box

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
+/** Scroll-triggered entrance via `motion/react`. Skips the tween under reduced motion. */
 const meta = {
   title: "Motion/AnimateInView",
   component: AnimateInView,
@@ -53,6 +54,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Default fade-in animation. */
 export const Default: Story = {
   args: {
     animation: "fadeIn",
@@ -81,6 +83,7 @@ export const ZoomIn: Story = {
   },
 };
 
+/** Sharpen effect (blur to clear). */
 export const Sharpen: Story = {
   args: {
     animation: "sharpen",
@@ -166,6 +169,7 @@ export const WithDelay: Story = {
   },
 };
 
+/** Multiple animated elements (scroll down to see). */
 export const Multiple: Story = {
   args: { children: null },
   render: () => (
@@ -210,6 +214,7 @@ export const Multiple: Story = {
   ),
 };
 
+/** No animation (instant). */
 export const None: Story = {
   args: {
     animation: "none",

@@ -103,6 +103,7 @@ export const Basic: Story = {
   },
 };
 
+/** Medium size for standard body text. */
 export const Medium: Story = {
   args: {
     size: "md",
@@ -110,6 +111,7 @@ export const Medium: Story = {
   },
 };
 
+/** Large paragraph for emphasis or introductory text. */
 export const Large: Story = {
   args: {
     size: "lg",
@@ -117,6 +119,7 @@ export const Large: Story = {
   },
 };
 
+/** Extra large paragraph for hero or prominent text. */
 export const ExtraLarge: Story = {
   args: {
     size: "xl",
@@ -124,6 +127,7 @@ export const ExtraLarge: Story = {
   },
 };
 
+/** Centered paragraph, useful for quotes or callouts. */
 export const Centered: Story = {
   args: {
     align: "center",
@@ -140,6 +144,7 @@ export const RightAligned: Story = {
   },
 };
 
+/** Justified paragraph for formal layouts. */
 export const Justified: Story = {
   args: {
     align: "justify",
@@ -147,6 +152,7 @@ export const Justified: Story = {
   },
 };
 
+/** Muted color for secondary text. */
 export const MutedColor: Story = {
   args: {
     color: "muted",
@@ -154,6 +160,7 @@ export const MutedColor: Story = {
   },
 };
 
+/** Dimmed color for tertiary text. */
 export const DimmedColor: Story = {
   args: {
     color: "dimmed",
@@ -161,6 +168,7 @@ export const DimmedColor: Story = {
   },
 };
 
+/** Medium weight for emphasis. */
 export const MediumWeight: Story = {
   args: {
     weight: "medium",
@@ -168,6 +176,7 @@ export const MediumWeight: Story = {
   },
 };
 
+/** Semibold weight for strong emphasis. */
 export const SemiboldWeight: Story = {
   args: {
     weight: "semibold",
@@ -175,6 +184,7 @@ export const SemiboldWeight: Story = {
   },
 };
 
+/** No max-width: spans the full container width. */
 export const FullWidth: Story = {
   args: {
     maxWidth: false,
@@ -197,6 +207,7 @@ export const AsSpan: Story = {
   },
 };
 
+/** Multiple paragraphs demonstrating typical content flow. */
 export const MultiParagraph: Story = {
   args: {
     children: null,
@@ -241,6 +252,7 @@ export const CombinedFeatures: Story = {
   ),
 };
 
+/** Custom styling with the `css` prop; use `{token}` references for design tokens. */
 export const CustomStyled: Story = {
   args: {
     children: "This paragraph uses the css prop for custom styling with token references.",

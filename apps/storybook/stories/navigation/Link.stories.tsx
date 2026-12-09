@@ -37,6 +37,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Internal link through Next.js `Link` for client-side navigation. */
 export const Basic: Story = {
   args: {
     href: "/about",
@@ -44,6 +45,7 @@ export const Basic: Story = {
   },
 };
 
+/** External link with automatic detection and security attributes. */
 export const External: Story = {
   args: {
     href: "https://github.com",
@@ -59,6 +61,7 @@ export const ExternalWithoutIcon: Story = {
   },
 };
 
+/** Email link (`mailto:`). */
 export const Email: Story = {
   args: {
     href: "mailto:hello@example.com",
@@ -66,6 +69,7 @@ export const Email: Story = {
   },
 };
 
+/** Phone link (`tel:`). */
 export const Phone: Story = {
   args: {
     href: "tel:+1234567890",

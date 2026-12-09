@@ -28,6 +28,7 @@ export async function isPublishedStory(slug: string, now = Date.now()): Promise<
   if (current) {
     const age = now - current.fetchedAt;
     const isKnown = current.slugs.has(key);
+    // An unknown slug is asked again after a few seconds, so a story published a moment ago is not a 404 for five minutes.
     if (age <= FRESH_MS && (isKnown || age <= RECHECK_MS)) {
       return isKnown;
     }
@@ -36,6 +37,7 @@ export async function isPublishedStory(slug: string, now = Date.now()): Promise<
   if (next) {
     return next.slugs.has(key);
   }
+  // Fail open: after a failed read the old index still vouches for the slugs it knew, and the rest are unknown, never missing.
   return current?.slugs.has(key) ? true : null;
 }
 
@@ -51,6 +53,7 @@ function refresh(now: number): Promise<StoryIndex | null> {
   }
   pending ??= readSlugs()
     .then((slugs) => {
+      // An empty list is an outage, not a site without pages, and must not turn every page into a 404.
       if (!slugs.size) {
         throw new Error("Storyblok links came back empty");
       }

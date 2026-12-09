@@ -99,6 +99,7 @@ export const Vimeo: Story = {
   },
 };
 
+/** Native file without `aspectRatio` — height follows the media, not a fixed box. */
 export const NativeIntrinsic: Story = {
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
@@ -110,6 +111,7 @@ export const NativeIntrinsic: Story = {
   },
 };
 
+/** Native video with custom controls. */
 export const Native: Story = {
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",
@@ -156,6 +158,7 @@ export const NativeWithOverlayCopyright: Story = {
   },
 };
 
+/** Square aspect ratio (1:1). */
 export const SquareAspectRatio: Story = {
   args: {
     src: "dQw4w9WgXcQ",
@@ -168,6 +171,7 @@ export const SquareAspectRatio: Story = {
   },
 };
 
+/** Ultrawide aspect ratio (21:9). */
 export const UltrawideAspectRatio: Story = {
   args: {
     src: "dQw4w9WgXcQ",
@@ -180,6 +184,7 @@ export const UltrawideAspectRatio: Story = {
   },
 };
 
+/** Autoplay and muted (recommended for autoplay). */
 export const AutoplayMuted: Story = {
   args: {
     src: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4",

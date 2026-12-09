@@ -1,6 +1,11 @@
 import { SystemWindow } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
+/**
+ * The Snow Leopard window the dock apps share: glossy traffic lights (glyphs
+ * on hover), a centred title, the body below. A light without its handler is
+ * decoration.
+ */
 const meta = {
   title: "Widgets/SystemWindow",
   component: SystemWindow,

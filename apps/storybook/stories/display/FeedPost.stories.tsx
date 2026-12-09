@@ -5,6 +5,12 @@ import { MOCK_FEED_AUTHOR, MOCK_FEED_POSTS, OPTIMIZED_IMAGES } from "../shared/s
 
 const [CAROUSEL, SINGLE] = MOCK_FEED_POSTS;
 
+/**
+ * One feed post: author row, a frame of one or more images (dots, arrows,
+ * mouse drag, native touch swipe), like/comment decoration, date and caption.
+ * Every image shares one `ratio`, so a carousel never jumps. In the app
+ * `SbPost` reads the author from `FeedAuthorProvider`.
+ */
 const meta = {
   title: "Display/FeedPost",
   component: FeedPost,
@@ -44,6 +50,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Carousel: Story = {};
 
+/** `contain` shows the whole picture with bars in `pageBg`. */
 export const SingleContained: Story = {
   args: {
     images: SINGLE.images,
@@ -62,6 +69,7 @@ export const WithoutAuthor: Story = {
   args: { author: undefined },
 };
 
+/** A post with only a track: the player goes in `children`, `cover` stands in for the grid tile. */
 export const MusicOnly: Story = {
   args: {
     images: [],

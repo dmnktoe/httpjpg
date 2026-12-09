@@ -4,6 +4,7 @@ import { fn } from "storybook/test";
 
 import { MOCK_HEADER_PROJECTS_WORK, MOCK_HEADER_WEBSITES_WORK } from "../shared/storybook-fixtures";
 
+/** Site nav. Work flyouts take `projects` / `websites`; the mobile menu traps focus. */
 const meta = {
   title: "Navigation/Header",
   component: Header,
@@ -148,6 +149,7 @@ export const WithSearch: Story = {
   },
 };
 
+/** Full example with demo content below. */
 export const WithContent: Story = {
   args: {
     nav: mockNav,
@@ -248,6 +250,7 @@ export const WithContent: Story = {
   ),
 };
 
+/** Hover work items to see featured images; needs `ImagePreview` in the root layout. */
 export const WithImagePreview: Story = {
   args: {
     nav: mockNav,

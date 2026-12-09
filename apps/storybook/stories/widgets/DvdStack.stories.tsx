@@ -2,6 +2,14 @@ import { type DvdFilm, DvdStack } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
+/**
+ * The Letterboxd video store, a little wall shelf of its own: the film in
+ * hand stands as a DVD case, the latest ones lie beside it as a pile of
+ * spines, newest on top, and a rental slip tucked under the shelf names it.
+ * Clicking a spine takes that film out, the wheel, the arrow keys and the
+ * slip's arrows step through, and the case opens the film's entry on
+ * Letterboxd.
+ */
 const meta = {
   title: "Widgets/DvdStack",
   component: DvdStack,

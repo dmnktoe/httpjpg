@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
+/** Before / after slider with ASCII chrome (`[ BEFORE ]`, `[ ↔ ]`). Drag or use the arrow keys. */
 const meta = {
   title: "Media/ImageComparisonSlider",
   component: ImageComparisonSlider,

@@ -2,6 +2,11 @@ import { type CalendarDay, CalendarMonth, SystemWindow } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
+/**
+ * The calendar's month: six weeks from Monday, today in red, the selected day
+ * in the selection blue, a dot per post (pink) or work (blue). The agenda below
+ * comes in as children.
+ */
 const meta = {
   title: "Widgets/CalendarMonth",
   component: CalendarMonth,

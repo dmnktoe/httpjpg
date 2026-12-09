@@ -28,6 +28,7 @@ const IMAGES = [
   },
 ];
 
+/** Work-page media as draggable windows (240–720px wide from the CMS). Video controls never drag. */
 const meta = {
   title: "Widgets/DesktopMedia",
   component: DesktopMedia,
@@ -86,6 +87,7 @@ export const WithVideo: Story = {
   ),
 };
 
+/** Tall media narrows its window to stay within the height cap instead of being cropped. */
 export const Portrait: Story = {
   args: {
     items: [

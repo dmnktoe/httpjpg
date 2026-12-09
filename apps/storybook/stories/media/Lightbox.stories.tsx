@@ -54,24 +54,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Caption on the left, credit on the right, counter and controls up top. */
 export const Default: Story = {};
 
+/** A tall image is bounded by height rather than width and stays uncropped. */
 export const Portrait: Story = {
   args: { index: 1 },
 };
 
+/** No caption and no credit collapses the bottom bar rather than leaving a gap. */
 export const WithoutCaption: Story = {
   args: { index: 2 },
 };
 
+/** A single item drops prev/next and the counter reads `[ 01 ]`. */
 export const SingleImage: Story = {
   args: { items: [ITEMS[0]!] },
 };
 
+/** Pins `data-theme` to dark: the portal restates the page theme, since it lands outside it. */
 export const Dark: Story = {
   args: { theme: "dark" },
 };
 
+/** A `video` item is bounded by width, since an embed cannot be measured from outside. */
 export const WithVideo: Story = {
   args: {
     items: [
@@ -86,6 +92,7 @@ export const WithVideo: Story = {
   },
 };
 
+/** Real use: `LightboxTrigger` over a thumbnail (`corner` for video), `useLightbox` holds state. */
 export const FromAThumbnail: Story = {
   args: { open: false },
   render: () => {

@@ -2,6 +2,7 @@ import { CommandPalette, type CommandPaletteResult } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useEffect, useState } from "react";
 
+/** Inline so the strip renders identically offline and in CI snapshots. */
 function swatch(fill: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><rect width="56" height="56" fill="${fill}"/></svg>`,
@@ -55,6 +56,7 @@ const SOURCES = [
 const ANSWER =
   "The portfolio is a brutalist, type-led site built on Next.js and Storyblok [1]. Most of the work listed is print and web design [1][2].";
 
+/** Presentational search/ask overlay. The portfolio's `AskWidget` owns state. */
 const meta = {
   title: "Widgets/CommandPalette",
   component: CommandPalette,
@@ -94,6 +96,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Typing filters the fixtures and chips like the real index, so keyboard nav can be tried. */
 export const Playground: Story = {
   args: {
     query: "poster",
@@ -152,6 +155,7 @@ export const Searching: Story = {
   },
 };
 
+/** One thumbnail per matching page before a second from any; artless tracks get a glyph tile. */
 export const MediaStrip: Story = {
   args: {
     query: "poster",
@@ -159,6 +163,7 @@ export const MediaStrip: Story = {
   },
 };
 
+/** Ranked terms marked where they start a word; the excerpt opens near the first match. */
 export const Highlighted: Story = {
   args: {
     query: "poster",
@@ -167,6 +172,7 @@ export const Highlighted: Story = {
   },
 };
 
+/** Empty input: the searches that led somewhere, newest first, with a way to clear them. */
 export const Recents: Story = {
   args: {
     query: "",
@@ -175,6 +181,7 @@ export const Recents: Story = {
   },
 };
 
+/** Autocomplete only — suggestions arrive before the ranked results do. */
 export const Autocomplete: Story = {
   args: {
     query: "pos",
@@ -193,6 +200,7 @@ export const WithAnswer: Story = {
   },
 };
 
+/** Action from the first cited source; withheld while streaming or when uncited / off-site. */
 export const WithNavigateAction: Story = {
   args: {
     query: "what is this site?",
@@ -218,6 +226,7 @@ export const AnswerFailed: Story = {
   },
 };
 
+/** Search-only build: no Groq key, so the ask affordance is withheld. */
 export const AskDisabled: Story = {
   args: {
     query: "poster",
@@ -226,6 +235,7 @@ export const AskDisabled: Story = {
   },
 };
 
+/** Types the answer out token by token, the way the real stream renders. */
 export const StreamingAnswer: Story = {
   args: {
     query: "what is this site?",
@@ -257,6 +267,7 @@ export const StreamingAnswer: Story = {
   },
 };
 
+/** Toggle `open`: blur fades in as the dialog lifts; exit is faster. Reduced motion only fades. */
 export const OpenClose: Story = {
   args: {
     query: "poster",

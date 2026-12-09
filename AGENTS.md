@@ -188,10 +188,10 @@ New blok checklist:
 
 ## Storyblok
 
-- Registry in `apps/portfolio/lib/storyblok.ts` → `registerBloks()`, imported by the root layout and `lib/storyblok-live.tsx` — server only: no client component renders `StoryblokBlock`, and importing the registry into a client module would ship every `Sb*` with every page. Dev fallback: `SbMissing`.
+- Registry in `apps/portfolio/lib/storyblok.ts` → `registerBloks()`, imported by the root layout and `lib/storyblok-live.tsx` only: in a client module it would ship every `Sb*` with every page. Dev fallback: `SbMissing`.
 - Nested bloks render through `StoryblokBlock` (`block={child}`) from `@httpjpg/storyblok-ui`, which wraps `@storyblok/react` 8's `defineStoryblokBlocks` and hands each `Sb*` its blok as `blok`. Fetching stays with `@httpjpg/storyblok-api`, not the SDK.
 - Every `Sb*` spreads `editableAttrs(blok)` on the root (the SDK's `editable` prop is dropped).
-- Live preview: draft and Visual Editor pages render `StoryblokLive` (`StoryblokPreview` from `@storyblok/react/rsc`), which renders on the server and again through the `renderLiveStory` Server Action (`lib/storyblok-live.tsx`) on every edit. A Server Action is a public endpoint that renders whatever story it is sent, so the action itself checks draft mode, `pnpm dev`, or the Storyblok signature the page binds to it (`previewAccess` — only the `_storyblok_tk[*]` params). Pass the relations the story was read with (`PAGE_RELATIONS`) as `relations`, so a live update keeps them resolved. The action body limit is `4mb` (`next.config.ts`): the home posts every work its list resolves.
+- Live preview: draft and Visual Editor pages render `StoryblokLive` (`StoryblokPreview` from `@storyblok/react/rsc`), re-rendered on every edit by the `renderLiveStory` Server Action (`lib/storyblok-live.tsx`). A Server Action is a public endpoint, so it checks draft mode, `pnpm dev` or the Storyblok signature the page binds to it (`previewAccess`: only `_storyblok_tk[*]`). Pass `PAGE_RELATIONS` as `relations` so live updates stay resolved. Body limit `4mb` (`next.config.ts`): the home posts every resolved work.
 - Spacing: `withSpacing()` (sync, 24-field matrix) ↔ `BlokSpacing` + `spacingStyle()` (runtime) — keep in lock-step.
 - Negative margins are stored as `−4` (U+2212): Storyblok rejects datasource names and values starting with `-`, `=` or `@`. `spacingToken()` turns them back into Panda's `-4`.
 - Draft: `getStoryblokApi({ draftMode: true })` uses preview token + `version: "draft"`; `proxy.ts` validates the preview-token hash.
@@ -384,7 +384,7 @@ Insta-style posts (photo dumps, music), published from the native app's composer
 ## Env & observability
 
 - Always `import { env } from "@httpjpg/env"` — never raw `process.env` outside the env package (except `NODE_ENV`).
-- Client modules read `publicEnv` from `@httpjpg/env/public` instead: the `NEXT_PUBLIC_*` values without zod, which `env` would ship with every page (the server validates the same variables). A new public variable a client reads goes in both.
+- Client modules read `publicEnv` from `@httpjpg/env/public`: `NEXT_PUBLIC_*` without zod, which `env` would ship with every page. A public variable a client reads goes in both.
 - New env: declare in `packages/env/src/env.mjs` + `runtimeEnv` + turbo `globalEnv` / task `env` if build-affecting.
 - Sentry via `capture*Exception` from `@httpjpg/observability/sentry/{client,server,edge}` — not `@sentry/nextjs` directly.
 - Site identity (name, locale, repo URL) lives on the Storyblok config story via `lib/queries/config.ts` — there is no `lib/config.ts`. Secrets and flags live in `@httpjpg/env`. Build knobs (version, CSP) live in `next.config.ts` / `proxy.ts`.

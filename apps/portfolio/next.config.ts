@@ -73,8 +73,7 @@ export default async (): Promise<NextConfig> => {
     partialPrefetching: true,
     cacheLife: CACHE_LIFE,
     agentRules: false,
-    // The live preview posts the whole story to its action, the home with every work its
-    // list resolves; 1 MB is the default. Outside draft mode the action refuses to render.
+    // The live preview posts the whole story, the home with every resolved work (default 1 MB).
     experimental: { serverActions: { bodySizeLimit: "4mb" } },
 
     transpilePackages: [

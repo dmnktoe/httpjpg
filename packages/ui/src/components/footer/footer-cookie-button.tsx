@@ -6,7 +6,6 @@ export interface FooterCookieButtonProps {
   onClick?: () => void;
 }
 
-/** The footer's one client island: it opens the cookie banner's settings view. */
 export function FooterCookieButton({ onClick }: FooterCookieButtonProps) {
   function handleClick() {
     if (onClick) {
@@ -39,5 +38,4 @@ export function FooterCookieButton({ onClick }: FooterCookieButtonProps) {
   );
 }
 
-/** Dispatched on `window` to ask the cookie banner to open its settings view. */
 export const OPEN_COOKIE_SETTINGS_EVENT = "openCookieSettings";

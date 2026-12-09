@@ -13,10 +13,7 @@ export interface SentryRuntimeConfig {
   isEnabled: boolean;
 }
 
-/**
- * Each runtime hands in its own values: the server reads `env`, client and edge read
- * `publicEnv`, so the browser never loads the validated schema.
- */
+// Client and edge pass `publicEnv`, so zod stays out of the browser.
 export function getSentryConfig({
   dsn,
   enableInDev,

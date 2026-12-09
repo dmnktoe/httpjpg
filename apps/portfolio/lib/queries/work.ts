@@ -63,7 +63,7 @@ function toWorkItem(story: WorkStory, publishedUuids: Set<string>): WorkItem {
   };
 }
 
-/** The live preview must resolve the same. */
+// The live preview must resolve the same relations, so a live update stays resolved.
 export const PAGE_RELATIONS = [STORYBLOK_RELATIONS.WORK_LIST];
 
 export const readPageStory = cache(

@@ -1,7 +1,8 @@
 import { env } from "@httpjpg/env";
 
-import { fetchYoutubeStatus, isYoutubeChannelId } from "@/lib/integrations/youtube";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isYoutubeChannelId } from "@/lib/integrations/youtube";
+import { readYoutubeStatus, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -15,6 +16,11 @@ import {
 export const GET = widgetRoute(
   { route: "youtube", label: "YouTube uploads" },
   async ({ isDraft }) => {
+    const { youtubeEnabled } = await getWidgetConfig();
+    if (!youtubeEnabled) {
+      return widgetNotConfigured("YouTube", "youtube_enabled");
+    }
+
     const apiKey = env.YOUTUBE_API_KEY;
     if (!apiKey) {
       return widgetMissingEnv("YouTube", "YOUTUBE_API_KEY");
@@ -31,7 +37,7 @@ export const GET = widgetRoute(
       return widgetNotConfigured("YouTube channel id", "youtube_channel_id");
     }
 
-    const result = await fetchYoutubeStatus(channelId.value, apiKey);
+    const result = await readYoutubeStatus(channelId.value, apiKey);
     if (!result.ok) {
       return widgetUpstreamError("YouTube", result);
     }

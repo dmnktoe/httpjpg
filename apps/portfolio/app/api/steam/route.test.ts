@@ -26,6 +26,10 @@ const { getConfig, fetchSteamStatus, isSteamProfile, enforceRateLimit } = vi.hoi
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/integrations/steam", () => ({ fetchSteamStatus, isSteamProfile }));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
@@ -36,6 +40,7 @@ import { GET } from "./route";
 const request = {} as NextRequest;
 
 beforeEach(() => {
+  getWidgetConfig.mockResolvedValue({ steamEnabled: true });
   vi.clearAllMocks();
   env.STEAM_API_KEY = "secret";
   isSteamProfile.mockReturnValue(true);
@@ -49,6 +54,15 @@ afterEach(() => {
 });
 
 describe("GET /api/steam", () => {
+  it("answers 501 without asking upstream while the widget is off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ steamEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    expect(fetchSteamStatus).not.toHaveBeenCalled();
+  });
+
   it("returns the games when configured", async () => {
     getConfig.mockResolvedValueOnce({ steam_id: "76561197960435530" });
     fetchSteamStatus.mockResolvedValueOnce({

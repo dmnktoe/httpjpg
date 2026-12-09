@@ -18,6 +18,10 @@ const { enforceRateLimit, fetchSchalkeStatus } = vi.hoisted(() => ({
 
 vi.mock("@/lib/queries/config", () => ({ getConfig: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/integrations/schalke", () => ({ fetchSchalkeStatus }));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
@@ -34,6 +38,7 @@ const STATUS = {
 };
 
 beforeEach(() => {
+  getWidgetConfig.mockResolvedValue({ schalkeEnabled: true });
   vi.clearAllMocks();
   enforceRateLimit.mockResolvedValue(null);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -45,6 +50,15 @@ afterEach(() => {
 });
 
 describe("GET /api/schalke", () => {
+  it("answers 501 without asking upstream while the widget is off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ schalkeEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    expect(fetchSchalkeStatus).not.toHaveBeenCalled();
+  });
+
   it("returns the fixture and standing without the result flag", async () => {
     fetchSchalkeStatus.mockResolvedValueOnce({ ok: true, ...STATUS });
 

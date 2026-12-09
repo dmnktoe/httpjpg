@@ -4,6 +4,68 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.0](https://github.com/dmnktoe/httpjpg/compare/v2.17.0...v2.18.0) (2026-12-09)
+
+
+### Added
+
+* **dock:** a Schalke matchday scoreboard with a ball that wiggles ([#668](https://github.com/dmnktoe/httpjpg/issues/668)) ([379ed10](https://github.com/dmnktoe/httpjpg/commit/379ed10aeb04e2736cce23451699e94da7686728))
+* **dock:** record crate of the newest Discogs additions ([#665](https://github.com/dmnktoe/httpjpg/issues/665)) ([c746910](https://github.com/dmnktoe/httpjpg/commit/c74691008a8dbe981d787a76d10e2ec47764eb52))
+* **dock:** video store shelf of the latest Letterboxd films ([#666](https://github.com/dmnktoe/httpjpg/issues/666)) ([44e8334](https://github.com/dmnktoe/httpjpg/commit/44e8334fb912b7065fdc6a099f08aa18c733f843))
+* **now-playing:** a picture disc under glass in an aluminium ring for the dock tile ([#678](https://github.com/dmnktoe/httpjpg/issues/678)) ([87d74cd](https://github.com/dmnktoe/httpjpg/commit/87d74cd082556c4c38faa137a888377561077f24))
+* **portfolio:** a 3d crt with a floppy, a thicker dvd case and a photo stack badge ([#676](https://github.com/dmnktoe/httpjpg/issues/676)) ([6afd269](https://github.com/dmnktoe/httpjpg/commit/6afd26994bdcd5a7054fc88a17a916f21069856d))
+* **portfolio:** a calendar in the dock with today on its tile ([#662](https://github.com/dmnktoe/httpjpg/issues/662)) ([1462da1](https://github.com/dmnktoe/httpjpg/commit/1462da1cbadda3a9aad47023bcd95e287a207e74))
+* **portfolio:** a pixel pet that lives on the dock ([#661](https://github.com/dmnktoe/httpjpg/issues/661)) ([f9f7589](https://github.com/dmnktoe/httpjpg/commit/f9f7589c20ef7e9ad66fba11da10e26244b5489d))
+* **portfolio:** a platinum CRT for the nostalgia slideshow's dock tile ([#673](https://github.com/dmnktoe/httpjpg/issues/673)) ([6006620](https://github.com/dmnktoe/httpjpg/commit/6006620d6d04a98e481f057ba7b45cf609d900d8))
+* **portfolio:** a quick look webloc with the work's picture and a 3d record crate ([#677](https://github.com/dmnktoe/httpjpg/issues/677)) ([af39b40](https://github.com/dmnktoe/httpjpg/commit/af39b402f46b169b49859d5ce4a67374f2cbaf3e))
+* **portfolio:** a Snow Leopard weather widget in the dock ([#667](https://github.com/dmnktoe/httpjpg/issues/667)) ([1fac551](https://github.com/dmnktoe/httpjpg/commit/1fac55123a8c8d834adf6e825be74c0d597d07de))
+* **portfolio:** a terminal in the dock that browses the work ([#660](https://github.com/dmnktoe/httpjpg/issues/660)) ([53067c4](https://github.com/dmnktoe/httpjpg/commit/53067c4087439f43dcb567f3136e6ae7221b6f11))
+* **portfolio:** an activity monitor in the dock with commits and coding hours ([#664](https://github.com/dmnktoe/httpjpg/issues/664)) ([5eb5aa6](https://github.com/dmnktoe/httpjpg/commit/5eb5aa65aee3a0fde8ed93a2654659f8a60efc03))
+* **portfolio:** an iChat buddy list in the dock with your Discord status ([#663](https://github.com/dmnktoe/httpjpg/issues/663)) ([b7c4442](https://github.com/dmnktoe/httpjpg/commit/b7c4442427ee8bb6bbd34746f9e89ab60e9c6c8f))
+* **portfolio:** an instrument dial for the activity monitor's dock tile ([#671](https://github.com/dmnktoe/httpjpg/issues/671)) ([082664a](https://github.com/dmnktoe/httpjpg/commit/082664a6d9a5e204d182243d815a09d1db8ea53a))
+* **portfolio:** dock the nostalgia slideshow into a little CRT ([#650](https://github.com/dmnktoe/httpjpg/issues/650)) ([e3a6333](https://github.com/dmnktoe/httpjpg/commit/e3a63330b5d3c49ff7ff48b7040d718e02deae65))
+* **portfolio:** open the PSN card bottom-left, above the nostalgia slideshow ([#657](https://github.com/dmnktoe/httpjpg/issues/657)) ([98f86ac](https://github.com/dmnktoe/httpjpg/commit/98f86ac6eb30425b77fe2cdb884d7a5489bfa458))
+* **portfolio:** premium dock icons for calendar, crate, dvd, weather, schalke and webloc ([#674](https://github.com/dmnktoe/httpjpg/issues/674)) ([2b60c19](https://github.com/dmnktoe/httpjpg/commit/2b60c19aae830d20b7ecb607e9d10d7aefd51478))
+* **portfolio:** read the x footer line from xflux instead of tweetapi ([#685](https://github.com/dmnktoe/httpjpg/issues/685)) ([41c869e](https://github.com/dmnktoe/httpjpg/commit/41c869e994f0b9eacc804e6108cc37b8ca09b8e0))
+* **portfolio:** start every widget in the dock, dock the PSN card, open room smoothly ([#645](https://github.com/dmnktoe/httpjpg/issues/645)) ([66c7d13](https://github.com/dmnktoe/httpjpg/commit/66c7d1386a321ab88d5a99e036eda1d0e5d4bfdd))
+* **portfolio:** the latest psn trophy as a cup on a lacquer plinth for the dock tile ([#679](https://github.com/dmnktoe/httpjpg/issues/679)) ([5c34f11](https://github.com/dmnktoe/httpjpg/commit/5c34f117690bb4231860ec167ff405dd146507c3))
+* **portfolio:** x client in the dock, a glass speech bubble with a bluebird ([#686](https://github.com/dmnktoe/httpjpg/issues/686)) ([93beb83](https://github.com/dmnktoe/httpjpg/commit/93beb83d175764c51195ff36232b4485fe3e5369))
+* **storyblok-utils:** add the education and community work tags ([#640](https://github.com/dmnktoe/httpjpg/issues/640)) ([76649b8](https://github.com/dmnktoe/httpjpg/commit/76649b8ab6427771c47b9bf2d94835c9f602071c))
+* **storyblok-utils:** cut the work tags from 70 to 14 ([#638](https://github.com/dmnktoe/httpjpg/issues/638)) ([00baeff](https://github.com/dmnktoe/httpjpg/commit/00baeffff94cf203fcd383c07eb1fd35a59eb704))
+* **ui:** an old-school jelly messenger for the buddy list ([#672](https://github.com/dmnktoe/httpjpg/issues/672)) ([6764967](https://github.com/dmnktoe/httpjpg/commit/6764967e97c5b39928e8c261e369ee294ba8a4e7))
+* **ui:** carry the live preview link as a webloc in the dock ([#658](https://github.com/dmnktoe/httpjpg/issues/658)) ([a61748d](https://github.com/dmnktoe/httpjpg/commit/a61748d42d5f8a3007673ffff4f1a5d13bc10bcc))
+* **ui:** crisp silver CRT for the nostalgia slideshow in the dock ([#659](https://github.com/dmnktoe/httpjpg/issues/659)) ([b3d91ba](https://github.com/dmnktoe/httpjpg/commit/b3d91ba76478bc4f8cb71010f8fd879a5831cf78))
+* **ui:** play feed videos on their own, without the browser's player ([#652](https://github.com/dmnktoe/httpjpg/issues/652)) ([52933ec](https://github.com/dmnktoe/httpjpg/commit/52933ec611e769d7bd5b9cedc2f1b110b98a0417))
+* **ui:** slim the site header on the feed so the posts start higher ([#653](https://github.com/dmnktoe/httpjpg/issues/653)) ([161aee6](https://github.com/dmnktoe/httpjpg/commit/161aee6cfeed924d28c08f4736d7822a4e6e60ae))
+* **ui:** tighten the feed's app bar and profile so the posts start sooner ([#655](https://github.com/dmnktoe/httpjpg/issues/655)) ([de12a7f](https://github.com/dmnktoe/httpjpg/commit/de12a7fa26493f2fd9abac18e0775f2b69fdbae0))
+* **ui:** trail sparkles behind the genie and burst at the slot ([#648](https://github.com/dmnktoe/httpjpg/issues/648)) ([0adcd11](https://github.com/dmnktoe/httpjpg/commit/0adcd11855157a3ff697872f0c84a80ceaaf0eb1))
+
+
+### Fixed
+
+* **portfolio:** answer a non-json weather or lanyard body with a 502 ([#695](https://github.com/dmnktoe/httpjpg/issues/695)) ([56c18a0](https://github.com/dmnktoe/httpjpg/commit/56c18a069a75da63a7f361382ee7005dcc08eb9a))
+* **portfolio:** one 404 screen for the proxy and the catch-all ([#683](https://github.com/dmnktoe/httpjpg/issues/683)) ([703d057](https://github.com/dmnktoe/httpjpg/commit/703d057c5b47bb02530b0ccf6ec3a81a3c37817c))
+* **portfolio:** rate-limit the visitor behind Cloudflare, not its edge ([#644](https://github.com/dmnktoe/httpjpg/issues/644)) ([6e8bed4](https://github.com/dmnktoe/httpjpg/commit/6e8bed41edc288d5cee61183240e89e2a3d42ca5))
+* **portfolio:** read the psn avatar from the legacy profile when the account profile has none ([#681](https://github.com/dmnktoe/httpjpg/issues/681)) ([f4710f4](https://github.com/dmnktoe/httpjpg/commit/f4710f4ded1e5c3d1554584d971618b0fbd76a1e))
+* **portfolio:** render no floating widget below lg ([#690](https://github.com/dmnktoe/httpjpg/issues/690)) ([4bf5c61](https://github.com/dmnktoe/httpjpg/commit/4bf5c6135af6144ebeb3e46397ed2534094f2b5f))
+* **portfolio:** sharp profile picture in the x client window ([#687](https://github.com/dmnktoe/httpjpg/issues/687)) ([2e748af](https://github.com/dmnktoe/httpjpg/commit/2e748af3f80f2487d5a3b88edd3255186b059543))
+* **portfolio:** show the feed panel only from lg up ([#689](https://github.com/dmnktoe/httpjpg/issues/689)) ([c22c2ca](https://github.com/dmnktoe/httpjpg/commit/c22c2cae2b3e3392bd48c08643b18627ea881969))
+* **portfolio:** treat an unreachable widget upstream like a timeout ([#643](https://github.com/dmnktoe/httpjpg/issues/643)) ([8f5061b](https://github.com/dmnktoe/httpjpg/commit/8f5061b4cd5a7301dfc291b10d95af3f136b4645))
+* **portfolio:** truncate a long branch in the GitHub footer line ([#642](https://github.com/dmnktoe/httpjpg/issues/642)) ([723af9d](https://github.com/dmnktoe/httpjpg/commit/723af9d93cd21c1ed65a2cb24562a8d627ffd86f))
+* **ui:** bend the genie sideways when the slot is beside the window ([#649](https://github.com/dmnktoe/httpjpg/issues/649)) ([b0e4c78](https://github.com/dmnktoe/httpjpg/commit/b0e4c7878642861290e92073cfb784c15f25253c))
+* **ui:** keep the full header on phones, slim it on the feed from lg up only ([#654](https://github.com/dmnktoe/httpjpg/issues/654)) ([f7f8be9](https://github.com/dmnktoe/httpjpg/commit/f7f8be9e537d0b9f807fa22afc220469ce6ee4ed))
+* **ui:** keep the genie's copy visible when the window is already hidden ([#647](https://github.com/dmnktoe/httpjpg/issues/647)) ([1059f38](https://github.com/dmnktoe/httpjpg/commit/1059f38d2b822be3ec95cbf513494fbe39b2f012))
+* **ui:** let the dock sink away once the last window is open again ([#656](https://github.com/dmnktoe/httpjpg/issues/656)) ([7c30796](https://github.com/dmnktoe/httpjpg/commit/7c307967c6320e6a9cc7d6b8d078442a6dd70790))
+* **ui:** pour the now playing glow without boxy edges or seams ([#651](https://github.com/dmnktoe/httpjpg/issues/651)) ([0f0565c](https://github.com/dmnktoe/httpjpg/commit/0f0565c0a524d8ed92f78b2b0f300f848150f1df))
+* **ui:** start the slim header at the full header's height ([#682](https://github.com/dmnktoe/httpjpg/issues/682)) ([8fc3c23](https://github.com/dmnktoe/httpjpg/commit/8fc3c239e9aa4a5347e40bf9252dd2e916e108a2))
+* **ui:** warp the genie's bands onto the funnel so no seams show ([#646](https://github.com/dmnktoe/httpjpg/issues/646)) ([b898b26](https://github.com/dmnktoe/httpjpg/commit/b898b266cda6b602716e2b83a8edca7dd6d88b3d))
+
+
+### Changed
+
+* **portfolio:** take the schalke matchday board out of the dock ([#675](https://github.com/dmnktoe/httpjpg/issues/675)) ([a04f005](https://github.com/dmnktoe/httpjpg/commit/a04f0050915f36b8121cd326c6e2457ece619067))
+* **portfolio:** take the terminal and the dock pet out again ([#670](https://github.com/dmnktoe/httpjpg/issues/670)) ([ceaf68b](https://github.com/dmnktoe/httpjpg/commit/ceaf68b1557afa1f1a4dfdd5ee009b4ce043383f))
+
 ## [2.17.0](https://github.com/dmnktoe/httpjpg/compare/v2.16.0...v2.17.0) (2026-12-02)
 
 

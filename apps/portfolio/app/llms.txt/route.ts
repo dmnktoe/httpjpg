@@ -9,7 +9,7 @@ import type { SearchDocument } from "@/lib/search/ranking";
 
 const EXCERPT_LIMIT = 200;
 
-/** Format: https://llmstxt.org */
+// The format follows https://llmstxt.org.
 export async function GET() {
   let documents: SearchDocument[];
   try {
@@ -17,7 +17,7 @@ export async function GET() {
   } catch (error) {
     unstable_rethrow(error);
     captureServerException(error, { tags: { route: "llms.txt" } });
-    // Request-time, so a build-time outage doesn't freeze the fallback.
+    // This runs at request time, so a build-time outage does not freeze the fallback.
     await connection();
     return new Response("Index unavailable", { status: 503 });
   }

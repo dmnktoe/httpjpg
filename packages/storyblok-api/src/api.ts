@@ -9,9 +9,7 @@ export interface StoryParams {
   slug: string;
   resolve_relations?: string[];
   resolve_links?: "url" | "story";
-  /** Field-level translation code (`de`). Omit for the space default. */
   language?: string;
-  /** Fills untranslated fields. Defaults to `default` when `language` is set. */
   fallback_lang?: string;
 }
 

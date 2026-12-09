@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     const upload = await signAssetUpload(config, parsed.value);
     return NextResponse.json(upload, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Storyblok's 429 here is a plan limit, not a rate limit: no retry helps.
+    // Storyblok's 429 here is a plan limit, not a rate limit, so no retry helps.
     if (error instanceof StoryblokMapiError && error.code === "credit_card_required") {
       console.warn("Feed asset refused: Storyblok wants a credit card for this file type");
       return jsonError(API_ERROR.uploadNotAllowed, 422, {

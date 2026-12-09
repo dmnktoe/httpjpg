@@ -48,7 +48,6 @@ import {
 } from "../integrations/youtube";
 import { getConfig } from "./config";
 
-/** Freshness per widget in seconds: edge `s-maxage` and cache lifetime alike. */
 export const WIDGET_MAX_AGE = {
   discord: 30,
   weather: 900,
@@ -68,7 +67,6 @@ export const WIDGET_MAX_AGE = {
   activity: 900,
 } as const;
 
-/** Edge window of the bundled envelope; each loader keeps its own upstream rate. */
 export const WIDGET_STATUS_MAX_AGE = 60;
 
 export const WIDGET_FAILURE_MAX_AGE = 60;
@@ -141,7 +139,6 @@ async function readListenbrainzPlayCounts(username: string) {
   return fetchListenbrainzPlayCounts(username);
 }
 
-/** Recent listens every minute, play counts once an hour. */
 export async function readListenbrainzListens(
   username: string,
 ): Promise<ListenbrainzListens | null> {
@@ -204,7 +201,7 @@ export type PsnTrophiesReadResult =
   | { ok: true; trophies: PsnTrophy[]; avatar: string | null }
   | { ok: false; status: number; reason: "auth" | "upstream"; message: string };
 
-/** Reports a failure where it happens, so a held failure is reported once, not per request. */
+// The failure is reported inside the cache scope, so a held failure is reported once and not per request.
 export async function readPsnTrophies(
   npsso: string,
   username?: string,
@@ -264,7 +261,6 @@ function widgetLifetime(
   return result.ok || result.status === 429 ? maxAge : WIDGET_FAILURE_MAX_AGE;
 }
 
-/** Unlike `resolveWidgetSetting()`, no 501/503 split: the envelope has no status. */
 function readSetting(
   value: string | undefined,
   validate: (candidate: string) => boolean,
@@ -272,7 +268,6 @@ function readSetting(
   return value && validate(value) ? value : undefined;
 }
 
-/** A thrown loader must not take the whole envelope down. */
 async function settle<T>(label: string, loader: Promise<T | null> | null): Promise<T | null> {
   if (!loader) {
     return null;
@@ -295,7 +290,6 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
   const youtubeChannel = readSetting(config?.youtube_channel_id, isYoutubeChannelId);
   const githubUser = readSetting(config?.github_username, isGithubUsername);
   const xUser = readSetting(config?.x_username, isXUsername);
-  // Optional: narrows the lookup, PSN_NPSSO alone is enough.
   const psnUser = readSetting(config?.psn_username, isPsnUsername);
 
   const xApiKey = env.XFLUX_API_KEY;

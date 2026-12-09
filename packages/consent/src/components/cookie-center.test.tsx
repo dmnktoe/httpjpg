@@ -6,7 +6,6 @@ import { CookieCenter } from "./cookie-center";
 const FULL_CONSENT = { analytics: true, monitoring: true, preferences: true, media: true };
 const DEFAULT_CONSENT = { analytics: false, monitoring: true, preferences: true, media: false };
 
-// Categories render in a fixed order: preferences, monitoring, analytics, media.
 const ANALYTICS_INDEX = 2;
 const MEDIA_INDEX = 3;
 
@@ -45,7 +44,6 @@ describe("CookieCenter", () => {
   it("saves an opted-in optional category via Save Preferences", () => {
     render(<CookieCenter />);
 
-    // Analytics starts checked (opt-out); toggle media on.
     fireEvent.click(screen.getAllByRole("checkbox")[MEDIA_INDEX]);
     fireEvent.click(screen.getByRole("button", { name: /Save Preferences/ }));
 

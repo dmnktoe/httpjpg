@@ -5,11 +5,6 @@ import { useState } from "react";
 
 import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
-/**
- * The Snow Leopard dock that holds minimized floating widgets. Items grow with
- * the pointer's distance, show their label above, and bounce before `onOpen`.
- * Imported from `@httpjpg/ui/dock`, not the barrel.
- */
 const meta = {
   title: "Widgets/Dock",
   component: Dock,
@@ -51,7 +46,6 @@ export const SeveralItems: Story = {
   },
 };
 
-/** The slot a window is still pouring into stays empty until the genie lands. */
 export const Arriving: Story = {
   args: {
     items: [
@@ -65,7 +59,6 @@ export const Arriving: Story = {
   },
 };
 
-/** A window that joins or leaves opens or closes its room instead of resizing the shelf at once. */
 export const Joining: Story = {
   render: (args) => <JoiningDock {...args} />,
 };

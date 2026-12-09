@@ -10,7 +10,6 @@ export interface MapiConfig {
 
 export class StoryblokMapiError extends Error {
   readonly status: number;
-  /** Storyblok's own `error_code`, e.g. `credit_card_required`. */
   readonly code: string | null;
 
   constructor(status: number, message: string, code: string | null = null) {
@@ -209,7 +208,6 @@ export async function isAssetUsedElsewhere(
 
 function assetSearchTerm(filename: string): string | null {
   const segments = filename.split("/").filter(Boolean);
-  // An R2 upload is `feed/<date>-<12 hex>-<name>`: its random part names it, the folder does not.
   const r2Id = segments.at(-1)?.match(R2_UPLOAD_NAME)?.[1];
   if (r2Id) {
     return r2Id;

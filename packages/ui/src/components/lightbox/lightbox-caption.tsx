@@ -9,7 +9,6 @@ export interface LightboxCaptionProps {
   copyrightSource?: string;
 }
 
-/** Always the `below` credit: the rotated `inline-*` ones fight a contained full-size view. */
 export function LightboxCaption({ caption, copyright, copyrightSource }: LightboxCaptionProps) {
   if (!caption && !copyright && !copyrightSource) {
     return null;

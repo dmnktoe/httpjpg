@@ -30,7 +30,6 @@ export const MarqueeText = React.memo(({ children, speed = 10 }: MarqueeTextProp
       }
     };
 
-    // Delay measurement so layout has settled.
     const timeoutId = setTimeout(checkOverflow, 100);
     window.addEventListener("resize", checkOverflow);
     return () => {

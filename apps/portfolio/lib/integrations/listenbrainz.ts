@@ -9,18 +9,15 @@ export interface ListenbrainzTrack {
   image: string | null;
   nowPlaying: boolean;
   listenedAt: string | null;
-  /** MusicBrainz recording. */
   mbid: string | null;
 }
 
 export interface ListenbrainzListens {
   tracks: ListenbrainzTrack[];
   total: number | null;
-  /** All-time plays of the first track, as far as the daily stats know. */
   playCount: number | null;
 }
 
-/** Plays per recording: by MusicBrainz id, and by `artist\ntitle` for listens without one. */
 export type ListenbrainzPlayCounts = Record<string, number>;
 
 export type ListenbrainzFetchResult =
@@ -66,7 +63,7 @@ interface ListenbrainzRecordingStatsResponse {
 
 const API_URL = "https://api.listenbrainz.org/1";
 const DEFAULT_LIMIT = 4;
-// The API's ceiling; the stats behind it are recomputed once a day.
+// The API allows no more, and the stats behind it are recomputed once a day.
 const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
 
@@ -153,7 +150,6 @@ export async function fetchListenbrainzListens(
   };
 }
 
-/** All-time plays of the most played recordings; `null` while ListenBrainz has no stats yet. */
 export async function fetchListenbrainzPlayCounts(
   username: string,
 ): Promise<ListenbrainzPlayCounts | null> {
@@ -161,7 +157,7 @@ export async function fetchListenbrainzPlayCounts(
     `${API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
     { label: "ListenBrainz", headers: { Accept: "application/json" }, timeoutMs: 10_000 },
   );
-  // 204: the stats have not been computed for this user yet.
+  // ListenBrainz answers 204 until it has computed the stats for this user.
   if (!result.ok || result.response.status === 204) {
     return null;
   }
@@ -185,7 +181,6 @@ export async function fetchListenbrainzPlayCounts(
   return counts;
 }
 
-/** How often the track was played, as far as the daily stats know. */
 export function playCountOf(
   track: ListenbrainzTrack | undefined,
   counts: ListenbrainzPlayCounts | null,

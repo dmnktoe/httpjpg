@@ -1,7 +1,6 @@
 import { Box } from "../box/box";
 
 export interface FeedProfilePhotoProps {
-  /** Shown as its first letter when there is no image. */
   name: string;
   src?: string;
 }

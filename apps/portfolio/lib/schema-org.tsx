@@ -16,7 +16,6 @@ interface SchemaAuthor {
   url?: string;
   sameAs?: string[];
   image?: string;
-  /** Number of posts written, for a profile's `agentInteractionStatistic`. */
   postCount?: number;
 }
 
@@ -177,7 +176,7 @@ export function generateCreativeWorkSchema({
     inLanguage,
     isPartOf,
     ...(keywords?.length ? { keywords: keywords.join(", ") } : {}),
-    // schema-dts can't type mixed media lists.
+    // schema-dts cannot type mixed media lists.
     ...(video?.length ? { video: video as CreativeWork["video"] } : {}),
     ...(audio?.length ? { audio: audio as CreativeWork["audio"] } : {}),
     ...(associatedMedia?.length
@@ -223,7 +222,7 @@ export function generateSocialMediaPostingSchema({
     author,
     inLanguage,
     isPartOf,
-    // schema-dts can't type mixed media lists.
+    // schema-dts cannot type mixed media lists.
     ...(image?.length ? { image: image as SocialMediaPosting["image"] } : {}),
     ...(video?.length ? { video: video as SocialMediaPosting["video"] } : {}),
     ...(audio?.length ? { audio: audio as SocialMediaPosting["audio"] } : {}),
@@ -280,7 +279,6 @@ export function generateProfilePageSchema({
   url: string;
   name: string;
   personId: string;
-  /** Inlines the person (e.g. with a post count) instead of only referencing it. */
   person?: SchemaAuthor;
   hasPart?: Thing[];
   dateCreated?: string;
@@ -298,7 +296,7 @@ export function generateProfilePageSchema({
     dateModified,
     inLanguage,
     isPartOf,
-    // schema-dts can't type mixed part lists.
+    // schema-dts cannot type mixed part lists.
     ...(hasPart?.length ? { hasPart: hasPart as ProfilePage["hasPart"] } : {}),
   } as ProfilePage;
 }
@@ -350,7 +348,7 @@ export function JsonLd({ data }: { data: Graph }) {
   );
 }
 
-/** Escapes `<` so CMS text can't close the script tag. */
+// `<` is escaped so CMS text cannot close the script tag.
 export function serializeJsonLd(data: Graph): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

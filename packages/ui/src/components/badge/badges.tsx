@@ -14,17 +14,11 @@ export interface BadgeItem {
 
 export interface BadgesProps {
   items: BadgeItem[];
-  /** @default "2" */
   gap?: string | number;
-  /** @default "center" */
   align?: "start" | "center" | "end";
-  /** @default "start" */
   justify?: "start" | "center" | "end";
-  /** @default true */
   wrap?: boolean;
-  /** Renders a `<span>`, valid inside a `<p>`. @default false */
   inline?: boolean;
-  /** @default "1.5em" */
   height?: string;
   className?: string;
   css?: SystemStyleObject;

@@ -9,9 +9,7 @@ export interface DesktopMediaItem {
   id: string;
   name: string;
   src: string;
-  /** Overrides extension sniffing. */
   kind?: DesktopMediaKind;
-  /** Frame width in px. Defaults to `DESKTOP_MEDIA_WIDTH`. */
   width?: number;
   alt?: string;
   srcSet?: string;
@@ -21,10 +19,8 @@ export interface DesktopMediaItem {
   mediaHeight?: number;
 }
 
-/** Default frame width in px; the CMS dropdown default matches. */
 export const DESKTOP_MEDIA_WIDTH = 400;
 
-/** Windows are large: keep them off the right / bottom edge and further apart than icons. */
 export const DESKTOP_MEDIA_SCATTER: ScatterOptions = {
   marginX: 4,
   marginY: 8,
@@ -92,7 +88,6 @@ function knownMediaRatio(item: DesktopMediaItem): number | undefined {
   return undefined;
 }
 
-/** Unknown video sizes get none, so `Video` sizes itself from the metadata. */
 export function desktopMediaAspectRatio(
   item: DesktopMediaItem,
   kind: DesktopMediaKind,
@@ -107,12 +102,11 @@ export function desktopMediaLayoutRatio(item: DesktopMediaItem, kind: DesktopMed
   return knownMediaRatio(item) ?? (kind === "video" ? 16 / 9 : 4 / 3);
 }
 
-/** Caps height by narrowing the window: capping it directly would crop a video's controls. */
+// Capping the height directly would crop a video's controls, so the window narrows instead.
 export function desktopMediaWindowWidth(frameWidth: number, ratio: number): string {
   return `min(${frameWidth}px, calc(100vw - ${2 * DESKTOP_MEDIA_VIEWPORT_MARGIN_PX}px), calc(${DESKTOP_MEDIA_BODY_MAX_HEIGHT} * ${roundRatio(ratio)} + ${CHROME_X}))`;
 }
 
-/** Without a ratio (unknown size) the window gets the full height cap. */
 export function desktopMediaWindowHeight(frameWidth: number, ratio?: number): string {
   if (ratio === undefined) {
     return DESKTOP_MEDIA_MAX_HEIGHT;
@@ -124,13 +118,12 @@ function roundRatio(ratio: number): number {
   return Math.round(ratio * 10000) / 10000;
 }
 
-/** Gap in px kept between a window and every viewport edge; matches the drag clamp. */
+// This matches the drag clamp.
 export const DESKTOP_MEDIA_VIEWPORT_MARGIN_PX = 8;
 
-/** Tallest a window may get, title bar and borders included. */
 export const DESKTOP_MEDIA_MAX_HEIGHT = "min(72vh, 800px)";
 
-// Must match the window's styles: title bar `h: "8"` (2rem) and a 1px border all round.
+// This must match the window's styles: a title bar of `h: "8"` (2rem) and a 1px border all round.
 const CHROME_X = "2px";
 const CHROME_Y = "(2rem + 2px)";
 

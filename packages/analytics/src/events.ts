@@ -5,7 +5,7 @@ export type EventData = UmamiEventData;
 export type SearchOpenSource = "keyboard" | "trigger";
 export type WorkNavDirection = "prev" | "next";
 export type AudioSkipDirection = "next" | "previous";
-/** Mirrors Header `NavClickPayload` — keep in lockstep; ui must not import analytics. */
+// This mirrors the Header's `NavClickPayload` and must stay in lockstep, because ui must not import analytics.
 export type NavClickSource = "desktop" | "mobile";
 export type NavClickKind = "menu" | "work" | "home" | "music";
 export type OutboundDestination =
@@ -23,7 +23,6 @@ export type OutboundDestination =
   | "wakatime"
   | "external";
 
-/** Ad-hoc events; prefer the typed `track*` helpers so names and properties stay consistent. */
 export function trackEvent(name: string, data?: EventData): void {
   trackUmamiEvent(name, sanitizeEventData(data));
 }
@@ -170,7 +169,6 @@ export function trackLocaleSwitch(data: { from: string; to: string }): void {
 export function trackOutboundClick(data: {
   destination: OutboundDestination;
   href?: string;
-  /** Human-readable target (film title, release, trophy, …) for Umami Properties. */
   label?: string;
 }): void {
   trackEvent("outbound_click", {
@@ -195,9 +193,7 @@ interface LightboxEventData {
 interface AudioEventData {
   title?: string;
   artist?: string;
-  /** Audio file URL — the track identity. */
   src?: string;
-  /** Page the track was registered from. */
   href?: string;
 }
 
@@ -220,9 +216,8 @@ function audioPayload(data?: AudioEventData): EventData {
   };
 }
 
-/** Umami string limit is 500; keep a small headroom for encoding. */
+// Umami caps strings at 500 characters, so this leaves headroom for encoding.
 const MAX_STRING = 480;
-/** Keep outbound labels short so the Properties breakdown stays readable. */
 const MAX_LABEL = 160;
 
 function sanitizeEventData(data?: EventData): EventData | undefined {

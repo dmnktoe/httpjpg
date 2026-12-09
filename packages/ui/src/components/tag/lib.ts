@@ -1,6 +1,5 @@
 import { cva } from "styled-system/css";
 
-/** Shared by `Tag` and `TagButton` so padding, radius and border cannot drift apart. */
 export const tagRecipe = cva({
   base: {
     display: "inline-flex",

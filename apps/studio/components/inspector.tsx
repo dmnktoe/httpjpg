@@ -124,7 +124,6 @@ function InspectorBody({ item, viewport, onChange, onDataChange }: InspectorBody
     } else {
       patch[hField] = value;
     }
-    // Base values are required; never clear them.
     if (viewport === "base") {
       if (value == null) return;
     }

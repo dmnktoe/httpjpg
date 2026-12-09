@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/** Placement inside `Grid`. Column/row span and start/end are 1-indexed. */
 const meta = {
   title: "Layout/GridItem",
   component: GridItem,
@@ -41,7 +40,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Column spanning. */
 export const Basic: Story = {
   args: {
     colSpan: 6,
@@ -101,7 +99,6 @@ export const FullWidth: Story = {
   ),
 };
 
-/** Precise positioning with `colStart` and `colEnd`. */
 export const PrecisePositioning: Story = {
   args: {
     children: null,
@@ -128,7 +125,6 @@ export const PrecisePositioning: Story = {
   ),
 };
 
-/** Overlapping items with z-index. */
 export const Overlapping: Story = {
   args: {
     children: null,
@@ -156,7 +152,6 @@ export const Overlapping: Story = {
   ),
 };
 
-/** Magazine-style asymmetric layout. */
 export const MagazineLayout: Story = {
   args: {
     children: null,
@@ -199,7 +194,6 @@ export const MagazineLayout: Story = {
   ),
 };
 
-/** Dashboard-style grid with varying sizes. */
 export const Dashboard: Story = {
   args: {
     children: null,

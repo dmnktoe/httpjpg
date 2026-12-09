@@ -4,7 +4,6 @@ import { Box } from "../box/box";
 
 export interface FeedPanelTabProps {
   onOpen: () => void;
-  /** @default "feed" */
   label?: string;
   css?: SystemStyleObject;
 }

@@ -76,7 +76,6 @@ describe("parseLetterboxdFeed", () => {
       "<letterboxd:filmTitle>Dune: Part Two</letterboxd:filmTitle>",
       "<letterboxd:filmTitle>Old Film</letterboxd:filmTitle>",
     );
-    // The feed lists the just-logged older film first; we reorder by watch date.
     const films = parseLetterboxdFeed(feed(older, FILM_ITEM));
     expect(films.map((film) => film.title)).toEqual(["Dune: Part Two", "Old Film"]);
   });

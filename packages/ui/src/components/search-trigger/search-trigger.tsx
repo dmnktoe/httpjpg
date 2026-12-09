@@ -7,7 +7,6 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 import { ShimmeringText } from "../shimmering-text/shimmering-text";
 
-/** Dispatched on `window` to ask the command palette to open. */
 export const OPEN_SEARCH_EVENT = "openSearch";
 
 declare global {
@@ -17,15 +16,13 @@ declare global {
 }
 
 export interface SearchTriggerProps {
-  /** Replaces the default `window` event. */
   onTrigger?: () => void;
-  /** Shown where there is no keyboard to press. */
   label?: string;
   css?: SystemStyleObject;
 }
 
 export function SearchTrigger({ onTrigger, label = "search", css: cssProp }: SearchTriggerProps) {
-  // Undefined until the platform is known; rendering a guess would swap the text under the reader.
+  // A guess would swap the text under the reader, so this stays undefined until the platform is known.
   const isCoarse = useSyncExternalStore(subscribePointer, getCoarseSnapshot, getServerUnknown);
   const isApple = useSyncExternalStore(subscribeNever, getAppleSnapshot, getServerUnknown);
 
@@ -59,7 +56,6 @@ export function SearchTrigger({ onTrigger, label = "search", css: cssProp }: Sea
         border: "none",
         cursor: "pointer",
         pointerEvents: "auto",
-        // Undecorated until hovered, like the nav links; the bullet is outside, out of the underline.
         textDecoration: "none",
         animation: "fadeInUp 150ms ease-out",
         _motionReduce: { animation: "none" },

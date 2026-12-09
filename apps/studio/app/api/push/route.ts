@@ -8,9 +8,7 @@ interface PushPayload {
   slug: string;
   grid: { component: "grid"; _uid?: string; [key: string]: unknown };
   mode?: "append" | "replace";
-  /** When mode = "replace", match the existing entry by `_uid` first, then by index. */
   replaceUid?: string;
-  /** 0-based index into body[] used when mode = "replace" and no uid match found. */
   replaceIndex?: number;
 }
 
@@ -92,7 +90,7 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    // Keep the entry's _uid so Storyblok updates the blok and Visual Editor `_editable` refs survive.
+    // The entry keeps its `_uid`, so Storyblok updates the blok and the Visual Editor's `_editable` refs survive.
     const existing = body[idx] as { _uid?: string };
     body[idx] = existing?._uid ? { ...payload.grid, _uid: existing._uid } : payload.grid;
     appliedAt = idx;

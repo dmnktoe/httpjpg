@@ -36,7 +36,6 @@ export interface FooterStatusProps {
   wakatimeEnabled?: boolean;
 }
 
-/** Presence changes minute to minute, so it is the one line worth polling. */
 const DISCORD_POLL_MS = 30_000;
 const STATUS_POLL_MS = 60_000;
 

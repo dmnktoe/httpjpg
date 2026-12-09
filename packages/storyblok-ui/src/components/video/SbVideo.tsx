@@ -64,7 +64,6 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
   const copyright = video?.copyright;
   const copyrightSource = video?.source;
   const editable = editableAttrs(blok);
-  // Only the embed sources gate on third-party consent; native video is local.
   const consent = useVendorConsent(source === "youtube" || source === "vimeo" ? source : null);
   const gallery = useLightboxGallery();
   const viewer = useLightbox();
@@ -110,12 +109,11 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
           mediaRef={inlineRef}
         />
         {lightbox && (
-          // Corner, not cover: a full-size hit area would swallow the player's own controls.
+          // A cover trigger's full-size hit area would swallow the player's own controls.
           <LightboxTrigger
             variant="corner"
             label="Play the video at full size"
             onClick={() => {
-              // Pause the inline copy, or two soundtracks stack; embeds are iframes and need a vendor API.
               inlineRef.current?.pause();
               if (gallery && lightboxItem) {
                 gallery.openAt(lightboxItem.id);

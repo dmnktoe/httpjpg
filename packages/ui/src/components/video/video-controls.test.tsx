@@ -14,7 +14,6 @@ function setup({ show = true, paused = true }: { show?: boolean; paused?: boolea
     Object.defineProperty(video, "paused", { value: true, configurable: true });
   });
   Object.defineProperty(video, "paused", { value: paused, configurable: true });
-  // jsdom's HTMLMediaElement ignores currentTime writes; make it observable.
   Object.defineProperty(video, "currentTime", { value: 0, writable: true, configurable: true });
   document.body.appendChild(video);
 
@@ -237,7 +236,6 @@ describe("VideoControls", () => {
     setup();
     const overlay = hoverOverlay();
 
-    // Without inset: 0 the video's centre never gets mouseenter and the bar stays hidden.
     expect(overlay.className).toMatch(/inset_0/);
   });
 

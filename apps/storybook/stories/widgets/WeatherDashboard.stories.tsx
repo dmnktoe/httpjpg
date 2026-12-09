@@ -7,12 +7,6 @@ import {
 import type { Meta, StoryObj } from "@storybook/react";
 import { type ReactNode, useState } from "react";
 
-/**
- * The weather as a Snow Leopard Dashboard widget, an object of its own: the sky
- * now in a glossy panel, blue by day and starry by night, the glyph standing
- * over its corner, and six days ahead in the dark strip below. A click on the
- * panel folds the strip away, as the Dashboard's did; the "i" credits the data.
- */
 const meta = {
   title: "Widgets/WeatherDashboard",
   component: WeatherDashboard,

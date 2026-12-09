@@ -1,7 +1,6 @@
 import { Box, Marquee } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/** Infinite scroll of children. Pauses on hover; stops under reduced motion. */
 const meta = {
   title: "Motion/Marquee",
   component: Marquee,
@@ -59,7 +58,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Default marquee with ASCII text. */
 export const Default: Story = {
   args: {
     children: "⋆.˚ ᡣ𐭩 .𖥔˚ WELCOME TO HTTPJPG ⋆.˚✮🎧✮˚.⋆ — hׁׅ֮υׁׅhׁׅ֮υׁׅυׁׅυׁׅ hׁׅ֮tׁׅtׁׅ℘ &&& ——— յׁׅ℘ᧁׁ! :))))) —",
@@ -133,7 +131,6 @@ export const PauseOnHover: Story = {
   ],
 };
 
-/** Navigation style, like the header. */
 export const NavigationStyle: Story = {
   args: {
     children: "",
@@ -189,7 +186,6 @@ export const LargeText: Story = {
   ],
 };
 
-/** Glitch style with mono font. */
 export const GlitchStyle: Story = {
   args: {
     children: "P̵̨̢͇L̴͙̝͎Ë̴́̔̈Ä̴́S̶̡̰̪̭E̴̢̢̛ ̸̡̛̣Y̴͎̘̙Ơ̴̼̻Ü̷̟̤͙S̸̩͔E̵̡̺̘ ̷̪͔T̷̯̹H̷͎̣̦E̷͈͕̗ ̵͖̥̥N̸̼̪̘A̵̧̪̱W̴̙͑I̷̥͓̱G̶͔̠̣A̷͚̋T̴̨̰̭I̵̡͓̖O̴͖͇͈N̷̝̺̺",
@@ -204,7 +200,6 @@ export const GlitchStyle: Story = {
   ],
 };
 
-/** iOS style, pausing at the beginning. */
 export const IOSStyle: Story = {
   args: {
     children: "✦ NOW PLAYING: BRUTALIST DESIGN SYSTEM ◆ HTTPJPG ✧",
@@ -232,7 +227,6 @@ export const IOSStyle: Story = {
   ],
 };
 
-/** iOS music player style. */
 export const MusicPlayer: Story = {
   args: {
     children: "🎵 Arctic Monkeys — Do I Wanna Know? — AM (2013)",

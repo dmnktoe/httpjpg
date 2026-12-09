@@ -10,9 +10,7 @@ import {
 export interface SearchMedia {
   id: string;
   kind: "image" | "video" | "audio";
-  /** 200px wide; empty for a track without artwork. */
   thumb: string;
-  /** Unprocessed asset, for consumers that cut their own crops. */
   source?: string;
   focus?: string;
   label: string;
@@ -28,15 +26,12 @@ export interface SearchDocument {
   href: string;
   title: string;
   kind: "work" | "page";
-  /** Display labels (`TypeScript`). */
   tags: string[];
-  /** Canonical vocabulary values (`typescript`). */
   tagValues?: string[];
   excerpt: string;
   body?: string;
   date?: string;
   media?: SearchMedia[];
-  /** First `content.images` entry, as in the nav hover preview. */
   featured?: SearchFeatured;
 }
 
@@ -44,7 +39,6 @@ export interface SearchResult extends SearchDocument {
   score: number;
 }
 
-/** Field weights: a body hit alone must never outrank a title hit. */
 const WEIGHT = {
   titleExact: 100,
   titlePrefix: 14,
@@ -59,10 +53,8 @@ const WEIGHT = {
 
 const MIN_TOKEN_LENGTH = 2;
 
-/** Shorter tokens match whole words only: else `app` hits "happened" and `id` hits "provided". */
 const MIN_PREFIX_LENGTH = 4;
 
-/** Name no topic: else "what is … about" in a question matches nearly every page. Normalized. */
 const STOP_WORDS = new Set([
   "a",
   "an",
@@ -147,7 +139,6 @@ const STOP_WORDS = new Set([
   "zu",
 ]);
 
-/** "Müller's" → "mullers": lowercase, no diacritics, no punctuation. */
 export function normalize(value: string): string {
   return value
     .toLowerCase()
@@ -164,7 +155,6 @@ export function tokenize(value: string): string[] {
     .filter((token) => token.length >= MIN_TOKEN_LENGTH);
 }
 
-/** Filler is dropped unless nothing else is left, so "the who" still finds something. */
 export function queryTerms(query: string): string[] {
   const tokens = [...new Set(tokenize(query))];
   if (asksForRecencyTokens(tokens)) {
@@ -188,7 +178,6 @@ export function matchesWord(text: string, token: string): boolean {
     : padded.includes(` ${token} `);
 }
 
-/** Every tag spelling plus a space-free variant, so `nextjs` finds `Next.js`. */
 function tagVariants(document: SearchDocument): string[] {
   const variants = new Set<string>();
   for (const tag of [...document.tags, ...(document.tagValues ?? [])]) {
@@ -204,7 +193,6 @@ function tagVariants(document: SearchDocument): string[] {
 
 interface DocumentScore {
   score: number;
-  /** How many query terms hit any field. */
   matched: number;
   hasFieldHit: boolean;
 }
@@ -284,7 +272,6 @@ function isTypoOf(token: string, words: string[]): boolean {
   return words.some((word) => word.length >= MIN_FUZZY_LENGTH && isWithinOneEdit(token, word));
 }
 
-/** Every term must match; failing that, the best-covered documents stand in. Ties: date, title. */
 export function rankDocuments(
   documents: SearchDocument[],
   query: string,
@@ -336,7 +323,6 @@ function byDate(a: SearchDocument, b: SearchDocument): number {
   return (b.date ?? "").localeCompare(a.date ?? "");
 }
 
-/** Type-ahead from titles and tags; never a model call. */
 export function suggestCompletions(
   documents: SearchDocument[],
   query: string,

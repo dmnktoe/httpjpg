@@ -1,12 +1,6 @@
 import { BuddyList } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * The messenger: a lime jelly skin in the manner of the 2000s instant
- * messengers. The visitor as `guest`, then one buddy with a status bubble
- * (Online · Away · Busy · Offline), the game they play or their status line.
- * Buzz shakes the window; nothing is sent.
- */
 const meta = {
   title: "Widgets/BuddyList",
   component: BuddyList,

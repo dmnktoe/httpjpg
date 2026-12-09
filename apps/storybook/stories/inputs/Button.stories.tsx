@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { BUTTON_VARIANT_OPTIONS } from "../shared/storybook-helpers";
 
-/** Token-colored button. `href` renders an anchor; external URLs get an arrow. */
 const meta = {
   title: "Inputs/Button",
   component: Button,

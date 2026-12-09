@@ -133,7 +133,6 @@ describe("initSentryClient", () => {
   });
 
   it("samples replays more aggressively outside production", () => {
-    // The mocked init() takes every runtime's options, so the browser-only replay keys need a cast.
     const replayRate = () =>
       (vi.mocked(Sentry.init).mock.calls[0][0] as { replaysSessionSampleRate?: number })
         ?.replaysSessionSampleRate;

@@ -1,6 +1,6 @@
 const NUMERIC_ID = /^\d+$/;
 
-/** Drafts only: `<!--#storyblok#{"space":"123","id":"456",…}-->`, where `id` is the story. */
+// Storyblok sends `_editable` only for drafts, as `<!--#storyblok#{"space":"123","id":"456",…}-->` where `id` is the story.
 export function storyblokEditHref(editable: unknown): string | null {
   if (typeof editable !== "string") {
     return null;

@@ -6,14 +6,12 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface LightboxTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "css"> {
-  /** `corner` (a visible chip) for media with its own controls. @default "cover" */
   variant?: "cover" | "corner";
-  /** Pass the image's alt text where there is one. */
   label?: string;
   css?: SystemStyleObject;
 }
 
-// Spread per variant: a variant's own `_focusVisible` replaces a shared one wholesale.
+// A variant's own `_focusVisible` replaces a shared one wholesale, so the ring is spread per variant.
 const FOCUS_RING: SystemStyleObject = {
   outline: "2px solid",
   outlineColor: "primary.500",
@@ -23,7 +21,6 @@ const VARIANT_STYLES: Record<NonNullable<LightboxTriggerProps["variant"]>, Syste
   cover: {
     inset: 0,
     cursor: "zoom-in",
-    // Inset, because a cover trigger's edge is the image's edge.
     _focusVisible: { ...FOCUS_RING, outlineOffset: "-2px" },
   },
   corner: {
@@ -44,7 +41,7 @@ const VARIANT_STYLES: Record<NonNullable<LightboxTriggerProps["variant"]>, Syste
   },
 };
 
-/** `cover` is a sibling, not a wrapper: a `<button>` cannot hold the image, overlay and credit. */
+// A `<button>` cannot hold the image, overlay and credit, so `cover` is a sibling, not a wrapper.
 export function LightboxTrigger({
   variant = "cover",
   label = "Open at full size",

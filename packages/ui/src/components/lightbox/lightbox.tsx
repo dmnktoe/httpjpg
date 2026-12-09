@@ -17,49 +17,39 @@ import { type PageTheme, usePageTheme } from "./use-page-theme";
 export type { PageTheme };
 
 export interface LightboxVideo {
-  /** `native` plays the file at `src`; the others embed it. @default "native" */
   source?: VideoSource;
   poster?: string;
-  /** @default "16/9" */
   aspectRatio?: string;
 }
 
 export interface LightboxItem {
-  /** Image URL, or the file / embed URL when `video` is set. */
   src: string;
   alt: string;
   srcSet?: string;
   sizes?: string;
   caption?: string;
-  /** © is prepended by `CopyrightLabel`. */
   copyright?: string;
   copyrightSource?: string;
   video?: LightboxVideo;
-  /** Natural pixel size. With both, the frame is its final size before the file arrives. */
   width?: number;
   height?: number;
-  /** A small rendition, shown until `src` has loaded. */
   placeholder?: string;
 }
 
 export interface LightboxProps {
   open: boolean;
   items: LightboxItem[];
-  /** Out-of-range values are clamped. */
   index: number;
   onClose: () => void;
   onIndexChange: (index: number) => void;
-  /** Pins the theme instead of mirroring the page's. Mostly for stories. */
   theme?: PageTheme;
 }
 
 const FOCUSABLE_SELECTOR = 'a[href], button, [tabindex]:not([tabindex="-1"])';
 
-/** Enter is a touch slower than exit, so dismissing feels immediate. */
 const ENTER_TRANSITION = { duration: 0.18, ease: [0.16, 1, 0.3, 1] } as const;
 const EXIT_TRANSITION = { duration: 0.12, ease: "easeIn" } as const;
 
-/** Horizontal px that make a swipe rather than a tap. */
 const SWIPE_THRESHOLD = 48;
 
 export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: LightboxProps) {
@@ -82,19 +72,17 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus({ preventScroll: true });
     return () => {
-      // preventScroll: the opener would scroll into view once the lock thaws, hiding the greeting.
+      // Without `preventScroll` the opener would scroll into view once the lock thaws and hide the greeting.
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open, isMounted]);
 
-  // Warm the neighbours so prev/next lands on a decoded image; the browser cache dedupes them.
   useEffect(() => {
     if (!open || count < 2) {
       return;
     }
     for (const offset of [1, -1]) {
       const neighbour = items[(safeIndex + offset + count) % count];
-      // Videos are streamed by the player, not warmed here.
       if (neighbour?.src && !neighbour.video) {
         const preload = new window.Image();
         preload.src = neighbour.src;
@@ -167,7 +155,6 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     }
   };
 
-  // Reduced motion keeps the fade but drops the scale, the part that reads as motion.
   const frameFrom = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 };
   const frameEnter = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 };
   const frameExit = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.99 };
@@ -208,7 +195,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
             animate={frameEnter}
             exit={{ ...frameExit, transition: EXIT_TRANSITION }}
             transition={ENTER_TRANSITION}
-            // minW/minH 0: otherwise the 2560px rendition stops the frame shrinking and paints over the chrome.
+            // Without `minW` and `minH` of 0 the 2560px rendition stops the frame shrinking and paints over the chrome.
             className={css({
               display: "flex",
               flexDirection: "column",
@@ -251,7 +238,6 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
               }}
             >
               {item.video ? (
-                // Width-bounded: the player takes its height from the ratio, and an embed cannot be measured.
                 <Box key={item.src} css={{ w: "full", minW: "0", maxW: "min(1100px, 100%)" }}>
                   <Video
                     src={item.src}
@@ -304,7 +290,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
   );
 
   return createPortal(
-    // Portalled outside the page's `[data-theme]`; restated so `_pageDark` matches here too.
+    // This is portalled outside the page's `[data-theme]`, so the theme is restated for `_pageDark`.
     <div data-theme={resolvedTheme} data-theme-mirror="">
       {lightbox}
     </div>,

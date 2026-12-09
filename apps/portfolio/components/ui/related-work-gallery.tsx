@@ -107,9 +107,7 @@ function isView(value: string | null): value is RelatedWorkView {
 function writeStoredView(view: RelatedWorkView) {
   try {
     window.localStorage.setItem(STORAGE_KEY, view);
-  } catch {
-    // Quota or private-mode failures are non-fatal.
-  }
+  } catch {}
   snapshotRaw = view;
   snapshotView = view;
   for (const listener of listeners) {

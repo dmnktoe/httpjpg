@@ -35,7 +35,6 @@ function spacingSchema() {
   return { tab_spacing: field.tab("Spacing", keys), ...fields };
 }
 
-/** The 24-field Spacing tab; wrap the fields of every blok that reads `spacingStyle(blok)`. */
 export function withSpacing(
   schema: Record<string, StoryblokField>,
 ): Record<string, StoryblokField> {

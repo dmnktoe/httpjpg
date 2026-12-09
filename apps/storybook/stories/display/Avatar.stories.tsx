@@ -3,10 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/**
- * Round author picture for the feed. Without `src` it shows the first letter of
- * `name` in `pageFg`.
- */
 const meta = {
   title: "Display/Avatar",
   component: Avatar,

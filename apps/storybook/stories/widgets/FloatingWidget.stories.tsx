@@ -1,13 +1,6 @@
 import { Box, FloatingWidget } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/**
- * The one drag wrapper for the feed panel, the PSN card and the nostalgia
- * slideshow. From `floatingQuery` up it is fixed where `css` puts it and can be
- * dragged; below that it stays in the flow. A press only becomes a drag after a
- * few pixels, and the click that ends a drag is swallowed, so links inside
- * still open on a plain click.
- */
 const meta = {
   title: "Widgets/FloatingWidget",
   component: FloatingWidget,

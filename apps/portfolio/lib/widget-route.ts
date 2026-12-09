@@ -8,7 +8,6 @@ import { widgetCacheHeaders } from "./cache-headers";
 import { getConfig } from "./queries/config";
 import { enforceRateLimit } from "./rate-limit";
 
-/** `missing` → 501 (widget off), `unavailable` → 503 (config story unreadable). */
 export type WidgetSetting =
   | { status: "ok"; value: string }
   | { status: "missing" }
@@ -16,7 +15,6 @@ export type WidgetSetting =
 
 export interface WidgetSettingOptions {
   field: keyof SbConfigStory;
-  /** Rejects values the upstream would choke on (path traversal, injection, …). */
   validate: (value: string) => boolean;
 }
 
@@ -47,7 +45,6 @@ export function settingValue(setting: WidgetSetting): string | undefined {
 
 export interface WidgetPayloadOptions {
   isDraft: boolean;
-  /** Edge freshness window in seconds; draft responses stay private. */
   maxAge: number;
 }
 
@@ -76,7 +73,6 @@ export function widgetMissingEnv(label: string, variable: string): NextResponse<
   });
 }
 
-/** Propagates an upstream failure's status so the client can tell 404 from 504. */
 export function widgetUpstreamError(
   label: string,
   failure: { status: number; message: string },
@@ -90,9 +86,7 @@ export interface WidgetRouteContext {
 }
 
 export interface WidgetRouteOptions {
-  /** Sentry tag and log prefix, e.g. `discogs`. */
   route: string;
-  /** Human label for the fallback 500 body, e.g. `Discogs collection`. */
   label: string;
 }
 
@@ -101,7 +95,7 @@ export function widgetRoute(
   handler: (context: WidgetRouteContext) => Promise<NextResponse>,
 ): (request: NextRequest) => Promise<NextResponse> {
   return async function handleWidgetRequest(request: NextRequest): Promise<NextResponse> {
-    // Otherwise Cache Components prerenders the handler and skips both checks.
+    // Without it Cache Components prerenders the handler and skips both checks.
     await connection();
     const limited = await enforceRateLimit(request);
     if (limited) {

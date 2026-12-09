@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/** Embed (Spotify / SoundCloud) or local MP3. Embeds stay out of the page-wide audio queue. */
 const meta = {
   title: "Widgets/MusicPlayer",
   component: MusicPlayer,
@@ -54,7 +53,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Compact Spotify track embed with ASCII decorations. */
 export const SpotifyTrack: Story = {
   args: {
     source: "spotify",
@@ -64,7 +62,6 @@ export const SpotifyTrack: Story = {
   },
 };
 
-/** Full-size Spotify track embed. */
 export const SpotifyTrackFull: Story = {
   args: {
     source: "spotify",
@@ -74,7 +71,6 @@ export const SpotifyTrackFull: Story = {
   },
 };
 
-/** Spotify album embed with track list. */
 export const SpotifyAlbum: Story = {
   args: {
     source: "spotify",
@@ -84,7 +80,6 @@ export const SpotifyAlbum: Story = {
   },
 };
 
-/** SoundCloud track embed with ASCII decorations. */
 export const SoundCloudTrack: Story = {
   args: {
     source: "soundcloud",
@@ -93,7 +88,6 @@ export const SoundCloudTrack: Story = {
   },
 };
 
-/** HTML5 MP3 player: play/pause, seek, volume, time, artwork and track info. */
 export const MP3Player: Story = {
   args: {
     source: "mp3",
@@ -108,7 +102,6 @@ export const MP3Player: Story = {
   },
 };
 
-/** MP3 player without artwork — controls and track info only. */
 export const MinimalMP3: Story = {
   args: {
     source: "mp3",
@@ -122,7 +115,6 @@ export const MinimalMP3: Story = {
   },
 };
 
-/** MP3 player with controls only, no track info. */
 export const ControlsOnly: Story = {
   args: {
     source: "mp3",
@@ -134,7 +126,6 @@ export const ControlsOnly: Story = {
   },
 };
 
-/** MP3 player with custom ASCII/kawaii decoration. */
 export const CustomDecoration: Story = {
   args: {
     source: "mp3",
@@ -149,7 +140,6 @@ export const CustomDecoration: Story = {
   },
 };
 
-/** MP3 player with custom header and footer content. */
 export const WithHeaderFooter: Story = {
   args: {
     source: "mp3",

@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { HEADLINE_LEVEL_OPTIONS } from "../shared/storybook-helpers";
 
-/** Fluid `clamp()` headings. `level` sets the tag; size follows the type scale. */
 const meta = {
   title: "Typography/Headline",
   component: Headline,

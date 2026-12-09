@@ -2,7 +2,6 @@ import { Tag, TagButton } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
-/** `Tag` is the static span; `TagButton` is the same shape as a button for the work-list filter. */
 const meta = {
   title: "Display/Tag",
   component: Tag,
@@ -59,7 +58,6 @@ export const Interactive: Story = {
   },
 };
 
-/** Counts render in digit lookalikes; the plain number stays in the accessible name. */
 export const WithCounts: Story = {
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", maxWidth: 480 }}>

@@ -27,11 +27,9 @@ import {
 } from "@/lib/search/recent-searches";
 
 export interface AskWidgetProps {
-  /** False when the deployment has no Groq key — search still works. */
   askEnabled?: boolean;
 }
 
-/** Long enough to skip most intermediate keystrokes, short enough to feel live. */
 const SEARCH_DEBOUNCE_MS = 140;
 
 interface SearchResponse {
@@ -273,7 +271,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
 
   const handleQueryChange = useCallback((value: string) => {
     setQuery(value);
-    // Searching from the first keystroke, or the palette flashes "no matches" during the debounce.
     if (value.trim()) {
       setStatus("searching");
     }

@@ -11,7 +11,6 @@ interface PageActionsBarProps extends PageActionsProps {
   previewInDock?: boolean;
 }
 
-/** Draft content always gets the draft tools. */
 export function PageActionsBar({
   href,
   editHref,

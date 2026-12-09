@@ -5,7 +5,7 @@ export interface WorkTagCount {
   count: number;
 }
 
-/** Most-used first, ties alphabetical so server and client agree; labels are unique keys. */
+// Ties sort alphabetically, so server and client agree.
 export function collectWorkTags(works: WorkCardProps[]): WorkTagCount[] {
   const counts = new Map<string, number>();
 

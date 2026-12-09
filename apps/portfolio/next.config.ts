@@ -38,9 +38,7 @@ async function resolveAppVersion(): Promise<string> {
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
     if (tag) return tag;
-  } catch {
-    // No local tags: fall back to the GitHub release.
-  }
+  } catch {}
   const releaseTag = await fetchLatestReleaseTag();
   if (releaseTag) return releaseTag;
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
@@ -74,7 +72,6 @@ export default async (): Promise<NextConfig> => {
     cacheComponents: true,
     partialPrefetching: true,
     cacheLife: CACHE_LIFE,
-    // No generated AGENTS.md per app; the root one is the guide.
     agentRules: false,
 
     transpilePackages: [

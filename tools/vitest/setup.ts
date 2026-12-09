@@ -2,7 +2,6 @@ import "@testing-library/jest-dom/vitest";
 
 process.env.SKIP_ENV_VALIDATION = "true";
 
-// jsdom lacks IntersectionObserver; tests may override this no-op stub.
 if (!("IntersectionObserver" in globalThis)) {
   class IntersectionObserverStub {
     readonly root = null;
@@ -19,7 +18,6 @@ if (!("IntersectionObserver" in globalThis)) {
     IntersectionObserverStub as unknown as typeof globalThis.IntersectionObserver;
 }
 
-// jsdom lacks ResizeObserver.
 if (!("ResizeObserver" in globalThis)) {
   class ResizeObserverStub {
     observe() {}
@@ -29,7 +27,6 @@ if (!("ResizeObserver" in globalThis)) {
   globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof globalThis.ResizeObserver;
 }
 
-// jsdom lacks matchMedia; it defaults to no match, and tests may override it.
 if (typeof globalThis.matchMedia !== "function") {
   globalThis.matchMedia = ((query: string) => ({
     matches: false,
@@ -43,7 +40,6 @@ if (typeof globalThis.matchMedia !== "function") {
   })) as unknown as typeof globalThis.matchMedia;
 }
 
-// jsdom throws "Not implemented" for media playback, which Video calls imperatively.
 if (typeof globalThis.HTMLMediaElement !== "undefined") {
   const media = globalThis.HTMLMediaElement.prototype;
   media.play = () => Promise.resolve();

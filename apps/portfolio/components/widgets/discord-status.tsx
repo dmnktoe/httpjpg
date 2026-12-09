@@ -34,7 +34,6 @@ export interface DiscordPresence {
 
 export interface DiscordStatusProps {
   presence: DiscordPresence | null;
-  /** False while the first request is in flight; the line must not claim "offline" yet. */
   loaded: boolean;
 }
 

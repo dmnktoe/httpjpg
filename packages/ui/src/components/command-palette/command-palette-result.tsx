@@ -21,7 +21,6 @@ interface CommandPaletteResultItemProps {
   result: CommandPaletteResult;
   isActive: boolean;
   optionId: string;
-  /** Normalized, as `/api/search` ranked them. */
   terms: string[];
   onSelect: (result: CommandPaletteResult) => void;
   onHover: () => void;
@@ -37,7 +36,6 @@ export function CommandPaletteResultItem({
 }: CommandPaletteResultItemProps) {
   const ref = useRef<HTMLLIElement>(null);
 
-  // The list scrolls inside the dialog; arrowing past its edge must not hide the active row.
   useEffect(() => {
     if (isActive) {
       ref.current?.scrollIntoView?.({ block: "nearest" });

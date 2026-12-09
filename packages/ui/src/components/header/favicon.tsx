@@ -60,7 +60,7 @@ export function Favicon({ href }: { href: string }) {
   );
 }
 
-/** The proxy answers a miss with a 1×1 PNG and HTTP 200, so onLoad still fires. */
+// The proxy answers a miss with a 1×1 PNG and HTTP 200, so `onLoad` still fires.
 function isRenderedFavicon(image: HTMLImageElement): boolean {
   return image.naturalWidth > 1 && image.naturalHeight > 1;
 }

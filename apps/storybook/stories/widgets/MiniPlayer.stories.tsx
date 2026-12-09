@@ -2,7 +2,6 @@ import { MiniPlayer } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
 
-/** Header transport for the page-wide queue; on the site it is wired through `AudioPlayerProvider`. */
 const meta = {
   title: "Widgets/MiniPlayer",
   component: MiniPlayer,
@@ -43,25 +42,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** As it sits in the header, right behind the ⌘+K trigger. */
 export const Playing: Story = {};
 
-/** Paused: the record holds still and the control offers play again. */
 export const Paused: Story = {
   args: { isPlaying: false },
 };
 
-/** Before the metadata lands there is no clock to show yet. */
 export const UnknownLength: Story = {
   args: { currentTime: 0, duration: 0 },
 };
 
-/** A single track on the page — both ends of the queue are disabled. */
 export const SingleTrack: Story = {
   args: { hasNext: false, hasPrevious: false },
 };
 
-/** With artwork the record shows the cover instead of the glyph. */
 export const WithArtwork: Story = {
   args: {
     href: "/work/night-drive",
@@ -70,7 +64,6 @@ export const WithArtwork: Story = {
   },
 };
 
-/** How it reads inside a line of header copy. */
 export const InHeaderCopy: Story = {
   render: (args) => (
     <span style={{ fontFamily: "monospace", fontSize: 12 }}>

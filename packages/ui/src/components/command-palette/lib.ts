@@ -1,10 +1,8 @@
-/** Shorter terms only mark whole words, the same rule the server ranks by. */
+// Shorter terms only mark whole words, the same rule the server ranks by.
 const MIN_PREFIX_LENGTH = 4;
 
-/** Long enough to read why a row matched; the row clips the rest anyway. */
 const MAX_SNIPPET_LENGTH = 240;
 
-/** `[1]` or `[1, 3]`, as the site assistant cites its sources. */
 const CITATION = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
 const CITATION_SPLIT = /(\[\d+(?:\s*,\s*\d+)*\])/;
 
@@ -18,7 +16,6 @@ export interface AnswerSegment {
   isCitation: boolean;
 }
 
-/** Terms arrive lowercased and without diacritics, so the text is folded the same way. */
 export function highlightRanges(text: string, terms: string[]): TextRange[] {
   if (!text || terms.length === 0) {
     return [];
@@ -56,7 +53,6 @@ export function snippetAround(text: string, terms: string[], lead = 32): string 
   return `…${collapsed.slice(start, start + MAX_SNIPPET_LENGTH)}`;
 }
 
-/** Uncited sources were context only: the server sends every document it retrieved. */
 export function citedSourceNumbers(answer: string, sourceCount: number): number[] {
   const cited = new Set<number>();
   for (const match of answer.matchAll(CITATION)) {
@@ -77,7 +73,6 @@ export function splitCitations(answer: string): AnswerSegment[] {
     .filter((segment) => segment.text.length > 0);
 }
 
-/** Lowercased, diacritics stripped, with each folded char's index in the original. */
 function fold(text: string): { folded: string; origin: number[] } {
   let folded = "";
   const origin: number[] = [];

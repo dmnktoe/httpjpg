@@ -6,9 +6,7 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface AsciiArtProps {
-  /** Whitespace is preserved. */
   children: string;
-  /** Plain-text label for screen readers; the art itself is aria-hidden. */
   label?: string;
   inline?: boolean;
   css?: SystemStyleObject;

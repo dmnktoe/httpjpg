@@ -32,7 +32,7 @@ async function readPublishedConfig(): Promise<SbConfigStory | null> {
   cacheTag(CMS_TAGS.config, CMS_TAGS.story(STORYBLOK_SLUGS.CONFIG));
   const config = await loadConfig(false);
   if (!config) {
-    // Null is a failed fetch: hold it for seconds, not the hour (see `readStory`).
+    // A null config is a failed fetch, so it is held for seconds instead of the hour (see `readStory`).
     cacheLife("seconds");
     return null;
   }
@@ -106,14 +106,10 @@ function toUserbars(bloks: SbUserbarData[] | undefined): UserbarItem[] {
   return items;
 }
 
-/** CMS only: a missing field drops its output, there is no code fallback. */
 export interface SiteConfig {
   name?: string;
-  /** Open Graph / schema.org locale, e.g. `de_DE`. */
   locale?: string;
-  /** `<html lang>` form of the locale, e.g. `de`. */
   htmlLang?: string;
-  /** BCP 47 form of the locale, e.g. `de-DE`. */
   language?: string;
   repositoryUrl?: string;
   xHandle?: string;

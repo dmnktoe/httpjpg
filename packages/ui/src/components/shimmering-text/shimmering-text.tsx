@@ -8,31 +8,23 @@ import type { SystemStyleObject } from "styled-system/types";
 
 export interface ShimmeringTextProps {
   text: string;
-  /** In seconds. @default 2 */
   duration?: number;
-  /** In seconds. @default 0 */
   delay?: number;
-  /** @default true */
   repeat?: boolean;
-  /** In seconds. @default 0.5 */
   repeatDelay?: number;
-  /** @default true */
   startOnView?: boolean;
-  /** @default false */
   once?: boolean;
   inViewMargin?: UseInViewOptions["margin"];
-  /** Highlight width, multiplied by the character count. @default 2 */
   spread?: number;
-  /** Base text colour. @default currentColor */
   color?: string;
   shimmerColor?: string;
   css?: SystemStyleObject;
 }
 
 const shimmerStyles = css({
-  // Inline, not inline-block: that breaks a surrounding underline and the baseline.
+  // `inline-block` breaks a surrounding underline and the baseline.
   display: "inline",
-  // The fill, not `color`: the base gradient paints `currentColor`, the inherited text colour.
+  // The base gradient paints `currentColor`, the inherited text colour, so the fill is transparent, not `color`.
   WebkitTextFillColor: "transparent",
   backgroundSize: "250% 100%, auto",
   backgroundRepeat: "no-repeat, padding-box",
@@ -57,7 +49,6 @@ export function ShimmeringText({
   const isInView = useInView(ref, { once, margin: inViewMargin });
   const prefersReducedMotion = useReducedMotion();
 
-  // Reduced motion gets the plain string: an unanimated clipped gradient looks worse than none.
   if (prefersReducedMotion) {
     return (
       <span ref={ref} className={cssProp && css(cssProp)} style={{ color }}>

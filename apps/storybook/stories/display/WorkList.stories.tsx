@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_TAGGED_WORKS, OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/** Work index. Optional tag filter; cards below the fold stay skeletons until in view. */
 const meta = {
   title: "Display/WorkList",
   component: WorkList,
@@ -177,7 +176,6 @@ export const Single: Story = {
   },
 };
 
-/** Minimal work list (no descriptions). */
 export const Minimal: Story = {
   args: {
     works: sampleWorks.map((work) => ({
@@ -238,14 +236,12 @@ export const WithASCIIDividers: Story = {
   },
 };
 
-/** Empty work list (default ASCII art). */
 export const Empty: Story = {
   args: {
     works: [],
   },
 };
 
-/** Collapsed tag filter: only tags the works carry, most-used first; filtering removes cards. */
 export const WithTagFilter: Story = {
   args: {
     works: MOCK_TAGGED_WORKS,
@@ -253,7 +249,6 @@ export const WithTagFilter: Story = {
   },
 };
 
-/** The same filter over a grid rather than a stack. */
 export const TagFilterInGrid: Story = {
   args: {
     works: MOCK_TAGGED_WORKS,
@@ -264,7 +259,6 @@ export const TagFilterInGrid: Story = {
   },
 };
 
-/** No listed work carries a tag, so the filter bar renders nothing. */
 export const TagFilterWithoutTags: Story = {
   args: {
     works: sampleWorks.slice(0, 3),

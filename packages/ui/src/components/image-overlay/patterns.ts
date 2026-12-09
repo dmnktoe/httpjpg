@@ -4,10 +4,8 @@ export interface OverlayParticle {
   left?: string;
   right?: string;
   bottom?: string;
-  /** Multiplier for the base font size (defaults to 1). */
   scale?: number;
   delay?: string;
-  /** Tilt in degrees. */
   rotate?: number;
   opacity?: number;
 }
@@ -125,7 +123,6 @@ const PATTERN_ROTATION: Array<Exclude<OverlayPattern, "none" | "random">> = [
   "runes",
 ];
 
-/** Same seed, same pattern, so each Storyblok image keeps its flavour across re-renders. */
 export function pickPattern(seed: string | undefined): Exclude<OverlayPattern, "none" | "random"> {
   if (!seed) {
     return PATTERN_ROTATION[0];

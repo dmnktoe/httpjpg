@@ -2,10 +2,6 @@ import { FeedViewToggle } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
-/**
- * Switches the feed between `grid` and `list`. In `auto` neither option is
- * pressed: the viewport marks one, list on a phone and grid from `md` up.
- */
 const meta = {
   title: "Display/FeedViewToggle",
   component: FeedViewToggle,

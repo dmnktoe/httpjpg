@@ -1,7 +1,6 @@
 import { Box, Headline, MouseTrail, Paragraph } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 
-/** ASCII particles that follow the pointer. Honors `prefers-reduced-motion`. */
 const meta = {
   title: "Motion/MouseTrail",
   component: MouseTrail,
@@ -36,7 +35,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Default mouse trail with sparkle effect. */
 export const Default: Story = {
   args: {
     character: "✦",

@@ -10,7 +10,6 @@ export interface LightboxButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
   css?: SystemStyleObject;
 }
 
-/** Never disabled (navigation wraps), but focusable, so the focus ring has to stay. */
 export function LightboxButton({ children, css: cssProp, ...props }: LightboxButtonProps) {
   return (
     <Box

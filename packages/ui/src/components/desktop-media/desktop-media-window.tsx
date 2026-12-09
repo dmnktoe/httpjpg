@@ -50,7 +50,6 @@ export function DesktopMediaWindow({
   const frameWidth = resolveDesktopMediaFrameWidth(item.width);
   const layoutRatio = desktopMediaLayoutRatio(item, kind);
   const width = desktopMediaWindowWidth(frameWidth, layoutRatio);
-  // No aspect ratio means a video of unknown size: reserve the full height cap for it.
   const height = desktopMediaWindowHeight(frameWidth, aspectRatio ? layoutRatio : undefined);
   const margin = `${DESKTOP_MEDIA_VIEWPORT_MARGIN_PX}px`;
 
@@ -96,7 +95,7 @@ export function DesktopMediaWindow({
           alignItems: "center",
           flexShrink: "0",
           gap: "2",
-          // Fixed, not min: `lib.ts` subtracts this height to size the window.
+          // `lib.ts` subtracts this height to size the window, so it is fixed, not a minimum.
           h: "8",
           px: "2",
           fontFamily: "mono",
@@ -107,7 +106,6 @@ export function DesktopMediaWindow({
           borderBottomStyle: "solid",
           borderBottomWidth: "1px",
           cursor: dragging ? "grabbing" : "grab",
-          // Only the handle opts out of touch gestures; a swipe on the media still scrolls the page.
           touchAction: "none",
         })}
       >
@@ -130,7 +128,6 @@ export function DesktopMediaWindow({
           pointerEvents: kind === "video" ? "auto" : "none",
           overflow: "hidden",
         })}
-        // Inline: Panda cannot extract a per-asset ratio, so the media fills this box instead.
         style={aspectRatio ? { aspectRatio } : undefined}
       >
         {kind === "video" ? (
@@ -148,7 +145,6 @@ export function DesktopMediaWindow({
               backgroundImage: "none",
               ...(aspectRatio && { position: "absolute", inset: "0", h: "100%" }),
             }}
-            // Unknown size: the window could not be narrowed for it, so letterbox instead.
             style={aspectRatio ? undefined : { maxHeight: `calc${DESKTOP_MEDIA_BODY_MAX_HEIGHT}` }}
           />
         ) : (

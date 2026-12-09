@@ -11,7 +11,6 @@ export interface MiniPlayerProps {
   title?: string;
   artist?: string;
   artwork?: string;
-  /** The running track's page; the record links back to it. */
   href?: string;
   isPlaying: boolean;
   currentTime: number;
@@ -51,7 +50,7 @@ export function MiniPlayer({
       tabIndex={-1}
       css={{
         ...RECORD_STYLES,
-        // Written out, not from a helper: Panda extracts statically and cannot follow a call.
+        // Panda extracts statically and cannot follow a call, so this is written out.
         animationName: { base: "none", lg: "spin" },
         animationDuration: "3s",
         animationTimingFunction: "linear",
@@ -70,7 +69,7 @@ export function MiniPlayer({
   return (
     <Box
       as="span"
-      // The suggested tags are all block-level; this sits inside a line of header copy.
+      // The suggested tags are all block-level, but this sits inside a line of header copy.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="group"
       aria-label={`Now playing: ${label}`}
@@ -143,7 +142,6 @@ export function MiniPlayer({
   );
 }
 
-/** Drawn bars: at this size glyph pairs are too wide or read as a stray divider. */
 function PauseBars() {
   return (
     <Box as="span" aria-hidden="true" css={{ display: "inline-flex", gap: "2px" }}>
@@ -183,7 +181,6 @@ const GLYPH_STYLES = {
   display: "inline",
 } as const;
 
-// The cover is desktop-only, so on the phone the glyph stands in for it.
 const GLYPH_BEHIND_ARTWORK_STYLES = {
   display: { base: "inline", lg: "none" },
 } as const;

@@ -171,7 +171,7 @@ async function deleteAssets(config: MapiConfig, assets: PostAsset[]): Promise<nu
       if (asset.id !== null) {
         await deleteAsset(config, asset.id);
       } else {
-        // Only the feed's own uploads are ours to delete; any other linked file stays.
+        // Only the feed's own uploads may be deleted; any other linked file stays.
         const key = r2 ? r2KeyOf(r2, asset.filename) : null;
         if (!r2 || !key) {
           continue;

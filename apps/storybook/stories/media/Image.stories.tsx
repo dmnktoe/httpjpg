@@ -4,7 +4,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 import { OBJECT_FIT_OPTIONS } from "../shared/storybook-helpers";
 
-/** Blur-up image with optional credit. `CopyrightLabel` prepends ©. */
 const meta = {
   title: "Media/Image",
   component: Image,
@@ -74,7 +73,6 @@ export const Basic: Story = {
   },
 };
 
-/** Inline copyright (bottom right). */
 export const InlineCopyright: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill2,
@@ -95,7 +93,6 @@ export const BelowCopyright: Story = {
   },
 };
 
-/** The Storyblok asset `source` field renders on its own line below the © line. */
 export const CopyrightWithSource: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill3,
@@ -107,7 +104,6 @@ export const CopyrightWithSource: Story = {
   },
 };
 
-/** Overlay copyright on a bottom gradient, with decorative ASCII. */
 export const OverlayCopyright: Story = {
   args: {
     src: OPTIMIZED_IMAGES.landscape,
@@ -118,7 +114,6 @@ export const OverlayCopyright: Story = {
   },
 };
 
-/** Progressive blur-up loading with decorative copyright. */
 export const BlurUpLoading: Story = {
   args: {
     src: OPTIMIZED_IMAGES.portrait,
@@ -132,7 +127,6 @@ export const BlurUpLoading: Story = {
   },
 };
 
-/** Portrait (9:16) with overlay copyright. */
 export const Portrait: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill1,
@@ -143,7 +137,6 @@ export const Portrait: Story = {
   },
 };
 
-/** Square (1:1) with copyright below. */
 export const Square: Story = {
   args: {
     src: OPTIMIZED_IMAGES.videoStill2,
@@ -154,7 +147,6 @@ export const Square: Story = {
   },
 };
 
-/** Gallery with different copyright styles. */
 export const Gallery: Story = {
   args: {
     src: "",

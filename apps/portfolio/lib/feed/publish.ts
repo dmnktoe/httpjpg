@@ -27,7 +27,6 @@ export interface AssetRequest {
   size?: string;
 }
 
-/** Either a Storyblok upload (`assetId`) or a file in the site's own bucket (`url`). */
 export interface PublishImage {
   assetId?: number;
   url?: string;
@@ -239,7 +238,6 @@ export interface EditedPost {
   removed: PostAsset[];
 }
 
-/** `id` is null for an external file, such as a video in the bucket. */
 export interface PostAsset {
   id: number | null;
   filename: string;
@@ -349,7 +347,6 @@ function imageBlok(
   assets: ReadonlyMap<number, string>,
 ): Record<string, unknown> {
   const alt = image.alt ?? "";
-  // Storyblok's shape for an asset linked by URL: no id, the URL as filename.
   const file = image.url
     ? { id: null, filename: image.url, fieldtype: "asset", is_external_url: true, alt }
     : { id: image.assetId, filename: assets.get(image.assetId as number), fieldtype: "asset", alt };

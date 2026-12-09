@@ -10,9 +10,7 @@ import { isExternalLink, isSafeHref } from "../../lib/is-external-link";
 export interface BadgeProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "css" | "height"> {
   src: string;
   alt: string;
-  /** External URLs open in a new tab. */
   href?: string;
-  /** Width follows the aspect ratio. @default "1.5em" */
   height?: string;
   css?: SystemStyleObject;
 }

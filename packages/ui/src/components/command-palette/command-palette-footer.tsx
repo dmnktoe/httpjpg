@@ -41,7 +41,6 @@ export function CommandPaletteFooter({
         {busy && <Throbber size="sm" css={{ color: "pageFg" }} />}
         {statusLabel}
       </Box>
-      {/* Touch screens have no arrow keys; the hints would only be noise there. */}
       <Box
         as="span"
         aria-hidden="true"
@@ -58,7 +57,7 @@ export function CommandPaletteFooter({
       {canAsk && (
         <Button
           size="sm"
-          // mousedown only keeps the input's focus; Enter and Space fire click, so act in onClick.
+          // `mousedown` only keeps the input's focus, because Enter and Space fire `click`.
           onMouseDown={(event: MouseEvent) => event.preventDefault()}
           onClick={onAsk}
           css={{ flexShrink: 0, fontFamily: "mono" }}

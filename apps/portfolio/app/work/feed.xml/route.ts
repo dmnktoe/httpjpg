@@ -58,7 +58,7 @@ export async function GET() {
     unstable_rethrow(error);
     console.error("Error building work feed:", error);
     captureServerException(error, { tags: { route: "work-feed" } });
-    // 503, not an empty channel: readers retry instead of dropping every item.
+    // A 503 makes readers retry, where an empty channel would make them drop every item.
     return new Response("Work feed temporarily unavailable", {
       status: 503,
       headers: { "Retry-After": "300", "Cache-Control": "no-store" },
@@ -128,7 +128,7 @@ async function readWorkStories(): Promise<FeedStory[]> {
     sort_by: "content.date:desc",
     version: "published",
   });
-  // An empty answer is an outage (`getStories` swallows errors): don't cache it.
+  // `getStories` swallows errors, so an empty answer is an outage and must not be cached.
   if (!res.stories?.length) {
     throw new Error("Storyblok returned no work stories for the feed");
   }

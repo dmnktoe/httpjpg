@@ -33,7 +33,7 @@ export function MobileMenuContent({
     }
   }, [isOpen]);
 
-  // `mounted` is a dependency: the panel only exists once the portal has mounted.
+  // The panel only exists once the portal has mounted, so `mounted` is a dependency.
   useEffect(() => {
     if (!isOpen || !mounted) {
       return;
@@ -140,7 +140,7 @@ export function MobileMenuContent({
       >
         <Box
           ref={panelRef}
-          // Not a native <dialog>: the UA hides it without [open], and the ancestor owns visibility.
+          // A native `<dialog>` is hidden by the UA without `[open]`, while the ancestor owns visibility here.
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="dialog"
           aria-modal="true"

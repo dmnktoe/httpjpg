@@ -18,7 +18,6 @@ export interface ParagraphProps extends Omit<ComponentPropsWithoutRef<"p">, "css
   size?: "sm" | "md" | "lg" | "xl";
   align?: "left" | "center" | "right" | "justify";
   children: ReactNode;
-  /** `true` → 65ch. Pass a preset name or any CSS length to override. */
   maxWidth?: boolean | "narrow" | "readable" | "wide" | "extra-wide" | string;
   spacing?: boolean;
   color?: "default" | "muted" | "dimmed";

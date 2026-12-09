@@ -49,11 +49,9 @@ export default defineConfig({
 
   exclude: ["./node_modules/**", "./styled-system/**", "./.next/**", "./dist/**", "./.turbo/**"],
 
-  /** Finite CMS enums only; open scales keep a fixed class and pass the value as a variable. */
   staticCss: {
     css: [
       {
-        // Alignment is the only enum a component sets per breakpoint.
         conditions: ["md", "lg"],
         properties: {
           textAlign: CMS_OPTIONS.textAlign,
@@ -232,7 +230,7 @@ export default defineConfig({
   },
 
   outdir: "styled-system",
-  /** `jpg-d_flex`, `--jpg-colors-black`. Never hand-write `var(--jpg-*)`: production hashes it. */
+  // Production hashes the `jpg` vars, so never hand-write `var(--jpg-*)`.
   prefix: "jpg",
   jsxFramework: "react",
   minify: pandaCliProduction,

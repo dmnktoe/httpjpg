@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 const POSITIONS = ["below", "overlay", "inline-black", "inline-white"] as const;
 
-/** Media credit. Prepends © unless present; `source` is a second line; inline positions rotate it. */
 const meta = {
   title: "Display/CopyrightLabel",
   component: CopyrightLabel,

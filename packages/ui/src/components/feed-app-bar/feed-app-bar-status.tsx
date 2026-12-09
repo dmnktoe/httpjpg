@@ -1,6 +1,5 @@
 import { Box } from "../box/box";
 
-/** 9:41 is the time Apple's keynote shots show. */
 export function FeedAppBarStatus() {
   return (
     <Box

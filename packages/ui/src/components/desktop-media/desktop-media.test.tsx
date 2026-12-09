@@ -232,7 +232,6 @@ describe("DesktopMedia", () => {
     );
     const frame = screen.getByRole("figure", { name: "Tall.mp4" });
 
-    // jsdom re-serialises calc(), so match the terms rather than the exact string.
     expect(frame.style.width).toMatch(/^min\(400px, .*0\.5625 \* \(min\(72vh, 800px\)/);
     expect(frame.style.maxHeight).toBe("");
     expect(frame.style.top).toContain("0.5625");

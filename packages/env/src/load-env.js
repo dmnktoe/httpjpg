@@ -1,4 +1,3 @@
-// This file is only imported in Node.js runtime, never in Edge or client
 try {
   const dotenv = require("dotenv");
   const path = require("node:path");

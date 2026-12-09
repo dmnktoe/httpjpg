@@ -2,7 +2,6 @@ import { Box, FloatingActionBar, type FloatingAction } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
 
-/** Presentational pill row. Pages use `PageActions`; use this directly only for a new kind of row. */
 const meta = {
   title: "Display/FloatingActionBar",
   component: FloatingActionBar,
@@ -84,7 +83,6 @@ export const Mixed: Story = {
   ),
 };
 
-/** Only the accented pill takes the accent; the rest stay on the default glass. */
 export const WorkAccent: Story = {
   args: {
     accentColor: "#EC6839",

@@ -58,7 +58,6 @@ describe("TagButton", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  // TS does not excess-check hyphenated JSX attributes, so the prop type alone cannot stop this.
   it("ignores a caller trying to contradict the pressed state", () => {
     render(<TagButton aria-pressed="true">Print</TagButton>);
 

@@ -11,7 +11,6 @@ import {
 
 export interface LightboxProviderProps extends PropsWithChildren {
   onOpen?: (item: LightboxEntry, index: number, count: number) => void;
-  /** Not called for the initial open. */
   onNavigate?: (item: LightboxEntry, index: number, count: number) => void;
   onClose?: (item: LightboxEntry | undefined, index: number) => void;
 }

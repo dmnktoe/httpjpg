@@ -35,7 +35,6 @@ function errorResponse(status: number, body = "", retryAfter?: string): Response
   } as unknown as Response;
 }
 
-/** Resolve a throttled/retried request while advancing fake timers. */
 async function settle<T>(promise: Promise<T>): Promise<T> {
   await vi.runAllTimersAsync();
   return promise;
@@ -167,7 +166,6 @@ describe("storyblokRequest", () => {
     );
     await vi.runAllTimersAsync();
     await assertion;
-    // 5 retries + the final attempt that throws.
     expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 
@@ -181,7 +179,6 @@ describe("storyblokRequest", () => {
     await settle(storyblokRequest("/components"));
 
     expect(callTimes).toHaveLength(2);
-    // Retry-After: 2 → at least a 2000ms gap, far above the 200ms default.
     expect(callTimes[1] - callTimes[0]).toBeGreaterThanOrEqual(2000);
   });
 

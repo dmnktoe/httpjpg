@@ -1,17 +1,13 @@
 export interface ScatterPosition {
-  /** Viewport % from the left. */
   left: number;
-  /** Viewport % from the top. */
   top: number;
 }
 
 export interface ScatterOptions {
-  /** Viewport % kept free on each side; `right` / `bottom` leave room for the item itself. */
   marginX: number;
   marginY: number;
   right: number;
   bottom: number;
-  /** Minimum distance (viewport %) between two items before re-rolling. */
   minDist: number;
 }
 
@@ -25,7 +21,7 @@ export interface BoxSize {
   height: number;
 }
 
-/** FNV-1a. Stable across renders and SSR, unlike `Math.random()`. */
+// FNV-1a is stable across renders and SSR, unlike `Math.random()`.
 export function hashSeed(input: string): number {
   let hash = 2166136261;
   for (const char of input) {
@@ -65,7 +61,6 @@ export function scatterPositions(
   return positions;
 }
 
-/** `margin` is in px from every edge. */
 export function clampToViewport(
   point: ViewportPoint,
   viewport: BoxSize,

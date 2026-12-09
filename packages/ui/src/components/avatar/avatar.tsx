@@ -4,12 +4,9 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface AvatarProps {
-  /** Shown as its first letter when there is no image. */
   name: string;
   src?: string;
-  /** @default "sm" */
   size?: "sm" | "lg";
-  /** Draws a turning ring around the image. */
   ring?: boolean;
   css?: SystemStyleObject;
 }

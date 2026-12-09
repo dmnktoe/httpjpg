@@ -1,6 +1,6 @@
 import { r2Config, r2KeyOf } from "@/lib/integrations/r2";
 
-/** Only the bucket's own uploads: else the publish token could pin any URL on the site. */
+// Only the bucket's own uploads are accepted, or the publish token could pin any URL on the site.
 export function foreignUrlMessage(urls: string[]): string | null {
   if (!urls.length) {
     return null;

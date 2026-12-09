@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/** Replaces the system cursor. Hover targets can show a label. */
 const meta = {
   title: "Motion/CustomCursor",
   component: CustomCursor,
@@ -83,7 +82,6 @@ export const Default: Story = {
   args: {},
 };
 
-/** Custom labels on interactive elements. */
 export const WithLabels: Story = {
   render: (args) => (
     <>
@@ -193,7 +191,6 @@ export const NoLabels: Story = {
   },
 };
 
-/** Image preview on hover, like the work navigation. */
 export const WithImagePreview: Story = {
   render: (args) => (
     <>

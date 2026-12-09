@@ -9,7 +9,6 @@ describe("SbSection", () => {
   });
 
   it("renders content bloks", () => {
-    // The registry is uninitialised in tests, so child bloks render empty: assert the wrapper.
     const { container } = render(
       <SbSection
         blok={

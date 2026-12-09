@@ -2,13 +2,6 @@ import { TweetTimeline } from "@httpjpg/ui";
 import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
 
-/**
- * A client for the X timeline that is its own window: an Aqua glass speech
- * bubble with the bluebird perched on its rim (chirping while a post is
- * unread), gel buttons to close and minimize, the profile with a white Follow
- * capsule, the latest posts on white paper in alternating rows with a blue
- * selection on hover, Mail's blue dot on unread posts and a status line below.
- */
 const meta = {
   title: "Widgets/TweetTimeline",
   component: TweetTimeline,

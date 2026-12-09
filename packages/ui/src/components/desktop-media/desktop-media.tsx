@@ -56,18 +56,17 @@ export function DesktopMedia({ items }: DesktopMediaProps) {
   }
 
   return createPortal(
-    // Portalled outside the page's `[data-theme]`; restated so `pageBg` / `pageFg` follow it.
+    // This is portalled outside the page's `[data-theme]`, so the theme is restated for `pageBg` and `pageFg`.
     <div data-theme={theme} data-theme-mirror="">
       <section
         ref={layerRef}
         aria-label="Work media"
         data-desktop-media=""
         className={css({
-          // Too large for a phone screen, and the fixed layer offers no way to dismiss them.
-          display: { base: "none", md: "block" },
           position: "fixed",
           inset: "0",
           zIndex: "widget",
+          display: { base: "none", md: "block" },
           pointerEvents: "none",
           overflow: "hidden",
         })}

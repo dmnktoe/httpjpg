@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** Listed in `SITE_COOKIES`: a rename has to change it there too. */
+// The key is listed in `SITE_COOKIES`, so a rename has to change it there too.
 export const RECENT_SEARCHES_KEY = "httpjpg.recent-searches";
 const MAX_RECENT = 6;
 const NONE: string[] = [];
@@ -9,12 +9,11 @@ const listeners = new Set<() => void>();
 let snapshotRaw: string | null = null;
 let snapshot: string[] = NONE;
 
-/** Queries that led somewhere (a result opened or a question asked), newest first. */
 export function useRecentSearches(): string[] {
   return useSyncExternalStore(subscribe, readRecentSearches, () => NONE);
 }
 
-/** Cached by the stored string, so an unchanged store hands React the same array. */
+// The parse is cached by the stored string, so an unchanged store hands React the same array.
 export function readRecentSearches(): string[] {
   let raw: string | null = null;
   try {
@@ -74,9 +73,7 @@ function write(entries: string[]): void {
     } else {
       window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(entries));
     }
-  } catch {
-    // Quota or private-mode failures only cost the history.
-  }
+  } catch {}
   for (const listener of listeners) {
     listener();
   }

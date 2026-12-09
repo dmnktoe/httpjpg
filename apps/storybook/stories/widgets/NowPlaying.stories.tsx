@@ -5,7 +5,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-/** Draggable now-playing chip. Long titles marquee; glow comes from album art. */
 const meta = {
   title: "Widgets/NowPlaying",
   component: NowPlaying,
@@ -51,7 +50,6 @@ export const Default: Story = {
   },
 };
 
-/** Long title with marquee. */
 export const LongTitle: Story = {
   args: {
     title: "Bohemian Rhapsody (Remastered 2011)",
@@ -82,7 +80,6 @@ export const BothLong: Story = {
   },
 };
 
-/** Paused (no playing indicator). */
 export const Paused: Story = {
   args: {
     title: "Midnight City",
@@ -93,7 +90,6 @@ export const Paused: Story = {
   },
 };
 
-/** Draggable skeleton while fetching. */
 export const Loading: Story = {
   args: {
     title: "Loading...",
@@ -106,7 +102,6 @@ export const Loading: Story = {
   },
 };
 
-/** Empty state when no track is playing. */
 export const NothingPlaying: Story = {
   args: {
     title: "╱╱ #welovemusic ╱╱",
@@ -120,7 +115,6 @@ export const NothingPlaying: Story = {
   },
 };
 
-/** Spotify answered 500 or the request failed: the live widget's generic error. */
 export const ErrorState = {
   render: () => (
     <>
@@ -160,7 +154,6 @@ export const ErrorState = {
   ),
 };
 
-/** Spotify 403 `premium_missing`: the account lacks Premium, so playback can't be read. */
 export const PremiumMissing = {
   render: () => (
     <>

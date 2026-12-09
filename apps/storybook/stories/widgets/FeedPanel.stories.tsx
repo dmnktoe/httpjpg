@@ -3,11 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
-/**
- * The latest feed posts in a Mac OS X Snow Leopard window. It slides through a
- * post's images, then brings the next post up from below, and links to the
- * feed as a whole. It keeps its own light colours whatever the page theme.
- */
 const meta = {
   title: "Widgets/FeedPanel",
   component: FeedPanel,

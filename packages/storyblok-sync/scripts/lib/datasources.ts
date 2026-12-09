@@ -44,7 +44,6 @@ export function allDatasources(): DatasourceWithEntries[] {
   return [spacingDs(), marginDs(), colorDs(), workTagsDs()];
 }
 
-/** Keeps the scale's own order: `CMS_OPTIONS.margin` lists `0…96` before the negatives. */
 function spacingEntries(keys: readonly string[]): DatasourceEntry[] {
   return keys.map((key) => ({ name: spacingLabel(key), value: key }));
 }

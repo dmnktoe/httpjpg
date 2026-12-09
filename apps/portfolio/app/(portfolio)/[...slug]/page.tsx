@@ -81,7 +81,7 @@ async function resolvePageRequest(
   return { locale, slug, fetchDraft, isVisualEditor, isEnabled };
 }
 
-/** Blocking, like the root layout; draft reads wait for request time. */
+// Draft reads have to wait for request time, so the page blocks like the root layout.
 export const instant = false;
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {

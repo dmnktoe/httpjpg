@@ -91,7 +91,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     const ownVideoRef = useRef<HTMLVideoElement>(null);
     const videoRef = mediaRef ?? ownVideoRef;
     const [isLoading, setIsLoading] = useState(true);
-    // The native poster goes once a (often black) frame exists; ours stays until playback starts.
     const [hasPlayed, setHasPlayed] = useState(false);
     const prefersReducedMotion = useReducedMotion();
     const shouldAutoPlay = autoPlay && !prefersReducedMotion;
@@ -119,7 +118,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
 
       const handlePlaying = () => {
         setHasPlayed(true);
-        // Also reveal the element: a stuck preload=metadata load (readyState < 2) would stay black.
+        // A stuck `preload=metadata` load (readyState < 2) would stay black, so the element is revealed too.
         setIsLoading(false);
       };
       video.addEventListener("playing", handlePlaying);
@@ -134,9 +133,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
       function tryPlay() {
         if (!media.paused) return;
         try {
-          void media.play()?.catch(() => {
-            // Autoplay can race metadata; loadeddata / canplay retry below.
-          });
+          void media.play()?.catch(() => {});
         } catch {
           // jsdom and some browsers throw synchronously when play is blocked.
         }
@@ -222,7 +219,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
             {...props}
           />
           {showPosterOverlay && (
-            // Decorative (empty alt); not gated on isLoading: preload=metadata often stays below readyState 2.
+            // `preload=metadata` often stays below readyState 2, so the poster is not gated on `isLoading`.
             // oxlint-disable-next-line next/no-img-element -- CMS poster URL, not next/image
             <img
               src={resolvedPoster}
@@ -251,7 +248,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
             position: "relative",
             w: "100%",
             overflow: "hidden",
-            // Media-derived ratios (`1920 / 1080`) are open-ended, so the class reads a variable.
             aspectRatio: containerAspectRatio ? "var(--media-ratio)" : undefined,
             ...cssProp,
           }}

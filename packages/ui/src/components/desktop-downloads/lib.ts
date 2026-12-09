@@ -17,14 +17,11 @@ export interface DesktopDownloadItem {
   id: string;
   name: string;
   url: string;
-  /** Overrides extension sniffing. */
   kind?: DesktopFileKind;
 }
 
-/** Unset kinds keep the drawn placeholder; expects 32×32 XP glyphs (rendered pixelated). */
 export const DESKTOP_ICON_SRC: Partial<Record<DesktopFileKind, string>> = {};
 
-/** Icons are small: tight margins, and they may sit closer together than media windows. */
 export const DESKTOP_ICON_SCATTER: ScatterOptions = {
   marginX: 6,
   marginY: 12,
@@ -170,7 +167,7 @@ async function downloadViaObjectUrl(href: string, filename: string): Promise<boo
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
   try {
-    // Object URLs are same-origin, so `download` is honored without opening a tab.
+    // Object URLs are same-origin, so `download` is honoured without opening a tab.
     clickDownloadAnchor(objectUrl, filename, { openInNewTab: false });
   } finally {
     URL.revokeObjectURL(objectUrl);
@@ -178,7 +175,7 @@ async function downloadViaObjectUrl(href: string, filename: string): Promise<boo
   return true;
 }
 
-/** Cross-origin files go through a blob, or a missing Content-Disposition opens a new tab. */
+// A cross-origin file without Content-Disposition opens a new tab, so it goes through a blob.
 export function triggerDownload(url: string, name: string): boolean {
   const href = url.trim();
   if (!href || !isSafeHref(href)) {

@@ -22,24 +22,16 @@ export interface ScrollClipImageProps {
   title?: string;
   srcSet?: string;
   sizes?: string;
-  /** @default "16/9" */
   aspectRatio?: string;
-  /** Pin at viewport centre while the reveal plays over `pinDistance`. @default false */
   pin?: boolean;
-  /** Extra scroll the pinned reveal takes, any CSS length. @default "100vh" */
   pinDistance?: string;
-  /** `clip-path: inset()` percentage at the start of the reveal. @default 10 */
   maxClipRatio?: number;
-  /** Image scale at the start of the reveal. @default 1.1 */
   maxScale?: number;
-  /** ASCII corner brackets that retreat with the mask. @default true */
   brackets?: boolean;
-  /** `[ NN / 99 ]` label; pin mode only. @default true */
   showProgress?: boolean;
   copyright?: string;
   copyrightSource?: string;
   copyrightPosition?: CopyrightPosition;
-  /** Slotted below the image (e.g. caption). */
   children?: ReactNode;
   fetchPriority?: "auto" | "high" | "low";
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";

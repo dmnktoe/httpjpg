@@ -14,7 +14,6 @@ import type { ListenbrainzTrack } from "@/lib/integrations/listenbrainz";
 export interface ListenbrainzStatusProps {
   track: ListenbrainzTrack | null;
   total?: number | null;
-  /** How often this track was played: `×12`. */
   playCount?: number | null;
   loaded: boolean;
 }

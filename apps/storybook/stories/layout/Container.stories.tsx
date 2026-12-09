@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { CONTAINER_SIZE_OPTIONS, spacingArgType } from "../shared/storybook-helpers";
 
-/** Max-width wrapper. `size` picks the token; padding is a spacing token. */
 const meta = {
   title: "Layout/Container",
   component: Container,

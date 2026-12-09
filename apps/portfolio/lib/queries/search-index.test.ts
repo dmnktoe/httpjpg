@@ -286,6 +286,19 @@ describe("getSearchIndex", () => {
     await expect(getSearchIndex()).rejects.toThrow(/no published stories/i);
   });
 
+  it("throws rather than caching an index that misses a failed page", async () => {
+    const page1 = Array.from({ length: 100 }, (_item, index) =>
+      story({ uuid: `a${index}`, full_slug: `work/a${index}` }),
+    );
+    const getStories = vi
+      .fn()
+      .mockResolvedValueOnce({ stories: page1, total: 101, perPage: 100 })
+      .mockResolvedValueOnce({ stories: [], total: 0, perPage: 0 });
+    mockGetStoryblokApi.mockReturnValue({ getStories } as never);
+
+    await expect(getSearchIndex()).rejects.toThrow(/100 of 101/);
+  });
+
   it("propagates an unexpected failure to the caller", async () => {
     const getStories = vi.fn().mockRejectedValue(new Error("storyblok down"));
     mockGetStoryblokApi.mockReturnValue({ getStories } as never);

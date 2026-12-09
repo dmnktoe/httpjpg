@@ -15,6 +15,7 @@ vi.mock("@httpjpg/storyblok-next", () => ({
 vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
 import { getStoryblokApi } from "@httpjpg/storyblok-api";
+import { cacheLife } from "next/cache";
 
 import { getLastUpdated } from "./last-updated";
 
@@ -59,6 +60,16 @@ describe("getLastUpdated", () => {
   it("returns undefined when no stories are returned", async () => {
     setupGetStories(async () => ({ stories: [] }));
     await expect(getLastUpdated()).resolves.toBeUndefined();
+  });
+
+  it("holds a timestamp for the cms hour and an empty answer for seconds", async () => {
+    setupGetStories(async () => ({ stories: [{ published_at: "2026-05-21T12:00:00Z" }] }));
+    await getLastUpdated();
+    expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("cms");
+
+    setupGetStories(async () => ({ stories: [] }));
+    await getLastUpdated();
+    expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("seconds");
   });
 
   it("returns undefined when stories is missing entirely", async () => {

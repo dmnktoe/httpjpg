@@ -17,7 +17,6 @@ export async function getLastUpdated(): Promise<string | undefined> {
 
 async function readLastPublishedAt(): Promise<string | undefined> {
   "use cache";
-  cacheLife("cms");
   cacheTag(CMS_TAGS.stories);
   const res = await getStoryblokApi({ draftMode: false }).getStories({
     per_page: 1,
@@ -25,5 +24,11 @@ async function readLastPublishedAt(): Promise<string | undefined> {
     version: "published",
   });
   const story = res.stories?.[0] as { published_at?: string } | undefined;
+  // The client answers a failed read with no stories: keep that out of the cms hour.
+  if (story?.published_at) {
+    cacheLife("cms");
+  } else {
+    cacheLife("seconds");
+  }
   return story?.published_at;
 }

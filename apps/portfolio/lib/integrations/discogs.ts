@@ -1,4 +1,4 @@
-import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
+import { API_USER_AGENT, fetchWithTimeout, type HttpFailure, readJson } from "./http";
 import { PIXEL_GRID, pixelateEach } from "./pixelate";
 
 export interface DiscogsRelease {
@@ -48,7 +48,6 @@ interface DiscogsCollectionResponse {
 const DEFAULT_LIMIT = 4;
 const CRATE_SIZE = 12;
 const CRATE_COVER_PX = 192;
-const USER_AGENT = "httpjpg.com/1.0 (+https://www.httpjpg.com)";
 
 const TOKEN_HINT = "Check DISCOGS_TOKEN, the Discogs username, and that the collection is public.";
 // Discogs answers 401 to anonymous requests, even for a public collection.
@@ -134,7 +133,7 @@ async function requestCollection(
     label: "Discogs",
     hint: token ? TOKEN_HINT : NO_TOKEN_HINT,
     headers: {
-      "User-Agent": USER_AGENT,
+      "User-Agent": API_USER_AGENT,
       Accept: "application/json",
       ...(token && { Authorization: `Discogs token=${token}` }),
     },

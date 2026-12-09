@@ -1,4 +1,4 @@
-import { fetchWithTimeout } from "./http";
+import { fetchWithTimeout, readJson } from "./http";
 import { PIXEL_GRID, pixelateImage } from "./pixelate";
 
 interface LanyardAsset {
@@ -127,8 +127,11 @@ export async function fetchDiscordPresence(userId: string): Promise<LanyardFetch
     return result;
   }
 
-  const body = (await result.response.json()) as { data?: LanyardPresence };
-  const presence = body?.data;
+  const body = await readJson<{ data?: LanyardPresence } | null>(result.response, "Lanyard");
+  if (!body.ok) {
+    return body;
+  }
+  const presence = body.data?.data;
   if (!presence) {
     return { ok: false, status: 502, message: "Unexpected response from Lanyard API." };
   }

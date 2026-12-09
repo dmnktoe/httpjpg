@@ -274,6 +274,15 @@ describe("fetchDiscordPresence", () => {
     });
   });
 
+  it("answers a body that is not JSON with a 502 instead of throwing", async () => {
+    mockFetch.mockResolvedValueOnce(new Response("<html>bad gateway</html>", { status: 200 }));
+    await expect(fetchDiscordPresence("42")).resolves.toEqual({
+      ok: false,
+      status: 502,
+      message: "Malformed Lanyard response.",
+    });
+  });
+
   it("translates an abort timeout into a 504", async () => {
     mockFetch.mockRejectedValueOnce(Object.assign(new DOMException("aborted", "AbortError")));
     const result = await fetchDiscordPresence("42");

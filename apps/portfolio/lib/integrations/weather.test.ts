@@ -16,6 +16,10 @@ function weatherResponse(body: unknown, ok = true, status = 200): Response {
   return { ok, status, json: async () => body } as Response;
 }
 
+function notJsonResponse(): Response {
+  return new Response("<html>maintenance</html>", { status: 200 });
+}
+
 describe("weatherEmoji", () => {
   it("maps WMO codes to native emojis", () => {
     expect(weatherEmoji(0)).toBe("☀️");
@@ -169,6 +173,12 @@ describe("fetchWeather", () => {
     const result = await fetchWeather(0, 0);
 
     expect(result).toMatchObject({ ok: false, status: 502 });
+  });
+
+  it("answers a body that is not JSON with a 502 instead of throwing", async () => {
+    mockFetch.mockResolvedValueOnce(notJsonResponse());
+
+    await expect(fetchWeather(0, 0)).resolves.toMatchObject({ ok: false, status: 502 });
   });
 
   it("reports a timeout as a 504", async () => {
@@ -325,6 +335,12 @@ describe("fetchWeatherForecast", () => {
     const result = await fetchWeatherForecast(0, 0);
 
     expect(result).toMatchObject({ ok: false, status: 502 });
+  });
+
+  it("answers a body that is not JSON with a 502 instead of throwing", async () => {
+    mockFetch.mockResolvedValueOnce(notJsonResponse());
+
+    await expect(fetchWeatherForecast(0, 0)).resolves.toMatchObject({ ok: false, status: 502 });
   });
 
   it("surfaces a non-200 response as a failure", async () => {

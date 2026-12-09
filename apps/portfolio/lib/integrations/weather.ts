@@ -1,6 +1,6 @@
 import type { WeatherKind } from "@httpjpg/ui";
 
-import { fetchWithTimeout } from "./http";
+import { fetchWithTimeout, readJson } from "./http";
 
 interface WeatherFetchResult {
   ok: true;
@@ -34,6 +34,11 @@ interface WeatherForecastFetchResult {
 export type WeatherForecastResult =
   | WeatherForecastFetchResult
   | { ok: false; status: number; message: string };
+
+interface OpenMeteoResponse {
+  current?: { temperature_2m?: unknown; weather_code?: unknown; is_day?: unknown };
+  daily?: unknown;
+}
 
 export const FORECAST_DAYS = 6;
 
@@ -144,7 +149,11 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     return result;
   }
 
-  const data = await result.response.json();
+  const body = await readJson<OpenMeteoResponse | null>(result.response, "weather");
+  if (!body.ok) {
+    return body;
+  }
+  const data = body.data;
   const code = Number(data?.current?.weather_code);
   const temperature = Number(data?.current?.temperature_2m);
   if (Number.isNaN(code) || Number.isNaN(temperature)) {
@@ -175,7 +184,11 @@ export async function fetchWeatherForecast(
     return result;
   }
 
-  const data = await result.response.json();
+  const body = await readJson<OpenMeteoResponse | null>(result.response, "weather");
+  if (!body.ok) {
+    return body;
+  }
+  const data = body.data;
   const code = Number(data?.current?.weather_code);
   const temperature = Number(data?.current?.temperature_2m);
   if (Number.isNaN(code) || Number.isNaN(temperature)) {

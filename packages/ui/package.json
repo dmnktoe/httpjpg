@@ -65,7 +65,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "typescript": "catalog:",

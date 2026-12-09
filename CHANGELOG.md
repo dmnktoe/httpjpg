@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.1](https://github.com/dmnktoe/httpjpg/compare/v2.18.0...v2.18.1) (2026-12-09)
+
+
+### Fixed
+
+* **portfolio:** delete a feed video from r2 once no post shows it ([#696](https://github.com/dmnktoe/httpjpg/issues/696)) ([98eecc8](https://github.com/dmnktoe/httpjpg/commit/98eecc873f4bc6efc7d94987a02f084068214f52))
+* **portfolio:** keep failed storyblok list reads out of the cms hour ([#697](https://github.com/dmnktoe/httpjpg/issues/697)) ([38b0f6d](https://github.com/dmnktoe/httpjpg/commit/38b0f6d56e518d66f35bec4353d479e347928bad))
+* **portfolio:** list published work in the header, not its unpublished draft ([#698](https://github.com/dmnktoe/httpjpg/issues/698)) ([396a50a](https://github.com/dmnktoe/httpjpg/commit/396a50a53e5b7de508046a6434aae7d593342f79))
+* **portfolio:** read four widget routes through their cache and their switch ([#700](https://github.com/dmnktoe/httpjpg/issues/700)) ([192fb21](https://github.com/dmnktoe/httpjpg/commit/192fb219a57b4747f6c18a68c36cde6fe3097541))
+
+
+### Changed
+
+* weekly cleanup for safe fetch, integration helpers, and dock app stories ([#699](https://github.com/dmnktoe/httpjpg/issues/699)) ([bb435b9](https://github.com/dmnktoe/httpjpg/commit/bb435b9bac570400426da1c4e56c93c9b68b0d0d))
+
+
+### Dependencies
+
+* update dev dependencies ([#684](https://github.com/dmnktoe/httpjpg/issues/684)) ([e63fd99](https://github.com/dmnktoe/httpjpg/commit/e63fd99ec746b7e2565b0afc4ea9c8db53275869))
+* update node.js to v26.15.0 ([#701](https://github.com/dmnktoe/httpjpg/issues/701)) ([e8ec2e8](https://github.com/dmnktoe/httpjpg/commit/e8ec2e8b97614a583554af6c716fa0f4592fd930))
+
 ## [2.18.0](https://github.com/dmnktoe/httpjpg/compare/v2.17.0...v2.18.0) (2026-12-09)
 
 

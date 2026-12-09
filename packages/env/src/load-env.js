@@ -3,6 +3,4 @@ try {
   const dotenv = require("dotenv");
   const path = require("node:path");
   dotenv.config({ path: path.resolve(process.cwd(), "../../.env.local") });
-} catch {
-  // Silently fail if not in Node.js environment
-}
+} catch {}

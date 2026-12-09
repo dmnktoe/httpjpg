@@ -261,7 +261,7 @@ export const CustomStyled: Story = {
     <Paragraph
       {...args}
       css={{
-        fontSize: "{fontSizes.base}", // Token reference syntax for Panda CSS
+        fontSize: "{fontSizes.base}",
         color: "#DC2626",
         fontStyle: "italic",
         borderLeft: "4px solid #F87171",

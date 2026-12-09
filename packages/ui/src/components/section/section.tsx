@@ -15,7 +15,7 @@ export interface SectionProps extends Omit<ComponentPropsWithoutRef<"section">, 
   pl?: ResponsiveSpacing;
   pr?: ResponsiveSpacing;
   fullWidth?: boolean;
-  /** Wraps `children` in `<Container>`. @default false */
+  /** @default false */
   useContainer?: boolean;
   containerSize?: ContainerProps["size"];
   containerAlign?: "left" | "center";

@@ -337,6 +337,16 @@ describe("isAssetUsedElsewhere", () => {
     expect(await isAssetUsedElsewhere(CONFIG, FILE, 12)).toBe(true);
   });
 
+  it("searches for the random part of a video uploaded to R2", async () => {
+    fetchMock.mockResolvedValueOnce(json({ stories: [{ id: 12 }] }));
+
+    const video = "https://media.test/feed/20261208-a1b2c3d4e5f6-clip.mp4";
+    expect(await isAssetUsedElsewhere(CONFIG, video, 12)).toBe(false);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `${BASE}/stories?text_search=a1b2c3d4e5f6&per_page=5`,
+    );
+  });
+
   it("does not search for a file it cannot name", async () => {
     expect(await isAssetUsedElsewhere(CONFIG, "https://cdn.test/a.mp4", 12)).toBe(true);
     expect(fetchMock).not.toHaveBeenCalled();

@@ -238,7 +238,7 @@ Command palette (`⌘K` / `Ctrl+K`) has search + ask sharing one corpus.
 - **Ask sees all the work.** `selectAskSources` = ranked matches (with `selectPassages`) + every other work as a one-line catalog, one numbering, same order as the `sources` event. The prompt carries today's date; a later date is "upcoming".
 - **Answers are cleaned server-side** (`createAnswerCleaner`): gpt-oss `【n】` → `[n]`, `**` dropped, before streaming and `firstCitedSource`. Clients render plain text.
 - **Retrieval regressions go in the eval cases of `prompt.test.ts`** (question → expected source) before weights or terms change.
-- **`GET /api/search`** → `{ results, suggestions }`. **`POST /api/ask`** streams NDJSON (`sources` → `delta` → `action`|`error`). Both rate-limited; a 429 carries `Retry-After`.
+- **`GET /api/search`** → `{ results, suggestions, terms }` (`terms` are the query words the palette highlights). **`POST /api/ask`** streams NDJSON (`sources` → `delta` → `action`|`error`). Both rate-limited; a 429 carries `Retry-After`.
 - **A busy model gets one more try** when Groq refused before the answer began and asked for at most 8 s (`retry-after` → `GroqApiError.retryAfter`); otherwise the `error` event (`ai_busy`) carries `retryAfter`, and the clients say how long to wait.
 - **`action` is derived**, not asked for: `firstCitedSource()` resolves the first `[n]` citation; `readAskStream` re-checks same-origin. External / uncited answers get no action.
 - **AI is optional.** No `GROQ_API_KEY` → ask is 503 / hidden; search still works. Prompts in the app (`buildAskMessages`), never in `@httpjpg/ai`.

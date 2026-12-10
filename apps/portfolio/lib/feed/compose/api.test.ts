@@ -54,7 +54,11 @@ describe("session", () => {
   it("throws the site's message when it refuses", async () => {
     fetchMock.mockResolvedValueOnce(json({ error: "unauthorized", message: "no" }, 401));
 
-    await expect(signIn("x")).rejects.toMatchObject({ status: 401, message: "no" });
+    await expect(signIn("x")).rejects.toMatchObject({
+      status: 401,
+      code: "unauthorized",
+      message: "no",
+    });
   });
 
   it("names the status when the refusal has no body", async () => {
@@ -64,6 +68,7 @@ describe("session", () => {
 
     expect(error).toBeInstanceOf(ComposerApiError);
     expect((error as Error).message).toBe("Request failed (502)");
+    expect((error as ComposerApiError).code).toBeNull();
   });
 });
 

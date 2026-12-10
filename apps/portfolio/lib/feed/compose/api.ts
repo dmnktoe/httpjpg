@@ -1,3 +1,5 @@
+import { type ApiErrorCode, readApiError } from "../../api-error-code";
+
 export interface ComposerPostImage {
   uid: string;
   src: string;
@@ -39,11 +41,13 @@ export type SignedUpload = SignedStoryblokUpload | SignedBucketUpload;
 
 export class ComposerApiError extends Error {
   readonly status: number;
+  readonly code: ApiErrorCode | null;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code: ApiErrorCode | null = null) {
     super(message);
     this.name = "ComposerApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -145,11 +149,13 @@ async function send(url: string, method: string, body?: unknown): Promise<unknow
       ? {}
       : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-  const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+  const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    const failure = readApiError(payload);
     throw new ComposerApiError(
       response.status,
-      payload?.message ?? `Request failed (${response.status})`,
+      failure?.message ?? `Request failed (${response.status})`,
+      failure?.error ?? null,
     );
   }
   return payload;

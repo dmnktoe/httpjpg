@@ -9,7 +9,8 @@ vi.mock("@/lib/feed/auth", () => ({
   authorizeFeedRequest: vi.fn().mockReturnValue(null),
 }));
 
-vi.mock("@/lib/integrations/storyblok-mapi", () => ({
+vi.mock("@/lib/integrations/storyblok-mapi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/integrations/storyblok-mapi")>()),
   mapiConfig: vi.fn(),
   finishAssetUpload: vi.fn(),
   findStory: vi.fn(),

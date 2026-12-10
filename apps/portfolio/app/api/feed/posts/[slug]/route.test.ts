@@ -9,7 +9,8 @@ vi.mock("@/lib/feed/auth", () => ({
   authorizeFeedRequest: vi.fn().mockReturnValue(null),
 }));
 
-vi.mock("@/lib/integrations/storyblok-mapi", () => ({
+vi.mock("@/lib/integrations/storyblok-mapi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/integrations/storyblok-mapi")>()),
   mapiConfig: vi.fn(),
   findStory: vi.fn(),
   getStory: vi.fn(),
@@ -43,6 +44,7 @@ import {
   getStory,
   isAssetUsedElsewhere,
   mapiConfig,
+  StoryblokMapiError,
   updatePublishedStory,
 } from "@/lib/integrations/storyblok-mapi";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -146,6 +148,21 @@ describe("opening a post", () => {
 
     expect((await GET(request("GET"), context())).status).toBe(502);
     expect(captureServerException).toHaveBeenCalledOnce();
+  });
+
+  it("tells a refused management token apart from an outage", async () => {
+    vi.mocked(findStory).mockRejectedValueOnce(
+      new StoryblokMapiError(
+        401,
+        "GET /stories failed (401): Legacy tokens are no longer supported",
+      ),
+    );
+
+    const response = await DELETE(request("DELETE"), context());
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ error: "upstream_unauthorized" });
+    expect(deleteStory).not.toHaveBeenCalled();
   });
 });
 

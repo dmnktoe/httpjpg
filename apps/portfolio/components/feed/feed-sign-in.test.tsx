@@ -42,11 +42,11 @@ describe("FeedSignIn", () => {
   });
 
   it.each([
-    [429, /too many tries/],
-    [503, /not set up/],
-    [502, /did not answer/],
-  ])("tells a %i from a wrong token", async (status, message) => {
-    vi.mocked(signIn).mockRejectedValue(new ComposerApiError(status, "x"));
+    [429, "rate_limited", /too many tries/],
+    [503, "not_configured", /not set up/],
+    [502, null, /did not answer/],
+  ] as const)("tells a %i from a wrong token", async (status, code, message) => {
+    vi.mocked(signIn).mockRejectedValue(new ComposerApiError(status, "x", code));
     render(<FeedSignIn onSignedIn={vi.fn()} />);
 
     submit(TOKEN);
@@ -55,7 +55,7 @@ describe("FeedSignIn", () => {
   });
 
   it("says so when the site refuses the token", async () => {
-    vi.mocked(signIn).mockRejectedValue(new ComposerApiError(401, "unauthorized"));
+    vi.mocked(signIn).mockRejectedValue(new ComposerApiError(401, "unauthorized", "unauthorized"));
     const onSignedIn = vi.fn();
     render(<FeedSignIn onSignedIn={onSignedIn} />);
 

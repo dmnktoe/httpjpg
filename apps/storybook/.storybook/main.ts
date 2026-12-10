@@ -83,8 +83,6 @@ export default defineMain({
   },
 });
 
-// pnpm keeps each package beside its own dependencies, so Storybook gets the
-// folder it resolves from here rather than a bare name it would resolve elsewhere.
 function getAbsolutePath(value: string): string {
   return path.dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
 }

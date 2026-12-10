@@ -5,7 +5,6 @@ import preview from "#.storybook/preview";
 import { BUTTON_VARIANT_OPTIONS } from "../shared/storybook-helpers";
 
 /** Token-colored button. `href` renders an anchor; external URLs get an arrow. */
-// `disabled` belongs to the button branch of the union only, so it is declared here.
 const meta = preview.type<{ args: { disabled?: boolean } }>().meta({
   title: "Inputs/Button",
   component: Button,

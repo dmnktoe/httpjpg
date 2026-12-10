@@ -4,10 +4,11 @@ import { useCallback, useMemo, useState } from "react";
 import { css } from "styled-system/css";
 
 import { Canvas } from "./canvas";
+import { serializeGrid } from "./grid-export";
 import { ImportDialog } from "./import-dialog";
 import { Inspector } from "./inspector";
 import { JsonPanel } from "./json-panel";
-import { type BuilderItem, type GridSettings, serializeGrid, type Viewport } from "./lib";
+import type { BuilderItem, GridSettings, Viewport } from "./lib";
 import { Palette } from "./palette";
 import { Toolbar } from "./toolbar";
 import { useKeyboardShortcuts } from "./use-keyboard-shortcuts";

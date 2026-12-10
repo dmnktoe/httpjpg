@@ -3,13 +3,8 @@
 import { useState } from "react";
 import { css } from "styled-system/css";
 
-import {
-  type BuilderItem,
-  deserializeGrid,
-  type ExportedGrid,
-  findGridsInBody,
-  type GridSettings,
-} from "./lib";
+import { deserializeGrid, type ExportedGrid, findGridsInBody } from "./grid-export";
+import type { BuilderItem, GridSettings } from "./lib";
 
 interface ImportDialogProps {
   open: boolean;

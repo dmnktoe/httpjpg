@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { css } from "styled-system/css";
 
-import { type ExportedGrid, type GridSettings, SPACING_OPTIONS, type Viewport } from "./lib";
+import type { ExportedGrid } from "./grid-export";
+import { type GridSettings, SPACING_OPTIONS, type Viewport } from "./lib";
 import { ColField } from "./toolbar-col-field";
 import { SelectField } from "./toolbar-select-field";
 

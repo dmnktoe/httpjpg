@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { css } from "styled-system/css";
 
-import type { ExportedGrid } from "./lib";
+import type { ExportedGrid } from "./grid-export";
 
 interface JsonPanelProps {
   exported: ExportedGrid;

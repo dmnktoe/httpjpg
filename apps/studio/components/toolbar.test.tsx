@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { type ExportedGrid, type GridSettings } from "./lib";
+import type { ExportedGrid } from "./grid-export";
+import type { GridSettings } from "./lib";
 import { Toolbar } from "./toolbar";
 
 const SETTINGS: GridSettings = { columns: 12, columnsMd: 12, columnsLg: 12, gap: "4" };

@@ -46,7 +46,7 @@ export type {
   SbWorkListData,
 } from "./blok-types.gen";
 export * from "./cms-options";
-export { extractPlainText } from "./extract-plain-text";
+export { extractPlainText, isRichTextDoc } from "./extract-plain-text";
 export { imagePreset } from "./image-presets";
 export { getResponsiveImage } from "./image-processing";
 export type { ResponsiveImage, ResponsiveImageOptions } from "./image-processing";

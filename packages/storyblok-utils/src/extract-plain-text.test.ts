@@ -1,4 +1,4 @@
-import { extractPlainText } from "./extract-plain-text";
+import { extractPlainText, isRichTextDoc } from "./extract-plain-text";
 
 const doc = {
   content: [
@@ -34,5 +34,14 @@ describe("extractPlainText", () => {
     expect(extractPlainText({ content: [{ type: "paragraph", content: "bad" }] } as never)).toBe(
       "",
     );
+  });
+});
+
+describe("isRichTextDoc", () => {
+  it("accepts a richtext doc and nothing else", () => {
+    expect(isRichTextDoc({ type: "doc", content: [] })).toBe(true);
+    expect(isRichTextDoc({ type: "paragraph" })).toBe(false);
+    expect(isRichTextDoc("doc")).toBe(false);
+    expect(isRichTextDoc(null)).toBe(false);
   });
 });

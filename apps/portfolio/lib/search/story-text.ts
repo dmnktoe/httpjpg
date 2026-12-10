@@ -1,4 +1,4 @@
-import { extractPlainText, type StoryblokRichText } from "@httpjpg/storyblok-utils";
+import { extractPlainText, isRichTextDoc } from "@httpjpg/storyblok-utils";
 
 const TEXT_KEYS = new Set([
   "title",
@@ -15,10 +15,6 @@ const TEXT_KEYS = new Set([
 ]);
 
 const MAX_DEPTH = 8;
-
-function isRichTextDoc(value: unknown): value is StoryblokRichText {
-  return typeof value === "object" && value !== null && (value as { type?: string }).type === "doc";
-}
 
 export function collectStoryText(content: unknown, maxLength = 1200): string {
   const parts: string[] = [];

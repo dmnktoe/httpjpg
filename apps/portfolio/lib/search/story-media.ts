@@ -1,8 +1,8 @@
 import {
   extractPlainText,
   imagePreset,
+  isRichTextDoc,
   isVideoAsset,
-  type StoryblokRichText,
 } from "@httpjpg/storyblok-utils";
 
 import type { SearchMedia } from "./ranking";
@@ -38,10 +38,6 @@ function isAsset(value: unknown): value is AssetLike {
     value !== null &&
     typeof (value as { filename?: unknown }).filename === "string"
   );
-}
-
-function isRichTextDoc(value: unknown): value is StoryblokRichText {
-  return typeof value === "object" && value !== null && (value as { type?: string }).type === "doc";
 }
 
 function captionText(value: unknown): string {

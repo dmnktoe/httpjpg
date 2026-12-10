@@ -1,4 +1,4 @@
-import type { StoryblokRichTextNode } from "./types";
+import type { StoryblokRichText, StoryblokRichTextNode } from "./types";
 
 export function extractPlainText(
   richtext: { content?: StoryblokRichTextNode[] } | null | undefined,
@@ -23,4 +23,8 @@ export function extractPlainText(
       .trim();
   const text = walk(content);
   return maxLength ? text.slice(0, maxLength) : text;
+}
+
+export function isRichTextDoc(value: unknown): value is StoryblokRichText {
+  return typeof value === "object" && value !== null && (value as { type?: string }).type === "doc";
 }

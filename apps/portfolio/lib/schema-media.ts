@@ -1,4 +1,4 @@
-import { extractPlainText, isVideoAsset, type StoryblokRichText } from "@httpjpg/storyblok-utils";
+import { extractPlainText, isRichTextDoc, isVideoAsset } from "@httpjpg/storyblok-utils";
 import type { ImageObject, MusicRecording, VideoObject } from "schema-dts";
 
 const MAX_DEPTH = 8;
@@ -219,10 +219,6 @@ function isAsset(value: unknown): value is AssetLike {
     value !== null &&
     typeof (value as { filename?: unknown }).filename === "string"
   );
-}
-
-function isRichTextDoc(value: unknown): value is StoryblokRichText {
-  return typeof value === "object" && value !== null && (value as { type?: string }).type === "doc";
 }
 
 function captionText(value: unknown): string {

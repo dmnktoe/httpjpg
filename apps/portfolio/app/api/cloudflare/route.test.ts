@@ -50,7 +50,10 @@ vi.mock("@/lib/integrations/cloudflare", async (importOriginal) => {
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
+import { cacheLife } from "next/cache";
 import type { NextRequest } from "next/server";
+
+import { WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 
 import { GET } from "./route";
 
@@ -118,6 +121,16 @@ describe("GET /api/cloudflare", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ colo: "FRA", threats: null });
     expect(fetchCloudflareAnalytics).not.toHaveBeenCalled();
+  });
+
+  it("holds yesterday's totals for the widget's age, and a failed read for a minute", async () => {
+    await GET(request);
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith({ revalidate: WIDGET_MAX_AGE.cloudflare });
+
+    vi.mocked(cacheLife).mockClear();
+    fetchCloudflareAnalytics.mockResolvedValueOnce(null);
+    await GET(request);
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith({ revalidate: WIDGET_FAILURE_MAX_AGE });
   });
 
   it("keeps the colo when analytics throws", async () => {

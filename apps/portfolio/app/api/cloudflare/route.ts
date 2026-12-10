@@ -10,7 +10,7 @@ import {
   fetchCloudflareAnalytics,
   isCloudflareZoneId,
 } from "@/lib/integrations/cloudflare";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 import { widgetRoute } from "@/lib/widget-route";
 
 /** Browser-only: the colo is per visitor. */
@@ -43,6 +43,7 @@ export const GET = widgetRoute(
 
 async function readAnalytics(token: string, zoneId: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.cloudflare });
-  return fetchCloudflareAnalytics(token, zoneId);
+  const analytics = await fetchCloudflareAnalytics(token, zoneId);
+  cacheLife({ revalidate: analytics ? WIDGET_MAX_AGE.cloudflare : WIDGET_FAILURE_MAX_AGE });
+  return analytics;
 }

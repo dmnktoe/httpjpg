@@ -166,6 +166,21 @@ describe("AskWidget", () => {
     );
   });
 
+  it("shows a remembered query as searching, not as no matches, when it opens again", async () => {
+    render(<AskWidget />);
+    openPalette();
+    await type("brutal");
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+
+    openPalette();
+    openPalette();
+
+    expect(screen.getByRole("combobox")).toHaveValue("brutal");
+    expect(screen.queryByText("no matches")).not.toBeInTheDocument();
+    expect(screen.queryByText(/no matches for/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+  });
+
   it("does not search on a blank query", async () => {
     render(<AskWidget />);
     openPalette();

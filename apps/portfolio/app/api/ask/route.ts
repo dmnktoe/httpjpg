@@ -7,6 +7,7 @@ import { API_ERROR, jsonError } from "@/lib/api-error";
 import { getSearchIndex } from "@/lib/queries/search-index";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAnswerCleaner } from "@/lib/search/answer-cleaner";
+import type { AskNavigateAction } from "@/lib/search/ask-stream";
 import { firstCitedSource } from "@/lib/search/citations";
 import { buildAskMessages, MAX_QUESTION_LENGTH, selectAskSources } from "@/lib/search/prompt";
 
@@ -23,13 +24,6 @@ const NO_MATCH_ANSWER =
 interface AskSource {
   title: string;
   href: string;
-  kind: "work" | "page";
-}
-
-interface AskNavigateAction {
-  type: "navigate";
-  href: string;
-  title: string;
   kind: "work" | "page";
 }
 

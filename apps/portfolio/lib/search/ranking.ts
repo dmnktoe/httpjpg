@@ -131,7 +131,6 @@ const STOP_WORDS = new Set([
   "und",
   "von",
   "warum",
-  "was",
   "welche",
   "wer",
   "wie",

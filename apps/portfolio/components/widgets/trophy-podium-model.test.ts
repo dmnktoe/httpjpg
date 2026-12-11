@@ -44,6 +44,16 @@ describe("buildTrophyPodium", () => {
     }
   });
 
+  it("lights the front and right edge of each step of the plinth", () => {
+    const podium = buildTrophyPodium("gold");
+
+    expect(podium.lips).toHaveLength(2);
+    for (const lip of podium.lips) {
+      expect(lip).toMatch(/^M[\d. -]+(L[\d. -]+){9,}$/);
+    }
+    expect(podium.sheen).toMatch(/Z$/);
+  });
+
   it("keeps the trophy inside the icon's box", () => {
     const podium = buildTrophyPodium("platinum");
     const paths = [
@@ -53,6 +63,8 @@ describe("buildTrophyPodium", () => {
       podium.handleAhead,
       podium.handleBehind,
       podium.medal.bezel,
+      podium.sheen,
+      ...podium.lips,
     ];
     const numbers =
       paths

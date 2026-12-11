@@ -18,5 +18,6 @@ describe("CalendarMiniature", () => {
     expect(icon?.textContent).toContain("THURSDAY");
     expect(container.querySelector("[data-calendar-day-number]")).toHaveTextContent("3");
     expect(container.querySelector("[data-dock-target]")).not.toBeNull();
+    expect(container.querySelector("[data-calendar-seat]")).not.toBeNull();
   });
 });

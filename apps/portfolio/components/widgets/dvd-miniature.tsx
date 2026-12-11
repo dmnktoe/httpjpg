@@ -76,6 +76,13 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
             <stop offset="0.6" stopColor="#ffffff" stopOpacity="0.7" />
             <stop offset="1" stopColor="#ffffff" />
           </radialGradient>
+          <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="1.3" />
+          </filter>
+          <linearGradient id={`${id}-streak`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0.95" />
+          </linearGradient>
           <mask id={`${id}-iris`}>
             <circle cx={DISC.x} cy={DISC.y} r={DISC.r} fill={ref("fade")} />
           </mask>
@@ -89,10 +96,13 @@ export function DvdMiniature({ poster }: DvdMiniatureProps) {
 
         <g clipPath={`url(#${id}-disc)`}>
           <circle cx={DISC.x} cy={DISC.y} r={DISC.r} fill={ref("silver")} />
-          <g mask={`url(#${id}-iris)`} opacity="0.5">
-            {SHEEN.map(([d, color]) => (
-              <path key={d} d={d} fill={color} />
-            ))}
+          <g mask={`url(#${id}-iris)`} opacity="0.62">
+            <g filter={`url(#${id}-soft)`}>
+              {SHEEN.map(([d, color]) => (
+                <path key={d} d={d} fill={color} />
+              ))}
+            </g>
+            <path data-dvd-streak="" d={STREAK} fill={ref("streak")} />
           </g>
           <circle cx={DISC.x} cy={DISC.y} r="15" fill="#eef1f5" opacity="0.55" />
           <circle cx={DISC.x} cy={DISC.y} r="11.5" fill={ref("hub")} />
@@ -247,6 +257,8 @@ const DISC = { x: 93, y: 76, r: 32 } as const;
 const RAINBOW = ["#ff5a7a", "#ffb84d", "#fff25c", "#6dff9b", "#53d8ff", "#7b8cff", "#d977ff"];
 
 const SHEEN = [...fan(-62, [...RAINBOW, ...RAINBOW]), ...fan(118, [...RAINBOW, ...RAINBOW])];
+
+const STREAK = fan(-29, ["#ffffff"])[0][0];
 
 const SPINE_RIDGES = Array.from({ length: 22 }, (_, index) => 26 + index * 3.8);
 

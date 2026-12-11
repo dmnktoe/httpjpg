@@ -40,7 +40,7 @@ catalogs:
       specifier: ^31.0.1
       version: 31.0.1
     motion:
-      specifier: ^15.0.1
+      specifier: ^15.0.2
       version: 15.0.2
     next:
       specifier: ^16.5.1
@@ -284,7 +284,7 @@ importers:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
       vite:
-        specifier: ^8.4.1
+        specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
   apps/studio:

@@ -38,11 +38,7 @@ interface ListenbrainzListen {
     artist_name?: string;
     release_name?: string;
     mbid_mapping?: ListenbrainzMapping;
-    additional_info?: {
-      recording_mbid?: string;
-      release_mbid?: string;
-      release_group_mbid?: string;
-    };
+    additional_info?: { recording_mbid?: string };
   };
 }
 
@@ -52,6 +48,10 @@ interface ListenbrainzListensResponse {
 
 interface ListenbrainzCountResponse {
   payload?: { count?: number };
+}
+
+interface ListenbrainzLookupResponse {
+  release_mbid?: string;
 }
 
 interface ListenbrainzRecordingStat {
@@ -72,7 +72,6 @@ const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
 
 const LISTENBRAINZ_USERNAME = /^[\w.-]{1,64}$/;
-const MBID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export function isListenbrainzUsername(value: unknown): value is string {
   return typeof value === "string" && LISTENBRAINZ_USERNAME.test(value);
@@ -96,7 +95,10 @@ export function toTrack(listen: ListenbrainzListen, username: string): Listenbra
     artist,
     album: meta?.release_name?.trim() || null,
     url: mbid ? `https://musicbrainz.org/recording/${mbid}` : listenbrainzProfileUrl(username),
-    image: coverUrl(meta),
+    image:
+      mapping?.caa_release_mbid && mapping.caa_id
+        ? `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`
+        : null,
     nowPlaying: listen.playing_now === true,
     listenedAt:
       typeof listen.listened_at === "number"
@@ -108,6 +110,7 @@ export function toTrack(listen: ListenbrainzListen, username: string): Listenbra
 
 export async function fetchListenbrainzListens(
   username: string,
+  token?: string,
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
   const user = `${API_URL}/user/${encodeURIComponent(username)}`;
@@ -140,12 +143,15 @@ export async function fetchListenbrainzListens(
     .map((listen) => toTrack(listen, username))
     .filter((track): track is ListenbrainzTrack => track !== null)
     .slice(0, Math.max(1, limit));
+  const covered = token
+    ? await Promise.all(tracks.map((track) => withLookedUpCover(track, token)))
+    : tracks;
   const total = count?.ok ? count.data?.payload?.count : undefined;
 
   return {
     ok: true,
     total: typeof total === "number" && Number.isFinite(total) ? total : null,
-    tracks: await pixelateEach(tracks, "image", {
+    tracks: await pixelateEach(covered, "image", {
       width: PIXEL_GRID.thumb,
       height: PIXEL_GRID.thumb,
     }),
@@ -197,19 +203,27 @@ function nameKey(artist: string, title: string): string {
   return `${artist.trim().toLowerCase()}\n${title.trim().toLowerCase()}`;
 }
 
-function coverUrl(meta: ListenbrainzListen["track_metadata"]): string | null {
-  const mapping = meta?.mbid_mapping;
-  if (mapping?.caa_release_mbid && mapping.caa_id) {
-    return `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`;
+async function withLookedUpCover(
+  track: ListenbrainzTrack,
+  token: string,
+): Promise<ListenbrainzTrack> {
+  if (track.image) {
+    return track;
   }
-  const release = meta?.additional_info?.release_mbid;
-  if (isMbid(release)) {
-    return `https://coverartarchive.org/release/${release}/front-250`;
+  const query = new URLSearchParams({ artist_name: track.artist, recording_name: track.title });
+  if (track.album) {
+    query.set("release_name", track.album);
   }
-  const group = meta?.additional_info?.release_group_mbid;
-  return isMbid(group) ? `https://coverartarchive.org/release-group/${group}/front-250` : null;
-}
-
-function isMbid(value: unknown): value is string {
-  return typeof value === "string" && MBID.test(value);
+  const result = await fetchWithTimeout(`${API_URL}/metadata/lookup/?${query}`, {
+    label: "ListenBrainz",
+    headers: { Accept: "application/json", Authorization: `Token ${token}` },
+  });
+  if (!result.ok) {
+    return track;
+  }
+  const body = await readJson<ListenbrainzLookupResponse>(result.response, "ListenBrainz");
+  const release = body.ok ? body.data?.release_mbid : null;
+  return release
+    ? { ...track, image: `https://coverartarchive.org/release/${release}/front-250` }
+    : track;
 }

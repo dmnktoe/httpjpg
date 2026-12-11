@@ -37,11 +37,6 @@ const PLAYING = {
   track_metadata: { track_name: "Angel", artist_name: "Massive Attack" },
 };
 
-function playingCover(info: Record<string, string>): string | null {
-  const meta = { ...PLAYING.track_metadata, additional_info: info };
-  return toTrack({ ...PLAYING, track_metadata: meta }, "dom")?.image ?? null;
-}
-
 function routeFetch(responses: Record<string, Response>) {
   mockFetch.mockImplementation(async (input) => {
     const url = String(input);
@@ -87,19 +82,6 @@ describe("toTrack", () => {
     });
     expect(toTrack({ track_metadata: { track_name: "x" } }, "dom")).toBeNull();
   });
-
-  it("takes the cover of what is playing from the release the player named", () => {
-    const release = "7a5953d8-5383-4f63-967d-f88efa4fe0b3";
-    const group = "bd11cc81-f034-41ee-b74f-254d984f68bd";
-
-    expect(playingCover({ release_mbid: release, release_group_mbid: group })).toBe(
-      `https://coverartarchive.org/release/${release}/front-250`,
-    );
-    expect(playingCover({ release_group_mbid: group })).toBe(
-      `https://coverartarchive.org/release-group/${group}/front-250`,
-    );
-    expect(playingCover({ release_mbid: "../../evil" })).toBeNull();
-  });
 });
 
 describe("fetchListenbrainzListens", () => {
@@ -127,6 +109,57 @@ describe("fetchListenbrainzListens", () => {
 
     expect(result).toMatchObject({ ok: true, total: null });
     expect(result.ok && result.tracks).toHaveLength(1);
+  });
+
+  it("looks up a listen without a cover by name when a token is set", async () => {
+    const release = "e37dac2d-c46b-4f1f-9dde-f390a4618f6f";
+    routeFetch({
+      "/playing-now": jsonResponse({
+        payload: {
+          listens: [
+            {
+              ...PLAYING,
+              track_metadata: { ...PLAYING.track_metadata, release_name: "Mezzanine" },
+            },
+          ],
+        },
+      }),
+      "/listens?count=4": jsonResponse({ payload: { listens: [LISTEN] } }),
+      "/metadata/lookup/": jsonResponse({ release_mbid: release }),
+    });
+
+    const result = await fetchListenbrainzListens("dom", "tok");
+
+    expect(result.ok && result.tracks.map((track) => track.image)).toEqual([
+      `https://coverartarchive.org/release/${release}/front-250`,
+      "https://coverartarchive.org/release/rel-1/42-250.jpg",
+    ]);
+    const lookups = mockFetch.mock.calls.filter(([url]) => String(url).includes("/lookup/"));
+    expect(lookups).toHaveLength(1);
+    expect(String(lookups[0]?.[0])).toContain(
+      "artist_name=Massive+Attack&recording_name=Angel&release_name=Mezzanine",
+    );
+    expect(lookups[0]?.[1]).toMatchObject({ headers: { Authorization: "Token tok" } });
+  });
+
+  it("leaves the glyph when the lookup finds nothing, fails or has no token", async () => {
+    const listens = {
+      "/playing-now": jsonResponse({ payload: { listens: [PLAYING] } }),
+      "/listens?count=4": jsonResponse({ payload: { listens: [] } }),
+    };
+
+    routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({}) });
+    const unmatched = await fetchListenbrainzListens("dom", "tok");
+    expect(unmatched.ok && unmatched.tracks[0]?.image).toBeNull();
+
+    routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({}, false, 401) });
+    const refused = await fetchListenbrainzListens("dom", "tok");
+    expect(refused.ok && refused.tracks[0]?.image).toBeNull();
+
+    mockFetch.mockClear();
+    routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({ release_mbid: "x" }) });
+    await fetchListenbrainzListens("dom");
+    expect(mockFetch.mock.calls.some(([url]) => String(url).includes("/lookup/"))).toBe(false);
   });
 
   it("names the config field when the user does not exist", async () => {

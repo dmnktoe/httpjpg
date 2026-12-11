@@ -67,6 +67,7 @@
         "XFLUX_API_URL",
         "XFLUX_API_KEY",
         "DISCOGS_TOKEN",
+        "LISTENBRAINZ_TOKEN",
         "WAKATIME_API_KEY",
         "UMAMI_API_URL",
         "UMAMI_API_KEY",

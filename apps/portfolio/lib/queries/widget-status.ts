@@ -126,9 +126,9 @@ export async function readDiscogsCrate(
   return result;
 }
 
-async function readListenbrainz(username: string) {
+async function readListenbrainz(username: string, token: string | undefined) {
   "use cache";
-  const result = await fetchListenbrainzListens(username);
+  const result = await fetchListenbrainzListens(username, token);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.listenbrainz) });
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
@@ -141,9 +141,10 @@ async function readListenbrainzPlayCounts(username: string) {
 
 export async function readListenbrainzListens(
   username: string,
+  token: string | undefined,
 ): Promise<ListenbrainzListens | null> {
   const [listens, counts] = await Promise.all([
-    readListenbrainz(username),
+    readListenbrainz(username, token),
     readListenbrainzPlayCounts(username).catch(() => null),
   ]);
   if (!listens) {
@@ -303,7 +304,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     config?.discogs_enabled && discogsUser ? readDiscogs(discogsUser, env.DISCOGS_TOKEN) : null;
   const listenbrainzLoad =
     config?.listenbrainz_enabled && listenbrainzUser
-      ? readListenbrainzListens(listenbrainzUser)
+      ? readListenbrainzListens(listenbrainzUser, env.LISTENBRAINZ_TOKEN)
       : null;
   const steamLoad =
     config?.steam_enabled && steamId && steamApiKey ? readSteam(steamId, steamApiKey) : null;

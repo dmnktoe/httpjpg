@@ -57,6 +57,7 @@ export const env = createEnv({
     XFLUX_API_KEY: z.string().optional(),
 
     DISCOGS_TOKEN: z.string().optional(),
+    LISTENBRAINZ_TOKEN: z.string().optional(),
     WAKATIME_API_KEY: z.string().optional(),
     UMAMI_API_URL: z.string().url().optional(),
     UMAMI_API_KEY: z.string().optional(),
@@ -128,6 +129,7 @@ export const env = createEnv({
     XFLUX_API_KEY: process.env.XFLUX_API_KEY,
 
     DISCOGS_TOKEN: process.env.DISCOGS_TOKEN,
+    LISTENBRAINZ_TOKEN: process.env.LISTENBRAINZ_TOKEN,
     WAKATIME_API_KEY: process.env.WAKATIME_API_KEY,
     UMAMI_API_URL: process.env.UMAMI_API_URL,
     UMAMI_API_KEY: process.env.UMAMI_API_KEY,

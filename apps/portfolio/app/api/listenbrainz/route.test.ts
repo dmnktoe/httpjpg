@@ -10,6 +10,11 @@ vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),
 }));
 
+const { env } = vi.hoisted(() => ({
+  env: { LISTENBRAINZ_TOKEN: "tok" } as Record<string, string | undefined>,
+}));
+vi.mock("@httpjpg/env", () => ({ env }));
+
 const { getConfig, enforceRateLimit, readListenbrainzListens } = vi.hoisted(() => ({
   getConfig: vi.fn(),
   enforceRateLimit: vi.fn(async (): Promise<Response | null> => null),
@@ -49,7 +54,7 @@ describe("GET /api/listenbrainz", () => {
 
     const response = await GET(request);
 
-    expect(readListenbrainzListens).toHaveBeenCalledWith("yl33ly");
+    expect(readListenbrainzListens).toHaveBeenCalledWith("yl33ly", "tok");
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(LISTENS);
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=60");

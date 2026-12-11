@@ -96,25 +96,23 @@ jobs:
 
       - name: Create Sentry release
         if: steps.preflight.outputs.configured == 'true'
-        run: pnpm --filter=@httpjpg/portfolio exec sentry-cli releases new "$RELEASE_VERSION"
+        run: pnpm --filter=@httpjpg/portfolio exec sentry release create "$RELEASE_VERSION"
 
       - name: Upload sourcemaps
         if: steps.preflight.outputs.configured == 'true'
         run: |
-          pnpm --filter=@httpjpg/portfolio exec sentry-cli sourcemaps upload \
-            --release="$RELEASE_VERSION" \
-            .next/static
+          pnpm --filter=@httpjpg/portfolio exec sentry sourcemap upload .next/static \
+            --release="$RELEASE_VERSION" --no-rewrite
 
       - name: Associate commits
         if: steps.preflight.outputs.configured == 'true'
         continue-on-error: true
         run: |
-          pnpm --filter=@httpjpg/portfolio exec sentry-cli releases set-commits \
-            "$RELEASE_VERSION" --auto --ignore-missing
+          pnpm --filter=@httpjpg/portfolio exec sentry release set-commits "$RELEASE_VERSION" --auto
 
       - name: Finalize Sentry release
         if: steps.preflight.outputs.configured == 'true'
-        run: pnpm --filter=@httpjpg/portfolio exec sentry-cli releases finalize "$RELEASE_VERSION"
+        run: pnpm --filter=@httpjpg/portfolio exec sentry release finalize "$RELEASE_VERSION"
 
       - name: Write summary
         if: always()

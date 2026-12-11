@@ -145,11 +145,8 @@ jobs:
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
-          pnpm --filter=@httpjpg/portfolio exec sentry-cli sourcemaps upload \
-            --org=${{ secrets.SENTRY_ORG }} \
-            --project=${{ secrets.SENTRY_PROJECT }} \
-            --release=${{ github.sha }} \
-            .next/static
+          pnpm --filter=@httpjpg/portfolio exec sentry sourcemap upload .next/static \
+            --release=${{ github.sha }} --no-rewrite --no-wait
 
   # ── Bundle analysis (Codecov, informational, not gated) ────────────
   bundle-analysis:

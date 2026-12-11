@@ -202,10 +202,6 @@ function nameKey(artist: string, title: string): string {
   return `${artist.trim().toLowerCase()}\n${title.trim().toLowerCase()}`;
 }
 
-/**
- * ListenBrainz maps only stored listens: what is playing now has no `mbid_mapping`, so its cover
- * comes from the release the player named, if it named one.
- */
 function coverUrl(meta: ListenbrainzListen["track_metadata"]): string | null {
   const mapping = meta?.mbid_mapping;
   if (mapping?.caa_release_mbid && mapping.caa_id) {
@@ -219,7 +215,6 @@ function coverUrl(meta: ListenbrainzListen["track_metadata"]): string | null {
   return isMbid(group) ? `https://coverartarchive.org/release-group/${group}/front-250` : null;
 }
 
-// `additional_info` is whatever the submitting player sent.
 function isMbid(value: unknown): value is string {
   return typeof value === "string" && MBID.test(value);
 }

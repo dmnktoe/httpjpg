@@ -9,7 +9,6 @@ verifyDepsBeforeRun: false
 minimumReleaseAge: 0
 
 allowBuilds:
-  "@sentry/cli": true
   esbuild: true
   sharp: true
 

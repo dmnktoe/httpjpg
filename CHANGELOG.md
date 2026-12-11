@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.1](https://github.com/dmnktoe/httpjpg/compare/v2.19.0...v2.19.1) (2026-12-11)
+
+
+### Tooling
+
+* **ci:** move sourcemap and release uploads to the sentry cli v4 ([#720](https://github.com/dmnktoe/httpjpg/issues/720)) ([4f75c4d](https://github.com/dmnktoe/httpjpg/commit/4f75c4deb14a9dad259f4221efe10548c0e24ca4))
+
+
+### Dependencies
+
+* update dependency @storyblok/react to ^8.1.1 ([#719](https://github.com/dmnktoe/httpjpg/issues/719)) ([d77e93b](https://github.com/dmnktoe/httpjpg/commit/d77e93bd4223b0d206e80342de7289e3389ac180))
+
 ## [2.19.0](https://github.com/dmnktoe/httpjpg/compare/v2.18.2...v2.19.0) (2026-12-11)
 
 

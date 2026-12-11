@@ -115,6 +115,15 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
     };
   }, []);
 
+  // Reopened over a remembered query: searching until the debounced search answers, not "no matches".
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen && query.trim()) {
+      setStatus("searching");
+    }
+  }
+
   const trimmedQuery = isOpen ? query.trim() : "";
   if (!trimmedQuery && (results.length > 0 || suggestions.length > 0 || status !== "idle")) {
     setResults([]);

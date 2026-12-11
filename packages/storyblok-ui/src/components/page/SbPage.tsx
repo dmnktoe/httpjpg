@@ -1,8 +1,8 @@
 import { type SbPageData, storyblokEditHref } from "@httpjpg/storyblok-utils";
 import { Box, PageActions } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import { memo } from "react";
 
+import { StoryblokBlock } from "../../lib/blok-registry";
 import { editableAttrs } from "../../lib/use-blok";
 
 export interface SbPageProps {
@@ -17,7 +17,7 @@ export const SbPage = memo(function SbPage({ blok }: SbPageProps) {
       css={{ color: isDark ? "white" : "black", backgroundColor: isDark ? "black" : "white" }}
     >
       {body?.map((child) => (
-        <StoryblokServerComponent key={child._uid} blok={child} />
+        <StoryblokBlock key={child._uid} block={child} />
       ))}
       <PageActions editHref={storyblokEditHref(blok._editable)} />
     </Box>

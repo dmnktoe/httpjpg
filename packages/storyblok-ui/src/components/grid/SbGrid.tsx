@@ -1,8 +1,8 @@
 import type { SbGridData } from "@httpjpg/storyblok-utils";
 import { Grid, type GridColumns } from "@httpjpg/ui";
-import { StoryblokServerComponent } from "@storyblok/react/rsc";
 import { memo } from "react";
 
+import { StoryblokBlock } from "../../lib/blok-registry";
 import { EntranceMotion } from "../../lib/entrance-motion";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
@@ -50,7 +50,7 @@ export const SbGrid = memo(function SbGrid({ blok }: SbGridProps) {
         style={spacing.style}
       >
         {items.map((item) => (
-          <StoryblokServerComponent key={item._uid} blok={item} />
+          <StoryblokBlock key={item._uid} block={item} />
         ))}
       </Grid>
     </EntranceMotion>

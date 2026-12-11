@@ -1,5 +1,3 @@
-"use client";
-
 import { Box } from "@httpjpg/ui";
 
 export interface ConsentPlaceholderProps {

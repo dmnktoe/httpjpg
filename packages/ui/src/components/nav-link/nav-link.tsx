@@ -1,5 +1,3 @@
-"use client";
-
 import NextLink from "next/link";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { css, cx } from "styled-system/css";

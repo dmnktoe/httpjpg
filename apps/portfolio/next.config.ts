@@ -73,6 +73,8 @@ export default async (): Promise<NextConfig> => {
     partialPrefetching: true,
     cacheLife: CACHE_LIFE,
     agentRules: false,
+    // The live preview posts the whole story, the home with every resolved work (default 1 MB).
+    experimental: { serverActions: { bodySizeLimit: "4mb" } },
 
     transpilePackages: [
       "@httpjpg/ui",

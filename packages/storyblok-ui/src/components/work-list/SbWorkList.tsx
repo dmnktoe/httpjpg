@@ -1,8 +1,6 @@
-"use client";
-
 import type { SbWorkListData } from "@httpjpg/storyblok-utils";
 import { WorkList } from "@httpjpg/ui";
-import { memo, useState } from "react";
+import { memo } from "react";
 
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 import { parseCols, resolveStories, toWorkCardProps, type WorkStory } from "./lib";
@@ -13,8 +11,7 @@ export interface SbWorkListProps {
 
 export const SbWorkList = memo(function SbWorkList({ blok }: SbWorkListProps) {
   const work = blok.work as Array<string | WorkStory> | undefined;
-  const [cache] = useState(() => new Map<string, WorkStory>());
-  const stories = resolveStories(work, cache);
+  const stories = resolveStories(work);
 
   if (!stories.length) {
     return null;

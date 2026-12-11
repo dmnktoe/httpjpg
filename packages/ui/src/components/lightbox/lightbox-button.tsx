@@ -1,5 +1,3 @@
-"use client";
-
 import type { ButtonHTMLAttributes } from "react";
 import type { SystemStyleObject } from "styled-system/types";
 

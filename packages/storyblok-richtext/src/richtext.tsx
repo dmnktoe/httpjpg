@@ -1,10 +1,10 @@
 import { Box } from "@httpjpg/ui";
-import { createRichTextRenderer, type SbRichTextDoc } from "@storyblok/react/rsc";
+import { createRichTextRenderer, type StoryblokRichTextDoc } from "@storyblok/react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { richTextComponents } from "./richtext-components";
 
-export type ISbRichtext = SbRichTextDoc;
+export type ISbRichtext = StoryblokRichTextDoc;
 
 const renderRichText = createRichTextRenderer({ components: richTextComponents });
 

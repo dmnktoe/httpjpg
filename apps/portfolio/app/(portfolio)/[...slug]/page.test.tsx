@@ -35,9 +35,10 @@ vi.mock("react-dom", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-dom")>();
   return { ...actual, default: { ...actual, preload }, preload };
 });
-vi.mock("@storyblok/react/rsc", () => ({
-  StoryblokServerComponent: ({ blok }: { blok: { component?: string } }) => (
-    <div data-testid="blok">{blok?.component}</div>
+vi.mock("@httpjpg/storyblok-ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@httpjpg/storyblok-ui")>()),
+  StoryblokBlock: ({ block }: { block?: { component?: string } }) => (
+    <div data-testid="blok">{block?.component}</div>
   ),
 }));
 
@@ -47,7 +48,11 @@ vi.mock("@/components/providers/storyblok-live", () => ({
 
 vi.mock("@/lib/queries/config", () => ({ getAuthor, getSiteConfig, getSocialProfiles }));
 vi.mock("@/lib/queries/widgets", () => ({ getFeatureFlags }));
-vi.mock("@/lib/queries/work", () => ({ getAdjacentWork, readPageStory }));
+vi.mock("@/lib/queries/work", () => ({
+  getAdjacentWork,
+  PAGE_RELATIONS: ["work_list.work"],
+  readPageStory,
+}));
 
 import { render, screen } from "@testing-library/react";
 

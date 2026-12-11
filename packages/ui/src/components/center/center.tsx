@@ -1,5 +1,3 @@
-"use client";
-
 import type { HTMLAttributes, ReactNode } from "react";
 import { forwardRef } from "react";
 import type { SystemStyleObject } from "styled-system/types";

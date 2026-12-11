@@ -1,5 +1,3 @@
-"use client";
-
 import { CustomCursor, MouseTrail } from "@httpjpg/ui";
 
 export interface CustomCursorWrapperProps {

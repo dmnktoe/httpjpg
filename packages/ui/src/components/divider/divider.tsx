@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 import { forwardRef } from "react";
 import { token } from "styled-system/tokens";

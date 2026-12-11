@@ -32,7 +32,7 @@ When generating or updating code: read neighboring files first, prefer the exist
 │   │   │   └── work/feed.xml/   # RSS feed
 │   │   ├── components/
 │   │   │   ├── feed/            # Web composer: sign-in, editor, stage, strip
-│   │   │   ├── providers/       # Consent, Storyblok live, registry init
+│   │   │   ├── providers/       # Consent, Storyblok live, dock, tracked media
 │   │   │   ├── ui/              # Layout shell (footer, theme sync, work-nav)
 │   │   │   └── widgets/         # Ask, Discord, Cloudflare, PSN, now-playing, weather, vitals
 │   │   ├── lib/
@@ -63,7 +63,7 @@ When generating or updating code: read neighboring files first, prefer the exist
 | `@httpjpg/storyblok-api`      | Raw CDN client (`getStoryblokApi`) — no Next coupling                                                                               |
 | `@httpjpg/storyblok-next`     | Cache Components layer: `readStory()` (`"use cache"`, draft bypass), `CMS_TAGS`, `CACHE_LIFE.cms`, `expireStory` / `expireConfig`   |
 | `@httpjpg/storyblok-richtext` | Richtext → React via `@storyblok/react` + UI tag map                                                                                |
-| `@httpjpg/storyblok-ui`       | `Sb*` blok components; re-exports utils types; `storyblokInit` / `apiPlugin`                                                        |
+| `@httpjpg/storyblok-ui`       | `Sb*` blok components; re-exports utils types; `registerBloks` / `StoryblokBlock`                                                   |
 | `@httpjpg/storyblok-sync`     | CLI: push schemas/datasources from `CMS_OPTIONS` + tokens — not imported at runtime                                                 |
 | `@httpjpg/spotify`            | Spotify API + `useNowPlaying` + vibrant color extraction                                                                            |
 | `@httpjpg/now-playing`        | Draggable widget UI (`@httpjpg/ui` peer for `Marquee`) — UI only                                                                    |
@@ -188,8 +188,10 @@ New blok checklist:
 
 ## Storyblok
 
-- Registry in `apps/portfolio/lib/storyblok.ts` (imported from layout + `StoryblokProvider`). Dev `_fallback: SbMissing`.
-- Every `Sb*` spreads `editableAttrs(blok)` on the root.
+- Registry in `apps/portfolio/lib/storyblok.ts` → `registerBloks()`, imported by the root layout and `lib/storyblok-live.tsx` only: in a client module it would ship every `Sb*` with every page. Dev fallback: `SbMissing`.
+- Nested bloks render through `StoryblokBlock` (`block={child}`) from `@httpjpg/storyblok-ui`, which wraps `@storyblok/react` 8's `defineStoryblokBlocks` and hands each `Sb*` its blok as `blok`. Fetching stays with `@httpjpg/storyblok-api`, not the SDK.
+- Every `Sb*` spreads `editableAttrs(blok)` on the root (the SDK's `editable` prop is dropped).
+- Live preview: draft and Visual Editor pages render `StoryblokLive` (`StoryblokPreview` from `@storyblok/react/rsc`), re-rendered on every edit by the `renderLiveStory` Server Action (`lib/storyblok-live.tsx`). A Server Action is a public endpoint, so it checks draft mode, `pnpm dev` or the Storyblok signature the page binds to it (`previewAccess`: only `_storyblok_tk[*]`). Pass `PAGE_RELATIONS` as `relations` so live updates stay resolved. Body limit `4mb` (`next.config.ts`): the home posts every resolved work.
 - Spacing: `withSpacing()` (sync, 24-field matrix) ↔ `BlokSpacing` + `spacingStyle()` (runtime) — keep in lock-step.
 - Negative margins are stored as `−4` (U+2212): Storyblok rejects datasource names and values starting with `-`, `=` or `@`. `spacingToken()` turns them back into Panda's `-4`.
 - Draft: `getStoryblokApi({ draftMode: true })` uses preview token + `version: "draft"`; `proxy.ts` validates the preview-token hash.
@@ -381,7 +383,8 @@ Insta-style posts (photo dumps, music), published from the native app's composer
 
 ## Env & observability
 
-- Always `import { env } from "@httpjpg/env"` — never raw `process.env` outside `env.mjs` (except `NODE_ENV`).
+- Always `import { env } from "@httpjpg/env"` — never raw `process.env` outside the env package (except `NODE_ENV`).
+- Client modules read `publicEnv` from `@httpjpg/env/public`: `NEXT_PUBLIC_*` without zod, which `env` would ship with every page. A public variable a client reads goes in both.
 - New env: declare in `packages/env/src/env.mjs` + `runtimeEnv` + turbo `globalEnv` / task `env` if build-affecting.
 - Sentry via `capture*Exception` from `@httpjpg/observability/sentry/{client,server,edge}` — not `@sentry/nextjs` directly.
 - Site identity (name, locale, repo URL) lives on the Storyblok config story via `lib/queries/config.ts` — there is no `lib/config.ts`. Secrets and flags live in `@httpjpg/env`. Build knobs (version, CSP) live in `next.config.ts` / `proxy.ts`.

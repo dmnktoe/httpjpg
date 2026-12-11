@@ -1,5 +1,3 @@
-"use client";
-
 import NextLink from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { forwardRef } from "react";

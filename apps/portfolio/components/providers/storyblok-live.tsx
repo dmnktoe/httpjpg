@@ -1,36 +1,21 @@
-"use client";
+import type { Story } from "@storyblok/react";
+import { StoryblokPreview } from "@storyblok/react/rsc";
 
-import { type PageScaleSource, parsePageScale, useHasMounted } from "@httpjpg/ui";
-import { StoryblokComponent, type ISbStoryData, useStoryblokState } from "@storyblok/react";
-
-import { ThemeSync } from "@/components/ui/theme-sync";
+import { renderLiveStory } from "@/lib/storyblok-live";
+import { type PageSearchParams, previewAccess } from "@/lib/storyblok-preview";
 
 export interface StoryblokLiveProps {
-  story: ISbStoryData;
+  story: Story;
+  search: PageSearchParams;
+  relations: readonly string[];
 }
 
-export function StoryblokLive({ story: initialStory }: StoryblokLiveProps) {
-  const hasMounted = useHasMounted();
-  const story = useStoryblokState(initialStory);
-
-  if (!story?.content) {
-    return null;
-  }
-
-  const content = story.content as PageScaleSource & {
-    isDark?: boolean;
-    component?: string;
-    accentColor?: string;
-  };
-  const theme = content.isDark ? "dark" : "light";
-  const isWork = content.component === "work";
-  const accent = isWork ? content.accentColor : null;
-  const scale = isWork ? parsePageScale(content) : null;
-
+export function StoryblokLive({ story, search, relations }: StoryblokLiveProps) {
   return (
-    <>
-      <ThemeSync theme={theme} accent={accent} scale={scale} />
-      {hasMounted ? <StoryblokComponent blok={story.content} /> : null}
-    </>
+    <StoryblokPreview
+      story={story}
+      renderContent={renderLiveStory.bind(null, previewAccess(search))}
+      bridgeOptions={{ resolveRelations: [...relations] }}
+    />
   );
 }

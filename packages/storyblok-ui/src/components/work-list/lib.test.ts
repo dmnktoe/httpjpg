@@ -56,20 +56,12 @@ describe("toWorkCardProps", () => {
 
 describe("resolveStories", () => {
   it("returns an empty array when there are no items", () => {
-    expect(resolveStories(undefined, new Map())).toEqual([]);
+    expect(resolveStories(undefined)).toEqual([]);
   });
 
-  it("caches objects by uuid and rehydrates string references", () => {
-    const cache = new Map<string, WorkStory>();
+  it("keeps resolved stories and skips unresolved UUIDs", () => {
     const story: WorkStory = { uuid: "u1", name: "A", slug: "a", full_slug: "work/a" };
-    const first = resolveStories([story], cache);
-    expect(first).toEqual([story]);
 
-    const second = resolveStories(["u1"], cache);
-    expect(second).toEqual([story]);
-  });
-
-  it("drops string references that are not in the cache", () => {
-    expect(resolveStories(["missing"], new Map())).toEqual([]);
+    expect(resolveStories([story, "missing"])).toEqual([story]);
   });
 });

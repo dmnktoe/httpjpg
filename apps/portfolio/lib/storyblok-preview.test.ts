@@ -7,7 +7,7 @@ const { connection } = vi.hoisted(() => ({ connection: vi.fn() }));
 vi.mock("@httpjpg/env", () => ({ env: { STORYBLOK_PREVIEW_TOKEN: "preview-token" } }));
 vi.mock("next/server", () => ({ connection }));
 
-import { hasSignedStoryblokToken, isVisualEditorRequest } from "./storyblok-preview";
+import { hasSignedStoryblokToken, isVisualEditorRequest, previewAccess } from "./storyblok-preview";
 
 function signed(previewToken = "preview-token", ageSeconds = 0) {
   const timestamp = String(Math.floor(Date.now() / 1000) - ageSeconds);
@@ -70,5 +70,19 @@ describe("isVisualEditorRequest", () => {
 
   it("is not the editor without a marker, signed or not", async () => {
     expect(await isVisualEditorRequest(signed(), true)).toBe(false);
+  });
+});
+
+describe("previewAccess", () => {
+  it("keeps the signature and nothing else of the query", () => {
+    const signature = signed();
+
+    expect(previewAccess({ ...signature, _storyblok: "1", _storyblok_lang: "de" })).toEqual(
+      signature,
+    );
+  });
+
+  it("drops a repeated parameter", () => {
+    expect(previewAccess({ "_storyblok_tk[token]": ["a", "b"] })).toEqual({});
   });
 });

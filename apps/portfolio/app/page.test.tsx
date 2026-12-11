@@ -35,9 +35,10 @@ vi.mock("@/lib/queries/config", () => ({ getSeoDefaults, getSiteConfig }));
 vi.mock("@/lib/queries/search-index", () => ({ getSearchIndex }));
 vi.mock("@/lib/queries/widgets", () => ({ getFeatureFlags }));
 
-vi.mock("@storyblok/react/rsc", () => ({
-  StoryblokServerComponent: ({ blok }: { blok: { component?: string } }) => (
-    <div data-testid="blok">{blok?.component}</div>
+vi.mock("@httpjpg/storyblok-ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@httpjpg/storyblok-ui")>()),
+  StoryblokBlock: ({ block }: { block?: { component?: string } }) => (
+    <div data-testid="blok">{block?.component}</div>
   ),
 }));
 

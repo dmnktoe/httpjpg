@@ -83,7 +83,13 @@ vi.mock("../integrations/psn-trophies", () => ({
 
 import { cacheLife } from "next/cache";
 
-import { getWidgetStatus, readX, WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "./widget-status";
+import {
+  getWidgetStatus,
+  readListenbrainzListens,
+  readX,
+  WIDGET_FAILURE_MAX_AGE,
+  WIDGET_MAX_AGE,
+} from "./widget-status";
 
 const ALL_ENABLED = {
   letterboxd_enabled: true,
@@ -207,6 +213,24 @@ describe("getWidgetStatus", () => {
     fetchListenbrainzPlayCounts.mockRejectedValueOnce(new Error("timeout"));
 
     expect((await getWidgetStatus()).listenbrainz).toMatchObject({ playCount: null, total: 1 });
+  });
+
+  it("holds the play counts for the hour, and a failed stats read for a minute", async () => {
+    vi.mocked(cacheLife).mockClear();
+    fetchListenbrainzPlayCounts.mockResolvedValueOnce({ "rec-1": 12 });
+    await readListenbrainzListens("user");
+    expect(vi.mocked(cacheLife).mock.calls).toEqual([
+      [{ revalidate: WIDGET_MAX_AGE.listenbrainz }],
+      [{ revalidate: WIDGET_MAX_AGE.listenbrainzStats }],
+    ]);
+
+    vi.mocked(cacheLife).mockClear();
+    fetchListenbrainzPlayCounts.mockResolvedValueOnce(null);
+    await readListenbrainzListens("user");
+    expect(vi.mocked(cacheLife).mock.calls).toEqual([
+      [{ revalidate: WIDGET_MAX_AGE.listenbrainz }],
+      [{ revalidate: WIDGET_FAILURE_MAX_AGE }],
+    ]);
   });
 
   it("skips WakaTime without its key, and on a week it cannot read", async () => {

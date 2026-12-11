@@ -135,8 +135,9 @@ async function readListenbrainz(username: string, token: string | undefined) {
 
 async function readListenbrainzPlayCounts(username: string) {
   "use cache";
-  cacheLife({ revalidate: WIDGET_MAX_AGE.listenbrainzStats });
-  return fetchListenbrainzPlayCounts(username);
+  const counts = await fetchListenbrainzPlayCounts(username);
+  cacheLife({ revalidate: counts ? WIDGET_MAX_AGE.listenbrainzStats : WIDGET_FAILURE_MAX_AGE });
+  return counts;
 }
 
 export async function readListenbrainzListens(

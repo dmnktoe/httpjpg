@@ -1,22 +1,20 @@
 import { Box, Button, Headline, HStack, Paragraph, VStack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { alignArgType, justifyArgType, spacingArgType } from "../shared/storybook-helpers";
 
 /** Flex stack. `VStack` / `HStack` are direction presets of the same primitive. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Stack",
   component: VStack,
   parameters: {
     layout: "padded",
   },
   tags: ["autodocs"],
-} satisfies Meta<typeof VStack>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     gap: "4",
     align: "stretch",
@@ -35,10 +33,10 @@ export const Basic: Story = {
       <Box css={{ w: "full", p: "4", bg: "neutral.300" }}>Item 3</Box>
     </VStack>
   ),
-};
+});
 
 /** Try different gap, align and justify values. */
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     gap: "4",
     align: "stretch",
@@ -56,10 +54,10 @@ export const Playground: Story = {
     align: alignArgType("Alignment on cross axis", "stretch"),
     justify: justifyArgType("Justification on main axis", "start"),
   },
-};
+});
 
 /** Vertical stack (`VStack`). */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     children: null,
   },
@@ -70,10 +68,10 @@ export const Vertical: Story = {
       <Box css={{ w: "full", p: "4", bg: "neutral.300" }}>Item 3</Box>
     </VStack>
   ),
-};
+});
 
 /** Horizontal stack (`HStack`). */
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: {
     children: null,
   },
@@ -84,22 +82,36 @@ export const Horizontal: Story = {
       <Box css={{ p: "4", bg: "neutral.300" }}>Item 3</Box>
     </HStack>
   ),
-};
+});
 
 /** Card layout with `VStack`. */
-export const CardLayout: Story = {
+export const CardLayout = meta.story({
   args: {
     children: null,
   },
   render: () => (
     <VStack gap="6" css={{ maxW: "400px" }}>
-      <Box css={{ p: "6", bg: "white", border: "1px solid", borderColor: "neutral.200" }}>
+      <Box
+        css={{
+          p: "6",
+          bg: "white",
+          border: "1px solid",
+          borderColor: "neutral.200",
+        }}
+      >
         <VStack gap="2">
           <Headline level={3}>Card Title</Headline>
           <Paragraph>Some descriptive text for this card component.</Paragraph>
         </VStack>
       </Box>
-      <Box css={{ p: "6", bg: "white", border: "1px solid", borderColor: "neutral.200" }}>
+      <Box
+        css={{
+          p: "6",
+          bg: "white",
+          border: "1px solid",
+          borderColor: "neutral.200",
+        }}
+      >
         <VStack gap="2">
           <Headline level={3}>Another Card</Headline>
           <Paragraph>More content in the second card.</Paragraph>
@@ -107,10 +119,10 @@ export const CardLayout: Story = {
       </Box>
     </VStack>
   ),
-};
+});
 
 /** Button group with `HStack`. */
-export const ButtonGroup: Story = {
+export const ButtonGroup = meta.story({
   args: {
     children: null,
   },
@@ -121,9 +133,9 @@ export const ButtonGroup: Story = {
       <Button variant="accent">Accent</Button>
     </HStack>
   ),
-};
+});
 
-export const Centered: Story = {
+export const Centered = meta.story({
   args: {
     children: null,
   },
@@ -139,9 +151,9 @@ export const Centered: Story = {
       <Button variant="primary">Get Started</Button>
     </VStack>
   ),
-};
+});
 
-export const SpaceBetween: Story = {
+export const SpaceBetween = meta.story({
   args: {
     children: null,
   },
@@ -158,9 +170,9 @@ export const SpaceBetween: Story = {
       </HStack>
     </HStack>
   ),
-};
+});
 
-export const GapSizes: Story = {
+export const GapSizes = meta.story({
   args: {
     children: null,
   },
@@ -197,4 +209,4 @@ export const GapSizes: Story = {
       </VStack>
     </VStack>
   ),
-};
+});

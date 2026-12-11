@@ -16,42 +16,43 @@ import {
   Paragraph,
   Stack,
 } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Display/AsciiArt",
   component: AsciiArt,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
   argTypes: {
     children: { control: "text", description: "Multi-line ASCII string" },
-    label: { control: "text", description: "Plain-text label for screen readers" },
+    label: {
+      control: "text",
+      description: "Plain-text label for screen readers",
+    },
     inline: {
       control: "boolean",
       description: "Render inline (left-aligned) instead of centered block",
       table: { defaultValue: { summary: "false" } },
     },
   },
-} satisfies Meta<typeof AsciiArt>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     children: ASCII_404,
     label: "404 not found banner",
   },
-};
+});
 
-export const Inline: Story = {
+export const Inline = meta.story({
   args: {
     children: ASCII_SPARKLES,
     inline: true,
   },
-};
+});
 
-export const Banners: Story = {
+export const Banners = meta.story({
   args: { children: "" },
   render: () => (
     <Stack direction="vertical" gap="8">
@@ -81,9 +82,9 @@ export const Banners: Story = {
       </Box>
     </Stack>
   ),
-};
+});
 
-export const Dividers: Story = {
+export const Dividers = meta.story({
   args: { children: "" },
   render: () => (
     <Stack direction="vertical" gap="6">
@@ -110,4 +111,4 @@ export const Dividers: Story = {
       ))}
     </Stack>
   ),
-};
+});

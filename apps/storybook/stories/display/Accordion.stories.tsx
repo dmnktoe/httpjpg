@@ -1,5 +1,6 @@
 import { Accordion, Box } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 const FAQ_ITEMS = [
   {
@@ -25,7 +26,7 @@ const FAQ_ITEMS = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Display/Accordion",
   component: Accordion,
   parameters: { layout: "padded" },
@@ -46,43 +47,40 @@ const meta = {
       description: "Allow multiple panels open simultaneously.",
     },
   },
-} satisfies Meta<typeof Accordion>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     items: FAQ_ITEMS,
     variant: "default",
     size: "md",
     allowMultiple: false,
   },
-};
+});
 
-export const Bordered: Story = {
+export const Bordered = meta.story({
   args: {
     items: FAQ_ITEMS,
     variant: "bordered",
   },
-};
+});
 
-export const Brutalist: Story = {
+export const Brutalist = meta.story({
   args: {
     items: FAQ_ITEMS,
     variant: "brutalist",
   },
-};
+});
 
-export const AllowMultiple: Story = {
+export const AllowMultiple = meta.story({
   args: {
     items: FAQ_ITEMS,
     allowMultiple: true,
     variant: "bordered",
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: { items: FAQ_ITEMS.slice(0, 2) },
   render: (args) => (
     <Box css={{ display: "flex", flexDirection: "column", gap: "8" }}>
@@ -91,4 +89,4 @@ export const Sizes: Story = {
       <Accordion {...args} items={FAQ_ITEMS.slice(0, 2)} size="lg" variant="bordered" />
     </Box>
   ),
-};
+});

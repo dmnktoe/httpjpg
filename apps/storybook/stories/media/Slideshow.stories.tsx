@@ -1,8 +1,9 @@
 import { Slideshow } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Image/video carousel (Swiper). Reduced motion drops blur-up and loads every slide. */
-const meta = {
+const meta = preview.meta({
   title: "Media/Slideshow",
   component: Slideshow,
   parameters: {
@@ -87,10 +88,7 @@ const meta = {
       table: { defaultValue: { summary: "false" } },
     },
   },
-} satisfies Meta<typeof Slideshow>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const sampleImages = [
   {
@@ -108,107 +106,107 @@ const sampleImages = [
 ];
 
 /** Default slideshow with instant transitions. */
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     images: sampleImages,
     speed: 0,
   },
-};
+});
 
-export const SmoothSlide: Story = {
+export const SmoothSlide = meta.story({
   args: {
     images: sampleImages,
     speed: 600,
     effect: "slide",
   },
-};
+});
 
 /** Single image (no navigation). */
-export const SingleImage: Story = {
+export const SingleImage = meta.story({
   args: {
     images: [sampleImages[0]],
   },
-};
+});
 
-export const FadeTransition: Story = {
+export const FadeTransition = meta.story({
   args: {
     images: sampleImages,
     effect: "fade",
     speed: 800,
     autoplayDelay: 4000,
   },
-};
+});
 
-export const CubeTransition: Story = {
+export const CubeTransition = meta.story({
   args: {
     images: sampleImages,
     effect: "cube",
     speed: 1000,
     autoplayDelay: 5000,
   },
-};
+});
 
-export const CoverflowTransition: Story = {
+export const CoverflowTransition = meta.story({
   args: {
     images: sampleImages,
     effect: "coverflow",
     speed: 600,
     autoplayDelay: 4000,
   },
-};
+});
 
-export const FlipTransition: Story = {
+export const FlipTransition = meta.story({
   args: {
     images: sampleImages,
     effect: "flip",
     speed: 800,
     autoplayDelay: 4000,
   },
-};
+});
 
-export const CardsTransition: Story = {
+export const CardsTransition = meta.story({
   args: {
     images: sampleImages,
     effect: "cards",
     speed: 600,
     autoplayDelay: 4000,
   },
-};
+});
 
-export const CreativeTransition: Story = {
+export const CreativeTransition = meta.story({
   args: {
     images: sampleImages,
     effect: "creative",
     speed: 800,
     autoplayDelay: 4000,
   },
-};
+});
 
-export const FastAutoplay: Story = {
+export const FastAutoplay = meta.story({
   args: {
     images: sampleImages,
     autoplayDelay: 2000,
     speed: 400,
   },
-};
+});
 
-export const SlowTransitions: Story = {
+export const SlowTransitions = meta.story({
   args: {
     images: sampleImages,
     speed: 1500,
     autoplayDelay: 6000,
     effect: "fade",
   },
-};
+});
 
-export const SquareAspect: Story = {
+export const SquareAspect = meta.story({
   args: {
     images: sampleImages,
     aspectRatio: "1/1",
   },
-};
+});
 
-export const PortraitAspect: Story = {
+export const PortraitAspect = meta.story({
   args: {
     images: [
       {
@@ -222,17 +220,17 @@ export const PortraitAspect: Story = {
     ],
     aspectRatio: "2/3",
   },
-};
+});
 
-export const NoNavigation: Story = {
+export const NoNavigation = meta.story({
   args: {
     images: sampleImages,
     showNavigation: false,
   },
-};
+});
 
 /** Copyright notices in all 4 position variants. */
-export const WithCopyright: Story = {
+export const WithCopyright = meta.story({
   args: {
     images: [
       {
@@ -262,10 +260,10 @@ export const WithCopyright: Story = {
     ],
     speed: 600,
   },
-};
+});
 
 /** The Storyblok asset `source` field renders on its own line below the © line. */
-export const WithCopyrightSource: Story = {
+export const WithCopyrightSource = meta.story({
   args: {
     images: [
       {
@@ -285,10 +283,10 @@ export const WithCopyrightSource: Story = {
     ],
     speed: 600,
   },
-};
+});
 
 /** Mixed content with a video slide. */
-export const WithVideo: Story = {
+export const WithVideo = meta.story({
   args: {
     images: [
       {
@@ -312,4 +310,4 @@ export const WithVideo: Story = {
     speed: 600,
     autoplayDelay: 8000,
   },
-};
+});

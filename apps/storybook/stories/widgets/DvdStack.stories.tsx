@@ -1,6 +1,7 @@
 import { type DvdFilm, DvdStack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The Letterboxd video store, a little wall shelf of its own: the film in
@@ -10,14 +11,12 @@ import { useState } from "react";
  * slip's arrows step through, and the case opens the film's entry on
  * Letterboxd.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/DvdStack",
   component: DvdStack,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof DvdStack>;
-
-export default meta;
+});
 
 const PALETTES = [
   ["#0b3d5c", "#f4a259"],
@@ -37,13 +36,38 @@ function poster(index: number): string {
 }
 
 const FILMS: DvdFilm[] = [
-  { title: "Perfect Days", year: "2023", rating: 4.5, liked: true, watched: "2 Dec" },
+  {
+    title: "Perfect Days",
+    year: "2023",
+    rating: 4.5,
+    liked: true,
+    watched: "2 Dec",
+  },
   { title: "Anatomy of a Fall", year: "2023", rating: 4, watched: "29 Nov" },
-  { title: "Paris, Texas", year: "1984", rating: 5, liked: true, rewatch: true, watched: "24 Nov" },
+  {
+    title: "Paris, Texas",
+    year: "1984",
+    rating: 5,
+    liked: true,
+    rewatch: true,
+    watched: "24 Nov",
+  },
   { title: "Past Lives", year: "2023", rating: 3.5, watched: "20 Nov" },
   { title: "The Zone of Interest", year: "2023", rating: 4, watched: "14 Nov" },
-  { title: "Aftersun", year: "2022", rating: 4.5, liked: true, watched: "9 Nov" },
-  { title: "In the Mood for Love", year: "2000", rating: 5, rewatch: true, watched: "1 Nov" },
+  {
+    title: "Aftersun",
+    year: "2022",
+    rating: 4.5,
+    liked: true,
+    watched: "9 Nov",
+  },
+  {
+    title: "In the Mood for Love",
+    year: "2000",
+    rating: 5,
+    rewatch: true,
+    watched: "1 Nov",
+  },
   { title: "Untitled short", year: null, rating: null, watched: "28 Oct" },
 ].map((film, index) => ({
   ...film,
@@ -60,18 +84,18 @@ function Desk({ children }: { children: React.ReactNode }) {
   return <div style={{ padding: 32, background: "#f3f0e8" }}>{children}</div>;
 }
 
-export const OnTheShelf: StoryObj = {
+export const OnTheShelf = meta.story({
   render: () => (
     <Desk>
       <Store films={FILMS} />
     </Desk>
   ),
-};
+});
 
-export const Rewinding: StoryObj = {
+export const Rewinding = meta.story({
   render: () => (
     <Desk>
       <Store films={[]} loading />
     </Desk>
   ),
-};
+});

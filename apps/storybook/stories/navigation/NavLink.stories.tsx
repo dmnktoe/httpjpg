@@ -1,8 +1,9 @@
 import { Box, NavLink } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Navigation/NavLink",
   component: NavLink,
   parameters: {
@@ -33,10 +34,7 @@ const meta = {
       description: "Show external link icon (↗) for external links",
     },
   },
-} satisfies Meta<typeof NavLink>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Italic year prefix, mirroring how the Header renders recent work. */
 function Year({ children }: { children: ReactNode }) {
@@ -48,50 +46,50 @@ function Year({ children }: { children: ReactNode }) {
 }
 
 /** Personal work link with decorative emoji prefix. */
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     variant: "projects",
     href: "/work/project-alpha",
     children: "Project Alpha - Photography Series",
   },
-};
+});
 
 /** Personal work variant (default). */
-export const Personal: Story = {
+export const Personal = meta.story({
   args: {
     variant: "projects",
     href: "/work/urban-exploration",
     children: "Urban Exploration 2024",
   },
-};
+});
 
 /** Client work variant with a different decorative prefix. */
-export const Client: Story = {
+export const Client = meta.story({
   args: {
     variant: "websites",
     href: "/work/client-brand-design",
     children: "Brand Identity - Tech Startup",
   },
-};
+});
 
-export const PersonalExternal: Story = {
+export const PersonalExternal = meta.story({
   args: {
     variant: "projects",
     href: "https://behance.net/project/example",
     children: "Featured on Behance",
   },
-};
+});
 
-export const ClientExternal: Story = {
+export const ClientExternal = meta.story({
   args: {
     variant: "websites",
     href: "https://dribbble.com/shots/example",
     children: "Dribbble Case Study",
   },
-};
+});
 
 /** Long text overflow handling. */
-export const LongText: Story = {
+export const LongText = meta.story({
   args: {
     variant: "projects",
     href: "/work/long-title",
@@ -105,9 +103,9 @@ export const LongText: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const CustomStyles: Story = {
+export const CustomStyles = meta.story({
   args: {
     variant: "websites",
     href: "/work/premium-project",
@@ -118,19 +116,19 @@ export const CustomStyles: Story = {
       fontSize: "lg",
     },
   },
-};
+});
 
 /** Storyblok integration example. */
-export const StoryblokWork: Story = {
+export const StoryblokWork = meta.story({
   args: {
     variant: "projects",
     href: "",
     children: "Photography Exhibition 2024",
   },
-};
+});
 
 /** Leading italic year, as the Header renders each recent-work link. */
-export const WithYear = {
+export const WithYear = meta.story({
   render: () => (
     <Box css={{ display: "flex", flexDirection: "column", gap: "1", maxW: "md" }}>
       <NavLink variant="projects" href="/work/analog-series">
@@ -143,10 +141,10 @@ export const WithYear = {
       </NavLink>
     </Box>
   ),
-};
+});
 
 /** Navigation list: personal work. */
-export const ProjectsWorkList = {
+export const ProjectsWorkList = meta.story({
   render: () => (
     <Box
       css={{
@@ -173,10 +171,10 @@ export const ProjectsWorkList = {
       </NavLink>
     </Box>
   ),
-};
+});
 
 /** Navigation list: client work. */
-export const WebsitesWorkList = {
+export const WebsitesWorkList = meta.story({
   render: () => (
     <Box
       css={{
@@ -203,9 +201,9 @@ export const WebsitesWorkList = {
       </NavLink>
     </Box>
   ),
-};
+});
 
-export const MixedNavigation = {
+export const MixedNavigation = meta.story({
   render: () => (
     <Box
       css={{
@@ -248,4 +246,4 @@ export const MixedNavigation = {
       </Box>
     </Box>
   ),
-};
+});

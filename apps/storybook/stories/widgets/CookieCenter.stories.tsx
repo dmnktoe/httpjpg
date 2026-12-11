@@ -1,8 +1,9 @@
 import { clearConsent, CookieCenter, setConsent } from "@httpjpg/consent";
 import type { ConsentState } from "@httpjpg/consent";
 import { Box, Container, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
+
+import preview from "#.storybook/preview";
 
 const PREVIOUS_CONSENT: ConsentState = {
   analytics: true,
@@ -11,7 +12,7 @@ const PREVIOUS_CONSENT: ConsentState = {
   media: false,
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Widgets/CookieCenter",
   component: CookieCenter,
   parameters: {
@@ -27,11 +28,7 @@ const meta = {
   args: {
     onSave: fn(),
   },
-} satisfies Meta<typeof CookieCenter>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 interface CookieCenterDemoProps {
   onSave?: (consent: ConsentState) => void;
@@ -52,17 +49,17 @@ function CookieCenterDemo({ onSave }: CookieCenterDemoProps) {
   );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   async beforeEach() {
     clearConsent();
   },
   render: (args) => <CookieCenterDemo {...args} />,
-};
+});
 
-export const PreviouslyConsented: Story = {
+export const PreviouslyConsented = meta.story({
   async beforeEach() {
     clearConsent();
     setConsent(PREVIOUS_CONSENT);
   },
   render: (args) => <CookieCenterDemo {...args} />,
-};
+});

@@ -1,9 +1,10 @@
 import { Box, Button, Callout } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 const TONES = ["neutral", "info", "success", "warning", "danger", "brutalist"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Display/Callout",
   component: Callout,
   parameters: { layout: "padded" },
@@ -20,29 +21,26 @@ const meta = {
       table: { defaultValue: { summary: "start" } },
     },
   },
-} satisfies Meta<typeof Callout>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     tone: "neutral",
     title: "Note",
     children: "Callouts pull attention without stealing the spotlight from the surrounding prose.",
   },
-};
+});
 
-export const WithCta: Story = {
+export const WithCta = meta.story({
   args: {
     tone: "info",
     title: "Want to work together?",
     children: "Currently booking projects for early next quarter.",
     action: <Button>Get in touch</Button>,
   },
-};
+});
 
-export const Tones: Story = {
+export const Tones = meta.story({
   args: { tone: "neutral", children: "" },
   render: () => (
     <Box css={{ display: "flex", flexDirection: "column", gap: "4" }}>
@@ -53,21 +51,21 @@ export const Tones: Story = {
       ))}
     </Box>
   ),
-};
+});
 
-export const Centered: Story = {
+export const Centered = meta.story({
   args: {
     tone: "brutalist",
     title: "Section break",
     align: "center",
     children: "Centered layout makes a louder visual stop.",
   },
-};
+});
 
-export const TitleOnly: Story = {
+export const TitleOnly = meta.story({
   args: {
     tone: "warning",
     title: "Heads up — this is shipping soon.",
     children: "",
   },
-};
+});

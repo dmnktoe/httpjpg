@@ -1,5 +1,6 @@
 import { FeedProfile } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_FEED_AUTHOR } from "../shared/storybook-fixtures";
 
@@ -7,7 +8,7 @@ import { MOCK_FEED_AUTHOR } from "../shared/storybook-fixtures";
  * The head of `/feed`: a ringed avatar, the name, a row of counters and a line
  * of bio as children.
  */
-const meta = {
+const meta = preview.meta({
   title: "Display/FeedProfile",
   component: FeedProfile,
   parameters: { layout: "padded" },
@@ -28,17 +29,14 @@ const meta = {
     ],
     children: "photo dumps, music ⋆ berlin",
   },
-} satisfies Meta<typeof FeedProfile>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithoutAvatar: Story = {
+export const WithoutAvatar = meta.story({
   args: { avatarSrc: undefined },
-};
+});
 
-export const WithoutStats: Story = {
+export const WithoutStats = meta.story({
   args: { stats: [] },
-};
+});

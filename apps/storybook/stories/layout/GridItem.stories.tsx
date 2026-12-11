@@ -1,10 +1,11 @@
 import { Box, Grid, GridItem, Headline, Image, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Placement inside `Grid`. Column/row span and start/end are 1-indexed. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/GridItem",
   component: GridItem,
   parameters: {
@@ -36,13 +37,10 @@ const meta = {
       description: "Column end position",
     },
   },
-} satisfies Meta<typeof GridItem>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Column spanning. */
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     colSpan: 6,
     rowSpan: 1,
@@ -71,9 +69,9 @@ export const Basic: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});
 
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   args: {
     colSpan: "full",
     children: (
@@ -99,10 +97,10 @@ export const FullWidth: Story = {
       <GridItem {...args} />
     </Grid>
   ),
-};
+});
 
 /** Precise positioning with `colStart` and `colEnd`. */
-export const PrecisePositioning: Story = {
+export const PrecisePositioning = meta.story({
   args: {
     children: null,
   },
@@ -126,10 +124,10 @@ export const PrecisePositioning: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});
 
 /** Overlapping items with z-index. */
-export const Overlapping: Story = {
+export const Overlapping = meta.story({
   args: {
     children: null,
   },
@@ -140,8 +138,23 @@ export const Overlapping: Story = {
       </GridItem>
 
       <GridItem colStart={6} colEnd={12} rowStart={2}>
-        <Box css={{ position: "relative", zIndex: 10, mt: "-16", p: "8", bg: "white" }}>
-          <Box css={{ mb: "4", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>
+        <Box
+          css={{
+            position: "relative",
+            zIndex: 10,
+            mt: "-16",
+            p: "8",
+            bg: "white",
+          }}
+        >
+          <Box
+            css={{
+              mb: "4",
+              opacity: 0.5,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
             ⇝ᵣₑcꫀₙₜ / 2025
           </Box>
           <Headline level={2} css={{ m: 0, fontSize: "2rem" }}>
@@ -154,10 +167,10 @@ export const Overlapping: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});
 
 /** Magazine-style asymmetric layout. */
-export const MagazineLayout: Story = {
+export const MagazineLayout = meta.story({
   args: {
     children: null,
   },
@@ -171,7 +184,14 @@ export const MagazineLayout: Story = {
 
           <GridItem colSpan={3}>
             <Box css={{ p: "4" }}>
-              <Box css={{ mb: "4", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>
+              <Box
+                css={{
+                  mb: "4",
+                  opacity: 0.5,
+                  fontSize: "xs",
+                  letterSpacing: "0.15em",
+                }}
+              >
                 ⇝ᵣₑcꫀₙₜ TH1𝓃𝑔S
               </Box>
               <Headline level={2} css={{ m: 0, fontSize: "2rem" }}>
@@ -197,10 +217,10 @@ export const MagazineLayout: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});
 
 /** Dashboard-style grid with varying sizes. */
-export const Dashboard: Story = {
+export const Dashboard = meta.story({
   args: {
     children: null,
   },
@@ -228,7 +248,14 @@ export const Dashboard: Story = {
       </GridItem>
 
       <GridItem colSpan={6}>
-        <Box css={{ p: "6", bg: "white", border: "1px solid", borderColor: "neutral.200" }}>
+        <Box
+          css={{
+            p: "6",
+            bg: "white",
+            border: "1px solid",
+            borderColor: "neutral.200",
+          }}
+        >
           <Headline level={3} css={{ m: 0, mb: "4" }}>
             ⋆.˚ Recent Activity
           </Headline>
@@ -236,7 +263,14 @@ export const Dashboard: Story = {
         </Box>
       </GridItem>
       <GridItem colSpan={6}>
-        <Box css={{ p: "6", bg: "white", border: "1px solid", borderColor: "neutral.200" }}>
+        <Box
+          css={{
+            p: "6",
+            bg: "white",
+            border: "1px solid",
+            borderColor: "neutral.200",
+          }}
+        >
           <Headline level={3} css={{ m: 0, mb: "4" }}>
             🎀 Quick Actions
           </Headline>
@@ -245,4 +279,4 @@ export const Dashboard: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});

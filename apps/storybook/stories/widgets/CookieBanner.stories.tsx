@@ -1,11 +1,12 @@
 import { clearConsent, CookieBanner } from "@httpjpg/consent";
 import type { ConsentState } from "@httpjpg/consent";
 import { Box, Headline, OPEN_COOKIE_SETTINGS_EVENT, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useEffect, useState } from "react";
 import { fn } from "storybook/test";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Widgets/CookieBanner",
   component: CookieBanner,
   parameters: {
@@ -26,11 +27,7 @@ const meta = {
   async beforeEach() {
     clearConsent();
   },
-} satisfies Meta<typeof CookieBanner>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 interface CookieBannerDemoProps {
   openSettings?: boolean;
@@ -83,10 +80,10 @@ function CookieBannerDemo({
   );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => <CookieBannerDemo {...args} />,
-};
+});
 
-export const Preferences: Story = {
+export const Preferences = meta.story({
   render: (args) => <CookieBannerDemo {...args} openSettings />,
-};
+});

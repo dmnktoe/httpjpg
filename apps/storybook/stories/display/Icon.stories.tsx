@@ -1,8 +1,9 @@
 import { Box, ICON_NAMES, Icon } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** SVG icons. Inherit `currentColor`; size follows font-size unless set. */
-const meta = {
+const meta = preview.meta({
   title: "Display/Icon",
   component: Icon,
   parameters: {
@@ -23,19 +24,16 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Icon>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     name: "arrow-up",
     size: "48px",
   },
-};
+});
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     name: "arrow-up",
   },
@@ -67,7 +65,12 @@ export const Overview: Story = {
         >
           <Icon name={iconName} size="48px" />
           <Box
-            css={{ color: "neutral.600", fontFamily: "mono", fontSize: "xs", textAlign: "center" }}
+            css={{
+              color: "neutral.600",
+              fontFamily: "mono",
+              fontSize: "xs",
+              textAlign: "center",
+            }}
           >
             {iconName}
           </Box>
@@ -75,9 +78,9 @@ export const Overview: Story = {
       ))}
     </Box>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: {
     name: "arrow-up",
   },
@@ -85,7 +88,14 @@ export const Sizes: Story = {
     layout: "padded",
   },
   render: () => (
-    <Box css={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "32px" }}>
+    <Box
+      css={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "32px",
+      }}
+    >
       {["16px", "24px", "32px", "48px", "64px", "96px"].map((size) => (
         <Box
           key={size}
@@ -102,9 +112,9 @@ export const Sizes: Story = {
       ))}
     </Box>
   ),
-};
+});
 
-export const Colors: Story = {
+export const Colors = meta.story({
   args: {
     name: "arrow-up",
   },
@@ -120,9 +130,9 @@ export const Colors: Story = {
       <Icon name="arrow-up" size="48px" css={{ color: "neutral.400" }} />
     </Box>
   ),
-};
+});
 
-export const Arrows: Story = {
+export const Arrows = meta.story({
   args: {
     name: "arrow-up",
   },
@@ -147,4 +157,4 @@ export const Arrows: Story = {
       ))}
     </Box>
   ),
-};
+});

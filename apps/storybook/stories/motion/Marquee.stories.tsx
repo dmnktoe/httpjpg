@@ -1,8 +1,9 @@
 import { Box, Marquee } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Infinite scroll of children. Pauses on hover; stops under reduced motion. */
-const meta = {
+const meta = preview.meta({
   title: "Motion/Marquee",
   component: Marquee,
   parameters: {
@@ -54,13 +55,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Marquee>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Default marquee with ASCII text. */
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: "⋆.˚ ᡣ𐭩 .𖥔˚ WELCOME TO HTTPJPG ⋆.˚✮🎧✮˚.⋆ — hׁׅ֮υׁׅhׁׅ֮υׁׅυׁׅυׁׅ hׁׅ֮tׁׅtׁׅ℘ &&& ——— յׁׅ℘ᧁׁ! :))))) —",
     speed: 20,
@@ -72,9 +70,9 @@ export const Default: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const FastAnnouncement: Story = {
+export const FastAnnouncement = meta.story({
   args: {
     children: "🎀 ⋆ﾟ･ NEW WORK AVAILABLE ⋆ﾟ･ 🎀 ⋆ﾟ･ CONTACT ME ⋆ﾟ･ 🎀",
     speed: 10,
@@ -86,9 +84,9 @@ export const FastAnnouncement: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const SlowASCII: Story = {
+export const SlowASCII = meta.story({
   args: {
     children:
       "꒰ა ♡ ໒꒱ ⋈ꮺ⋈ꮺꮺꮺ ⋈ᯅᯅꔛ &&& ———— ୨୧ꔛꗃ! :))))) ꃅꀎꃅꀎꀎꀎ ꃅ꓄꓄ꉣ &&& ——— ꀭꉣꁅ! ･ﾟ⋆ 🎀",
@@ -101,9 +99,9 @@ export const SlowASCII: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const RightDirection: Story = {
+export const RightDirection = meta.story({
   args: {
     children: "← SCROLLING RIGHT ← BRUTALIST DESIGN ← HTTPJPG ←",
     speed: 15,
@@ -116,9 +114,9 @@ export const RightDirection: Story = {
       </Box>
     ),
   ],
-};
+});
 
-export const PauseOnHover: Story = {
+export const PauseOnHover = meta.story({
   args: {
     children: "⊹ HOVER TO PAUSE ⊹ INTERACTIVE MARQUEE ⊹",
     speed: 15,
@@ -131,10 +129,10 @@ export const PauseOnHover: Story = {
       </Box>
     ),
   ],
-};
+});
 
 /** Navigation style, like the header. */
-export const NavigationStyle: Story = {
+export const NavigationStyle = meta.story({
   args: {
     children: "",
   },
@@ -150,9 +148,9 @@ export const NavigationStyle: Story = {
       </Marquee>
     </Box>
   ),
-};
+});
 
-export const StackedMarquees: Story = {
+export const StackedMarquees = meta.story({
   args: {
     children: "",
   },
@@ -173,24 +171,32 @@ export const StackedMarquees: Story = {
       </Marquee>
     </Box>
   ),
-};
+});
 
-export const LargeText: Story = {
+export const LargeText = meta.story({
   args: {
     children: "BRUTALIST ✦ DESIGN ◆ SYSTEM ✧",
     speed: 12,
   },
   decorators: [
     (Story) => (
-      <Box css={{ p: "48px", color: "white", fontSize: "4xl", fontWeight: "bold", bg: "black" }}>
+      <Box
+        css={{
+          p: "48px",
+          color: "white",
+          fontSize: "4xl",
+          fontWeight: "bold",
+          bg: "black",
+        }}
+      >
         <Story />
       </Box>
     ),
   ],
-};
+});
 
 /** Glitch style with mono font. */
-export const GlitchStyle: Story = {
+export const GlitchStyle = meta.story({
   args: {
     children: "P̵̨̢͇L̴͙̝͎Ë̴́̔̈Ä̴́S̶̡̰̪̭E̴̢̢̛ ̸̡̛̣Y̴͎̘̙Ơ̴̼̻Ü̷̟̤͙S̸̩͔E̵̡̺̘ ̷̪͔T̷̯̹H̷͎̣̦E̷͈͕̗ ̵͖̥̥N̸̼̪̘A̵̧̪̱W̴̙͑I̷̥͓̱G̶͔̠̣A̷͚̋T̴̨̰̭I̵̡͓̖O̴͖͇͈N̷̝̺̺",
     speed: 18,
@@ -202,10 +208,10 @@ export const GlitchStyle: Story = {
       </Box>
     ),
   ],
-};
+});
 
 /** iOS style, pausing at the beginning. */
-export const IOSStyle: Story = {
+export const IOSStyle = meta.story({
   args: {
     children: "✦ NOW PLAYING: BRUTALIST DESIGN SYSTEM ◆ HTTPJPG ✧",
     speed: 8,
@@ -230,10 +236,10 @@ export const IOSStyle: Story = {
       </Box>
     ),
   ],
-};
+});
 
 /** iOS music player style. */
-export const MusicPlayer: Story = {
+export const MusicPlayer = meta.story({
   args: {
     children: "🎵 Arctic Monkeys — Do I Wanna Know? — AM (2013)",
     speed: 10,
@@ -258,4 +264,4 @@ export const MusicPlayer: Story = {
       </Box>
     ),
   ],
-};
+});

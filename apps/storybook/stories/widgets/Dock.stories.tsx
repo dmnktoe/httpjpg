@@ -1,7 +1,8 @@
 import { FeedPanelMiniature } from "@httpjpg/ui";
 import { Dock } from "@httpjpg/ui/dock";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
@@ -10,7 +11,7 @@ import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
  * the pointer's distance, show their label above, and bounce before `onOpen`.
  * Imported from `@httpjpg/ui/dock`, not the barrel.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/Dock",
   component: Dock,
   parameters: { layout: "centered" },
@@ -34,14 +35,11 @@ const meta = {
       },
     ],
   },
-} satisfies Meta<typeof Dock>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const SeveralItems: Story = {
+export const SeveralItems = meta.story({
   args: {
     items: MOCK_FEED_POSTS.map((post) => ({
       id: post.id,
@@ -49,13 +47,18 @@ export const SeveralItems: Story = {
       content: <FeedPanelMiniature image={post.images[0]} />,
     })),
   },
-};
+});
 
 /** The slot a window is still pouring into stays empty until the genie lands. */
-export const Arriving: Story = {
+export const Arriving = meta.story({
   args: {
     items: [
-      { id: "feed", label: "feed", content: <FeedPanelMiniature />, empty: true },
+      {
+        id: "feed",
+        label: "feed",
+        content: <FeedPanelMiniature />,
+        empty: true,
+      },
       {
         id: "pics",
         label: "pics",
@@ -63,12 +66,12 @@ export const Arriving: Story = {
       },
     ],
   },
-};
+});
 
 /** A window that joins or leaves opens or closes its room instead of resizing the shelf at once. */
-export const Joining: Story = {
+export const Joining = meta.story({
   render: (args) => <JoiningDock {...args} />,
-};
+});
 
 function JoiningDock(props: Parameters<typeof Dock>[0]) {
   const [count, setCount] = useState(1);

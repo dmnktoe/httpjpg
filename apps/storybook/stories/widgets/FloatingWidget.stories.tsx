@@ -1,5 +1,6 @@
 import { Box, FloatingWidget } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The one drag wrapper for the feed panel, the PSN card and the nostalgia
@@ -8,7 +9,7 @@ import type { Meta, StoryObj } from "@storybook/react";
  * few pixels, and the click that ends a drag is swallowed, so links inside
  * still open on a plain click.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/FloatingWidget",
   component: FloatingWidget,
   parameters: { layout: "fullscreen" },
@@ -21,26 +22,23 @@ const meta = {
     },
   },
   args: { children: null },
-} satisfies Meta<typeof FloatingWidget>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const TopRight: Story = {
+export const TopRight = meta.story({
   render: (args) => (
     <FloatingWidget {...args} css={{ md: { position: "fixed", top: "6", right: "6" } }}>
       <Card />
     </FloatingWidget>
   ),
-};
+});
 
-export const BottomLeft: Story = {
+export const BottomLeft = meta.story({
   render: (args) => (
     <FloatingWidget {...args} css={{ md: { position: "fixed", bottom: "6", left: "6" } }}>
       <Card />
     </FloatingWidget>
   ),
-};
+});
 
 function Card() {
   return (

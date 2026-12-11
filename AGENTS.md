@@ -114,7 +114,7 @@ Migrate touched files toward these; no drive-by sweeps.
 - Pure helpers → `function` keyword (not `const` arrows).
 - Plain components → named `function`; `forwardRef` / `memo` → named `const` + `displayName`.
 - Hooks → `function useFoo()`.
-- No default exports except Next.js `app/**` entry files (`page` / `layout` / `loading` / `error` / `not-found` / `route`) and Storybook `export default meta`.
+- No default exports except Next.js `app/**` entry files (`page` / `layout` / `loading` / `error` / `not-found` / `route`) and the Storybook config (`.storybook/main.ts` / `preview.tsx`).
 - One exported component per file; file order: props interface → component → private subs → helpers → constants → types-only.
 
 ```ts
@@ -144,7 +144,7 @@ WorkCard.displayName = "WorkCard";
 | Booleans             | `is*` / `has*` / `can*` locally; noun props (`disabled`) |                             |
 | Handlers             | `handle*` local / `on*` prop                             |                             |
 
-Dirs and most source files: kebab-case. Subcomponents: `<parent>-<child>.tsx`. Helpers: `lib.ts` (or scoped). Tests: `<source>.test.ts(x)`. Stories: `<Component>.stories.tsx`.
+Dirs and most source files: kebab-case. Subcomponents: `<parent>-<child>.tsx`. Helpers: `lib.ts` (or scoped). Tests: `<source>.test.ts(x)`. Stories: `<Component>.stories.tsx`, in CSF 4 (`preview.meta()` / `meta.story()`, `preview` from `#.storybook/preview`).
 
 Helpers > 20 LOC or shared → `lib.ts` beside them. Build-time helpers stay outside `src/` (e.g. `packages/ui/panda.helpers.ts`). One concern per helper file.
 

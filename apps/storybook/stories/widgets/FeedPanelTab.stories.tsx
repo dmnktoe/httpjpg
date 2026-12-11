@@ -1,8 +1,9 @@
 import { FeedPanelTab } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** What is left of a closed `FeedPanel`: a small glossy tab that opens it again. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/FeedPanelTab",
   component: FeedPanelTab,
   parameters: { layout: "centered" },
@@ -12,9 +13,6 @@ const meta = {
     label: { control: "text", table: { defaultValue: { summary: "feed" } } },
   },
   args: { onOpen: () => {}, label: "feed" },
-} satisfies Meta<typeof FeedPanelTab>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

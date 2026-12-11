@@ -1,7 +1,8 @@
 "use client";
 
 import { Box, Headline, Image, Paragraph, Stack, useParallax } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
@@ -14,7 +15,7 @@ function HookHost(_args: ParallaxArgs) {
   return null;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Utilities/useParallax",
   component: HookHost,
   tags: ["autodocs"],
@@ -41,10 +42,7 @@ const meta = {
       table: { defaultValue: { summary: "false" } },
     },
   },
-} satisfies Meta<typeof HookHost>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function ParallaxBlock({
   speed,
@@ -105,7 +103,7 @@ function ParallaxBlock({
   );
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     speed: 0.15,
     disabled: false,
@@ -141,9 +139,9 @@ export const Playground: Story = {
       <ParallaxBlock {...args} src={OPTIMIZED_IMAGES.videoStill3} label="BLOCK THREE" />
     </Stack>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     speed: 0.15,
     disabled: true,
@@ -158,4 +156,4 @@ export const Disabled: Story = {
       <ParallaxBlock {...args} src={OPTIMIZED_IMAGES.videoStill1} label="STATIC" />
     </Stack>
   ),
-};
+});

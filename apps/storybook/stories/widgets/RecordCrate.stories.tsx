@@ -1,6 +1,7 @@
 import { type CrateRecord, RecordCrate } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The Discogs crate, an object of its own: the newest addition stands in
@@ -10,14 +11,12 @@ import { useState } from "react";
  * keys and the card's arrows flip through, and the front sleeve opens the
  * release on Discogs.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/RecordCrate",
   component: RecordCrate,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof RecordCrate>;
-
-export default meta;
+});
 
 const PALETTES = [
   ["#f72585", "#ffd166"],
@@ -66,18 +65,18 @@ function Desk({ children }: { children: React.ReactNode }) {
   return <div style={{ padding: 32, background: "#f3f0e8" }}>{children}</div>;
 }
 
-export const InTheCrate: StoryObj = {
+export const InTheCrate = meta.story({
   render: () => (
     <Desk>
       <Crate records={RECORDS} />
     </Desk>
   ),
-};
+});
 
-export const Digging: StoryObj = {
+export const Digging = meta.story({
   render: () => (
     <Desk>
       <Crate records={[]} loading />
     </Desk>
   ),
-};
+});

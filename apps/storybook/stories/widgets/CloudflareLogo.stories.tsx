@@ -5,28 +5,33 @@ import {
   FooterStatusLineSeparator,
   FooterStatusLineText,
 } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Glossy Cloudflare lockup for a footer status line. 12px tall by default; width follows the PNG. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/CloudflareLogo",
   component: CloudflareLogo,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof CloudflareLogo>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Classic glossy lockup from `public/images/footer/cloudflare_logo.png`. */
-export const Playground: Story = {};
+export const Playground = meta.story();
 
 const hideOnMobile = { display: { base: "none", md: "block" } } as const;
 
 /** How the live footer line reads: location, lockup, then analytics extras. */
-export const AttributionLine: Story = {
+export const AttributionLine = meta.story({
   render: () => (
-    <Box css={{ display: "flex", flexDirection: "column", alignItems: "center", w: "32rem" }}>
+    <Box
+      css={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        w: "32rem",
+      }}
+    >
       <FooterStatusLine href="https://www.cloudflare.com">
         <FooterStatusLineText fixed dim>
           FRA
@@ -48,4 +53,4 @@ export const AttributionLine: Story = {
       </FooterStatusLine>
     </Box>
   ),
-};
+});

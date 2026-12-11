@@ -1,13 +1,14 @@
 import { StoryblokRichText, type StoryblokRichTextProps } from "@httpjpg/storyblok-richtext";
 
+import preview from "#.storybook/preview";
+
 type RichtextData = StoryblokRichTextProps["data"];
 import { Box } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { token } from "styled-system/tokens";
 
 import { MOCK_RICHTEXT } from "../shared/storybook-fixtures";
 
-const meta = {
+const meta = preview.meta({
   title: "Typography/Richtext",
   component: StoryblokRichText,
   parameters: {
@@ -42,31 +43,28 @@ const meta = {
       description: "Inline color applied to all inherited text nodes",
     },
   },
-} satisfies Meta<typeof StoryblokRichText>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     data: MOCK_RICHTEXT.article as unknown as RichtextData,
     maxWidth: true,
   },
-};
+});
 
-export const Simple: Story = {
+export const Simple = meta.story({
   args: {
     data: MOCK_RICHTEXT.simple as unknown as RichtextData,
   },
-};
+});
 
-export const WithHeading: Story = {
+export const WithHeading = meta.story({
   args: {
     data: MOCK_RICHTEXT.withHeading as unknown as RichtextData,
   },
-};
+});
 
-export const Article65ch: Story = {
+export const Article65ch = meta.story({
   args: {
     data: MOCK_RICHTEXT.article as unknown as RichtextData,
     maxWidth: "65ch",
@@ -78,9 +76,9 @@ export const Article65ch: Story = {
       },
     },
   },
-};
+});
 
-export const ArticleNarrow: Story = {
+export const ArticleNarrow = meta.story({
   args: {
     data: MOCK_RICHTEXT.article as unknown as RichtextData,
     maxWidth: "45ch",
@@ -92,9 +90,9 @@ export const ArticleNarrow: Story = {
       },
     },
   },
-};
+});
 
-export const ArticleFullWidth: Story = {
+export const ArticleFullWidth = meta.story({
   args: {
     data: MOCK_RICHTEXT.article as unknown as RichtextData,
     maxWidth: false,
@@ -106,9 +104,9 @@ export const ArticleFullWidth: Story = {
       },
     },
   },
-};
+});
 
-export const AccentColor: Story = {
+export const AccentColor = meta.story({
   args: {
     data: MOCK_RICHTEXT.article as unknown as RichtextData,
     maxWidth: "65ch",
@@ -128,9 +126,9 @@ export const AccentColor: Story = {
       },
     },
   },
-};
+});
 
-export const EmptyDocument: Story = {
+export const EmptyDocument = meta.story({
   args: {
     data: undefined,
   },
@@ -141,4 +139,4 @@ export const EmptyDocument: Story = {
       },
     },
   },
-};
+});

@@ -1,11 +1,12 @@
 import { Box, Image, Stack } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 import { OBJECT_FIT_OPTIONS } from "../shared/storybook-helpers";
 
 /** Blur-up image with optional credit. `CopyrightLabel` prepends ©. */
-const meta = {
+const meta = preview.meta({
   title: "Media/Image",
   component: Image,
   parameters: {
@@ -57,12 +58,9 @@ const meta = {
       description: "Aspect ratio (e.g., '16/9', '1/1', '4/3')",
     },
   },
-} satisfies Meta<typeof Image>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill1,
     alt: "Video still 1",
@@ -72,10 +70,10 @@ export const Basic: Story = {
     blurOnLoad: false,
     objectFit: "cover",
   },
-};
+});
 
 /** Inline copyright (bottom right). */
-export const InlineCopyright: Story = {
+export const InlineCopyright = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill2,
     alt: "Video still 2",
@@ -83,9 +81,9 @@ export const InlineCopyright: Story = {
     copyrightPosition: "inline-white",
     aspectRatio: "4/3",
   },
-};
+});
 
-export const BelowCopyright: Story = {
+export const BelowCopyright = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill3,
     alt: "Video still 3",
@@ -93,10 +91,10 @@ export const BelowCopyright: Story = {
     copyrightPosition: "below",
     aspectRatio: "16/9",
   },
-};
+});
 
 /** The Storyblok asset `source` field renders on its own line below the © line. */
-export const CopyrightWithSource: Story = {
+export const CopyrightWithSource = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill3,
     alt: "Video still 3",
@@ -105,10 +103,10 @@ export const CopyrightWithSource: Story = {
     copyrightPosition: "below",
     aspectRatio: "16/9",
   },
-};
+});
 
 /** Overlay copyright on a bottom gradient, with decorative ASCII. */
-export const OverlayCopyright: Story = {
+export const OverlayCopyright = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.landscape,
     alt: "Klosterkirche Nordshausen",
@@ -116,10 +114,10 @@ export const OverlayCopyright: Story = {
     copyrightPosition: "overlay",
     aspectRatio: "21/9",
   },
-};
+});
 
 /** Progressive blur-up loading with decorative copyright. */
-export const BlurUpLoading: Story = {
+export const BlurUpLoading = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.portrait,
     alt: "Loading example",
@@ -130,10 +128,10 @@ export const BlurUpLoading: Story = {
     copyrightPosition: "inline-white",
     aspectRatio: "4/3",
   },
-};
+});
 
 /** Portrait (9:16) with overlay copyright. */
-export const Portrait: Story = {
+export const Portrait = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill1,
     alt: "Portrait format",
@@ -141,10 +139,10 @@ export const Portrait: Story = {
     copyrightPosition: "overlay",
     aspectRatio: "9/16",
   },
-};
+});
 
 /** Square (1:1) with copyright below. */
-export const Square: Story = {
+export const Square = meta.story({
   args: {
     src: OPTIMIZED_IMAGES.videoStill2,
     alt: "Square format",
@@ -152,10 +150,10 @@ export const Square: Story = {
     copyrightPosition: "below",
     aspectRatio: "1/1",
   },
-};
+});
 
 /** Gallery with different copyright styles. */
-export const Gallery: Story = {
+export const Gallery = meta.story({
   args: {
     src: "",
     alt: "",
@@ -193,9 +191,9 @@ export const Gallery: Story = {
       </Box>
     </Stack>
   ),
-};
+});
 
-export const BrutalistCard: Story = {
+export const BrutalistCard = meta.story({
   args: {
     src: "",
     alt: "",
@@ -249,4 +247,4 @@ export const BrutalistCard: Story = {
       </Box>
     </Box>
   ),
-};
+});

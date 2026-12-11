@@ -1,18 +1,19 @@
 import { Box, PageActions, PageActionsProvider } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
+
+import preview from "#.storybook/preview";
 
 const HREF = "https://example.com";
 const EDIT_HREF = "https://app.storyblok.com/#/me/spaces/1/stories/0/0/2";
 
 /** The page's one pill row; in draft it adds status · edit · exit · grid (`G` toggles the overlay). */
-const meta = {
+const meta = preview.meta({
   title: "Display/PageActions",
   component: PageActions,
   parameters: {
     layout: "fullscreen",
     docs: {
-      story: { inline: false, iframeHeight: 360 },
+      story: { inline: false, iframeHeight: "360px" },
     },
   },
   tags: ["autodocs"],
@@ -22,12 +23,12 @@ const meta = {
       control: "text",
       description: "Visual Editor deep-link; only draft content carries one",
     },
-    accentColor: { control: "color", description: "Tints the live-URL pill only" },
+    accentColor: {
+      control: "color",
+      description: "Tints the live-URL pill only",
+    },
   },
-} satisfies Meta<typeof PageActions>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const Stage = ({ children }: { children: ReactNode }) => (
   <Box
@@ -47,7 +48,7 @@ const Stage = ({ children }: { children: ReactNode }) => (
 );
 
 /** Published work page. */
-export const WorkPreview: Story = {
+export const WorkPreview = meta.story({
   args: { href: HREF, accentColor: "#EC6839" },
   render: (args) => (
     <Stage>
@@ -56,10 +57,10 @@ export const WorkPreview: Story = {
       </PageActionsProvider>
     </Stage>
   ),
-};
+});
 
 /** Draft work page: accented live URL + draft tools on the default glass. */
-export const DraftWorkPage: Story = {
+export const DraftWorkPage = meta.story({
   args: { href: HREF, editHref: EDIT_HREF, accentColor: "#EC6839" },
   render: (args) => (
     <Stage>
@@ -68,19 +69,19 @@ export const DraftWorkPage: Story = {
       </PageActionsProvider>
     </Stage>
   ),
-};
+});
 
 /** Draft Mode on a page without a story (e.g. cookie policy): status, exit, grid. */
-export const DraftOnly: Story = {
+export const DraftOnly = meta.story({
   render: () => (
     <Stage>
       <PageActionsProvider draft />
     </Stage>
   ),
-};
+});
 
 /** Inside the Visual Editor iframe: no edit link, no exit. */
-export const InVisualEditor: Story = {
+export const InVisualEditor = meta.story({
   args: { editHref: EDIT_HREF },
   render: (args) => (
     <Stage>
@@ -89,4 +90,4 @@ export const InVisualEditor: Story = {
       </PageActionsProvider>
     </Stage>
   ),
-};
+});

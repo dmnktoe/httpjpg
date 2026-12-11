@@ -9,23 +9,29 @@ import {
   Paragraph,
   Stack,
 } from "@httpjpg/ui";
-import type { Meta } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Introduction",
   parameters: {
     layout: "fullscreen",
   },
-} satisfies Meta;
+});
 
-export default meta;
-
-export const Introduction = {
+export const Introduction = meta.story({
   render: () => (
     <Box css={{ minH: "100vh", color: "pageFg", bg: "pageBg" }}>
       <Container size="lg" py={12}>
         <Stack direction="vertical" gap="10">
-          <Box css={{ opacity: 0.4, fontFamily: "mono", fontSize: "xs", letterSpacing: "wider" }}>
+          <Box
+            css={{
+              opacity: 0.4,
+              fontFamily: "mono",
+              fontSize: "xs",
+              letterSpacing: "wider",
+            }}
+          >
             ⇝ httpjpg / design system &nbsp; · &nbsp; toggle theme in the toolbar ↗
           </Box>
 
@@ -164,7 +170,14 @@ export const Introduction = {
                     borderColor: "pageFg",
                   }}
                 >
-                  <Box css={{ mb: "2", opacity: 0.5, fontFamily: "mono", fontSize: "lg" }}>
+                  <Box
+                    css={{
+                      mb: "2",
+                      opacity: 0.5,
+                      fontFamily: "mono",
+                      fontSize: "lg",
+                    }}
+                  >
                     {p.icon}
                   </Box>
                   <Paragraph weight="semibold" css={{ mb: "1" }}>
@@ -224,7 +237,11 @@ export default function MyPage() {
             <Box
               css={{
                 display: "grid",
-                gridTemplateColumns: { base: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" },
+                gridTemplateColumns: {
+                  base: "1fr",
+                  sm: "1fr 1fr",
+                  md: "1fr 1fr 1fr",
+                },
                 gap: "4",
               }}
             >
@@ -275,7 +292,14 @@ export default function MyPage() {
                     "Colors · Typography · Spacing · Sizes · Border Radius · Shadows · Opacity · Z-Index · Transitions · Work Tags",
                 },
               ].map((g) => (
-                <Box key={g.cat} css={{ p: "4", borderColor: "pageFg", borderTop: "2px solid" }}>
+                <Box
+                  key={g.cat}
+                  css={{
+                    p: "4",
+                    borderColor: "pageFg",
+                    borderTop: "2px solid",
+                  }}
+                >
                   <Box
                     css={{
                       mb: "2",
@@ -336,4 +360,4 @@ portfolio       ← Next.js 16 App Router`}
       </Container>
     </Box>
   ),
-};
+});

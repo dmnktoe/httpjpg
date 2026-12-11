@@ -1,8 +1,9 @@
 import { Box, Center, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** Centers children on both axes. `inline` keeps it in flow. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Center",
   component: Center,
   parameters: {
@@ -39,13 +40,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Center>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Centered both horizontally and vertically. */
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     horizontal: true,
     vertical: true,
@@ -65,9 +63,9 @@ export const Basic: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const HorizontalOnly: Story = {
+export const HorizontalOnly = meta.story({
   args: {
     horizontal: true,
     vertical: false,
@@ -83,9 +81,9 @@ export const HorizontalOnly: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const VerticalOnly: Story = {
+export const VerticalOnly = meta.story({
   args: {
     horizontal: false,
     vertical: true,
@@ -102,10 +100,10 @@ export const VerticalOnly: Story = {
       </Box>
     ),
   },
-};
+});
 
 /** Using flexbox instead of grid. */
-export const WithFlex: Story = {
+export const WithFlex = meta.story({
   args: {
     horizontal: true,
     vertical: true,
@@ -126,9 +124,9 @@ export const WithFlex: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const HeroSection: Story = {
+export const HeroSection = meta.story({
   args: { children: null },
   render: () => (
     <Center
@@ -176,9 +174,9 @@ export const HeroSection: Story = {
       </Box>
     </Center>
   ),
-};
+});
 
-export const ModalContent: Story = {
+export const ModalContent = meta.story({
   args: { children: null },
   render: () => (
     <Box
@@ -221,9 +219,9 @@ export const ModalContent: Story = {
       </Center>
     </Box>
   ),
-};
+});
 
-export const LoadingState: Story = {
+export const LoadingState = meta.story({
   args: { children: null },
   render: () => (
     <Center horizontal vertical minHeight="400px">
@@ -245,9 +243,9 @@ export const LoadingState: Story = {
       </Box>
     </Center>
   ),
-};
+});
 
-export const BrutalistCard: Story = {
+export const BrutalistCard = meta.story({
   args: { children: null },
   render: () => (
     <Center horizontal vertical minHeight="500px" style={{ background: "transparent" }}>
@@ -292,4 +290,4 @@ export const BrutalistCard: Story = {
       </Box>
     </Center>
   ),
-};
+});

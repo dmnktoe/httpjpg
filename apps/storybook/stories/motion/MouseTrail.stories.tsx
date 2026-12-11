@@ -1,8 +1,9 @@
 import { Box, Headline, MouseTrail, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /** ASCII particles that follow the pointer. Honors `prefers-reduced-motion`. */
-const meta = {
+const meta = preview.meta({
   title: "Motion/MouseTrail",
   component: MouseTrail,
   parameters: {
@@ -31,13 +32,10 @@ const meta = {
       description: "Particle color",
     },
   },
-} satisfies Meta<typeof MouseTrail>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Default mouse trail with sparkle effect. */
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     character: "✦",
     count: 20,
@@ -65,9 +63,9 @@ export const Default: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const Diamond: Story = {
+export const Diamond = meta.story({
   args: {
     character: "◆",
     count: 25,
@@ -92,9 +90,9 @@ export const Diamond: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const Star: Story = {
+export const Star = meta.story({
   args: {
     character: "✧",
     count: 30,
@@ -119,9 +117,9 @@ export const Star: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const LongTrail: Story = {
+export const LongTrail = meta.story({
   args: {
     character: "⬥",
     count: 40,
@@ -146,9 +144,9 @@ export const LongTrail: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const QuickTrail: Story = {
+export const QuickTrail = meta.story({
   args: {
     character: "•",
     count: 15,
@@ -173,9 +171,9 @@ export const QuickTrail: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const LargeParticles: Story = {
+export const LargeParticles = meta.story({
   args: {
     character: "✦",
     count: 15,
@@ -200,9 +198,9 @@ export const LargeParticles: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const Dense: Story = {
+export const Dense = meta.story({
   args: {
     character: "✧",
     count: 50,
@@ -227,9 +225,9 @@ export const Dense: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const PortfolioExample: Story = {
+export const PortfolioExample = meta.story({
   args: {
     character: "✦",
     count: 25,
@@ -306,9 +304,9 @@ export const PortfolioExample: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     character: "✦",
     count: 20,
@@ -344,4 +342,4 @@ export const Playground: Story = {
       </Box>
     </Box>
   ),
-};
+});

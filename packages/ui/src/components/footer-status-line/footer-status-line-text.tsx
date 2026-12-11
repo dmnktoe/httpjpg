@@ -12,16 +12,13 @@ export interface FooterStatusLineTextProps extends Omit<
   "css" | "children"
 > {
   maxWidth?: string;
-  /** Detail that should not shrink, like a year or a rating. */
   fixed?: boolean;
   dim?: boolean;
-  /** Text children get the search trigger's lime sweep. */
   live?: boolean;
   children: ReactNode;
   css?: SystemStyleObject;
 }
 
-/** Truncates by default: wrapping would push the footer onto a second row. */
 export function FooterStatusLineText({
   maxWidth = "200px",
   fixed = false,

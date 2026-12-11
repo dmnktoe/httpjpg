@@ -90,7 +90,6 @@ interface FakeRgb {
   b: number;
 }
 
-/** Mirrors the slice of colorthief's Color object that extract-color reads. */
 function fakeColor(
   srgb: FakeRgb,
   { gamut = "srgb", p3 }: { gamut?: "srgb" | "display-p3"; p3?: FakeRgb } = {},

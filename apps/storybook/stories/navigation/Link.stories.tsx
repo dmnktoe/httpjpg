@@ -1,7 +1,8 @@
 import { Box, Link } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Navigation/Link",
   component: Link,
   parameters: {
@@ -32,52 +33,49 @@ const meta = {
       description: "Show external link icon (↗) for external links",
     },
   },
-} satisfies Meta<typeof Link>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Internal link through Next.js `Link` for client-side navigation. */
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     href: "/about",
     children: "About Us",
   },
-};
+});
 
 /** External link with automatic detection and security attributes. */
-export const External: Story = {
+export const External = meta.story({
   args: {
     href: "https://github.com",
     children: "Visit GitHub",
   },
-};
+});
 
-export const ExternalWithoutIcon: Story = {
+export const ExternalWithoutIcon = meta.story({
   args: {
     href: "https://github.com",
     children: "Visit GitHub",
     showExternalIcon: false,
   },
-};
+});
 
 /** Email link (`mailto:`). */
-export const Email: Story = {
+export const Email = meta.story({
   args: {
     href: "mailto:hello@example.com",
     children: "Send Email",
   },
-};
+});
 
 /** Phone link (`tel:`). */
-export const Phone: Story = {
+export const Phone = meta.story({
   args: {
     href: "tel:+1234567890",
     children: "Call Us",
   },
-};
+});
 
-export const CustomStyles: Story = {
+export const CustomStyles = meta.story({
   args: {
     href: "/portfolio",
     children: "View Portfolio",
@@ -90,17 +88,17 @@ export const CustomStyles: Story = {
       },
     },
   },
-};
+});
 
-export const ClientsExternal: Story = {
+export const ClientsExternal = meta.story({
   args: {
     href: "https://www.behance.net/gallery/example",
     children: "View on Behance",
     isExternal: true,
   },
-};
+});
 
-export const MultipleLinks = {
+export const MultipleLinks = meta.story({
   render: () => (
     <Box
       css={{
@@ -126,9 +124,9 @@ export const MultipleLinks = {
       </Link>
     </Box>
   ),
-};
+});
 
-export const InParagraph = {
+export const InParagraph = meta.story({
   render: () => (
     <Box css={{ maxW: "prose", fontSize: "base", lineHeight: "relaxed" }}>
       <p>
@@ -169,4 +167,4 @@ export const InParagraph = {
       </p>
     </Box>
   ),
-};
+});

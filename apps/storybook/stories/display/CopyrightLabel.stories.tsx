@@ -1,10 +1,11 @@
 import { Box, CopyrightLabel } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 const POSITIONS = ["below", "overlay", "inline-black", "inline-white"] as const;
 
 /** Media credit. Prepends © unless present; `source` is a second line; inline positions rotate it. */
-const meta = {
+const meta = preview.meta({
   title: "Display/CopyrightLabel",
   component: CopyrightLabel,
   parameters: { layout: "padded" },
@@ -29,47 +30,44 @@ const meta = {
     source: "",
     position: "below",
   },
-} satisfies Meta<typeof CopyrightLabel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Below = meta.story();
 
-export const Below: Story = {};
-
-export const WithSource: Story = {
+export const WithSource = meta.story({
   args: {
     text: "2025 Blender Foundation",
     source: "peach.blender.org",
   },
-};
+});
 
-export const Overlay: Story = {
+export const Overlay = meta.story({
   args: { position: "overlay" },
   render: (args) => (
     <Box css={{ position: "relative", w: "320px", h: "180px", bg: "neutral.700" }}>
       <CopyrightLabel {...args} />
     </Box>
   ),
-};
+});
 
-export const InlineWhite: Story = {
+export const InlineWhite = meta.story({
   args: { position: "inline-white" },
   render: (args) => (
     <Box css={{ position: "relative", w: "320px", h: "180px", bg: "neutral.800" }}>
       <CopyrightLabel {...args} />
     </Box>
   ),
-};
+});
 
-export const InlineBlack: Story = {
+export const InlineBlack = meta.story({
   args: { position: "inline-black" },
   render: (args) => (
     <Box css={{ position: "relative", w: "320px", h: "180px", bg: "neutral.200" }}>
       <CopyrightLabel {...args} />
     </Box>
   ),
-};
+});
 
-export const SourceOnly: Story = {
+export const SourceOnly = meta.story({
   args: { text: "", source: "a.storyblok.com" },
-};
+});

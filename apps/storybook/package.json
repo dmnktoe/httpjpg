@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#*": [
+      "./*",
+      "./*.ts",
+      "./*.tsx",
+      "./*.js",
+      "./*.jsx"
+    ]
+  },
   "scripts": {
     "dev": "storybook dev -p 3002",
     "dev:https": "storybook dev -p 3002",
@@ -25,16 +34,16 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "^10.6.10",
-    "@storybook/react": "^10.6.10",
-    "@storybook/react-vite": "^10.6.10",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/react-vite": "^11.0.2",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "chromatic": "^18.17.0",
     "motion": "catalog:",
-    "storybook": "^10.6.10",
-    "typescript": "catalog:",
+    "storybook": "^11.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.1"
   }
 }

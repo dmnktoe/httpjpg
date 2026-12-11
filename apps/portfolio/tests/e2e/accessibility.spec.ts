@@ -4,7 +4,6 @@ test.describe("document accessibility", () => {
   test("home page exposes a sound document outline", async ({ page }) => {
     await page.goto("/");
 
-    // The language comes from the CMS, so assert its shape, not a value.
     await expect(page.locator("html")).toHaveAttribute("lang", /^[a-z]{2}$/);
 
     await expect(page.locator("h1")).toHaveCount(1);

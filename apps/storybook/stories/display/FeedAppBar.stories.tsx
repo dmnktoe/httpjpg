@@ -1,12 +1,13 @@
 import { Box, FeedAppBar } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The status and navigation bar of a 2010 iPhone app that heads `/feed`: a
  * status row, a glossy primary bar with the title in the script face, and an
  * optional back button.
  */
-const meta = {
+const meta = preview.meta({
   title: "Display/FeedAppBar",
   component: FeedAppBar,
   parameters: { layout: "padded" },
@@ -19,17 +20,17 @@ const meta = {
     ),
   ],
   argTypes: {
-    children: { control: "text", description: "Title in the middle of the bar" },
+    children: {
+      control: "text",
+      description: "Title in the middle of the bar",
+    },
     back: { control: "object", description: "Draws a back button on the left" },
   },
   args: { children: "httpjpg", back: { href: "/", label: "home" } },
-} satisfies Meta<typeof FeedAppBar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const WithBack = meta.story();
 
-export const WithBack: Story = {};
-
-export const TitleOnly: Story = {
+export const TitleOnly = meta.story({
   args: { back: undefined },
-};
+});

@@ -13,7 +13,6 @@ export interface FeedProfileProps {
   name: string;
   avatarSrc?: string;
   stats?: FeedProfileStat[];
-  /** The line under the name. */
   children?: ReactNode;
   css?: SystemStyleObject;
 }

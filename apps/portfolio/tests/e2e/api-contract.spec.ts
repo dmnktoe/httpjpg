@@ -47,7 +47,6 @@ test.describe("api contracts", () => {
     expect(wrong.status()).toBe(401);
     await expect(wrong.json()).resolves.toMatchObject({ message: "Invalid token" });
 
-    // A rejected attempt must not leave a draft-mode cookie behind.
     const cookies = await request.storageState();
     expect(cookies.cookies.some((cookie) => cookie.name === "__prerender_bypass")).toBe(false);
   });

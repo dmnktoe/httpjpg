@@ -1,6 +1,5 @@
 const CITATION = /\[(\d+(?:\s*,\s*\d+)*)\]/;
 
-/** 1-based. Read from the answer, so the "go to" offer can only point at a source it was given. */
 export function firstCitedSource(text: string, sourceCount: number): number | null {
   if (sourceCount <= 0) {
     return null;

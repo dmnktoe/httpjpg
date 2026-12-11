@@ -1,9 +1,6 @@
 export interface PageScale {
-  /** Design width from `lg` up. */
   desktop: number;
-  /** Design width from `md` to `lg`. */
   tablet: number;
-  /** Design width below `md`. */
   mobile: number;
 }
 

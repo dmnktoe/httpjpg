@@ -1,7 +1,7 @@
 import { env } from "@httpjpg/env";
 import type { MetadataRoute } from "next";
 
-/** Image routes stay allowed so unfurlers that honour robots.txt (Twitterbot) can fetch them. */
+// Image routes stay allowed so unfurlers that honour robots.txt (Twitterbot) can fetch them.
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {

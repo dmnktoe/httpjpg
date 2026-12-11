@@ -1,5 +1,6 @@
 import { Box, Grid, GridItem, Headline, Image, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import {
   GRID_ALIGN_OPTIONS,
@@ -10,7 +11,7 @@ import {
 } from "../shared/storybook-helpers";
 
 /** 12-column grid. Pair with `GridItem` for span and placement. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Grid",
   component: Grid,
   parameters: {
@@ -59,12 +60,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Grid>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     columns: 3,
     gap: 6,
@@ -170,10 +168,10 @@ export const Basic: Story = {
       </Grid>
     </Box>
   ),
-};
+});
 
 /** Colored boxes for trying the layout controls. */
-export const BasicWithBoxes: Story = {
+export const BasicWithBoxes = meta.story({
   args: {
     columns: 3,
     gap: 6,
@@ -315,10 +313,10 @@ export const BasicWithBoxes: Story = {
       </Grid>
     </Box>
   ),
-};
+});
 
 /** Magazine-style 12-column editorial layout. */
-export const MagazineLayout: Story = {
+export const MagazineLayout = meta.story({
   args: {
     children: null,
     columns: 12,
@@ -336,7 +334,14 @@ export const MagazineLayout: Story = {
 
       <GridItem colSpan={6} colStart={4}>
         <Box css={{ mt: "40", mb: "40" }}>
-          <Box css={{ mb: "6", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>
+          <Box
+            css={{
+              mb: "6",
+              opacity: 0.5,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
             ⇝ᵣₑcꫀₙₜ TH1𝓃𝑔S
           </Box>
           <Headline level={2} css={{ fontSize: "3rem", fontWeight: 700, lineHeight: 1.1 }}>
@@ -388,7 +393,12 @@ export const MagazineLayout: Story = {
         <Box css={{ mb: "56" }}>
           <Headline
             level={3}
-            css={{ fontSize: "2rem", fontWeight: 600, lineHeight: 1.3, textAlign: "center" }}
+            css={{
+              fontSize: "2rem",
+              fontWeight: 600,
+              lineHeight: 1.3,
+              textAlign: "center",
+            }}
           >
             ⋆.˚ "Less, but better" ⋆.˚✮
           </Headline>
@@ -435,7 +445,14 @@ export const MagazineLayout: Story = {
 
       <GridItem colSpan={8} colStart={3}>
         <Box css={{ mt: "40", mb: "20", textAlign: "center" }}>
-          <Box css={{ mb: "4", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>
+          <Box
+            css={{
+              mb: "4",
+              opacity: 0.5,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
             ꀷꏂ꓄ꋬꂑ꒒ꌗ
           </Box>
           <Box css={{ opacity: 0.7, fontSize: "sm", lineHeight: 2 }}>
@@ -453,10 +470,10 @@ export const MagazineLayout: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});
 
 /** Brutalist overlapping layers, magazine-inspired. */
-export const OverlappingLayout: Story = {
+export const OverlappingLayout = meta.story({
   args: {
     children: null,
     columns: 12,
@@ -482,7 +499,14 @@ export const OverlappingLayout: Story = {
               backdropFilter: "blur(8px)",
             }}
           >
-            <Box css={{ mb: "2", opacity: 0.5, fontSize: "xs", letterSpacing: "0.15em" }}>
+            <Box
+              css={{
+                mb: "2",
+                opacity: 0.5,
+                fontSize: "xs",
+                letterSpacing: "0.15em",
+              }}
+            >
               ⇝ᵣₑcꫀₙₜ / 2025
             </Box>
             <Headline level={1} css={{ m: 0, fontSize: "2.5rem", lineHeight: 1.1 }}>
@@ -526,7 +550,14 @@ export const OverlappingLayout: Story = {
             bg: "#171717",
           }}
         >
-          <Box css={{ mb: "4", opacity: 0.7, fontSize: "xs", letterSpacing: "0.15em" }}>
+          <Box
+            css={{
+              mb: "4",
+              opacity: 0.7,
+              fontSize: "xs",
+              letterSpacing: "0.15em",
+            }}
+          >
             ꀷꏂ꓄ꋬꂑ꒒ꌗ
           </Box>
           <Box css={{ fontSize: "sm", lineHeight: 2 }}>
@@ -549,10 +580,10 @@ export const OverlappingLayout: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});
 
 /** Auto-fit responsive gallery with real images. */
-export const AutoFit: Story = {
+export const AutoFit = meta.story({
   args: {
     children: null,
     columns: "auto",
@@ -574,10 +605,10 @@ export const AutoFit: Story = {
       ))}
     </Grid>
   ),
-};
+});
 
 /** Minimalist editorial grid with various spans. */
-export const ComplexGrid: Story = {
+export const ComplexGrid = meta.story({
   args: {
     children: null,
     columns: 12,
@@ -634,4 +665,4 @@ export const ComplexGrid: Story = {
       </GridItem>
     </Grid>
   ),
-};
+});

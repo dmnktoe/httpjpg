@@ -1,15 +1,16 @@
 import { Box, FloatingActionBar, type FloatingAction } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
 
+import preview from "#.storybook/preview";
+
 /** Presentational pill row. Pages use `PageActions`; use this directly only for a new kind of row. */
-const meta = {
+const meta = preview.meta({
   title: "Display/FloatingActionBar",
   component: FloatingActionBar,
   parameters: {
     layout: "fullscreen",
     docs: {
-      story: { inline: false, iframeHeight: 360 },
+      story: { inline: false, iframeHeight: "360px" },
       description: {
         component:
           "Portalled glass pills: `href` → link, `onClick` → toggle button, `status` → `<output>`. `accentColor` tints `accented` pills only.",
@@ -23,10 +24,7 @@ const meta = {
       description: "Work page Project Accent Color — tints accented pills only",
     },
   },
-} satisfies Meta<typeof FloatingActionBar>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const LINK: FloatingAction = {
   ariaLabel: "preview — open external preview",
@@ -68,24 +66,24 @@ const Stage = ({ children }: { children: ReactNode }) => (
   </Box>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => (
     <Stage>
       <FloatingActionBar {...args} actions={[LINK]} />
     </Stage>
   ),
-};
+});
 
-export const Mixed: Story = {
+export const Mixed = meta.story({
   render: (args) => (
     <Stage>
       <FloatingActionBar {...args} actions={[LINK, STATUS, TOGGLE]} />
     </Stage>
   ),
-};
+});
 
 /** Only the accented pill takes the accent; the rest stay on the default glass. */
-export const WorkAccent: Story = {
+export const WorkAccent = meta.story({
   args: {
     accentColor: "#EC6839",
   },
@@ -94,4 +92,4 @@ export const WorkAccent: Story = {
       <FloatingActionBar {...args} actions={[LINK, STATUS, TOGGLE]} />
     </Stage>
   ),
-};
+});

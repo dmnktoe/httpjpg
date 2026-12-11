@@ -8,7 +8,6 @@ const THEME_MIRROR_ATTRIBUTE = "data-theme-mirror";
 
 const THEME_HOST_SELECTOR = `[data-theme]:not([${THEME_MIRROR_ATTRIBUTE}])`;
 
-/** Reads `data-theme` (on `<html>`, or a Storybook decorator) for portals to restate. */
 export function usePageTheme(override?: PageTheme): PageTheme {
   const observed = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerTheme);
   return override ?? observed;

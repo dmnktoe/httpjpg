@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 import { mergeConfig } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -11,14 +11,41 @@ const uiPackagePath = path.resolve(rootPath, "packages/ui");
 const tokensPackagePath = path.resolve(rootPath, "packages/tokens");
 const consentPackagePath = path.resolve(rootPath, "packages/consent");
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(ts|tsx)"],
-  addons: ["@storybook/addon-docs"],
+  storySorts: [
+    {
+      order: [
+        "Introduction",
+        "Foundations",
+        [
+          "Colors",
+          "Typography",
+          "Spacing",
+          "Sizes",
+          "Border Radius",
+          "Shadows",
+          "Opacity",
+          "Z-Index",
+          "Transitions",
+        ],
+        "Layout",
+        "Typography",
+        "Navigation",
+        "Inputs",
+        "Media",
+        "Motion",
+        "Display",
+        "Widgets",
+        "Utilities",
+      ],
+    },
+  ],
+  addons: [getAbsolutePath("@storybook/addon-docs")],
   framework: {
-    name: "@storybook/react-vite",
+    name: getAbsolutePath("@storybook/react-vite"),
     options: {},
   },
-  // Same public files the site serves, so `/images/footer/cloudflare_logo.png` resolves.
   staticDirs: [path.resolve(__dirname, "../../portfolio/public")],
   core: {
     disableTelemetry: true,
@@ -53,6 +80,8 @@ const config: StorybookConfig = {
       },
     });
   },
-};
+});
 
-export default config;
+function getAbsolutePath(value: string): string {
+  return path.dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}

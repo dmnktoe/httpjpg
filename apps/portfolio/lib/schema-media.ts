@@ -37,7 +37,6 @@ interface BlokLike extends Record<string, unknown> {
 interface SchemaMediaContext {
   name: string;
   description?: string;
-  /** Videos are dropped without it (required by Google). */
   uploadDate?: string;
 }
 
@@ -47,7 +46,6 @@ interface SchemaMedia {
   recordings: MusicRecording[];
 }
 
-/** For schema.org; palette thumbnails come from `collectStoryMedia`. */
 export function collectSchemaMedia(content: unknown, context: SchemaMediaContext): SchemaMedia {
   const media: SchemaMedia = { images: [], videos: [], recordings: [] };
   const seen = new Set<string>();

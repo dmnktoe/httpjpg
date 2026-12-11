@@ -6,7 +6,6 @@ import { RelatedWorkGallery } from "./related-work-gallery";
 import { RelatedWorkLabel } from "./related-work-label";
 
 export interface RelatedWorkProps extends RelatedWorkData {
-  /** Draft or `pnpm dev`: say why an untagged story shows nothing, or it looks switched off. */
   isPreview?: boolean;
 }
 

@@ -18,7 +18,7 @@ export interface WorkStory {
 
 const BASE_URL = "/work";
 
-/** Chips come from `content.tags`, never `tag_list` (the header nav's Projects/Websites axis). */
+// Chips come from `content.tags`, never from `tag_list`, which is the header nav's Projects/Websites axis.
 export function toWorkCardProps(story: WorkStory) {
   const title = story.content?.title || story.name;
   const tags = workTagLabels(story.content?.tags);
@@ -44,7 +44,7 @@ export function parseCols(value: string | undefined): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-/** The bridge re-emits `work` as UUIDs after edits, so resolved objects are cached by uuid. */
+// The bridge re-emits `work` as UUIDs after edits, so resolved objects are cached by uuid.
 export function resolveStories(
   items: Array<string | WorkStory> | undefined,
   cache: Map<string, WorkStory>,

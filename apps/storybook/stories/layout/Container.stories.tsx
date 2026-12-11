@@ -1,10 +1,11 @@
 import { Container, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { CONTAINER_SIZE_OPTIONS, spacingArgType } from "../shared/storybook-helpers";
 
 /** Max-width wrapper. `size` picks the token; padding is a spacing token. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Container",
   component: Container,
   parameters: {
@@ -30,12 +31,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Container>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     size: "lg",
     px: 4,
@@ -55,9 +53,9 @@ export const Basic: Story = {
       <Container {...args} />
     </div>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: {
     children: null,
   },
@@ -136,9 +134,9 @@ export const Sizes: Story = {
       </Container>
     </div>
   ),
-};
+});
 
-export const ArticleLayout: Story = {
+export const ArticleLayout = meta.story({
   args: {
     children: null,
   },
@@ -160,4 +158,4 @@ export const ArticleLayout: Story = {
       </Paragraph>
     </Container>
   ),
-};
+});

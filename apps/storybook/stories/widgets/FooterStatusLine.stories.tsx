@@ -6,12 +6,13 @@ import {
   FooterStatusLineText,
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** One line of the footer's live status stack; every widget renders through it for one rhythm. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/FooterStatusLine",
   component: FooterStatusLine,
   parameters: { layout: "centered" },
@@ -29,34 +30,31 @@ const meta = {
       description: "Outbound analytics hook when the line is a link",
     },
   },
-} satisfies Meta<typeof FooterStatusLine>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Label dimmest, title brightest, detail between, so the eye lands on what changed. */
-export const Playground: Story = {};
+export const Playground = meta.story();
 
 /** Held while the request is in flight, so the footer does not jump when data lands. */
-export const Loading: Story = {
+export const Loading = meta.story({
   args: { loading: true },
-};
+});
 
 /** Without a label the line starts straight into its content, as the trophy widget does. */
-export const Unlabelled: Story = {
+export const Unlabelled = meta.story({
   args: {
     label: undefined,
     children: <FooterStatusLineText>Platinum · Bloodborne</FooterStatusLineText>,
   },
-};
+});
 
 /** Given an href the whole line becomes one external link to the item it describes. */
-export const AsLink: Story = {
+export const AsLink = meta.story({
   args: { href: "https://www.discogs.com/release/1", label: "discogs" },
-};
+});
 
 /** A long title truncates rather than wrapping the footer onto a second row. */
-export const TruncatedTitle: Story = {
+export const TruncatedTitle = meta.story({
   args: {
     label: "letterboxd",
     children: (
@@ -65,12 +63,19 @@ export const TruncatedTitle: Story = {
       </FooterStatusLineText>
     ),
   },
-};
+});
 
 /** The shapes the thumb takes across the stack: sleeve, poster, avatar, and a glyph where there is no image. */
-export const WithThumbnails: Story = {
+export const WithThumbnails = meta.story({
   render: () => (
-    <Box css={{ display: "flex", flexDirection: "column", alignItems: "center", w: "26rem" }}>
+    <Box
+      css={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        w: "26rem",
+      }}
+    >
       <FooterStatusLine label="discogs">
         <FooterStatusLineThumb src={OPTIMIZED_IMAGES.outletStore1} aspect="auto" />
         <FooterStatusLineText maxWidth="240px">DJ Shadow — Endtroducing.....</FooterStatusLineText>
@@ -103,11 +108,18 @@ export const WithThumbnails: Story = {
       </FooterStatusLine>
     </Box>
   ),
-};
+});
 
-export const Football: Story = {
+export const Football = meta.story({
   render: () => (
-    <Box css={{ display: "flex", flexDirection: "column", alignItems: "center", w: "26rem" }}>
+    <Box
+      css={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        w: "26rem",
+      }}
+    >
       <FooterStatusLine label="s04">
         <FooterStatusLineText>Hoffenheim 2:1 S04</FooterStatusLineText>
         <FooterStatusLineSeparator />
@@ -158,10 +170,10 @@ export const Football: Story = {
       </FooterStatusLine>
     </Box>
   ),
-};
+});
 
 /** How the lines read stacked, which is the only place they actually appear. */
-export const Stacked: Story = {
+export const Stacked = meta.story({
   render: () => (
     <Box
       css={{
@@ -190,4 +202,4 @@ export const Stacked: Story = {
       <FooterStatusLine label="x" loading />
     </Box>
   ),
-};
+});

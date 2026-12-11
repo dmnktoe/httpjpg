@@ -58,7 +58,6 @@ describe("SbVideo", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Image viewer" });
     expect(dialog).toBeInTheDocument();
-    // Scoped to the dialog: the inline player carries its own credit too.
     expect(within(dialog).getByText("© 2025 Studio")).toBeInTheDocument();
     expect(within(dialog).getByText("peach.blender.org")).toBeInTheDocument();
   });

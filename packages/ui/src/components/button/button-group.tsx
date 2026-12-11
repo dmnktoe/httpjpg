@@ -9,17 +9,11 @@ import { spacingVar } from "../../lib/spacing-var";
 
 export interface ButtonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "css"> {
   children: ReactNode;
-  /** @default "3" */
   gap?: string | number;
-  /** @default "row" */
   direction?: "row" | "column";
-  /** @default "center" */
   align?: "start" | "center" | "end";
-  /** @default "start" */
   justify?: "start" | "center" | "end" | "between";
-  /** @default true */
   wrap?: boolean;
-  /** Let the buttons fill the group instead of hugging their labels. @default false */
   stretch?: boolean;
   css?: SystemStyleObject;
 }

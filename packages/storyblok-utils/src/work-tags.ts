@@ -9,9 +9,8 @@ export const WORK_TAG_GROUPS = {
 export type WorkTagGroup = keyof typeof WORK_TAG_GROUPS;
 
 export interface WorkTag {
-  /** Stored in Storyblok and compared by the ranker. Never rename one. */
+  // Values are stored in Storyblok and compared by the ranker, so never rename one.
   value: string;
-  /** What a visitor reads. Authored casing is the point — `iOS`, not `ios`. */
   label: string;
   group: WorkTagGroup;
 }
@@ -20,7 +19,6 @@ function tags(group: WorkTagGroup, entries: Record<string, string>): WorkTag[] {
   return Object.entries(entries).map(([value, label]) => ({ value, label, group }));
 }
 
-/** Picked, never typed: three spellings would be three tags. New entries need `sync:datasources`. */
 export const WORK_TAGS: readonly WorkTag[] = [
   ...tags("discipline", {
     development: "Development",
@@ -54,7 +52,6 @@ const GROUP_ORDER = new Map<WorkTagGroup, number>(
   (Object.keys(WORK_TAG_GROUPS) as WorkTagGroup[]).map((group, index) => [group, index]),
 );
 
-/** Unknown values are dropped, not shown as raw slugs: that is what makes retiring a tag safe. */
 export function resolveWorkTags(values: readonly string[] | undefined): WorkTag[] {
   if (!values?.length) {
     return [];

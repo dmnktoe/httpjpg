@@ -1,6 +1,7 @@
 import { TweetTimeline } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
+
+import preview from "#.storybook/preview";
 
 /**
  * A client for the X timeline that is its own window: an Aqua glass speech
@@ -9,7 +10,7 @@ import { fn } from "storybook/test";
  * capsule, the latest posts on white paper in alternating rows with a blue
  * selection on hover, Mail's blue dot on unread posts and a status line below.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/TweetTimeline",
   component: TweetTimeline,
   parameters: { layout: "centered" },
@@ -62,23 +63,20 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof TweetTimeline>;
-
-export default meta;
+});
 
 function hoursAgo(hours: number): string {
   return new Date(Date.now() - hours * 3_600_000).toISOString();
 }
-type Story = StoryObj<typeof meta>;
 
-export const Timeline: Story = {};
+export const Timeline = meta.story();
 
-export const AllRead: Story = {
+export const AllRead = meta.story({
   args: {
-    posts: meta.args.posts.map((post) => ({ ...post, unread: false })),
+    posts: meta.input.args.posts.map((post) => ({ ...post, unread: false })),
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   args: { posts: [], loading: true, followers: null, avatarSrc: null },
-};
+});

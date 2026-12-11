@@ -6,12 +6,9 @@ import type { SystemStyleObject } from "styled-system/types";
 import { Box } from "../box/box";
 
 export interface FooterStatusLineProps {
-  /** The colon is added here so every line punctuates the same way. */
   label?: string;
-  /** Makes the whole line an external link. */
   href?: string;
   onClick?: MouseEventHandler<HTMLElement>;
-  /** Holds the line's height while loading, so the footer does not jump when data lands. */
   loading?: boolean;
   children?: ReactNode;
   css?: SystemStyleObject;

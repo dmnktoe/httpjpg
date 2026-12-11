@@ -14,15 +14,12 @@ export interface PagePreview {
 
 export interface PageActionsProviderProps {
   children?: ReactNode;
-  /** Draft tools also show whenever the page publishes an `editHref`. */
   draft?: boolean;
-  /** Inside the Storyblok Visual Editor iframe. */
   inEditor?: boolean;
   previewInDock?: boolean;
   onPreviewChange?: (preview: PagePreview | null) => void;
 }
 
-/** Owns the page's one `FloatingActionBar`; mount once in the root layout. */
 export function PageActionsProvider({
   children,
   draft = false,

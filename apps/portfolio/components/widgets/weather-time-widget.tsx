@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 const HOME_TIMEZONE = "Europe/Berlin";
 
-// Always the home zone: Intl throws on an unknown zone, and an unset one means the visitor's.
+// Intl throws on an unknown zone and an unset one means the visitor's, so this always names the home zone.
 function resolveTimezone(timezone: string | undefined): string {
   if (!timezone) {
     return HOME_TIMEZONE;

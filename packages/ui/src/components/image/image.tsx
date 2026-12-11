@@ -23,7 +23,6 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "c
   copyrightPosition?: CopyrightPosition;
   blurOnLoad?: boolean;
   blurDataURL?: string;
-  /** Set `"high"` on the LCP image. */
   fetchPriority?: "auto" | "high" | "low";
   srcSet?: string;
   sizes?: string;
@@ -124,7 +123,6 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
             position: "relative",
             display: "block",
             overflow: "hidden",
-            // Any ratio works: the class reads a variable instead of carrying the value.
             aspectRatio: aspectRatio ? "var(--media-ratio)" : undefined,
             width: aspectRatio ? "100%" : undefined,
             ...cssProp,

@@ -1,4 +1,4 @@
-// Build-time only — not exported from the runtime package.
+// These helpers run at build time only and are not exported from the runtime package.
 
 export function hexToRgba(hex: string, alpha: number): string {
   const cleanHex = hex.replace("#", "");

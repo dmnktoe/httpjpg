@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { clearConsent, getConsent, setConsent } from "../consent";
 import { CookieBanner } from "./cookie-banner";
 
-// The category labels are rendered in small-caps unicode, so match on those.
 const ANALYTICS = "ᴀɴᴀʟʏᴛɪᴄꜱ";
 const MONITORING = "ᴍᴏɴɪᴛᴏʀɪɴɢ";
 
@@ -84,7 +83,6 @@ describe("CookieBanner", () => {
     render(<CookieBanner onSavePreferences={onSavePreferences} />);
     customize();
 
-    // Analytics starts on (opt-out); toggle media on for an explicit opt-in.
     fireEvent.click(screen.getByRole("checkbox", { name: /ᴍᴇᴅɪᴀ/ }));
     fireEvent.click(screen.getByRole("button", { name: /Save Preferences/ }));
 

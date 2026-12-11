@@ -262,7 +262,6 @@ describe("sitemap", () => {
     });
     getStories
       .mockResolvedValueOnce({ stories: [story("a")], total: 2, perPage: 1 })
-      // `getStories` answers a failed page with an empty result.
       .mockResolvedValueOnce({ stories: [], total: 0, perPage: 0 });
 
     const entries = await sitemap();

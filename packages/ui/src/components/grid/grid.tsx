@@ -10,7 +10,7 @@ import { type GridColumns, gridTemplate } from "./lib";
 
 export type { GridColumns };
 
-/** CMS uses `row-dense`; CSS grid-auto-flow requires a space (`row dense`). */
+// The CMS sends `row-dense`, but CSS `grid-auto-flow` needs a space (`row dense`).
 const GRID_AUTO_FLOW = {
   row: "row",
   column: "column",
@@ -23,9 +23,7 @@ type GridFlow = keyof typeof GRID_AUTO_FLOW;
 export interface GridProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   columns?: GridColumns;
-  /** Columns from 768px up; falls back to `columns`. */
   columnsMd?: GridColumns;
-  /** Columns from 1024px up; falls back to `columnsMd`. */
   columnsLg?: GridColumns;
   gap?: string | number;
   rowGap?: string | number;
@@ -65,7 +63,6 @@ export const Grid = forwardRef<HTMLDivElement, GridProps>(
       className={cx(
         css({
           display: "grid",
-          // Fixed classes; the values arrive as variables so any column count or gap works.
           gridTemplateColumns: {
             base: "var(--grid-cols)",
             md: "var(--grid-cols-md)",
@@ -96,7 +93,7 @@ export const Grid = forwardRef<HTMLDivElement, GridProps>(
 
 Grid.displayName = "Grid";
 
-/** Each breakpoint falls back to the one below; always set, so nested grids never inherit. */
+// Every breakpoint is always set, so nested grids never inherit.
 function columnVars(base: GridColumns, md = base, lg = md): CSSProperties {
   return {
     "--grid-cols": gridTemplate(base),

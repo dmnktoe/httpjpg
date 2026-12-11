@@ -7,7 +7,6 @@ import { Box } from "../box/box";
 import type { FeedView } from "../feed-grid/feed-grid";
 
 export interface FeedViewToggleProps {
-  /** `auto` marks the option the viewport picks: list on a phone, grid from `md` up. */
   view: FeedView;
   onViewChange: (view: "grid" | "list") => void;
   css?: SystemStyleObject;

@@ -1,5 +1,6 @@
 import { Box, Lightbox, type LightboxItem, LightboxTrigger, useLightbox } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
@@ -25,15 +26,14 @@ const ITEMS: LightboxItem[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Media/Lightbox",
   component: Lightbox,
   parameters: {
     layout: "fullscreen",
-    docs: { story: { inline: false, iframeHeight: 640 } },
+    docs: { story: { inline: false, iframeHeight: "640px" } },
   },
   tags: ["autodocs"],
-  // Controlled: no-ops suffice for the static stories; FromAThumbnail wires real state.
   args: {
     open: true,
     items: ITEMS,
@@ -43,43 +43,42 @@ const meta = {
   },
   argTypes: {
     open: { control: "boolean" },
-    index: { control: { type: "number" as const, min: 0, max: ITEMS.length - 1 } },
+    index: {
+      control: { type: "number" as const, min: 0, max: ITEMS.length - 1 },
+    },
     theme: {
       control: { type: "inline-radio" as const },
       options: [undefined, "light", "dark"],
       description: "Pins the theme instead of mirroring the page's `data-theme`.",
     },
   },
-} satisfies Meta<typeof Lightbox>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Caption on the left, credit on the right, counter and controls up top. */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** A tall image is bounded by height rather than width and stays uncropped. */
-export const Portrait: Story = {
+export const Portrait = meta.story({
   args: { index: 1 },
-};
+});
 
 /** No caption and no credit collapses the bottom bar rather than leaving a gap. */
-export const WithoutCaption: Story = {
+export const WithoutCaption = meta.story({
   args: { index: 2 },
-};
+});
 
 /** A single item drops prev/next and the counter reads `[ 01 ]`. */
-export const SingleImage: Story = {
+export const SingleImage = meta.story({
   args: { items: [ITEMS[0]!] },
-};
+});
 
 /** Pins `data-theme` to dark: the portal restates the page theme, since it lands outside it. */
-export const Dark: Story = {
+export const Dark = meta.story({
   args: { theme: "dark" },
-};
+});
 
 /** A `video` item is bounded by width, since an embed cannot be measured from outside. */
-export const WithVideo: Story = {
+export const WithVideo = meta.story({
   args: {
     items: [
       {
@@ -91,17 +90,24 @@ export const WithVideo: Story = {
       },
     ],
   },
-};
+});
 
 /** Real use: `LightboxTrigger` over a thumbnail (`corner` for video), `useLightbox` holds state. */
-export const FromAThumbnail: Story = {
+export const FromAThumbnail = meta.story({
   args: { open: false },
   render: () => {
     const Gallery = () => {
       const viewer = useLightbox();
 
       return (
-        <Box css={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "2", p: "4" }}>
+        <Box
+          css={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, 1fr)",
+            gap: "2",
+            p: "4",
+          }}
+        >
           {ITEMS.map((item, index) => (
             <Box key={item.src} css={{ position: "relative", aspectRatio: "4/3" }}>
               <img
@@ -128,4 +134,4 @@ export const FromAThumbnail: Story = {
 
     return <Gallery />;
   },
-};
+});

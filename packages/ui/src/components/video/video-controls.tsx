@@ -25,7 +25,6 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
       return;
     }
 
-    // Seeded from the element so a paused video shows the bar before any play/pause event.
     setIsPlaying(!video.paused);
     setIsMuted(video.muted);
     setVolume(video.volume);
@@ -62,7 +61,6 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
     return null;
   }
 
-  // Paused or not started: keep the bar visible so play is discoverable (blocked autoplay, touch).
   const isVisible = !isPlaying || isHovered;
 
   const togglePlay = () => {
@@ -73,9 +71,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
     if (isPlaying) {
       video.pause();
     } else {
-      void video.play()?.catch(() => {
-        // Browser may still block unmuted play until a later gesture.
-      });
+      void video.play()?.catch(() => {});
     }
   };
 
@@ -123,7 +119,6 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
 
   return (
     <Box
-      // Only mounted when `show`, so ambient controls-off videos stay inert.
       css={{
         position: "absolute",
         inset: 0,
@@ -145,7 +140,6 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
           background: "linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent)",
           transition: "opacity 0.3s ease",
         }}
-        // Inline so paused chrome shows without hover and a faded-out button cannot steal clicks.
         style={{
           opacity: isVisible ? 1 : 0,
           pointerEvents: isVisible ? "auto" : "none",

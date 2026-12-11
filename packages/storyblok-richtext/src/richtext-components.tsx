@@ -31,7 +31,6 @@ function ParagraphRenderer({ attrs, children }: SbReactRichTextProps<"paragraph"
 
 function HeadingRenderer({ attrs, children }: SbReactRichTextProps<"heading">) {
   const level = attrs?.level ?? 1;
-  // Visual scale tops out at h4; h5/h6 keep their semantic tag with h4 size.
   const headlineLevel = (level <= 4 ? level : 4) as 1 | 2 | 3 | 4;
   const tag = level > 4 ? (`h${level}` as "h5" | "h6") : undefined;
   return (
@@ -135,7 +134,7 @@ function ImageRenderer({ attrs }: SbReactRichTextProps<"image">) {
   );
 }
 
-/** Storyblok asset URLs embed natural size as `/f/<space>/<W>x<H>/`. */
+// Storyblok asset URLs embed the natural size as `/f/<space>/<W>x<H>/`.
 function dimensionsFromSrc(src: string): { width: number; height: number } | undefined {
   const match = /\/(\d+)x(\d+)\//.exec(src);
   if (!match) {
@@ -202,7 +201,6 @@ function InlineCodeRenderer({ children }: SbReactRichTextProps<"code">) {
         color: "pageFg",
         fontFamily: "mono",
         fontSize: "sm",
-        // Light chip by default; dark chip under isDark so white pageFg stays readable.
         bg: "neutral.100",
         borderRadius: "sm",
         _pageDark: {

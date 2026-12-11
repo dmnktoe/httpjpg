@@ -1,14 +1,13 @@
-/** Same contract as the iOS `Palette.named` / `onNamed` helpers. */
+// This follows the same contract as iOS's `Palette.named` and `onNamed`.
 
 export interface WorkAccent {
-  /** Normalised `#RRGGBB`. */
   hex: string;
   onHex: "#000000" | "#ffffff";
 }
 
 const HEX_PATTERN = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 
-/** White glyphs once the fill is mid-dark. Matches iOS (`0.4`, not WCAG 0.179). */
+// This matches iOS (`0.4`, not WCAG's 0.179).
 const LIGHT_FOREGROUND_LUMINANCE = 0.4;
 
 export function parseWorkAccent(value?: string | null): WorkAccent | null {

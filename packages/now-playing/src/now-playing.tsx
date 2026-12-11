@@ -72,7 +72,6 @@ export function NowPlaying({
     };
   }, [artwork, autoExtractColor, vibrantColor]);
 
-  // A caller-supplied colour is an opaque string, so only an extracted one can be re-alphaed.
   const dimmable = vibrantColor ? null : extractedColor;
   const finalVibrantColor = vibrantColor || extractedColor?.withAlpha(0.9);
   const finalTextColor = textColor || extractedColor?.textColor || "white";
@@ -368,10 +367,8 @@ export function NowPlaying({
   );
 }
 
-/** A palette hex at `alpha`, so the CSS keeps the token instead of a hand-converted rgba. */
 function mix(hex: string, alpha: number): string {
   return `color-mix(in srgb, ${hex} ${alpha * 100}%, transparent)`;
 }
 
-/** Idle glow before extraction; resolves through `--np-idle-glow`, so it follows the page theme. */
 export const IDLE_GLOW = "var(--np-idle-glow)";

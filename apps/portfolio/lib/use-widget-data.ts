@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 
 export interface UseWidgetDataOptions {
-  /** Omitted, fetch once on mount; polling pauses while the tab is hidden. */
   pollMs?: number;
   enabled?: boolean;
 }
 
 export interface WidgetData<T> {
   data: T | null;
-  /** Settled, successfully or not, so a widget whose endpoint is off (501) can collapse. */
   loaded: boolean;
 }
 
@@ -37,7 +35,6 @@ export function useWidgetData<T>(
     };
 
     async function run() {
-      // Hidden tab: skip this round trip; the visibility listener catches a quick return.
       if (document.visibilityState === "hidden") {
         schedule();
         return;

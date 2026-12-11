@@ -1,9 +1,8 @@
 import type { ConsentState } from "./types";
 
-/** Fired on the `window` whenever consent is saved or cleared. */
 export const CONSENT_CHANGE_EVENT = "consentChange";
 
-// `openCookieSettings` is dispatched by @httpjpg/ui's Footer; consent only listens.
+// @httpjpg/ui's Footer dispatches `openCookieSettings`; consent only listens.
 
 declare global {
   interface WindowEventMap {

@@ -1,5 +1,6 @@
 import { Box, Userbars } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 function userbarSrc(label: string, from: string, to: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="350" height="19" viewBox="0 0 350 19"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="350" height="19" fill="url(#g)" stroke="#000" stroke-width="1"/><rect width="350" height="9" fill="#fff" fill-opacity=".28"/><text x="10" y="14" fill="#fff" font-family="monospace" font-size="10" font-weight="700" stroke="#000" stroke-width="0.6" paint-order="stroke">${label}</text></svg>`;
@@ -16,26 +17,26 @@ const ITEMS = [
     alt: "Mac OS X user",
     href: "https://example.com/mac",
   },
-  { src: userbarSrc("POWERED BY NEXT.JS", "#111111", "#f97316"), alt: "Powered by Next.js" },
+  {
+    src: userbarSrc("POWERED BY NEXT.JS", "#111111", "#f97316"),
+    alt: "Powered by Next.js",
+  },
 ];
 
 /** 350×19 forum userbars at native size, unsmoothed. Unsafe `href` schemes are dropped. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/Userbars",
   component: Userbars,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
   args: { items: ITEMS },
-} satisfies Meta<typeof Userbars>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Classic 350×19 forum userbars, stacked at native size. */
-export const Playground: Story = {};
+export const Playground = meta.story();
 
 /** How the stack reads in the footer, below the wave divider. */
-export const InFooter: Story = {
+export const InFooter = meta.story({
   render: (args) => (
     <Box
       css={{
@@ -51,4 +52,4 @@ export const InFooter: Story = {
       <Userbars {...args} />
     </Box>
   ),
-};
+});

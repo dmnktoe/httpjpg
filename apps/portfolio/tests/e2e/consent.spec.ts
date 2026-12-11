@@ -56,7 +56,6 @@ test.describe("cookie consent", () => {
 
   test("Customize exposes the categories and locks the required ones", async ({ page }) => {
     await page.goto("/");
-    // The banner copy links to "Customize" too; target the action button itself.
     await page.getByRole("button", { name: "⚙ Customize" }).click();
 
     const checkboxes = page.getByRole("checkbox");
@@ -76,7 +75,6 @@ test.describe("cookie consent", () => {
     const analytics = page.getByRole("checkbox", { name: /ᴀɴᴀʟʏᴛɪᴄꜱ/ });
     await expect(analytics).toBeChecked();
 
-    // The input is visually hidden behind a glyph, so click its label as a visitor would.
     const mediaId = await optionalMedia.getAttribute("id");
     await page.locator(`label[for="${mediaId}"]`).last().click();
     await expect(optionalMedia).toBeChecked();

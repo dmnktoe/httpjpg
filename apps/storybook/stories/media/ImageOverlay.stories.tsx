@@ -1,9 +1,10 @@
 import { Box, Image, ImageOverlay, type OverlayPattern } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
-const meta = {
+const meta = preview.meta({
   title: "Media/ImageOverlay",
   component: ImageOverlay,
   parameters: {
@@ -54,10 +55,7 @@ const meta = {
       table: { defaultValue: { summary: "0" } },
     },
   },
-} satisfies Meta<typeof ImageOverlay>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
@@ -68,7 +66,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     pattern: "random",
     seed: "demo-image-1",
@@ -81,9 +79,9 @@ export const Playground: Story = {
       <ImageOverlay {...args} />
     </Frame>
   ),
-};
+});
 
-export const AllPatterns: Story = {
+export const AllPatterns = meta.story({
   args: { pattern: "stars" },
   render: () => (
     <Box
@@ -129,9 +127,9 @@ export const AllPatterns: Story = {
       ))}
     </Box>
   ),
-};
+});
 
-export const DeterministicRandom: Story = {
+export const DeterministicRandom = meta.story({
   args: { pattern: "random" },
   render: () => (
     <Box
@@ -161,4 +159,4 @@ export const DeterministicRandom: Story = {
       ))}
     </Box>
   ),
-};
+});

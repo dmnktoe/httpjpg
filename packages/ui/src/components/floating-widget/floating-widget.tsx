@@ -14,9 +14,7 @@ import { Box } from "../box/box";
 
 export interface FloatingWidgetProps extends Omit<HTMLAttributes<HTMLDivElement>, "css"> {
   children: ReactNode;
-  /** From this query on it is fixed and draggable. @default "(min-width: 48rem)" */
   floatingQuery?: string;
-  /** Where it sits until it is dragged. */
   css?: SystemStyleObject;
   noDragSelector?: string;
 }
@@ -45,6 +43,7 @@ export function FloatingWidget({
     if (window.matchMedia?.(floatingQuery).matches) {
       pressRef.current = { x: event.clientX, y: event.clientY };
       handlers.onPointerDown(event);
+      // The pointer is captured only once the press becomes a drag, because a captured pointer's click lands on this box and a link inside would never open.
       event.currentTarget.releasePointerCapture?.(event.pointerId);
     }
   };
@@ -74,6 +73,7 @@ export function FloatingWidget({
   };
 
   const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    // A keyboard click has `detail` 0 and always goes through.
     if (!draggedRef.current || event.detail === 0) {
       return;
     }

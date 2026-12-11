@@ -11,7 +11,6 @@ interface CommandPaletteEmptyProps {
   onAsk: () => void;
 }
 
-/** No matches is a dead end unless it points somewhere: the assistant reads the same pages. */
 export function CommandPaletteEmpty({ query, canAsk, onAsk }: CommandPaletteEmptyProps) {
   return (
     <Box

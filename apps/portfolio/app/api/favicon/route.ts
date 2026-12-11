@@ -39,7 +39,7 @@ function parseSize(value: string | null): number {
 }
 
 export async function GET(request: NextRequest) {
-  // Fetches any host the query names, so it sits behind the limiter.
+  // The route fetches any host the query names, so it sits behind the limiter.
   const limited = await enforceRateLimit(request);
   if (limited) {
     return limited;

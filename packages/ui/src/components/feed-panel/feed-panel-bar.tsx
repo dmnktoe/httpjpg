@@ -7,15 +7,12 @@ import {
 
 export interface FeedPanelBarProps {
   label: string;
-  /** Red light; without it the light is decoration. */
   onClose?: () => void;
   onMinimize?: () => void;
   minimizesToDock?: boolean;
   rolledUp?: boolean;
-  /** Green light; without it the light is decoration. */
   onZoom?: () => void;
   zoomed?: boolean;
-  /** The toolbar's arrows; without them the arrows are decoration. */
   onBack?: () => void;
   onForward?: () => void;
 }

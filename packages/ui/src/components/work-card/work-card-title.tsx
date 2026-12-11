@@ -64,5 +64,4 @@ export function WorkCardTitle({
   );
 }
 
-/** Featured titles longer than this drop to a smaller size so they don't fill the screen. */
 const LONG_TITLE_LENGTH = 32;

@@ -29,17 +29,13 @@ export type {
   CommandPaletteSource,
 };
 
-/** Wide enough for a three-sentence answer, narrow enough to stay scannable. */
 const MAX_WIDTH = "640px";
 
-/** Result rows are left out: the arrows reach them. */
 const FOCUSABLE_SELECTOR = 'a[href], button, input, [tabindex]:not([tabindex="-1"])';
 
-/** Enter is a touch slower than exit, so dismissing feels immediate. */
 const ENTER_TRANSITION = { duration: 0.18, ease: [0.16, 1, 0.3, 1] } as const;
 const EXIT_TRANSITION = { duration: 0.12, ease: "easeIn" } as const;
 
-/** `answering` keeps the caret blinking; `error` swaps the answer for a message. */
 export type CommandPaletteStatus = "idle" | "searching" | "answering" | "error";
 
 export interface CommandPaletteProps {
@@ -47,17 +43,13 @@ export interface CommandPaletteProps {
   query: string;
   results: CommandPaletteResult[];
   suggestions?: string[];
-  /** Normalized terms the server ranked on. */
   highlightTerms?: string[];
-  /** Newest first; offered while the input is empty. */
   recents?: string[];
-  /** Grows token by token while status is `answering`. */
   answer?: string;
   sources?: CommandPaletteSource[];
   action?: CommandPaletteAction;
   status?: CommandPaletteStatus;
   errorMessage?: string;
-  /** Hides the "ask" affordance when the deployment has no AI key. @default true */
   askEnabled?: boolean;
   placeholder?: string;
   onQueryChange: (query: string) => void;
@@ -178,7 +170,6 @@ export function CommandPalette({
     }
   };
 
-  // Reduced motion keeps the fade but drops the lift and scale, the parts that read as motion.
   const dialogEnter = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 };
   const dialogFrom = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 };
   const dialogExit = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.99 };

@@ -26,7 +26,6 @@ interface IndexableStory {
 
 const PER_PAGE = 100;
 
-/** Backstop against endless paging. */
 const MAX_PAGES = 20;
 
 const EXCLUDED_SLUGS = new Set<string>([STORYBLOK_SLUGS.CONFIG]);
@@ -77,7 +76,6 @@ function toFeatured(
   return { source: image.filename, focus: image.focus };
 }
 
-/** The one corpus for search, ask and related work. */
 export async function getSearchIndex(): Promise<SearchDocument[]> {
   "use cache";
   cacheLife("cms");
@@ -105,11 +103,11 @@ export async function getSearchIndex(): Promise<SearchDocument[]> {
     }
   }
 
-  // An empty answer is an outage (`getStories` swallows errors): don't cache it.
+  // `getStories` swallows errors, so an empty answer is an outage and must not be cached.
   if (stories.length === 0) {
     throw new Error("Storyblok returned no published stories for the search index");
   }
-  // So is a later page that came back empty: the index would miss its stories for the hour.
+  // A later page that came back empty is one too, or the index would miss its stories for the hour.
   if (stories.length < expected) {
     throw new Error(
       `Storyblok returned ${stories.length} of ${expected} published stories for the search index`,

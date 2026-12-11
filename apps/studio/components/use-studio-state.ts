@@ -38,7 +38,7 @@ function migrateItem(raw: Record<string, unknown>): BuilderItem {
   const item = raw as Partial<BuilderItem> & Record<string, unknown>;
   let spacing = item.spacing;
   if (!spacing || typeof spacing !== "object" || !("base" in (spacing as object))) {
-    // v1 stored flat mt/mb/ml/mr on the item; lift onto spacing.base.
+    // Version 1 stored flat `mt`/`mb`/`ml`/`mr` on the item; they move onto `spacing.base`.
     spacing = emptySpacing();
     for (const side of SPACING_SIDES) {
       const v = (raw as Record<string, unknown>)[side];
@@ -69,9 +69,7 @@ function writeStored(state: StudioState) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Quota or private-mode failures are non-fatal.
-  }
+  } catch {}
   publishSnapshot(state);
 }
 

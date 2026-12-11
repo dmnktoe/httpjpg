@@ -35,7 +35,6 @@ describe("consent hooks", () => {
 
   it("useConsentCategory reflects and reacts to changes", () => {
     render(<CategoryProbe />);
-    // Analytics is opt-out: allowed before any stored decision.
     expect(screen.getByText("analytics:true")).toBeInTheDocument();
 
     act(() => {

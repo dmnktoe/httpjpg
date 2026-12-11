@@ -9,7 +9,7 @@ export interface SbButtonGroupProps {
   blok: SbButtonGroupData;
 }
 
-/** `SbButton` wraps its button in an editable `Box`, so `stretch` needs one level more reach. */
+// `SbButton` wraps its button in an editable `Box`, so `stretch` needs one level more reach.
 const STRETCH_THROUGH_WRAPPER = { "& > * > *": { width: "100%" } };
 
 export const SbButtonGroup = memo(function SbButtonGroup({ blok }: SbButtonGroupProps) {

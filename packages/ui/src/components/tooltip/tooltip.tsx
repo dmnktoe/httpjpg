@@ -23,15 +23,10 @@ type TriggerProps = HTMLAttributes<HTMLElement> & { tabIndex?: number };
 export type TooltipPlacement = "top" | "bottom";
 
 export interface TooltipProps {
-  /** Kept to a single line. */
   label: string;
-  /** A single element; it becomes the trigger. */
   children: ReactElement<TriggerProps>;
-  /** Preferred side. The bubble flips when that side has no room. */
   placement?: TooltipPlacement;
-  /** Milliseconds the pointer has to rest on the trigger. Focus ignores it. */
   delay?: number;
-  /** Keeps the trigger interactive but never reveals the bubble. */
   disabled?: boolean;
   className?: string;
   css?: SystemStyleObject;

@@ -58,7 +58,7 @@ export function Canvas({
 }: CanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemsRef = useRef(items);
-  // Written during render (React's recommended pattern) so pointer handlers see the latest items.
+  // Written during render (React's recommended pattern), so pointer handlers see the latest items.
   // oxlint-disable-next-line react/refs
   itemsRef.current = items;
   const [drag, setDrag] = useState<DragState | null>(null);

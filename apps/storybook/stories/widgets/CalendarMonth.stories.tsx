@@ -1,20 +1,19 @@
 import { type CalendarDay, CalendarMonth, SystemWindow } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+
+import preview from "#.storybook/preview";
 
 /**
  * The calendar's month: six weeks from Monday, today in red, the selected day
  * in the selection blue, a dot per post (pink) or work (blue). The agenda below
  * comes in as children.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/CalendarMonth",
   component: CalendarMonth,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof CalendarMonth>;
-
-export default meta;
+});
 
 function weeks(): CalendarDay[][] {
   const start = Date.UTC(2026, 10, 30);
@@ -53,10 +52,10 @@ function Calendar() {
   );
 }
 
-export const InAWindow: StoryObj = {
+export const InAWindow = meta.story({
   render: () => (
     <div style={{ padding: 32, background: "linear-gradient(#5b7fa8, #2c4a6e)" }}>
       <Calendar />
     </div>
   ),
-};
+});

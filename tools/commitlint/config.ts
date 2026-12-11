@@ -16,7 +16,7 @@ const Configuration: UserConfig = {
         "test",
         "build",
         "ci",
-        "deps", // Renovate
+        "deps",
         "chore",
         "revert",
       ],

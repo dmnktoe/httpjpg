@@ -1,11 +1,11 @@
 import { LazyMotionProvider } from "@httpjpg/ui";
-import type { Preview } from "@storybook/react-vite";
+import addonDocs from "@storybook/addon-docs";
+import { definePreview } from "@storybook/react-vite";
 import { create } from "storybook/theming/create";
-
-import { setMockPathname } from "./next-navigation-mock";
 
 import "@httpjpg/tokens/dist/tokens.css";
 import "@httpjpg/ui/styles.css";
+import { setMockPathname } from "./next-navigation-mock";
 
 const brutalistTheme = create({
   base: "light",
@@ -43,11 +43,10 @@ const brutalistTheme = create({
   booleanSelectedBg: "#000000",
 });
 
-const preview: Preview = {
+export default definePreview({
   globalTypes: {
     theme: {
       description: "Toggle pageBg / pageFg semantic tokens",
-      defaultValue: "light",
       toolbar: {
         title: "Theme",
         icon: "paintbrush",
@@ -60,34 +59,6 @@ const preview: Preview = {
     },
   },
   parameters: {
-    options: {
-      storySort: {
-        order: [
-          "Introduction",
-          "Foundations",
-          [
-            "Colors",
-            "Typography",
-            "Spacing",
-            "Sizes",
-            "Border Radius",
-            "Shadows",
-            "Opacity",
-            "Z-Index",
-            "Transitions",
-          ],
-          "Layout",
-          "Typography",
-          "Navigation",
-          "Inputs",
-          "Media",
-          "Motion",
-          "Display",
-          "Widgets",
-          "Utilities",
-        ],
-      },
-    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -95,14 +66,13 @@ const preview: Preview = {
       },
     },
     backgrounds: {
-      default: "white",
-      values: [
-        { name: "white", value: "#ffffff" },
-        { name: "black", value: "#000000" },
-      ],
+      options: {
+        white: { name: "white", value: "#ffffff" },
+        black: { name: "black", value: "#000000" },
+      },
     },
     viewport: {
-      viewports: {
+      options: {
         mobile: {
           name: "Mobile",
           styles: { width: "390px", height: "844px" },
@@ -155,6 +125,9 @@ const preview: Preview = {
       );
     },
   ],
-};
-
-export default preview;
+  initialGlobals: {
+    theme: "light",
+    backgrounds: { value: "white" },
+  },
+  addons: [addonDocs()],
+});

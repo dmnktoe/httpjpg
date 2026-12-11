@@ -6,7 +6,6 @@ import { Link } from "../link/link";
 import { FeedAppBarStatus } from "./feed-app-bar-status";
 
 export interface FeedAppBarProps {
-  /** The title in the middle of the bar. */
   children: ReactNode;
   back?: { href: string; label: string };
   css?: SystemStyleObject;

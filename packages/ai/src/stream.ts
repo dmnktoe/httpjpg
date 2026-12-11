@@ -50,7 +50,7 @@ export async function* parseSseStream(
   }
 }
 
-/** SSE separates events with a blank line, which may be LF or CRLF. */
+// SSE separates events with a blank line, which may be LF or CRLF.
 function findBoundary(buffer: string): { index: number; length: number } | null {
   const lf = buffer.indexOf("\n\n");
   const crlf = buffer.indexOf("\r\n\r\n");

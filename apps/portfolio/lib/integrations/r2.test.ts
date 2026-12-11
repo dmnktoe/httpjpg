@@ -33,7 +33,6 @@ beforeEach(() => {
 
 describe("presignUrl", () => {
   it("matches the presigned URL of AWS's own SigV4 example", () => {
-    // https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-query-string-auth.html
     const url = presignUrl({
       method: "GET",
       host: "examplebucket.s3.amazonaws.com",

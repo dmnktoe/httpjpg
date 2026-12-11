@@ -63,7 +63,6 @@ function toWorkItem(story: WorkStory, publishedUuids: Set<string>): WorkItem {
   };
 }
 
-/** Per-request dedupe for metadata, page and layout (drafts have no cache scope). */
 export const readPageStory = cache(
   async (fullSlug: string, opts: { draft: boolean; language?: string }) => {
     return readStory(fullSlug, {
@@ -92,7 +91,7 @@ async function readRecentWork() {
   "use cache";
   cacheTag(CMS_TAGS.stories);
   const work = await loadRecentWork();
-  // Dev lists drafts and gets no webhook; an empty list is a failed read: hold either for seconds.
+  // Dev lists drafts and gets no webhook, and an empty list is a failed read, so either is held for seconds.
   const isEmpty = work.projectsWork.length === 0 && work.websitesWork.length === 0;
   if (IS_DEV || isEmpty) {
     cacheLife("seconds");
@@ -103,7 +102,7 @@ async function readRecentWork() {
 }
 
 async function loadRecentWork(): Promise<{ projectsWork: WorkItem[]; websitesWork: WorkItem[] }> {
-  // Production lists what is published, as published: a draft edit stays out of the public header.
+  // Production lists what is published, as published, so a draft edit stays out of the public header.
   const [draftResponse, publishedResponse] = await Promise.all([
     IS_DEV
       ? getStoryblokApi({ draftMode: true }).getStories({

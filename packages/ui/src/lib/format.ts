@@ -1,6 +1,5 @@
 const WALL_CLOCK_YEAR = /^(\d{4})-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/;
 
-/** Decorative: screen readers misread them, so keep the plain number in the accessible name. */
 const GLYPH_DIGITS = ["⊘", "𝟙", "ϩ", "Ӡ", "५", "Ƽ", "Ϭ", "7", "𝟠", "९"] as const;
 
 export function formatGlyphDigits(value: number): string {

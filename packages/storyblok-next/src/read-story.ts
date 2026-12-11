@@ -5,20 +5,17 @@ import { connection } from "next/server";
 import { CMS_TAGS } from "./tags";
 
 export interface ReadStoryOptions {
-  /** Preview token, never cached. */
   draft?: boolean;
-  /** `resolve_relations`, any order. */
   relations?: readonly string[];
-  /** Translation code (`de`); omit for the default. */
   language?: string;
 }
 
 export async function readStory(slug: string, options: ReadStoryOptions = {}) {
   const { draft = false, relations, language } = options;
-  // Sorted: one cache entry per relation set.
+  // The relations are sorted, so each relation set has one cache entry.
   const sortedRelations = relations ? [...relations].sort() : [];
   if (draft) {
-    // Uncached: wait for request time, or the prerender pass aborts the fetch.
+    // An uncached read waits for request time, or the prerender pass aborts the fetch.
     await connection();
     return loadStory(slug, sortedRelations, language, true);
   }
@@ -30,7 +27,7 @@ async function readPublishedStory(slug: string, relations: string[], language?: 
   cacheTag(CMS_TAGS.story(slug), CMS_TAGS.stories);
   const story = await loadStory(slug, relations, language, false);
   if (!story) {
-    // A miss or failed fetch is held for seconds, not the hour; throwing would fail the prerender.
+    // A miss or failed fetch is held for seconds, not the hour, because throwing would fail the prerender.
     cacheLife("seconds");
     return story;
   }
@@ -51,7 +48,7 @@ async function loadStory(
     resolve_relations: resolveRelations,
     ...(language ? { language } : {}),
   });
-  // Until the space has the locale, `language=de` 404s: fall back to default.
+  // Until the space has the locale, `language=de` answers 404, so this falls back to the default.
   if (!story && language) {
     return api.getStory({ slug, resolve_relations: resolveRelations });
   }

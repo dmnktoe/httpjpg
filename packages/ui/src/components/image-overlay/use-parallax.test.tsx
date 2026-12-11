@@ -67,21 +67,18 @@ describe("useParallax", () => {
   });
 
   it("bounds the offset to +height * speed at the top of its travel", () => {
-    // center = 0 → normalized = +1 → offset = height * speed
     const { container } = render(<Harness speed={0.2} rect={rectFrom(-100, 200)} />);
     intersect();
     expect(offsetOf(container)).toBeCloseTo(40);
   });
 
   it("bounds the offset to -height * speed at the bottom of its travel", () => {
-    // center far below viewport → normalized clamps to -1 → offset = -height * speed
     const { container } = render(<Harness speed={0.2} rect={rectFrom(900, 200)} />);
     intersect();
     expect(offsetOf(container)).toBeCloseTo(-40);
   });
 
   it("is zero at the midpoint of its travel", () => {
-    // center = range = (viewportH + height) / 2 = 500 → normalized = 0
     const { container } = render(<Harness speed={0.2} rect={rectFrom(400, 200)} />);
     intersect();
     expect(offsetOf(container)).toBeCloseTo(0);

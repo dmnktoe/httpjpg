@@ -34,7 +34,6 @@ describe("MediaSkeleton", () => {
   });
 
   it("carries its gradient as a token reference", () => {
-    // Production hashes hand-written token vars and drops the declaration.
     const { className } = skeletonOf(render(<MediaSkeleton visible />).container);
 
     expect(className).toContain("colors.neutral.200");

@@ -1,10 +1,11 @@
 import { MusicPlayer } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Embed (Spotify / SoundCloud) or local MP3. Embeds stay out of the page-wide audio queue. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/MusicPlayer",
   component: MusicPlayer,
   parameters: {
@@ -49,52 +50,49 @@ const meta = {
       table: { defaultValue: { summary: "ASCII_DIVIDER_MUSIC" } },
     },
   },
-} satisfies Meta<typeof MusicPlayer>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Compact Spotify track embed with ASCII decorations. */
-export const SpotifyTrack: Story = {
+export const SpotifyTrack = meta.story({
   args: {
     source: "spotify",
     src: "spotify:track:4VAwmUsWjEgK6yAkv2epvG",
     spotifySize: "compact",
     decoration: "･ﾟ⋆ ♪ ♫ ･ﾟ⋆",
   },
-};
+});
 
 /** Full-size Spotify track embed. */
-export const SpotifyTrackFull: Story = {
+export const SpotifyTrackFull = meta.story({
   args: {
     source: "spotify",
     src: "spotify:track:4VAwmUsWjEgK6yAkv2epvG",
     spotifySize: "normal",
     decoration: "⋆.˚ ᡣ𐭩 .𖥔˚ MUSIC ⋆.˚✮",
   },
-};
+});
 
 /** Spotify album embed with track list. */
-export const SpotifyAlbum: Story = {
+export const SpotifyAlbum = meta.story({
   args: {
     source: "spotify",
     src: "spotify:album:1DFixLWuPkv3KT3TnV35m3",
     spotifySize: "normal",
     decoration: "✧･ﾟ: *✧･ﾟ:* ALBUM *:･ﾟ✧*:･ﾟ✧",
   },
-};
+});
 
 /** SoundCloud track embed with ASCII decorations. */
-export const SoundCloudTrack: Story = {
+export const SoundCloudTrack = meta.story({
   args: {
     source: "soundcloud",
     src: "https://soundcloud.com/te3shay/u-got-swag-forget-the-rest",
     decoration: "･ﾟ⋆ ♪ ♫ ･ﾟ⋆",
   },
-};
+});
 
 /** HTML5 MP3 player: play/pause, seek, volume, time, artwork and track info. */
-export const MP3Player: Story = {
+export const MP3Player = meta.story({
   args: {
     source: "mp3",
     src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
@@ -106,10 +104,10 @@ export const MP3Player: Story = {
     autoPlay: false,
     decoration: "･ﾟ⋆ ♪ ♫ ･ﾟ⋆",
   },
-};
+});
 
 /** MP3 player without artwork — controls and track info only. */
-export const MinimalMP3: Story = {
+export const MinimalMP3 = meta.story({
   args: {
     source: "mp3",
     src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
@@ -120,10 +118,10 @@ export const MinimalMP3: Story = {
     autoPlay: false,
     decoration: "・゜゜・。。・゜゜・。",
   },
-};
+});
 
 /** MP3 player with controls only, no track info. */
-export const ControlsOnly: Story = {
+export const ControlsOnly = meta.story({
   args: {
     source: "mp3",
     src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
@@ -132,10 +130,10 @@ export const ControlsOnly: Story = {
     autoPlay: false,
     decoration: "⋄ ⋄ ⋄",
   },
-};
+});
 
 /** MP3 player with custom ASCII/kawaii decoration. */
-export const CustomDecoration: Story = {
+export const CustomDecoration = meta.story({
   args: {
     source: "mp3",
     src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
@@ -147,10 +145,10 @@ export const CustomDecoration: Story = {
     autoPlay: false,
     decoration: "⋆.˚ ✮ ᡣ𐭩 .𖥔˚ VIBES ⋆.˚✮✮˚.⋆",
   },
-};
+});
 
 /** MP3 player with custom header and footer content. */
-export const WithHeaderFooter: Story = {
+export const WithHeaderFooter = meta.story({
   args: {
     source: "mp3",
     src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
@@ -169,4 +167,4 @@ export const WithHeaderFooter: Story = {
       footerContent={<div>Released 2025</div>}
     />
   ),
-};
+});

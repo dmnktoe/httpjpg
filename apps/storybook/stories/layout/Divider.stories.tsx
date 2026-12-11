@@ -1,5 +1,6 @@
 import { Box, Divider, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import {
   DIVIDER_ORIENTATION_OPTIONS,
@@ -8,7 +9,7 @@ import {
 } from "../shared/storybook-helpers";
 
 /** Line, ASCII pattern, or slotted content. `overlap` lets the label sit on the rule. */
-const meta = {
+const meta = preview.meta({
   title: "Layout/Divider",
   component: Divider,
   parameters: {
@@ -77,12 +78,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Divider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     variant: "solid",
     orientation: "horizontal",
@@ -98,9 +96,9 @@ export const Basic: Story = {
       <Paragraph>Content below divider</Paragraph>
     </div>
   ),
-};
+});
 
-export const Solid: Story = {
+export const Solid = meta.story({
   args: {
     children: null,
   },
@@ -111,9 +109,9 @@ export const Solid: Story = {
       <Paragraph>Content below divider</Paragraph>
     </div>
   ),
-};
+});
 
-export const ASCII: Story = {
+export const ASCII = meta.story({
   args: {
     variant: "ascii",
     color: "neutral.400",
@@ -131,9 +129,9 @@ export const ASCII: Story = {
       <Paragraph>Section Four</Paragraph>
     </>
   ),
-};
+});
 
-export const CustomContent: Story = {
+export const CustomContent = meta.story({
   args: {
     children: null,
   },
@@ -150,9 +148,9 @@ export const CustomContent: Story = {
       <Paragraph>Another section</Paragraph>
     </>
   ),
-};
+});
 
-export const DashedAndDotted: Story = {
+export const DashedAndDotted = meta.story({
   args: {
     children: null,
   },
@@ -165,9 +163,9 @@ export const DashedAndDotted: Story = {
       <Paragraph>End of content</Paragraph>
     </>
   ),
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     children: null,
   },
@@ -186,10 +184,10 @@ export const Vertical: Story = {
       </Box>
     </Box>
   ),
-};
+});
 
 /** Brutalist magazine-style dividers. */
-export const BrutalistStyle: Story = {
+export const BrutalistStyle = meta.story({
   args: {
     children: null,
   },
@@ -224,9 +222,9 @@ export const BrutalistStyle: Story = {
       <Paragraph>End of article</Paragraph>
     </Box>
   ),
-};
+});
 
-export const Thick: Story = {
+export const Thick = meta.story({
   args: {
     children: null,
   },
@@ -245,4 +243,4 @@ export const Thick: Story = {
       <Divider variant="solid" thickness="4px" />
     </>
   ),
-};
+});

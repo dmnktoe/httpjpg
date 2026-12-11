@@ -1,11 +1,12 @@
 import { Header, ImagePreview } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_HEADER_PROJECTS_WORK, MOCK_HEADER_WEBSITES_WORK } from "../shared/storybook-fixtures";
 
 /** Site nav. Work flyouts take `projects` / `websites`; the mobile menu traps focus. */
-const meta = {
+const meta = preview.meta({
   title: "Navigation/Header",
   component: Header,
   parameters: {
@@ -49,10 +50,7 @@ const meta = {
   args: {
     onNavClick: fn(),
   },
-} satisfies Meta<typeof Header>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mockNav = [
   { name: "Home", href: "/" },
@@ -79,15 +77,15 @@ const mockExternalWebsitesWork = [
   },
 ];
 
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,
     websitesWork: MOCK_HEADER_WEBSITES_WORK,
   },
-};
+});
 
-export const Slim: Story = {
+export const Slim = meta.story({
   args: {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,
@@ -95,9 +93,9 @@ export const Slim: Story = {
     showSearch: true,
     variant: "slim",
   },
-};
+});
 
-export const MinimalNav: Story = {
+export const MinimalNav = meta.story({
   args: {
     nav: [
       { name: "Home", href: "/" },
@@ -106,9 +104,9 @@ export const MinimalNav: Story = {
     projectsWork: MOCK_HEADER_PROJECTS_WORK.slice(0, 2),
     websitesWork: MOCK_HEADER_WEBSITES_WORK.slice(0, 2),
   },
-};
+});
 
-export const WithExternalLinks: Story = {
+export const WithExternalLinks = meta.story({
   args: {
     nav: [
       { name: "GitHub", href: "https://github.com/dmnktoe", isExternal: true },
@@ -130,27 +128,27 @@ export const WithExternalLinks: Story = {
     ],
     websitesWork: mockExternalWebsitesWork,
   },
-};
+});
 
-export const NoWorkItems: Story = {
+export const NoWorkItems = meta.story({
   args: {
     nav: mockNav,
     projectsWork: [],
     websitesWork: [],
   },
-};
+});
 
-export const WithSearch: Story = {
+export const WithSearch = meta.story({
   args: {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,
     websitesWork: MOCK_HEADER_WEBSITES_WORK,
     showSearch: true,
   },
-};
+});
 
 /** Full example with demo content below. */
-export const WithContent: Story = {
+export const WithContent = meta.story({
   args: {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,
@@ -248,10 +246,10 @@ export const WithContent: Story = {
       </main>
     </div>
   ),
-};
+});
 
 /** Hover work items to see featured images; needs `ImagePreview` in the root layout. */
-export const WithImagePreview: Story = {
+export const WithImagePreview = meta.story({
   args: {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,
@@ -300,4 +298,4 @@ export const WithImagePreview: Story = {
       </div>
     </div>
   ),
-};
+});

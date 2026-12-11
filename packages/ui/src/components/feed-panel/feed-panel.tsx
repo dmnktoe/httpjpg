@@ -13,7 +13,6 @@ export interface FeedPanelImage {
   src: string;
   srcSet?: string;
   alt: string;
-  /** `contain` shows the whole image with bars in the page colour. @default "cover" */
   fit?: "cover" | "contain";
 }
 
@@ -24,20 +23,15 @@ export interface FeedPanelItem {
 }
 
 export interface FeedPanelProps {
-  /** Newest first. */
   items: FeedPanelItem[];
   href: string;
-  /** @default "feed" */
   label?: string;
-  /** Milliseconds each image stays. @default 4000 */
   interval?: number;
   sizes?: string;
-  /** Red light: the caller hides the panel. Without it the light is decoration. */
   onClose?: () => void;
   onMinimize?: () => void;
   rolledUp?: boolean;
   onRollUpChange?: (rolledUp: boolean) => void;
-  /** Green light: the caller sizes the window. Without it the light is decoration. */
   zoomed?: boolean;
   onZoomChange?: (zoomed: boolean) => void;
   onImageChange?: (image: FeedPanelImage) => void;
@@ -86,7 +80,6 @@ export function FeedPanel({
 }: FeedPanelProps) {
   const [state, setState] = useState<PanelState>({ post: 0, image: 0, previous: null });
   const [paused, setPaused] = useState(false);
-  // Once a visitor steps with the arrows, the panel stops stepping on its own.
   const [held, setHeld] = useState(false);
   const [ownRolledUp, setOwnRolledUp] = useState(false);
   const stageRef = useRef<HTMLSpanElement>(null);

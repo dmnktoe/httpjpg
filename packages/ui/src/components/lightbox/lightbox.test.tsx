@@ -236,7 +236,6 @@ describe("Lightbox", () => {
   it("warms the neighbouring images so a move lands on a decoded one", () => {
     const requested: string[] = [];
     const RealImage = window.Image;
-    // jsdom does not fetch, so the assignment is the only observable effect.
     class SpyImage {
       set src(value: string) {
         requested.push(value);
@@ -307,7 +306,6 @@ describe("Lightbox", () => {
     expect(follower.closest("[data-theme]")).toHaveAttribute("data-theme", "light");
   });
 
-  // The frame is portalled onto `document.body`, so query the document, not the container.
   it("plays a video item instead of rendering an image", () => {
     setup({ items: [{ src: "/clip.mp4", alt: "A clip", video: { source: "native" } }] });
 

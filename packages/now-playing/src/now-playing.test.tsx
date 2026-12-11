@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { NowPlaying } from "./now-playing";
 
-// Keep colour extraction deterministic and synchronous-free.
 vi.mock("@httpjpg/spotify", () => ({
   extractVibrantColor: vi.fn().mockResolvedValue(null),
 }));
@@ -52,7 +51,6 @@ describe("NowPlaying", () => {
     const style = container.querySelector("style")?.textContent ?? "";
     expect(style).toContain("[data-now-playing] {");
     expect(style).toContain('[data-theme="dark"] [data-now-playing] {');
-    // Light keeps neutral.400, dark drops to neutral.700 — same flip direction as pageBorder.
     expect(style).toContain("#A3A3A3");
     expect(style).toContain("#404040");
   });

@@ -7,7 +7,6 @@ import type { SystemStyleObject } from "styled-system/types";
 
 import { carryTrack, type GridTrack, trackLine } from "./lib";
 
-/** Unset fields carry over from the breakpoint below. */
 export interface GridPlacement {
   colSpan?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | "full";
   colStart?: number;
@@ -19,9 +18,7 @@ export interface GridPlacement {
 
 export interface GridItemProps extends GridPlacement, Omit<HTMLAttributes<HTMLDivElement>, "css"> {
   children?: ReactNode;
-  /** Placement from 768px up. */
   md?: GridPlacement;
-  /** Placement from 1024px up. */
   lg?: GridPlacement;
   alignSelf?: "start" | "center" | "end" | "stretch" | "baseline";
   justifySelf?: "start" | "center" | "end" | "stretch";
@@ -54,7 +51,6 @@ export const GridItem = forwardRef<HTMLDivElement, GridItemProps>(
       className={cx(
         css({
           boxSizing: "border-box",
-          // Fixed classes reading variables: callers can still restyle the item per breakpoint.
           gridColumn: {
             base: "var(--item-col)",
             md: "var(--item-col-md)",
@@ -80,7 +76,7 @@ export const GridItem = forwardRef<HTMLDivElement, GridItemProps>(
 
 GridItem.displayName = "GridItem";
 
-/** Always sets all six variables, so a nested item never inherits its parent's placement. */
+// All six variables are always set, so a nested item never inherits its parent's placement.
 function placementVars(base: GridPlacement, md: GridPlacement = {}, lg: GridPlacement = {}) {
   const col = cascade(columnTrack(base), columnTrack(md), columnTrack(lg));
   const row = cascade(rowTrack(base), rowTrack(md), rowTrack(lg));

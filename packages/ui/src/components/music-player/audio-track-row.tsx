@@ -11,7 +11,6 @@ export interface AudioTrackRowProps {
   artwork?: string;
   showArtwork?: boolean;
   showInfo?: boolean;
-  /** This row's track is the one loaded in the page-wide player. */
   isActive: boolean;
   isPlaying: boolean;
   currentTime: number;

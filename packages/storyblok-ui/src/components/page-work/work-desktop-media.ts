@@ -24,7 +24,7 @@ interface AssetDimensions {
   height: number;
 }
 
-/** Storyblok asset URLs embed the natural size as `/f/<space>/<W>x<H>/`; videos and SVGs have none. */
+// Storyblok asset URLs embed the natural size as `/f/<space>/<W>x<H>/`, but videos and SVGs have none.
 export function storyblokAssetDimensions(filename: string): AssetDimensions | undefined {
   const match = /\/f\/\d+\/(\d+)x(\d+)\//.exec(filename);
   if (!match) {
@@ -56,7 +56,6 @@ export function workDesktopMedia(blok: SbWorkData): DesktopMediaItem[] {
     }
 
     const width = parseFrameWidth(item.width);
-    // The asset field rarely carries dimensions; the CDN path does.
     const fromFilename = storyblokAssetDimensions(filename);
     const mediaWidth = toDimension(item.file?.width) ?? fromFilename?.width;
     const mediaHeight = toDimension(item.file?.height) ?? fromFilename?.height;

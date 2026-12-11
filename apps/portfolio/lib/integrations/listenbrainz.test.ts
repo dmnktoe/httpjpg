@@ -37,6 +37,11 @@ const PLAYING = {
   track_metadata: { track_name: "Angel", artist_name: "Massive Attack" },
 };
 
+function playingCover(info: Record<string, string>): string | null {
+  const meta = { ...PLAYING.track_metadata, additional_info: info };
+  return toTrack({ ...PLAYING, track_metadata: meta }, "dom")?.image ?? null;
+}
+
 function routeFetch(responses: Record<string, Response>) {
   mockFetch.mockImplementation(async (input) => {
     const url = String(input);
@@ -81,6 +86,19 @@ describe("toTrack", () => {
       mbid: null,
     });
     expect(toTrack({ track_metadata: { track_name: "x" } }, "dom")).toBeNull();
+  });
+
+  it("takes the cover of what is playing from the release the player named", () => {
+    const release = "7a5953d8-5383-4f63-967d-f88efa4fe0b3";
+    const group = "bd11cc81-f034-41ee-b74f-254d984f68bd";
+
+    expect(playingCover({ release_mbid: release, release_group_mbid: group })).toBe(
+      `https://coverartarchive.org/release/${release}/front-250`,
+    );
+    expect(playingCover({ release_group_mbid: group })).toBe(
+      `https://coverartarchive.org/release-group/${group}/front-250`,
+    );
+    expect(playingCover({ release_mbid: "../../evil" })).toBeNull();
   });
 });
 

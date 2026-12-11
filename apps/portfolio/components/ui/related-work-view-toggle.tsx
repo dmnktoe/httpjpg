@@ -3,7 +3,6 @@
 import { Box } from "@httpjpg/ui";
 import { css } from "styled-system/css";
 
-/** Declaration order is render order. */
 export const RELATED_WORK_VIEWS = ["list", "grid"] as const;
 
 export type RelatedWorkView = (typeof RELATED_WORK_VIEWS)[number];
@@ -39,7 +38,6 @@ const buttonClass = css({
 
 const glyphClass = css({ userSelect: "none" });
 
-/** Names the group for assistive tech; the glyphs alone would not. */
 const legendClass = css({
   position: "absolute",
   w: "1px",

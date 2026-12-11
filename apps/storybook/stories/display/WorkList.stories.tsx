@@ -1,20 +1,18 @@
 import { Box, Headline, Paragraph, WorkList } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_TAGGED_WORKS, OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Work index. Optional tag filter; cards below the fold stay skeletons until in view. */
-const meta = {
+const meta = preview.meta({
   title: "Display/WorkList",
   component: WorkList,
   parameters: {
     layout: "fullscreen",
   },
   tags: ["autodocs"],
-} satisfies Meta<typeof WorkList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const sampleWorks = [
   {
@@ -93,28 +91,28 @@ const sampleWorks = [
   priority: true,
 }));
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     works: sampleWorks,
     gap: 24,
   },
-};
+});
 
-export const LargeSpacing: Story = {
+export const LargeSpacing = meta.story({
   args: {
     works: sampleWorks,
     gap: 48,
   },
-};
+});
 
-export const Compact: Story = {
+export const Compact = meta.story({
   args: {
     works: sampleWorks,
     gap: 16,
   },
-};
+});
 
-export const WithHeader: Story = {
+export const WithHeader = meta.story({
   args: {
     works: sampleWorks,
     gap: 24,
@@ -139,9 +137,9 @@ export const WithHeader: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const WithFooter: Story = {
+export const WithFooter = meta.story({
   args: {
     works: sampleWorks.slice(0, 2),
     gap: 24,
@@ -169,16 +167,16 @@ export const WithFooter: Story = {
       </Box>
     ),
   },
-};
+});
 
-export const Single: Story = {
+export const Single = meta.story({
   args: {
     works: [sampleWorks[0]],
   },
-};
+});
 
 /** Minimal work list (no descriptions). */
-export const Minimal: Story = {
+export const Minimal = meta.story({
   args: {
     works: sampleWorks.map((work) => ({
       ...work,
@@ -186,18 +184,18 @@ export const Minimal: Story = {
     })),
     gap: 16,
   },
-};
+});
 
-export const NoDates: Story = {
+export const NoDates = meta.story({
   args: {
     works: sampleWorks.map((work) => ({
       ...work,
       date: undefined,
     })),
   },
-};
+});
 
-export const WithSolidDividers: Story = {
+export const WithSolidDividers = meta.story({
   args: {
     works: sampleWorks,
     gap: 16,
@@ -208,9 +206,9 @@ export const WithSolidDividers: Story = {
       spacing: 12,
     },
   },
-};
+});
 
-export const WithDashedDividers: Story = {
+export const WithDashedDividers = meta.story({
   args: {
     works: sampleWorks,
     gap: 16,
@@ -222,9 +220,9 @@ export const WithDashedDividers: Story = {
       spacing: 12,
     },
   },
-};
+});
 
-export const WithASCIIDividers: Story = {
+export const WithASCIIDividers = meta.story({
   args: {
     works: sampleWorks,
     gap: 16,
@@ -236,25 +234,25 @@ export const WithASCIIDividers: Story = {
       spacing: 12,
     },
   },
-};
+});
 
 /** Empty work list (default ASCII art). */
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     works: [],
   },
-};
+});
 
 /** Collapsed tag filter: only tags the works carry, most-used first; filtering removes cards. */
-export const WithTagFilter: Story = {
+export const WithTagFilter = meta.story({
   args: {
     works: MOCK_TAGGED_WORKS,
     showTagFilter: true,
   },
-};
+});
 
 /** The same filter over a grid rather than a stack. */
-export const TagFilterInGrid: Story = {
+export const TagFilterInGrid = meta.story({
   args: {
     works: MOCK_TAGGED_WORKS,
     showTagFilter: true,
@@ -262,17 +260,17 @@ export const TagFilterInGrid: Story = {
     columnsMd: 2,
     columnsLg: 3,
   },
-};
+});
 
 /** No listed work carries a tag, so the filter bar renders nothing. */
-export const TagFilterWithoutTags: Story = {
+export const TagFilterWithoutTags = meta.story({
   args: {
     works: sampleWorks.slice(0, 3),
     showTagFilter: true,
   },
-};
+});
 
-export const WithCustomPattern: Story = {
+export const WithCustomPattern = meta.story({
   args: {
     works: sampleWorks.slice(0, 3),
     gap: 16,
@@ -284,4 +282,4 @@ export const WithCustomPattern: Story = {
       spacing: 16,
     },
   },
-};
+});

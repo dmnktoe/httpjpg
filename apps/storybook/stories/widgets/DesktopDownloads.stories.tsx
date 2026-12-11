@@ -1,6 +1,7 @@
 import { Box, CustomCursor, DesktopDownloads } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
+
+import preview from "#.storybook/preview";
 
 const ITEMS = [
   { id: "press", name: "Press kit.pdf", url: "https://example.com/press.pdf" },
@@ -12,17 +13,14 @@ const ITEMS = [
 ];
 
 /** Work-page downloads as XP desktop icons. Drag to move; double-click to download. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/DesktopDownloads",
   component: DesktopDownloads,
   parameters: {
     layout: "fullscreen",
   },
   tags: ["autodocs"],
-} satisfies Meta<typeof DesktopDownloads>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function XpStage({ children }: { children: ReactNode }) {
   return (
@@ -41,29 +39,29 @@ function XpStage({ children }: { children: ReactNode }) {
   );
 }
 
-export const WindowsXpDesktop: Story = {
+export const WindowsXpDesktop = meta.story({
   args: { items: ITEMS },
   render: (args) => (
     <XpStage>
       <DesktopDownloads {...args} />
     </XpStage>
   ),
-};
+});
 
-export const SingleFile: Story = {
+export const SingleFile = meta.story({
   args: { items: [ITEMS[0]] },
   render: (args) => (
     <XpStage>
       <DesktopDownloads {...args} />
     </XpStage>
   ),
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { items: [] },
   render: (args) => (
     <XpStage>
       <DesktopDownloads {...args} />
     </XpStage>
   ),
-};
+});

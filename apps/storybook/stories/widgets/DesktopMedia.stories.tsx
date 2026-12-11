@@ -1,6 +1,7 @@
 import { Box, CustomCursor, DesktopMedia } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
@@ -29,17 +30,14 @@ const IMAGES = [
 ];
 
 /** Work-page media as draggable windows (240–720px wide from the CMS). Video controls never drag. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/DesktopMedia",
   component: DesktopMedia,
   parameters: {
     layout: "fullscreen",
   },
   tags: ["autodocs"],
-} satisfies Meta<typeof DesktopMedia>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Stage({ children }: { children: ReactNode }) {
   return (
@@ -58,16 +56,16 @@ function Stage({ children }: { children: ReactNode }) {
   );
 }
 
-export const Images: Story = {
+export const Images = meta.story({
   args: { items: IMAGES },
   render: (args) => (
     <Stage>
       <DesktopMedia {...args} />
     </Stage>
   ),
-};
+});
 
-export const WithVideo: Story = {
+export const WithVideo = meta.story({
   args: {
     items: [
       IMAGES[0],
@@ -85,14 +83,26 @@ export const WithVideo: Story = {
       <DesktopMedia {...args} />
     </Stage>
   ),
-};
+});
 
 /** Tall media narrows its window to stay within the height cap instead of being cropped. */
-export const Portrait: Story = {
+export const Portrait = meta.story({
   args: {
     items: [
-      { ...IMAGES[0], id: "portrait", name: "Portrait", mediaWidth: 1080, mediaHeight: 1920 },
-      { ...IMAGES[2], id: "wide", name: "Wide", mediaWidth: 1920, mediaHeight: 1080 },
+      {
+        ...IMAGES[0],
+        id: "portrait",
+        name: "Portrait",
+        mediaWidth: 1080,
+        mediaHeight: 1920,
+      },
+      {
+        ...IMAGES[2],
+        id: "wide",
+        name: "Wide",
+        mediaWidth: 1920,
+        mediaHeight: 1080,
+      },
     ],
   },
   render: (args) => (
@@ -100,13 +110,13 @@ export const Portrait: Story = {
       <DesktopMedia {...args} />
     </Stage>
   ),
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { items: [] },
   render: (args) => (
     <Stage>
       <DesktopMedia {...args} />
     </Stage>
   ),
-};
+});

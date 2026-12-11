@@ -8,12 +8,10 @@ import type { CommandPaletteResult } from "./command-palette-result";
 export interface CommandPaletteMediaItem {
   id: string;
   kind: "image" | "video" | "audio";
-  /** Empty falls back to the glyph for its kind. */
   thumb: string;
   label: string;
 }
 
-/** Wide enough to scan at a glance, small enough to keep the list in view. */
 const TILE_SIZE = "14";
 
 const KIND_GLYPH = { image: "▣", video: "▶", audio: "♪" } as const;
@@ -60,7 +58,6 @@ export function CommandPaletteMedia({ results, limit = 8, onSelect }: CommandPal
         css={{
           display: "flex",
           gap: "2",
-          // Scrolls sideways rather than wrapping: the palette's height belongs to the results.
           overflowX: "auto",
           scrollbarWidth: "none",
           _scrollbar: { display: "none" },
@@ -164,7 +161,6 @@ interface FlatMedia {
   result: CommandPaletteResult;
 }
 
-/** One thumbnail per result before a second from any, so one page cannot fill the strip. */
 function flattenMedia(results: CommandPaletteResult[], limit: number): FlatMedia[] {
   const flattened: FlatMedia[] = [];
   const depth = Math.max(...results.map((result) => result.media?.length ?? 0), 0);

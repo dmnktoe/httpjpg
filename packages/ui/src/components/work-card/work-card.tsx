@@ -21,14 +21,10 @@ export interface WorkCardProps {
   slug: string;
   baseUrl?: string;
   variant?: WorkCardVariant;
-  /** Marks the card's first slide as the LCP image. */
   priority?: boolean;
   sizes?: string;
-  /** Display labels from the curated vocabulary. */
   tags?: string[];
-  /** @default "random" */
   overlay?: OverlayPattern;
-  /** @default 6 */
   overlayInset?: number;
   css?: SystemStyleObject;
 }

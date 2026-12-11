@@ -1,7 +1,6 @@
 import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
 
 export interface WakatimeWeek {
-  /** Seconds coded in the last seven days. */
   totalSeconds: number;
   topLanguage: string | null;
   profileUrl: string | null;
@@ -39,7 +38,6 @@ const SUMMARIES_URL = "https://wakatime.com/api/v1/users/current/summaries?range
 const HINT =
   "Check WAKATIME_API_KEY: it needs your OAuth token (waka_tok_…) from wakatime.com/oauth, an API key can only write.";
 
-/** Ignored "languages" that would otherwise top a week of editing config files. */
 const NOT_A_LANGUAGE = new Set(["Other", "Text", "Markdown", "JSON", "YAML"]);
 
 export function parseWakatimeStats(body: WakatimeStatsResponse): WakatimeWeek | null {
@@ -115,7 +113,6 @@ export async function fetchWakatimeDays(apiKey: string): Promise<WakatimeDaysRes
     : { ok: false, status: 502, message: "Unexpected response from WakaTime summaries." };
 }
 
-/** `87180` → `24h 13m`, `540` → `9m`. */
 export function formatCodingTime(seconds: number): string {
   const minutes = Math.floor(Math.max(seconds, 0) / 60);
   const hours = Math.floor(minutes / 60);

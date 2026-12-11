@@ -15,7 +15,6 @@ test.describe("seo surface", () => {
       "content",
       "website",
     );
-    // The locale comes from the CMS, so assert its shape, not a value.
     await expect(page.locator('head meta[property="og:locale"]')).toHaveAttribute(
       "content",
       /^[a-z]{2}_[A-Z]{2}$/,
@@ -25,7 +24,6 @@ test.describe("seo surface", () => {
       "summary_large_image",
     );
 
-    // og:url is optional, but when Next emits it it must be absolute.
     const ogUrl = page.locator('head meta[property="og:url"]');
     if ((await ogUrl.count()) > 0) {
       expect(await ogUrl.getAttribute("content")).toMatch(/^https?:\/\//);

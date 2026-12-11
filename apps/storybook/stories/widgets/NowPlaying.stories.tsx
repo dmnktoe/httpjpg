@@ -1,12 +1,13 @@
 import type { NowPlayingProps } from "@httpjpg/now-playing";
 import { IDLE_GLOW, NowPlaying } from "@httpjpg/now-playing";
 import { Box, Headline, Paragraph } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 
 /** Draggable now-playing chip. Long titles marquee; glow comes from album art. */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/NowPlaying",
   component: NowPlaying,
   parameters: {
@@ -36,12 +37,9 @@ const meta = {
       description: "Widget size",
     },
   },
-} satisfies Meta<typeof NowPlaying>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     title: "Blinding Lights",
     artist: "The Weeknd",
@@ -49,10 +47,10 @@ export const Default: Story = {
     isPlaying: true,
     size: "sm",
   },
-};
+});
 
 /** Long title with marquee. */
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
   args: {
     title: "Bohemian Rhapsody (Remastered 2011)",
     artist: "Queen",
@@ -60,9 +58,9 @@ export const LongTitle: Story = {
     isPlaying: true,
     size: "sm",
   },
-};
+});
 
-export const LongArtist: Story = {
+export const LongArtist = meta.story({
   args: {
     title: "One More Time",
     artist: "Daft Punk feat. Romanthony & DJ Sneak",
@@ -70,9 +68,9 @@ export const LongArtist: Story = {
     isPlaying: true,
     size: "sm",
   },
-};
+});
 
-export const BothLong: Story = {
+export const BothLong = meta.story({
   args: {
     title: "Echoes (Live at Pompeii 1971 - Remastered)",
     artist: "Pink Floyd with the Royal Philharmonic Orchestra",
@@ -80,10 +78,10 @@ export const BothLong: Story = {
     isPlaying: true,
     size: "sm",
   },
-};
+});
 
 /** Paused (no playing indicator). */
-export const Paused: Story = {
+export const Paused = meta.story({
   args: {
     title: "Midnight City",
     artist: "M83",
@@ -91,10 +89,10 @@ export const Paused: Story = {
     isPlaying: false,
     size: "sm",
   },
-};
+});
 
 /** Draggable skeleton while fetching. */
-export const Loading: Story = {
+export const Loading = meta.story({
   args: {
     title: "Loading...",
     artist: "...",
@@ -104,10 +102,10 @@ export const Loading: Story = {
     isLoading: true,
     textColor: "white",
   },
-};
+});
 
 /** Empty state when no track is playing. */
-export const NothingPlaying: Story = {
+export const NothingPlaying = meta.story({
   args: {
     title: "╱╱ #welovemusic ╱╱",
     artist: "⋄ ⋄ ⋄",
@@ -118,10 +116,10 @@ export const NothingPlaying: Story = {
     textColor: "white",
     size: "sm",
   },
-};
+});
 
 /** Spotify answered 500 or the request failed: the live widget's generic error. */
-export const ErrorState = {
+export const ErrorState = meta.story({
   render: () => (
     <>
       <NowPlaying
@@ -158,10 +156,10 @@ export const ErrorState = {
       </div>
     </>
   ),
-};
+});
 
 /** Spotify 403 `premium_missing`: the account lacks Premium, so playback can't be read. */
-export const PremiumMissing = {
+export const PremiumMissing = meta.story({
   render: () => (
     <>
       <NowPlaying
@@ -198,9 +196,9 @@ export const PremiumMissing = {
       </div>
     </>
   ),
-};
+});
 
-export const PortfolioContext: Story = {
+export const PortfolioContext = meta.story({
   args: {
     title: "Currently Coding To This",
     artist: "Lo-Fi Hip Hop Beats",
@@ -220,7 +218,13 @@ export const PortfolioContext: Story = {
           </Paragraph>
         </Box>
 
-        <Box css={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8" }}>
+        <Box
+          css={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, 1fr)",
+            gap: "8",
+          }}
+        >
           {[1, 2, 3, 4].map((i) => (
             <Box
               key={i}
@@ -245,9 +249,9 @@ export const PortfolioContext: Story = {
       <NowPlaying {...args} />
     </Box>
   ),
-};
+});
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     title: "Your Favorite Song",
     artist: "Your Favorite Artist",
@@ -255,4 +259,4 @@ export const Playground: Story = {
     isPlaying: true,
     size: "sm",
   },
-};
+});

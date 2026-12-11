@@ -8,13 +8,11 @@ import { clipText, plainTitle } from "../seo-text";
 export interface PostSchemaInput {
   url: string;
   content: SbPostData;
-  /** When the story was first published, for a post without its own date. */
   publishedAt?: string;
   modifiedAt?: string;
   author?: { "@id": string };
   inLanguage?: string;
   isPartOf?: { "@id": string };
-  /** Only the first picture, for the profile's list of posts. */
   brief?: boolean;
 }
 
@@ -55,7 +53,7 @@ export function generatePostSchema({
   });
 }
 
-/** A post's Storyblok date (`2026-11-30 14:05`, UTC) as ISO 8601. */
+// Storyblok stores a post's date as `2026-11-30 14:05` in UTC without a zone.
 export function postDateIso(date: string | undefined): string | undefined {
   const match = date?.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/);
   if (!match) {
@@ -65,7 +63,6 @@ export function postDateIso(date: string | undefined): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
-/** The caption's first line, cut to the length Google shows. */
 export function postHeadline(caption: string | undefined): string | undefined {
   const line = caption
     ?.split("\n")

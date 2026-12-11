@@ -48,7 +48,7 @@ export const SbGridItem = memo(function SbGridItem({ blok }: SbGridItemProps) {
       css={spacing.css}
       style={{ ...spacing.style, ...zIndexStyle(zIndex) }}
     >
-      {/* Animate inside the cell: an outer wrapper would become the grid child and drop the placement. */}
+      {/* The animation sits inside the cell, because an outer wrapper would become the grid child and drop the placement. */}
       <EntranceMotion blok={blok}>
         {content?.map((child) => (
           <StoryblokServerComponent key={child._uid} blok={child} />
@@ -60,7 +60,6 @@ export const SbGridItem = memo(function SbGridItem({ blok }: SbGridItemProps) {
 
 SbGridItem.displayName = "SbGridItem";
 
-/** `"1"`–`"12"` or `"full"`; anything else (empty, out of range) leaves the span unset. */
 function toColSpan(value?: string): GridPlacement["colSpan"] {
   if (value === "full") {
     return "full";
@@ -69,24 +68,21 @@ function toColSpan(value?: string): GridPlacement["colSpan"] {
   return n !== undefined && n <= 12 ? (n as GridPlacement["colSpan"]) : undefined;
 }
 
-/** `"full"` stretches across every explicit row (`1 / -1`); rows have no upper count otherwise. */
 function toRowSpan(value?: string): GridPlacement["rowSpan"] {
   return value === "full" ? "full" : toSpan(value);
 }
 
-/** A span counts tracks, so it must be positive. */
 function toSpan(value?: string): number | undefined {
   const n = toLine(value);
   return n !== undefined && n > 0 ? n : undefined;
 }
 
-/** A grid line from a CMS number / string field; negative lines count from the end. */
 function toLine(value?: string | number): number | undefined {
   const n = Number(value);
   return Number.isInteger(n) && n !== 0 ? n : undefined;
 }
 
-/** Storyblok sends numbers as strings and empty as `""`; `Number("")` is 0, and `z-index: 0` stacks. */
+// Storyblok sends numbers as strings and empty as `""`, and `Number("")` is 0, which stacks as `z-index: 0`.
 function zIndexStyle(value: unknown): CSSProperties | undefined {
   if (typeof value === "number") {
     return Number.isInteger(value) ? { zIndex: value } : undefined;

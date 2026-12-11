@@ -15,7 +15,6 @@ export interface LetterboxdStatusProps {
   loaded: boolean;
 }
 
-// Ratings are 0.5–5 in half steps (★★★★½).
 function formatRating(rating: number): string {
   const full = Math.floor(rating);
   const half = rating % 1 >= 0.5 ? "½" : "";

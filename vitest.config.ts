@@ -94,14 +94,14 @@ export default defineConfig({
         "**/*.recipe.ts",
         "**/index.ts",
         "**/types.ts",
-        // CLI bins that boot on import (dotenv + await main / syncX().catch).
+        // These CLI bins boot on import (dotenv + `await main` / `syncX().catch`).
         "packages/credentials/scripts/spotify.ts",
         "packages/credentials/scripts/psn.ts",
         "packages/storyblok-sync/scripts/sync-*.ts",
         "packages/storyblok-sync/scripts/validate-schema.ts",
         "packages/storyblok-sync/scripts/cleanup-duplicate-groups.ts",
         "packages/tokens/scripts/generate-css-vars.ts",
-        // Rolldown can't parse this entry (`import type` after a value import), so v8 reports 0%.
+        // Rolldown cannot parse this entry (`import type` after a value import), so v8 reports 0%.
         "apps/portfolio/app/layout.tsx",
       ],
     },

@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** `?redirect=` and `Referer` are anyone's to set: only a page of this site is a destination. */
+// Anyone can set `?redirect=` and `Referer`, so only a page of this site is a destination.
 function exitTarget(request: NextRequest): URL {
   const home = new URL("/", request.url);
   const candidate = request.nextUrl.searchParams.get("redirect") || request.headers.get("referer");

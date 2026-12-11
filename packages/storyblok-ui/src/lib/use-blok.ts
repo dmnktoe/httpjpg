@@ -11,13 +11,11 @@ const AXES = ["mt", "mb", "ml", "mr", "pt", "pb", "pl", "pr"] as const;
 type Axis = (typeof AXES)[number];
 type Breakpoint = "base" | "md" | "lg";
 
-/** Classes and the variables they read; spread both onto the blok's root. */
 export interface BlokStyle {
   css: SystemStyleObject;
   style: CSSProperties;
 }
 
-/** Every spacing class, written out once; values travel in `--sb-*` vars, so none are pre-generated. */
 const SPACING_BRIDGE = css.raw({
   mt: { base: "var(--sb-mt)", md: "var(--sb-mt-md)", lg: "var(--sb-mt-lg)" },
   mb: { base: "var(--sb-mb)", md: "var(--sb-mb-md)", lg: "var(--sb-mb-lg)" },
@@ -33,7 +31,6 @@ const WIDTH_BRIDGE = css.raw({
   width: { base: "var(--sb-w)", md: "var(--sb-w-md)", lg: "var(--sb-w-lg)" },
 }).width as Record<Breakpoint, string>;
 
-/** Only set breakpoints get a class (an unset var is nothing); a set axis replaces the component's own. */
 function bridge(
   classes: Record<Breakpoint, string>,
   varName: string,
@@ -51,7 +48,6 @@ function bridge(
   return { css: Object.keys(cssValue).length ? cssValue : undefined, style };
 }
 
-/** `defaults` fill the base value of an axis the editor left empty, e.g. `{ mb: "4" }`. */
 export function spacingStyle(
   s: BlokSpacing,
   defaults: Partial<Record<Axis, string>> = {},
@@ -90,7 +86,6 @@ export function widthStyle(w: BlokWidth): BlokStyle {
   };
 }
 
-/** Classes from left to right, later ones winning per property; variables merged likewise. */
 export function mergeBlokStyles(...styles: BlokStyle[]): BlokStyle {
   return {
     css: Object.assign({}, ...styles.map((s) => s.css)),
@@ -98,7 +93,6 @@ export function mergeBlokStyles(...styles: BlokStyle[]): BlokStyle {
   };
 }
 
-/** Empty widths default to `100vw` — safe upper bound, browser may over-fetch a notch. */
 export function sizesFromWidths(w: BlokWidth): string {
   const toVw = (v: string) => v.replace("%", "vw");
   const parts: string[] = [];

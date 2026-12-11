@@ -1,5 +1,6 @@
 import { FeedPanel } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
+
+import preview from "#.storybook/preview";
 
 import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
 
@@ -8,7 +9,7 @@ import { MOCK_FEED_POSTS } from "../shared/storybook-fixtures";
  * post's images, then brings the next post up from below, and links to the
  * feed as a whole. It keeps its own light colours whatever the page theme.
  */
-const meta = {
+const meta = preview.meta({
   title: "Widgets/FeedPanel",
   component: FeedPanel,
   parameters: { layout: "centered" },
@@ -29,19 +30,26 @@ const meta = {
   args: {
     href: "/feed",
     interval: 4000,
-    items: MOCK_FEED_POSTS.map(({ id, images, caption }) => ({ id, images, caption })),
+    items: MOCK_FEED_POSTS.map(({ id, images, caption }) => ({
+      id,
+      images,
+      caption,
+    })),
   },
-} satisfies Meta<typeof FeedPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Fast: Story = {
+export const Fast = meta.story({
   args: { interval: 1500 },
-};
+});
 
-export const SinglePost: Story = {
-  args: { items: [MOCK_FEED_POSTS[1]].map(({ id, images, caption }) => ({ id, images, caption })) },
-};
+export const SinglePost = meta.story({
+  args: {
+    items: [MOCK_FEED_POSTS[1]].map(({ id, images, caption }) => ({
+      id,
+      images,
+      caption,
+    })),
+  },
+});

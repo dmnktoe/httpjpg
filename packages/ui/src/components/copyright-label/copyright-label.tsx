@@ -7,7 +7,6 @@ import { Box } from "../box/box";
 export type CopyrightPosition = "below" | "overlay" | "inline-black" | "inline-white";
 
 export interface CopyrightLabelProps {
-  /** © is prepended unless already present. */
   text?: string;
   source?: string;
   position?: CopyrightPosition;
@@ -104,7 +103,7 @@ export function CopyrightLabel({
   );
 }
 
-/** `sideways`: under `mixed` © stays upright (VO=U), and the 180° flip stands it on its head. */
+// Under `mixed` the © stays upright (VO=U), so the 180° flip would stand it on its head.
 const INLINE_CREDIT_STYLES = {
   display: "block",
   position: "absolute",

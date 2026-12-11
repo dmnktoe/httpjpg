@@ -98,7 +98,6 @@ export function CookieBanner({ onAcceptAll, onRejectAll, onSavePreferences }: Co
     });
   };
 
-  // Only opt-in third parties count: self-hosted, opt-out analytics is no "trusted partner" ask.
   const trustedPartnerCount = Object.entries(EXTERNAL_VENDORS).filter(
     ([key, vendor]) =>
       key !== "generic-media" &&

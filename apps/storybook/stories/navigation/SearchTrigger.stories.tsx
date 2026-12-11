@@ -1,7 +1,8 @@
 import { Box, SearchTrigger } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 
-const meta = {
+import preview from "#.storybook/preview";
+
+const meta = preview.meta({
   title: "Navigation/SearchTrigger",
   component: SearchTrigger,
   parameters: { layout: "centered" },
@@ -16,20 +17,17 @@ const meta = {
         "Overrides the default `openSearch` window event. Left unset, the palette listens for it.",
     },
   },
-} satisfies Meta<typeof SearchTrigger>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Inline link. After mount the shortcut reads `⌘+𝙆` (Apple), `^+𝙆`, or a word on touch. */
-export const Playground: Story = {};
+export const Playground = meta.story();
 
-export const CustomTouchLabel: Story = {
+export const CustomTouchLabel = meta.story({
   args: { label: "search or ask" },
-};
+});
 
 /** In the nav's decorative line, which is where it actually lives. */
-export const InNavLine: Story = {
+export const InNavLine = meta.story({
   render: (args) => (
     <Box
       css={{
@@ -47,4 +45,4 @@ export const InNavLine: Story = {
       </Box>
     </Box>
   ),
-};
+});

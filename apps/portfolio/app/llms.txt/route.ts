@@ -9,7 +9,7 @@ import type { SearchDocument } from "@/lib/search/ranking";
 
 const EXCERPT_LIMIT = 200;
 
-/** Format: https://llmstxt.org */
+// The format follows https://llmstxt.org.
 export async function GET() {
   await connection();
   let documents: SearchDocument[];

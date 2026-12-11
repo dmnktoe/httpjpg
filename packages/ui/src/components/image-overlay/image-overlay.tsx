@@ -7,15 +7,11 @@ import { Box } from "../box/box";
 import { OVERLAY_PATTERNS, type OverlayPattern, pickPattern } from "./patterns";
 
 export interface ImageOverlayProps {
-  /** `"random"` picks one from `seed`; `"none"` renders nothing. @default "random" */
   pattern?: OverlayPattern;
   seed?: string;
-  /** Particle font size. @default "1rem" */
   size?: string;
   color?: string;
-  /** @default 0.7 */
   opacity?: number;
-  /** Percentage the particles are pushed inward from the edges. @default 0 */
   inset?: number;
   css?: SystemStyleObject;
 }
@@ -61,7 +57,6 @@ export function ImageOverlay({
     >
       {particles.map((p, i) => (
         <Box
-          // biome-ignore lint: positional + char is enough of a key in a static array
           key={`${p.char}-${i}`}
           as="span"
           css={{

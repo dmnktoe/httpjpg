@@ -1,12 +1,13 @@
 import { FeedViewToggle } from "@httpjpg/ui";
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+
+import preview from "#.storybook/preview";
 
 /**
  * Switches the feed between `grid` and `list`. In `auto` neither option is
  * pressed: the viewport marks one, list on a phone and grid from `md` up.
  */
-const meta = {
+const meta = preview.meta({
   title: "Display/FeedViewToggle",
   component: FeedViewToggle,
   parameters: { layout: "padded" },
@@ -17,27 +18,27 @@ const meta = {
       options: ["auto", "grid", "list"],
       description: "The chosen view; `auto` lets the viewport pick",
     },
-    onViewChange: { action: "viewChange", description: "Called with `grid` or `list`" },
+    onViewChange: {
+      action: "viewChange",
+      description: "Called with `grid` or `list`",
+    },
   },
   args: { view: "auto", onViewChange: () => {} },
-} satisfies Meta<typeof FeedViewToggle>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Auto = meta.story();
 
-export const Auto: Story = {};
-
-export const Grid: Story = {
+export const Grid = meta.story({
   args: { view: "grid" },
-};
+});
 
-export const List: Story = {
+export const List = meta.story({
   args: { view: "list" },
-};
+});
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   render: function InteractiveStory() {
     const [view, setView] = useState<"auto" | "grid" | "list">("auto");
     return <FeedViewToggle view={view} onViewChange={setView} />;
   },
-};
+});

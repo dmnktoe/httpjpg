@@ -2,7 +2,6 @@ import type { FloatingAction } from "../floating-action-bar/floating-action-bar"
 
 export const EXIT_DRAFT_HREF = "/api/exit-draft";
 
-/** The only accented pill in the row. */
 export function workPreviewAction(href: string, label = "preview"): FloatingAction {
   return {
     ariaLabel: `${label} — open external preview`,
@@ -15,7 +14,6 @@ export function workPreviewAction(href: string, label = "preview"): FloatingActi
 
 export interface DraftActionsOptions {
   editHref?: string | null;
-  /** Inside the Visual Editor iframe: no edit link (already there), no exit. */
   inEditor?: boolean;
   gridOpen: boolean;
   onToggleGrid: () => void;

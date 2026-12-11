@@ -2,13 +2,11 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 
 import { env } from "@httpjpg/env";
 
-/** Feed videos: Storyblok stores them only with a credit card; clients PUT straight to R2. */
 export interface R2Config {
   accountId: string;
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
-  /** The public origin of the bucket, e.g. `https://cdn.httpjpg.com`. */
   publicUrl: string;
 }
 
@@ -16,7 +14,6 @@ export interface SignedR2Upload {
   uploadUrl: string;
   method: "PUT";
   headers: Record<string, string>;
-  /** Public URL once uploaded. */
   url: string;
 }
 
@@ -113,7 +110,7 @@ function presignR2(
 export interface PresignInput {
   method: string;
   host: string;
-  /** Already URI-encoded, starting with `/`. */
+  // The path is already URI-encoded and starts with `/`.
   path: string;
   region: string;
   service: string;
@@ -123,7 +120,6 @@ export interface PresignInput {
   now: Date;
 }
 
-/** AWS Signature Version 4, query-string form: signs the host only and leaves the payload unsigned. */
 export function presignUrl(input: PresignInput): string {
   const amzDate = input.now
     .toISOString()
@@ -163,7 +159,7 @@ function encodeKey(key: string): string {
   return key.split("/").map(encodeSegment).join("/");
 }
 
-/** RFC 3986 encoding, as SigV4 wants it: only unreserved characters stay. */
+// SigV4 wants RFC 3986 encoding, which keeps only unreserved characters.
 function encodeSegment(value: string): string {
   return encodeURIComponent(value).replace(
     /[!'()*]/g,

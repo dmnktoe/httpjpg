@@ -43,7 +43,7 @@ catalogs:
       specifier: ^14.14.0
       version: 14.14.0
     next:
-      specifier: ^16.5.0
+      specifier: ^16.5.1
       version: 16.5.1
     psn-api:
       specifier: ^2.18.1

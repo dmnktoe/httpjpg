@@ -198,7 +198,6 @@ describe("richTextComponents · code", () => {
     const code = container.querySelector("code");
     expect(code).toHaveTextContent("inline");
     expect(code).not.toHaveAttribute("data-inline-code");
-    // Theme-aware chip (`_pageDark` in InlineCodeRenderer), so pageFg stays readable.
     expect(code?.className).toBeTruthy();
   });
 });

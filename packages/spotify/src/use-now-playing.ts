@@ -13,9 +13,7 @@ export interface NowPlayingData {
 
 export interface UseNowPlayingOptions {
   endpoint: string;
-  /** @default 10000 */
   pollInterval?: number;
-  /** @default true */
   enabled?: boolean;
 }
 

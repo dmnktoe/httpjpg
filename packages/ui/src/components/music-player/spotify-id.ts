@@ -4,7 +4,6 @@ function isEmbedType(value: string): value is SpotifyEmbedType {
   return value === "track" || value === "album" || value === "playlist";
 }
 
-/** Falls back to treating the input as a raw track id. */
 export function getSpotifyId(src: string): { type: SpotifyEmbedType; id: string } {
   if (src.startsWith("spotify:")) {
     const [, type, id] = src.split(":");

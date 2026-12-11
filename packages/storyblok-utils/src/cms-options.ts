@@ -1,4 +1,4 @@
-/** Every value Storyblok can emit: anything missing here gets no Panda class and silently fails. */
+// Anything Storyblok can emit and this file lacks gets no Panda class and fails silently.
 
 import { colors, spacing, typography } from "@httpjpg/tokens";
 
@@ -40,7 +40,6 @@ const spacingScale = Object.keys(spacing) as Array<keyof typeof spacing & string
 const negativeSpacingScale = spacingScale
   .filter((key) => key !== "0")
   .map((key) => `\u2212${key}` as const);
-/** Margins only; positives first so a dropdown opens on `0`, not `−96`. */
 const marginScale = [...spacingScale, ...negativeSpacingScale];
 const fontSizeScale = Object.keys(typography.fontSize) as Array<
   keyof typeof typography.fontSize & string
@@ -85,7 +84,6 @@ const gridSpanScale = [
 const aspectRatioScale = ["16/9", "4/3", "1/1", "3/4", "9/16", "21/9"] as const;
 const videoAspectRatioScale = [...aspectRatioScale, "1920/200"] as const;
 const widthScale = ["sm", "md", "lg", "xl", "2xl", "fluid"] as const;
-/** `AnimateInView` animations in `@httpjpg/ui`. `none` keeps a blok still. */
 const entranceAnimationScale = [
   "none",
   "fadeIn",
@@ -109,7 +107,6 @@ const imageWidthScale = [
   "90%",
   "100%",
 ] as const;
-/** Pixel widths for desktop media windows on work pages. Not the in-flow `imageWidth` %. */
 const desktopMediaWidthScale = ["240", "320", "400", "480", "560", "720"] as const;
 const proseMaxWidthScale = ["none", "45ch", "65ch", "80ch", "100ch"] as const;
 const alignItemsScale = ["start", "center", "end", "stretch", "baseline"] as const;
@@ -125,7 +122,7 @@ const justifyContentScale = [
 const gridFlowScale = ["row", "column", "row-dense", "column-dense"] as const;
 const textAlignScale = ["left", "center", "right", "justify"] as const;
 
-/** Changing this map needs a Panda rebuild and a Storyblok sync. */
+// Changing this map needs a Panda rebuild and a Storyblok sync.
 export const CMS_OPTIONS = {
   colors: colorTokens,
   colorEntries,

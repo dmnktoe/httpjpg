@@ -28,7 +28,6 @@ function setViewport(width: number, height: number) {
   vi.stubGlobal("innerHeight", height);
 }
 
-/** A 200×100 item whose top-left corner sits at 100,100. */
 function renderItem(onSelect?: () => void): HTMLElement {
   render(<Harness onSelect={onSelect} />);
   const item = screen.getByTestId("item");

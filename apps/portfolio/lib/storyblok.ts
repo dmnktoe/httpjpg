@@ -70,7 +70,7 @@ const components = {
 
 let initialized = false;
 
-// Imported from both server and client entries so the registry exists on both.
+// Server and client entries both import this, so the registry exists on both.
 function initStoryblok() {
   if (initialized) {
     return;

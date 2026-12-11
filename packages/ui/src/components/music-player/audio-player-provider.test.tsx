@@ -61,7 +61,6 @@ function stubPlayback() {
 
 function audioElement(): HTMLAudioElement {
   const audio = document.querySelector("audio") as HTMLAudioElement;
-  // jsdom's currentTime is read-only; make it writable once, not on every look-up.
   if (!Object.getOwnPropertyDescriptor(audio, "currentTime")) {
     Object.defineProperty(audio, "currentTime", { value: 0, writable: true, configurable: true });
   }
@@ -154,7 +153,6 @@ describe("AudioPlayerProvider", () => {
     const { rerender } = renderQueue();
     fireEvent.click(screen.getByText("play /one.mp3"));
 
-    // A client-side navigation: the page's players unmount, the root-layout provider stays.
     rerender(
       <AudioPlayerProvider>
         <Transport />

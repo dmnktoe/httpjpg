@@ -48,6 +48,7 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set("x-storyblok-editor", "1");
   }
 
+  // Only a definite miss is a 404; `null` means the index could not be read, and the page is served.
   const response =
     isPublished === false
       ? NextResponse.rewrite(new URL(NOT_FOUND_ROUTE, request.url), {
@@ -81,6 +82,7 @@ function permanentRedirect(request: NextRequest, pathname: string): NextResponse
 }
 
 function indexedSlug(request: NextRequest, inEditor: boolean): string | null {
+  // The index holds published stories only, so drafts and the editor must never be checked against it.
   if (process.env.NODE_ENV === "development" || inEditor) {
     return null;
   }

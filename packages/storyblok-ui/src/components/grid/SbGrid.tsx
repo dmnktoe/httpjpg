@@ -45,7 +45,7 @@ export const SbGrid = memo(function SbGrid({ blok }: SbGridProps) {
         justify={justify || undefined}
         justifyContent={justifyContent || undefined}
         flow={flow || undefined}
-        // Scopes item z-indexes to this grid: without it a negative one paints behind ancestor backgrounds.
+        // Without isolation a negative item z-index paints behind ancestor backgrounds.
         css={{ isolation: "isolate", ...spacing.css }}
         style={spacing.style}
       >
@@ -59,7 +59,6 @@ export const SbGrid = memo(function SbGrid({ blok }: SbGridProps) {
 
 SbGrid.displayName = "SbGrid";
 
-/** CMS column count (`"1"`–`"12"`, `"auto"`); empty or unknown values are ignored. */
 function toColumns(value: string | undefined): GridColumns | undefined {
   if (value === "auto") {
     return "auto";

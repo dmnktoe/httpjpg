@@ -35,7 +35,6 @@ export interface WorkItem {
 export type NavClickSource = "desktop" | "mobile";
 export type NavClickKind = "menu" | "work" | "home" | "music";
 
-/** For the caller's analytics: `ui` has no analytics dependency. */
 export interface NavClickPayload {
   label: string;
   href: string;
@@ -50,11 +49,8 @@ export interface HeaderProps {
   nav: NavItem[];
   projectsWork?: WorkItem[];
   websitesWork?: WorkItem[];
-  /** @default false */
   showSearch?: boolean;
-  /** @default true */
   showScrollVeil?: boolean;
-  /** @default "full" */
   variant?: "full" | "slim";
   onNavClick?: (payload: NavClickPayload) => void;
   children?: ReactNode;
@@ -104,7 +100,6 @@ export function Header({
         as="header"
         ref={headerRef}
         data-variant={variant}
-        // Fixed while the menu is open (close control on screen); the spacer keeps the flow for scroll-lock.
         css={{
           position: mobileMenuIsOpen ? "fixed" : "sticky",
           top: 0,

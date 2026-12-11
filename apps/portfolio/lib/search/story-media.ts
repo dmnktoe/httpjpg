@@ -7,10 +7,8 @@ import {
 
 import type { SearchMedia } from "./ranking";
 
-/** Bounds the walk so a cyclic payload cannot hang a build. */
 const MAX_DEPTH = 8;
 
-/** A strip, not a gallery — the palette shows a handful per story at most. */
 const MAX_MEDIA_PER_STORY = 6;
 
 interface AssetLike {
@@ -140,7 +138,6 @@ function collectFromBlok(blok: BlokLike): SearchMedia[] {
         {
           id: uid,
           kind: "audio",
-          // Kept without artwork: the palette draws a glyph tile for the track.
           thumb: artwork ? imagePreset.thumb(artwork) : "",
           source: artwork || undefined,
           label: trackLabel(blok),
@@ -172,7 +169,6 @@ export function collectStoryMedia(content: unknown, limit = MAX_MEDIA_PER_STORY)
 
     if (isBlok(node)) {
       for (const media of collectFromBlok(node)) {
-        // A page repeating one asset should not spend the whole strip on it.
         const key = media.thumb || `${media.kind}:${media.label}`;
         if (seen.has(key) || collected.length >= limit) {
           continue;

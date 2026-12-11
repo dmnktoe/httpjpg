@@ -4,7 +4,6 @@ import type { NextRequest, NextResponse } from "next/server";
 
 import { API_ERROR, type ApiErrorBody, jsonError } from "./api-error";
 
-// Without ARCJET_KEY (dev, tests, previews) limiting is a no-op rather than an error.
 let client: ReturnType<typeof arcjet> | null = null;
 
 function getClient() {
@@ -17,7 +16,7 @@ function getClient() {
       proxies: [cloudflare()],
       rules: [
         shield({ mode: "LIVE" }),
-        // Shared per-IP budget: one page load (favicons, widget polls, search) already passes 60.
+        // One page load (favicons, widget polls, search) already passes 60 requests from one IP.
         fixedWindow({ mode: "LIVE", window: "60s", max: 200 }),
       ],
     });
@@ -25,7 +24,6 @@ function getClient() {
   return client;
 }
 
-/** Fails open: a limiter error lets the request through. */
 export async function enforceRateLimit(
   request: NextRequest,
 ): Promise<NextResponse<ApiErrorBody> | null> {
@@ -41,7 +39,6 @@ export async function enforceRateLimit(
       if (!reason.isRateLimit()) {
         return jsonError(API_ERROR.forbidden, 403);
       }
-      // The clients turn it into "try again in n s" instead of a bare failure.
       const retryAfter = Number.isFinite(reason.reset)
         ? Math.max(1, Math.ceil(reason.reset))
         : null;

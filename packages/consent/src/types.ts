@@ -7,7 +7,6 @@ export interface ConsentState {
   media: boolean;
 }
 
-/** Render order for all consent categories. */
 export const CONSENT_CATEGORIES = [
   "preferences",
   "monitoring",
@@ -17,7 +16,6 @@ export const CONSENT_CATEGORIES = [
 
 export const REQUIRED_CATEGORIES = new Set<ConsentCategory>(["preferences", "monitoring"]);
 
-/** Self-hosted analytics may run until the visitor opts out, even with no stored decision. */
 export const OPT_OUT_CATEGORIES = new Set<ConsentCategory>(["analytics"]);
 
 export type ExternalVendor =
@@ -34,7 +32,6 @@ export interface VendorInfo {
   description: string;
   category: ConsentCategory;
   privacyPolicy?: string;
-  /** Canonical cookiedatabase.org service page when the vendor is catalogued. */
   cookieDatabase?: string;
 }
 
@@ -55,7 +52,6 @@ export const EXTERNAL_VENDORS: Record<ExternalVendor, VendorInfo> = {
       "Privacy-first, cookieless analytics on our own EU (Hetzner Nürnberg) server — aggregate usage only; on by default, opt out anytime",
     category: "analytics",
     privacyPolicy: "https://umami.is/privacy",
-    // Not yet catalogued; search keeps the cookiedatabase.org connection.
     cookieDatabase: `${COOKIE_DATABASE_ORIGIN}/?s=umami`,
   },
 
@@ -107,7 +103,6 @@ export interface SiteCookieInfo {
   provider: string;
   purpose: string;
   category: ConsentCategory;
-  /** First-party cookies we set ourselves have no third-party database entry. */
   cookieDatabase?: string;
   duration: string;
 }
@@ -186,7 +181,7 @@ export const SITE_COOKIES: readonly SiteCookieInfo[] = [
   },
 ];
 
-/** Explicit Reject All: analytics and media off. Not the implied defaults (`impliedConsent`). */
+// This is an explicit Reject All with analytics and media off, not the implied defaults (`impliedConsent`).
 export const DEFAULT_CONSENT_STATE: ConsentState = {
   analytics: false,
   monitoring: true,
@@ -194,7 +189,6 @@ export const DEFAULT_CONSENT_STATE: ConsentState = {
   media: false,
 };
 
-/** Effective consent when the visitor has not stored a decision yet. */
 export function impliedConsent(): ConsentState {
   return {
     ...DEFAULT_CONSENT_STATE,
@@ -218,5 +212,5 @@ export function isCategoryAllowed(
 export const CONSENT_COOKIE_NAME = "httpjpg_consent";
 export const CONSENT_COOKIE_EXPIRY = 365;
 
-/** Bump on schema changes; consent stored under a different version is discarded. */
+// Consent stored under another version is discarded, so bump this on schema changes.
 export const CONSENT_VERSION = 2;

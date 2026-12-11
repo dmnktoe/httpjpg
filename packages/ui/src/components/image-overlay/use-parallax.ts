@@ -3,12 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 export interface UseParallaxOptions {
-  /** Fraction of the element's height; the offset stays within `±height * speed`. @default 0.15 */
   speed?: number;
   disabled?: boolean;
 }
 
-/** translateY in px; idle while offscreen. */
 export function useParallax<T extends HTMLElement = HTMLDivElement>({
   speed = 0.15,
   disabled = false,

@@ -36,9 +36,7 @@ import {
 
 export interface SbPostProps {
   blok: SbPostData;
-  /** Post permalink: images and date open it; without one, an image opens the lightbox. */
   href?: string;
-  /** `sizes` hint for the images. Defaults to the feed grid's columns. */
   sizes?: string;
 }
 

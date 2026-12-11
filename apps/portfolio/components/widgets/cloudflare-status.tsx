@@ -13,7 +13,6 @@ import { useWidgetData } from "@/lib/use-widget-data";
 
 const CLOUDFLARE_HREF = "https://www.cloudflare.com";
 
-/** Threat / cache extras drop below `md` so colo, country, and the lockup still fit. */
 const hideOnMobile = { display: { base: "none", md: "block" } } as const;
 
 export function CloudflareStatus() {
@@ -54,7 +53,6 @@ export function CloudflareStatus() {
 interface CloudflareStatProps {
   children: string;
   hideOnMobile?: boolean;
-  /** Leading `·`; off for the first field. */
   separator?: boolean;
 }
 

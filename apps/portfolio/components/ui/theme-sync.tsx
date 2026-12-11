@@ -7,7 +7,6 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 
 export interface ThemeSyncProps {
   theme: "light" | "dark";
-  /** Work page Project Accent Color (`#RGB` / `#RRGGBB`). Cleared when omitted. */
   accent?: string | null;
   scale?: PageScale | null;
 }

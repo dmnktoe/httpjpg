@@ -3,11 +3,8 @@
 import { type Color, getColorSync } from "colorthief";
 
 export interface ExtractedColor {
-  /** Opaque CSS colour — `rgb(…)`, or `color(display-p3 …)` for wide-gamut artwork. */
   css: string;
-  /** Readable foreground over that colour — `#ffffff` or `#000000`. */
   textColor: string;
-  /** The same colour at `alpha`, emitted in the colour's own gamut. */
   withAlpha: (alpha: number) => string;
 }
 
@@ -44,7 +41,7 @@ export async function extractVibrantColor(imageUrl: string): Promise<ExtractedCo
   });
 }
 
-/** `Color.css()` has no alpha: `color(display-p3 …)` takes 0–1 components, `rgba()` 0–255. */
+// `Color.css()` has no alpha, and `color(display-p3 …)` takes 0–1 components where `rgba()` takes 0–255.
 function cssWithAlpha(color: Color, alpha: number): string {
   if (color.gamut === "display-p3") {
     const { r, g, b } = color.rgb("display-p3");

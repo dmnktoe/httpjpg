@@ -14,7 +14,6 @@ interface AskBody {
   question?: unknown;
 }
 
-/** One retry: only before any delta and for a short wait; else the client gets `retryAfter`. */
 const RETRY_MAX_WAIT_SECONDS = 8;
 const RETRY_DEFAULT_WAIT_SECONDS = 2;
 
@@ -34,7 +33,7 @@ interface AskNavigateAction {
   kind: "work" | "page";
 }
 
-/** Read from the answer's citation, not asked of the model, so it cannot invent a destination. */
+// The action comes from the answer's citation, not from the model, so it cannot invent a destination.
 function navigateAction(answer: string, sources: AskSource[]): AskNavigateAction | null {
   const cited = firstCitedSource(answer, sources.length);
   if (cited === null) {
@@ -91,7 +90,6 @@ export async function POST(request: NextRequest) {
     return jsonError(API_ERROR.retrievalFailed, 500);
   }
 
-  // Nothing retrieved: answer without a model call, so it has no room to invent a source.
   if (sources.length === 0) {
     return ndjson([
       { type: "sources", sources },

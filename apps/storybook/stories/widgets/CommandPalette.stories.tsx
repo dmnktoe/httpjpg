@@ -65,7 +65,6 @@ const meta = {
     docs: { story: { inline: false, iframeHeight: 640 } },
   },
   tags: ["autodocs"],
-  // Fully controlled: static stories take no-ops; Playground swaps in real state.
   args: {
     open: true,
     query: "",

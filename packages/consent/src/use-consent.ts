@@ -12,7 +12,6 @@ function subscribe(onStoreChange: () => void): () => void {
     return () => {};
   }
   window.addEventListener(CONSENT_CHANGE_EVENT, onStoreChange);
-  // Re-read on focus so consent changed in another tab is reflected here.
   window.addEventListener("focus", onStoreChange);
   return () => {
     window.removeEventListener(CONSENT_CHANGE_EVENT, onStoreChange);
@@ -23,7 +22,7 @@ function subscribe(onStoreChange: () => void): () => void {
 let snapshotRaw: string | null = null;
 let snapshotValue: ConsentState | null = null;
 
-// useSyncExternalStore compares with Object.is: re-parsing on each call would loop forever.
+// `useSyncExternalStore` compares with `Object.is`, so re-parsing on each call would loop forever.
 function getConsentSnapshot(): ConsentState | null {
   const raw = readConsentCookie();
   if (raw !== snapshotRaw) {
@@ -45,7 +44,6 @@ export function useConsentCategory(category: ConsentCategory): boolean {
   );
 }
 
-// `vendor` is nullable: local sources (native video, mp3) pass null and get `true`.
 export function useVendorConsent(vendor: ExternalVendor | null): boolean {
   return useSyncExternalStore(
     subscribe,

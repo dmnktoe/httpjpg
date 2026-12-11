@@ -5,7 +5,6 @@ import type { SystemStyleObject } from "styled-system/types";
 import { isExternalLink, isSafeHref } from "../../lib/is-external-link";
 import { Box } from "../box/box";
 
-/** Classic forum userbar canvas. Images keep this size and stay unsmoothed. */
 export const USERBAR_WIDTH = 350;
 export const USERBAR_HEIGHT = 19;
 

@@ -47,7 +47,6 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
 
   const lines = code.split("\n");
 
-  // Dark in both themes, like a terminal or an editor.
   return (
     <div
       ref={ref}

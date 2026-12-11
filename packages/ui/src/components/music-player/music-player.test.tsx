@@ -113,7 +113,6 @@ describe("MusicPlayer", () => {
     it("hands the track over instead of opening a second audio element", () => {
       renderInProvider(<MusicPlayer src="/track.mp3" title="Night Drive" artist="Nova" />);
 
-      // The provider's element is the only one — the blok opens none of its own.
       expect(document.querySelectorAll("audio")).toHaveLength(1);
       expect(screen.getByRole("button", { name: "Play" })).toHaveTextContent("▸ PLAY");
       expect(screen.getByText("Nova")).toBeInTheDocument();

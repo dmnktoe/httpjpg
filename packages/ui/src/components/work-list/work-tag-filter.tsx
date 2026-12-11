@@ -8,10 +8,8 @@ import { TagButton } from "../tag/tag-button";
 import type { WorkTagCount } from "./lib";
 
 export interface WorkTagFilterProps {
-  /** Deduplicated and ordered by the caller. */
   tags: WorkTagCount[];
   active: string | null;
-  /** Count on the "all" chip; omitted, it shows none. */
   totalCount?: number;
   onChange: (tag: string | null) => void;
   defaultExpanded?: boolean;
@@ -41,7 +39,6 @@ const bracketClass = css({ userSelect: "none" });
 
 const summaryClass = css({ opacity: 0.5, letterSpacing: "0.05em", textTransform: "none" });
 
-/** Names the group for assistive tech; the visible toggle already says "filter". */
 const legendClass = css({
   position: "absolute",
   w: "1px",
@@ -67,7 +64,6 @@ export function WorkTagFilter({
     return null;
   }
 
-  // Collapsed, the toggle line names the active filter: the reason the list is short.
   const summary = active ? `#${active}` : `${tags.length} tags`;
 
   return (

@@ -10,13 +10,12 @@ export interface FetchWithTimeoutOptions extends Omit<RequestInit, "signal"> {
   label: string;
   timeoutMs?: number;
   hint?: string;
-  /** Reads the upstream's own explanation from an error body; `hint` is the fallback. */
   describeError?: (response: Response) => Promise<string | null>;
 }
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
-/** Discogs refuses requests without one; GitHub asks for one. */
+// Discogs refuses requests without a user agent, and GitHub asks for one.
 export const API_USER_AGENT = "httpjpg.com/1.0 (+https://www.httpjpg.com)";
 
 export async function fetchWithTimeout(

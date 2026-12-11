@@ -160,7 +160,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     return { ok: false, status: 502, message: "Malformed weather response." };
   }
 
-  // Open-Meteo's is_day is 1/0; a missing field counts as day, so a partial payload shows no moon.
+  // Open-Meteo sends `is_day` as 1 or 0; a missing field counts as day, so a partial payload shows no moon.
   const isDay = Number(data?.current?.is_day) !== 0;
 
   return {

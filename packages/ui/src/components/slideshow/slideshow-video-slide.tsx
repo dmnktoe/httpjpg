@@ -10,7 +10,7 @@ function rewind(video: HTMLVideoElement) {
   try {
     video.currentTime = 0;
   } catch {
-    // currentTime throws before metadata is ready and would abort play().
+    // `currentTime` throws before the metadata is ready and would abort `play()`.
   }
 }
 

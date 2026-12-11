@@ -191,7 +191,6 @@ describe("generateMetadata", () => {
     const metadata = await generateMetadata();
 
     expect(metadata.alternates).toEqual({ canonical: "/" });
-    // Restated because a page's openGraph replaces the layout's.
     expect(metadata.openGraph).toEqual(
       expect.objectContaining({ type: "website", locale: "de_DE", siteName: "httpjpg" }),
     );

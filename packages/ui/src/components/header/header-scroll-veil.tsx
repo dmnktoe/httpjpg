@@ -44,11 +44,10 @@ const TINT_GRADIENT = `linear-gradient(to bottom, ${TINT_STOPS.map(
 ).join(", ")})`;
 
 export interface HeaderScrollVeilProps {
-  /** Sticky header height in px. The fade continues 1.5rem past it. */
   height?: number;
 }
 
-/** Fixed sibling, blur always mounted: backdrop-filter in a sticky parent, or toggled, jumps. */
+// `backdrop-filter` jumps in a sticky parent or when toggled, so the blur is a fixed sibling that stays mounted.
 export function HeaderScrollVeil({ height = 0 }: HeaderScrollVeilProps) {
   const veilRef = useRef<HTMLDivElement>(null);
 

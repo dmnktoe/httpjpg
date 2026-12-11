@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { MP3Player } from "./mp3-player";
 
-// jsdom implements neither playback nor a writable currentTime.
 function stubAudio({ playRejects = false } = {}) {
   const play = vi
     .spyOn(window.HTMLMediaElement.prototype, "play")

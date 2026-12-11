@@ -14,7 +14,6 @@ function getServerSnapshot() {
   return false;
 }
 
-/** True after hydration. */
 export function useHasMounted(): boolean {
   return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 }

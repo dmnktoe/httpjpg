@@ -6,9 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { type BoxSize, clampToViewport, type ViewportPoint } from "./desktop-scatter";
 
 export interface DesktopDragOptions {
-  /** Fires on any pointer down on the item. */
   onSelect: () => void;
-  /** Pointer downs inside this selector select but never drag (e.g. video controls). */
   noDragSelector?: string;
 }
 
@@ -20,13 +18,11 @@ export interface DesktopDragHandlers<T extends HTMLElement> {
 }
 
 export interface DesktopDrag<T extends HTMLElement> {
-  /** Pixel position once dragged; null while the item sits at its scatter position. */
   offset: ViewportPoint | null;
   dragging: boolean;
   handlers: DesktopDragHandlers<T>;
 }
 
-/** Starts after a small threshold so clicks and double-clicks still land. */
 export function useDesktopDrag<T extends HTMLElement>({
   onSelect,
   noDragSelector,

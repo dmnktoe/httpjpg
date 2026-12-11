@@ -83,7 +83,7 @@ export function extractStoryMetadata(story: StoryShape): StoryMetadata {
   const fullDescription = full ?? seoDescription;
 
   const firstImage = story.content?.images?.[0];
-  // Storyblok may omit full_slug; keep the work/ prefix so the catch-all still resolves it.
+  // Storyblok may omit `full_slug`, so the `work/` prefix is kept for the catch-all to resolve it.
   const path =
     story.full_slug ||
     (story.slug && (story.content?.component === "work" ? `work/${story.slug}` : story.slug));
@@ -107,7 +107,7 @@ export function extractStoryMetadata(story: StoryShape): StoryMetadata {
   };
 }
 
-/** Restate on every route that sets `alternates`; Next replaces it per segment. */
+// Next replaces `alternates` per segment, so every route that sets it has to restate this.
 export function feedAlternates(enabled: boolean): Pick<Alternates, "types"> {
   return enabled ? { types: { "application/rss+xml": WORK_FEED_PATH } } : {};
 }

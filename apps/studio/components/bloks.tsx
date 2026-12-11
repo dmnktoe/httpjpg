@@ -21,7 +21,6 @@ export interface FieldDef {
   label: string;
   type: FieldType;
   options?: { value: string; label: string }[];
-  /** For storyUuid: scope picker to stories under this prefix. */
   storyStartsWith?: string;
 }
 

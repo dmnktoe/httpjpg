@@ -1,4 +1,4 @@
-/** Token is `SHA1(spaceId:previewToken:timestamp)`; one older than `maxAgeSec` is rejected. */
+// Storyblok's token is `SHA1(spaceId:previewToken:timestamp)`, and one older than `maxAgeSec` is rejected.
 export async function validateStoryblokPreviewToken(
   searchParams: URLSearchParams,
   previewToken: string | undefined,

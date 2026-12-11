@@ -13,17 +13,13 @@ const MOBILE_SIZE = 40;
 const DESKTOP_HEIGHT = 32;
 const BACKDROP_FILTER = "blur(20px) saturate(180%)";
 
-/** `href` → link, `onClick` → button, `status` → `<output>`; `label` shows from `sm` up. */
 export interface FloatingAction {
-  /** Stable React key and accessible name. */
   ariaLabel: string;
   label: string;
   glyph: string;
   href?: string;
   onClick?: () => void;
-  /** `aria-pressed` for `onClick` pills; keep `ariaLabel` stable. */
   pressed?: boolean;
-  /** Default: true when `href` is http(s). */
   external?: boolean;
   status?: boolean;
   accented?: boolean;
@@ -32,7 +28,6 @@ export interface FloatingAction {
 
 export interface FloatingActionBarProps {
   actions?: FloatingAction[];
-  /** Tints only `accented` pills. */
   accentColor?: string | null;
   css?: SystemStyleObject;
   className?: string;

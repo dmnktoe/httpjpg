@@ -23,7 +23,6 @@ export function getConsent(): ConsentState | null {
   }
   try {
     const parsed = JSON.parse(raw) as Partial<StoredConsent>;
-    // Consent from another schema version is discarded, so the banner asks again.
     if (parsed.v !== CONSENT_VERSION) {
       return null;
     }
@@ -77,7 +76,6 @@ export function readConsentCookie(): string | null {
   try {
     return decodeURIComponent(cookie.slice(CONSENT_COOKIE_NAME.length + 1));
   } catch {
-    // Malformed percent-encoding (e.g. set by another script) counts as no consent, not a throw.
     return null;
   }
 }

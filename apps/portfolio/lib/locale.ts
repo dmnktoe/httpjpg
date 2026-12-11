@@ -8,14 +8,13 @@ export const DEFAULT_LOCALE: AppLocale = "en";
 
 const CMS_LOCALE = /^[a-z]{2}_[A-Z]{2}$/;
 
-/** Stories that expose a public locale prefix (`/de/cv`) and the language picker. */
 export const LOCALIZED_SLUGS = new Set<string>([STORYBLOK_SLUGS.CV]);
 
 export function isAppLocale(value: string): value is AppLocale {
   return (APP_LOCALES as readonly string[]).includes(value);
 }
 
-/** CDN `language` param. Omit it for the space default so Storyblok does not 404. */
+// Storyblok answers 404 when the space's default locale is sent as `language`.
 export function storyblokLanguageParam(locale: AppLocale): string | undefined {
   return locale === DEFAULT_LOCALE ? undefined : locale;
 }
@@ -31,7 +30,6 @@ export function ogLocale(locale: AppLocale): string {
   return locale === "de" ? "de_DE" : "en_US";
 }
 
-/** schema.org `inLanguage` (BCP 47). English keeps the CMS site language. */
 export function schemaLanguage(locale: AppLocale, fallback?: string): string {
   return locale === "de" ? "de-DE" : fallback || "en-US";
 }
@@ -43,7 +41,7 @@ export function firstSearchParam(value: string | string[] | undefined): string |
   return value;
 }
 
-/** `_storyblok_lang` is `default` for the space's default language (English). */
+// Storyblok sends `_storyblok_lang=default` for the space's default language (English).
 export function localeFromStoryblokLang(raw: string | string[] | undefined): AppLocale {
   const value = firstSearchParam(raw);
   if (!value || value === "default") {
@@ -58,7 +56,6 @@ export interface LocaleSlug {
   slug: string;
 }
 
-/** `de/cv` → `{ de, cv }`. Only localized slugs get a prefix, so a `/de` story still resolves. */
 export function splitLocaleSlug(segments: readonly string[] | undefined): LocaleSlug {
   const parts = segments?.filter(Boolean) ?? [];
   const prefix = parts[0];
@@ -88,7 +85,6 @@ export function localeAlternates(slug: string): Record<string, string> | undefin
   return { en, de, "x-default": en };
 }
 
-/** Public pages: path prefix wins. Visual Editor: `_storyblok_lang` is the source of truth. */
 export function resolvePageLocale(args: {
   segments?: readonly string[];
   storyblokLang?: string | string[];

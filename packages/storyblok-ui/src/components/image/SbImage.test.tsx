@@ -55,11 +55,9 @@ describe("SbImage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open A photo at full size" }));
 
     const dialog = screen.getByRole("dialog", { name: "Image viewer" });
-    // Scoped to the dialog: the thumbnail carries its own caption and credit.
     expect(within(dialog).getByText("On the roof")).toBeInTheDocument();
     expect(within(dialog).getByText("© 2025 Studio")).toBeInTheDocument();
     expect(within(dialog).getByText("id-100.online")).toBeInTheDocument();
-    // A lone item drops prev/next.
     expect(screen.queryByRole("button", { name: "Next image" })).not.toBeInTheDocument();
   });
 

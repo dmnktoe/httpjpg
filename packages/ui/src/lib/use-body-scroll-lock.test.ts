@@ -80,7 +80,6 @@ describe("useBodyScrollLock", () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
     const menu = renderHook(() => useBodyScrollLock(true));
-    // A second holder arriving while the body is fixed would read scrollY as 0.
     window.scrollY = 0;
     const palette = renderHook(() => useBodyScrollLock(true));
 

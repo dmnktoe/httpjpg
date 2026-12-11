@@ -13,9 +13,7 @@ export interface CheckboxProps {
   disabled?: boolean;
   required?: boolean;
   label?: ReactNode;
-  /** Accessible name when there is no visible `label`. */
   ariaLabel?: string;
-  /** Glyph shown when checked. @default "◆" */
   marker?: string;
   id?: string;
   name?: string;

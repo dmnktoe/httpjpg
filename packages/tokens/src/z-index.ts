@@ -1,4 +1,3 @@
-/** Layers step by 20 to leave room for new ones without renumbering. */
 export const zIndex = {
   hide: -1,
   base: 0,

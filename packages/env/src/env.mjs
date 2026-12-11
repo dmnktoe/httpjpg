@@ -1,4 +1,4 @@
-// NEXT_RUNTIME gate keeps load-env.js out of Edge bundles (uses process.cwd).
+// `load-env.js` uses `process.cwd`, so the NEXT_RUNTIME gate keeps it out of Edge bundles.
 if (typeof window === "undefined" && process.env.NEXT_RUNTIME !== "edge") {
   try {
     require("./load-env.js");

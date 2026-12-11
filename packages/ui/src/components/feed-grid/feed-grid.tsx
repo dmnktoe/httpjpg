@@ -7,7 +7,6 @@ export type FeedView = "auto" | "grid" | "list";
 
 export interface FeedGridProps extends Omit<HTMLAttributes<HTMLDivElement>, "css"> {
   children: ReactNode;
-  /** `auto`: a list on a phone, a grid from `md` up. @default "auto" */
   view?: FeedView;
   css?: SystemStyleObject;
 }

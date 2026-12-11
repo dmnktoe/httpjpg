@@ -17,7 +17,6 @@ describe("Badge", () => {
 
   it("renders at the default height", () => {
     render(<Badge src={SHIELD} alt="Version" />);
-    // Assert the declared value, not the computed one — jsdom resolves em to px.
     expect(screen.getByAltText<HTMLImageElement>("Version").style.height).toBe("1.5em");
   });
 

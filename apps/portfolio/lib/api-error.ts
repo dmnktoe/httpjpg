@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-/** Clients branch on these codes; the human `message` is free to change. */
+// Clients branch on these codes, while the human `message` is free to change.
 export const API_ERROR = {
   rateLimited: "rate_limited",
   forbidden: "forbidden",
@@ -29,7 +29,6 @@ export interface ApiErrorBody {
 
 export interface JsonErrorOptions {
   message?: string;
-  /** Upstream-specific detail, e.g. the PSN failure kind. */
   reason?: string;
   headers?: HeadersInit;
 }

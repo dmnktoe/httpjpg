@@ -8,7 +8,6 @@ import { TagMarker } from "./tag-marker";
 
 export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "css"> {
   children: string;
-  /** Drops the `#` marker for tags that read as prose. @default true */
   showMarker?: boolean;
   css?: SystemStyleObject;
 }

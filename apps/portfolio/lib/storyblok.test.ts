@@ -40,7 +40,6 @@ describe("storyblok registry", () => {
       ]),
     );
     for (const component of Object.values(components)) {
-      // Plain components are functions; memo/forwardRef wrappers are objects.
       expect(["function", "object"]).toContain(typeof component);
       expect(component).toBeTruthy();
     }

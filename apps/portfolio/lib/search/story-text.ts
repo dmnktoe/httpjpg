@@ -1,6 +1,5 @@
 import { extractPlainText, type StoryblokRichText } from "@httpjpg/storyblok-utils";
 
-/** An allowlist keeps blok plumbing out of the index. */
 const TEXT_KEYS = new Set([
   "title",
   "headline",
@@ -12,11 +11,9 @@ const TEXT_KEYS = new Set([
   "name",
   "quote",
   "value",
-  // Track credits, so a page is found by the artist on it.
   "artist",
 ]);
 
-/** Bounds the walk so a cyclic payload cannot hang a build. */
 const MAX_DEPTH = 8;
 
 function isRichTextDoc(value: unknown): value is StoryblokRichText {

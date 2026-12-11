@@ -33,7 +33,6 @@ const meta = {
     docs: { story: { inline: false, iframeHeight: 640 } },
   },
   tags: ["autodocs"],
-  // Controlled: no-ops suffice for the static stories; FromAThumbnail wires real state.
   args: {
     open: true,
     items: ITEMS,

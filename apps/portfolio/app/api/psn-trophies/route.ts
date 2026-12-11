@@ -16,7 +16,6 @@ import {
 export const GET = widgetRoute(
   { route: "psn-trophies", label: "PSN trophies" },
   async ({ isDraft }) => {
-    // The PSN card and the footer's trophy line both read this route.
     const { psnEnabled, psnTrophyEnabled } = await getWidgetConfig();
     if (!psnEnabled && !psnTrophyEnabled) {
       return widgetNotConfigured("PSN trophies", "psn_enabled or psn_trophy_enabled");
@@ -26,7 +25,6 @@ export const GET = widgetRoute(
       return widgetMissingEnv("PSN", "PSN_NPSSO");
     }
 
-    // Optional: it only narrows the lookup; PSN_NPSSO alone names the account.
     const username = await resolveWidgetSetting({
       field: "psn_username",
       validate: isPsnUsername,

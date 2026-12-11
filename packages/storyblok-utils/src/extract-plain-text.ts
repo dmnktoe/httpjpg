@@ -1,6 +1,5 @@
 import type { StoryblokRichTextNode } from "./types";
 
-/** The one place that tolerates malformed `content`: callers only narrow on `type`. */
 export function extractPlainText(
   richtext: { content?: StoryblokRichTextNode[] } | null | undefined,
   maxLength?: number,

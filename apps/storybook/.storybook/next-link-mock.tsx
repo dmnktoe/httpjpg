@@ -18,7 +18,6 @@ const NextLinkMock = React.forwardRef<HTMLAnchorElement, LinkProps>(
     {
       href,
       children,
-      // Strip Next-only props so they don't leak onto the underlying <a>.
       prefetch: _prefetch,
       replace: _replace,
       scroll: _scroll,

@@ -55,14 +55,14 @@ async function readSitemap(baseUrl: string): Promise<MetadataRoute.Sitemap> {
       version: "published",
     });
     stories.push(...((response.stories ?? []) as SitemapStory[]));
-    // A failed later page reports `total: 0`.
+    // Storyblok reports `total: 0` for a failed later page.
     expected ??= response.total;
     const total = expected ?? stories.length;
     if (stories.length >= total || page * (response.perPage || PER_PAGE) >= total) {
       break;
     }
   }
-  // An empty answer is an outage (`getStories` swallows errors): don't cache it.
+  // `getStories` swallows errors, so an empty answer is an outage and must not be cached.
   if (!stories.length) {
     throw new Error("Storyblok returned no published stories for the sitemap");
   }
@@ -77,7 +77,8 @@ async function readSitemap(baseUrl: string): Promise<MetadataRoute.Sitemap> {
       (story): story is SitemapStory & { first_published_at: string } =>
         story.first_published_at !== null,
     )
-    .filter((story) => !story.is_startpage) // No folders
+    // Folder start pages are not pages of their own.
+    .filter((story) => !story.is_startpage)
     .filter((story) => !EXCLUDED_SLUGS.includes(story.slug))
     .filter((story) => !story.content?.external_only)
     .filter((story) => story.content?.noindex !== true)

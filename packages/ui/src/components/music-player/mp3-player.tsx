@@ -50,7 +50,6 @@ export const MP3Player = forwardRef<HTMLDivElement, MP3PlayerProps>(
       };
     }, []);
 
-    // The play/pause listeners flip isPlaying, so the UI stays right if play() rejects.
     const togglePlay = async () => {
       const audio = audioRef.current;
       if (!audio) {
@@ -60,9 +59,7 @@ export const MP3Player = forwardRef<HTMLDivElement, MP3PlayerProps>(
       if (audio.paused) {
         try {
           await audio.play();
-        } catch {
-          // pause event would not fire, state already reflects paused.
-        }
+        } catch {}
       } else {
         audio.pause();
       }

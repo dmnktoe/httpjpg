@@ -9,7 +9,6 @@ const meta = {
   component: WorkCard,
   parameters: {
     layout: "fullscreen",
-    // An iframe keeps the docs page from jittering on layout shift.
     docs: {
       story: {
         inline: false,

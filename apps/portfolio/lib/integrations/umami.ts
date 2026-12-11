@@ -1,23 +1,20 @@
 import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
 
 export interface UmamiConfig {
-  /** The instance's API root, e.g. `https://analytics.example.com/api`. */
   apiUrl: string;
   websiteId: string;
   apiKey: string;
 }
 
 export interface VisitorCount {
-  /** Unique visitors since the website was added to Umami. */
   visitors: number;
   pageviews: number;
-  /** Visitors in the last few minutes, or `null` when Umami did not say. */
   online: number | null;
 }
 
 export type VisitorFetchResult = ({ ok: true } & VisitorCount) | HttpFailure;
 
-/** Umami 2 sends `{ value, prev }`, Umami 3 a bare number. */
+// Umami 2 sends `{ value, prev }`, Umami 3 a bare number.
 type UmamiMetric = number | { value?: number } | undefined;
 
 interface UmamiStatsResponse {
@@ -25,7 +22,7 @@ interface UmamiStatsResponse {
   pageviews?: UmamiMetric;
 }
 
-/** Older instances answer `{ x }` or `[{ x }]`, newer ones `{ visitors }`. */
+// Older Umami instances answer `{ x }` or `[{ x }]`, newer ones `{ visitors }`.
 type UmamiActiveResponse = { visitors?: number; x?: number } | Array<{ x?: number }>;
 
 const HINT = "Check UMAMI_API_KEY (an umami_… key) and that its user can see the website.";
@@ -85,7 +82,6 @@ export async function fetchVisitorCount(
     return { ok: false, status: 502, message: "Malformed Umami stats." };
   }
 
-  // Who is online is a nicety: the counter stands without it.
   const active = activeResult.ok
     ? await readJson<UmamiActiveResponse>(activeResult.response, "Umami")
     : null;

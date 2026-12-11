@@ -26,7 +26,6 @@ const KIND_COLOR: Record<DesktopFileKind, string> = {
   file: "#4a5568",
 };
 
-/** Drawn stand-in until real 32×32 XP icons land in `DESKTOP_ICON_SRC`. */
 export function DesktopDownloadPlaceholder({ kind }: DesktopDownloadPlaceholderProps) {
   const rawId = useId().replace(/:/g, "");
   const paper = `${rawId}-paper`;

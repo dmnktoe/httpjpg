@@ -14,7 +14,6 @@ export function PageActionsGrid() {
   return createPortal(<GridColumns />, document.body);
 }
 
-/** `G` toggles, `Escape` closes; off and closed while `enabled` is false. */
 export function useGridShortcut(enabled: boolean): [open: boolean, toggle: () => void] {
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((current) => !current), []);

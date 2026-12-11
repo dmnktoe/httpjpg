@@ -18,13 +18,10 @@ import { WorkTagFilter } from "./work-tag-filter";
 export interface WorkListProps {
   works: WorkCardProps[];
   gap?: string | number;
-  /** `1` stacks; anything else is a grid. */
   columns?: number;
   columnsMd?: number;
   columnsLg?: number;
-  /** Per-card variant unless the card sets its own. */
   variant?: WorkCardVariant;
-  /** Honored only in stacked mode. */
   showDividers?: boolean;
   dividerProps?: Omit<DividerProps, "orientation">;
   showTagFilter?: boolean;
@@ -68,7 +65,6 @@ export const WorkList = forwardRef<HTMLDivElement, WorkListProps>(
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
     const availableTags = useMemo(() => collectWorkTags(works), [works]);
 
-    // Derived, not reset in an effect: a live edit can drop the selected tag and empty the list.
     const activeTag =
       selectedTag && availableTags.some(({ tag }) => tag === selectedTag) ? selectedTag : null;
     const visibleWorks = useMemo(() => filterWorksByTag(works, activeTag), [works, activeTag]);

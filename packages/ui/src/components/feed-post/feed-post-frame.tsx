@@ -20,9 +20,7 @@ export interface FeedPostImage {
   src: string;
   srcSet?: string;
   alt: string;
-  /** `contain` shows the whole image with bars in the page colour. @default "cover" */
   fit?: "cover" | "contain";
-  /** `src` is a video: muted, looping and playing on its own. */
   video?: boolean;
 }
 
@@ -30,7 +28,6 @@ interface FeedPostFrameProps {
   images: FeedPostImage[];
   ratio: string;
   sizes: string;
-  /** Wins over `onImageClick`. */
   imageHref?: string;
   onImageClick?: (index: number) => void;
 }

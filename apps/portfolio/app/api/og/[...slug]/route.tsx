@@ -39,7 +39,6 @@ interface PageContent {
 const OG_CACHE_CONTROL = `public, s-maxage=${CACHE_LIFE.cms.revalidate}, stale-while-revalidate=${CACHE_LIFE.cms.expire}`;
 
 export async function GET(request: NextRequest, ctx: { params: Promise<{ slug: string[] }> }) {
-  // Each card downloads and rasterises an image: expensive for crawlers.
   const limited = await enforceRateLimit(request);
   if (limited) {
     return limited;

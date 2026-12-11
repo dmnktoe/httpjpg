@@ -25,10 +25,9 @@ const FULL_CONSENT: ConsentState = {
   media: true,
 };
 
-/** Inline consent manager for the Cookie Policy page — no portal, saves in place. */
 export function CookieCenter({ onSave }: CookieCenterProps) {
   const externalConsent = useConsent();
-  // Seed from the store so saved choices don't flash back to defaults before the sync effect.
+  // The state is seeded from the store, so saved choices do not flash back to defaults before the sync effect.
   const [consent, setConsentState] = useState<ConsentState>(
     () => externalConsent ?? impliedConsent(),
   );

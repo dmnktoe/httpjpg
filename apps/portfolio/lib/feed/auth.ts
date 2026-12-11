@@ -29,6 +29,7 @@ export function authorizeFeedRequest(request: NextRequest): NextResponse<ApiErro
     return isSameSecret(presented.trim(), expected) ? null : unauthorized();
   }
   const session = request.cookies?.get(FEED_SESSION_COOKIE)?.value;
+  // A cookie rides along on cross-site requests too, so it authorizes a write only from the site's own origin.
   if (session && isLiveSession(session, expected) && isOwnRequest(request)) {
     return null;
   }
@@ -94,6 +95,7 @@ function unauthorized(): NextResponse<ApiErrorBody> {
 }
 
 function isSameSecret(presented: string, expected: string): boolean {
+  // Both sides are hashed first, because `timingSafeEqual` throws on inputs of different lengths.
   const digest = (value: string) => createHash("sha256").update(value).digest();
   return timingSafeEqual(digest(presented), digest(expected));
 }

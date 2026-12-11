@@ -26,24 +26,16 @@ export interface ImageComparisonSliderProps {
   beforeSrcSet?: string;
   afterSrcSet?: string;
   sizes?: string;
-  /** @default "BEFORE" */
   beforeLabel?: string;
-  /** @default "AFTER" */
   afterLabel?: string;
-  /** @default "horizontal" */
   orientation?: ComparisonOrientation;
-  /** 0–100. @default 50 */
   initialPosition?: number;
-  /** @default true */
   showLabels?: boolean;
-  /** @default true */
   showPosition?: boolean;
   aspectRatio?: string;
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   fetchPriority?: "auto" | "high" | "low";
-  /** Accessible name. Defaults to “Compare {before} and {after}”. */
   label?: string;
-  /** Fires once, on the first interaction. */
   onInteract?: () => void;
   css?: SystemStyleObject;
   className?: string;
@@ -99,7 +91,6 @@ export function ImageComparisonSlider({
     onInteract?.();
   }, [onInteract]);
 
-  // Synced during render, not in an effect, which would cascade an extra commit.
   if (lastInitial !== initialPosition) {
     setLastInitial(initialPosition);
     setPosition(clampPosition(initialPosition));

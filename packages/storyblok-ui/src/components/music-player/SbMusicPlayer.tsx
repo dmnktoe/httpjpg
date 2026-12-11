@@ -27,7 +27,6 @@ export const SbMusicPlayer = memo(function SbMusicPlayer({ blok }: SbMusicPlayer
     footerText,
   } = blok;
   const editable = editableAttrs(blok);
-  // Only the streaming embeds gate on third-party consent; mp3 is local.
   const consent = useVendorConsent(source === "spotify" || source === "soundcloud" ? source : null);
 
   if (!src) {

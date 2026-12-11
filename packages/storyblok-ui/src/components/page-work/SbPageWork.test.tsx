@@ -33,7 +33,6 @@ describe("SbPageWork", () => {
         }
       />,
     );
-    // PageActions portals the pill row into document.body.
     const link = document.querySelector('a[href="https://external.dev"]') as HTMLAnchorElement;
     expect(link).not.toBeNull();
     expect(link.style.getPropertyValue("--work-accent")).toBe("#EC6839");
@@ -108,7 +107,6 @@ describe("SbPageWork", () => {
         }
       />,
     );
-    // The bar portals into document.body, so assert against the portal target.
     expect(document.body.querySelector('a[aria-label*="open external preview"]')).toBeNull();
   });
 

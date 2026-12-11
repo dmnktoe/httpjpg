@@ -69,7 +69,6 @@ export function StoryblokRichText({
       css={{
         ...proseRhythm,
         ...(color && colorInherit),
-        // Any CMS width works: the class reads a variable instead of carrying the value.
         maxWidth: resolvedMaxWidth ? "var(--prose-max)" : undefined,
       }}
     >

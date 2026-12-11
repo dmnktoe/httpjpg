@@ -12,7 +12,6 @@ export interface AudioPlayerProviderProps extends PropsWithChildren {
   onSkip?: (direction: "next" | "previous", track: AudioTrack) => void;
 }
 
-/** Mount in the root layout: it survives client navigations, and so does playback. */
 export function AudioPlayerProvider({
   children,
   onPlay,
@@ -20,9 +19,8 @@ export function AudioPlayerProvider({
   onSkip,
 }: AudioPlayerProviderProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  // Tracks whose blok is mounted right now, in mount order.
   const registryRef = useRef<AudioTrack[]>([]);
-  // Snapshotted from the registry on play, so navigating away cannot empty it under the track.
+  // The queue is snapshotted from the registry on play, so navigating away cannot empty it under the track.
   const queueRef = useRef<AudioTrack[]>([]);
   const trackRef = useRef<AudioTrack | null>(null);
   const suppressPauseRef = useRef(false);
@@ -50,7 +48,7 @@ export function AudioPlayerProvider({
     };
   }, []);
 
-  // Swapping `src` keeps play() inside the click that asked for it, which autoplay policies check.
+  // Swapping `src` keeps `play()` inside the click that asked for it, which autoplay policies check.
   const start = useCallback((next: AudioTrack) => {
     const audio = audioRef.current;
     if (!audio) {
@@ -67,14 +65,13 @@ export function AudioPlayerProvider({
     }
 
     void audio.play().catch(() => {
-      // Blocked playback fires no play event, so isPlaying already reads false.
+      // Blocked playback fires no play event, so `isPlaying` already reads false.
     });
   }, []);
 
   const play = useCallback(
     (next: AudioTrack) => {
       const snapshot = dedupeBySrc(registryRef.current);
-      // Prefer the registered entry: it carries the page it was stamped with.
       const queued = snapshot.find((item) => item.src === next.src);
       const target = queued ?? withPage(next);
       const withTrack = queued ? snapshot : [target];
@@ -121,7 +118,6 @@ export function AudioPlayerProvider({
     const audio = audioRef.current;
     suppressPauseRef.current = true;
     audio?.pause();
-    // Drops the buffered resource; the element is reused for the next track.
     audio?.removeAttribute("src");
     trackRef.current = null;
     queueRef.current = [];
@@ -296,7 +292,7 @@ function withPage(track: AudioTrack): AudioTrack {
   if (track.href || typeof window === "undefined") {
     return track;
   }
-  // Registered in an effect, so the router already shows this blok's page.
+  // This runs in an effect, so the router already shows this blok's page.
   return { ...track, href: window.location.pathname };
 }
 

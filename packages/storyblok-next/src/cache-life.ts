@@ -1,6 +1,5 @@
-/** `cacheLife` profiles for `next.config.ts`. No runtime imports: the config loads it. */
+// `next.config.ts` loads this file, so it must have no runtime imports.
 export const CACHE_LIFE = {
-  /** Storyblok content; the publish webhook usually expires it long before the hour. */
   cms: {
     stale: 300,
     revalidate: 3600,

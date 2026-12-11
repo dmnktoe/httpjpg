@@ -9,15 +9,10 @@ import { spacingVar } from "../../lib/spacing-var";
 
 export interface BadgeGroupProps extends Omit<HTMLAttributes<HTMLElement>, "css"> {
   children: ReactNode;
-  /** @default "2" */
   gap?: string | number;
-  /** @default "center" */
   align?: "start" | "center" | "end";
-  /** @default "start" */
   justify?: "start" | "center" | "end";
-  /** @default true */
   wrap?: boolean;
-  /** Renders a `<span>`, valid inside a `<p>`. @default false */
   inline?: boolean;
   css?: SystemStyleObject;
 }

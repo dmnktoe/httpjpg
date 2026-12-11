@@ -29,11 +29,9 @@ export interface DividerProps extends Omit<ComponentPropsWithoutRef<"div">, "css
   orientation?: "horizontal" | "vertical";
   variant?: "solid" | "dashed" | "dotted" | "ascii" | "custom";
   preset?: DividerPreset;
-  /** Overrides `preset`. */
   pattern?: string;
   children?: ReactNode;
   thickness?: string;
-  /** Token path or raw CSS colour; Storyblok's hex must pass through as-is. */
   color?: string;
   spacing?: string | number;
   css?: SystemStyleObject;

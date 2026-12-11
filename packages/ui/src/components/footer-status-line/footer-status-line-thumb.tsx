@@ -8,9 +8,7 @@ export type FooterStatusLineThumbShape = "square" | "rounded" | "circle";
 
 export interface FooterStatusLineThumbProps extends HTMLAttributes<HTMLSpanElement> {
   src: string;
-  /** Empty by default: the text beside it already names the thing. */
   alt?: string;
-  /** Width token. The height matches unless `aspect` is `auto`. */
   size?: string;
   aspect?: "square" | "auto";
   shape?: FooterStatusLineThumbShape;
@@ -20,7 +18,6 @@ export interface FooterStatusLineThumbProps extends HTMLAttributes<HTMLSpanEleme
 
 const RADIUS = { square: "none", rounded: "sm", circle: "full" } as const;
 
-/** Keeps status-line image sizes on the token scale instead of drifting per widget. */
 export function FooterStatusLineThumb({
   src,
   alt = "",

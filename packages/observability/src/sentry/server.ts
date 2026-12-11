@@ -36,9 +36,16 @@ export function initSentryServer() {
 
 export function captureServerException(
   error: unknown,
-  context?: { tags?: Record<string, string>; extra?: Record<string, unknown> },
+  context?: {
+    tags?: Record<string, string>;
+    extra?: Record<string, unknown>;
+    fingerprint?: string[];
+  },
 ) {
   Sentry.withScope((scope) => {
+    if (context?.fingerprint) {
+      scope.setFingerprint(context.fingerprint);
+    }
     if (context?.tags) {
       for (const [key, value] of Object.entries(context.tags)) {
         scope.setTag(key, value);

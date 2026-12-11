@@ -1,4 +1,3 @@
-import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { API_ERROR, jsonError } from "@/lib/api-error";
@@ -12,6 +11,7 @@ import {
   publishAssetIds,
 } from "@/lib/feed/publish";
 import { foreignUrlMessage } from "@/lib/feed/uploads";
+import { feedUpstreamFailure } from "@/lib/feed/upstream";
 import {
   createPublishedStory,
   ensureFolder,
@@ -110,8 +110,9 @@ export async function POST(request: NextRequest) {
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    console.error("Feed publish failed:", error);
-    captureServerException(error, { tags: { route: "feed-posts" } });
-    return jsonError(API_ERROR.upstream, 502, { message: "Storyblok did not accept the post" });
+    return feedUpstreamFailure(error, {
+      route: "feed-posts",
+      message: "Storyblok did not accept the post",
+    });
   }
 }

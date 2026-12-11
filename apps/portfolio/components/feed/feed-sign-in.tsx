@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { API_ERROR, type ApiErrorCode } from "@/lib/api-error-code";
 import { ComposerApiError, signIn } from "@/lib/feed/compose/api";
 
 import { buttonClass, errorClass, fieldClass, hintClass, labelClass } from "./composer-styles";
@@ -34,7 +35,7 @@ export function FeedSignIn({ onSignedIn }: FeedSignInProps) {
       await signIn(token);
       onSignedIn();
     } catch (error) {
-      setFailure(signInFailure(error instanceof ComposerApiError ? error.status : 0));
+      setFailure(signInFailure(error instanceof ComposerApiError ? error.code : null));
     }
   });
 
@@ -76,14 +77,14 @@ export function FeedSignIn({ onSignedIn }: FeedSignInProps) {
   );
 }
 
-function signInFailure(status: number): string {
-  if (status === 401) {
+function signInFailure(code: ApiErrorCode | null): string {
+  if (code === API_ERROR.unauthorized) {
     return "that token does not open the feed";
   }
-  if (status === 429) {
+  if (code === API_ERROR.rateLimited) {
     return "too many tries — wait a minute";
   }
-  if (status === 503) {
+  if (code === API_ERROR.notConfigured) {
     return "publishing is not set up on this site";
   }
   return "the site did not answer — try again";

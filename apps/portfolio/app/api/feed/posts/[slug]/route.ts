@@ -14,6 +14,7 @@ import {
   postAssets,
 } from "@/lib/feed/publish";
 import { foreignUrlMessage } from "@/lib/feed/uploads";
+import { feedUpstreamFailure } from "@/lib/feed/upstream";
 import { deleteR2Object, r2Config, r2KeyOf } from "@/lib/integrations/r2";
 import {
   deleteAsset,
@@ -90,7 +91,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       { headers: NO_STORE },
     );
   } catch (error) {
-    return upstreamFailure(error, "Storyblok did not accept the edit");
+    return feedUpstreamFailure(error, {
+      route: "feed-post",
+      message: "Storyblok did not accept the edit",
+    });
   }
 }
 
@@ -107,7 +111,10 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const deleted = await deleteAssets(config, unused);
     return NextResponse.json({ ok: true, assets: deleted }, { headers: NO_STORE });
   } catch (error) {
-    return upstreamFailure(error, "Storyblok did not delete the post");
+    return feedUpstreamFailure(error, {
+      route: "feed-post",
+      message: "Storyblok did not delete the post",
+    });
   }
 }
 
@@ -144,7 +151,10 @@ async function openPost(
     }
     return { config, story };
   } catch (error) {
-    return upstreamFailure(error, "Storyblok did not answer for the post");
+    return feedUpstreamFailure(error, {
+      route: "feed-post",
+      message: "Storyblok did not answer for the post",
+    });
   }
 }
 
@@ -185,10 +195,4 @@ async function deleteAssets(config: MapiConfig, assets: PostAsset[]): Promise<nu
     }
   }
   return deleted;
-}
-
-function upstreamFailure(error: unknown, message: string): NextResponse {
-  console.error("Feed post request failed:", error);
-  captureServerException(error, { tags: { route: "feed-post" } });
-  return jsonError(API_ERROR.upstream, 502, { message });
 }

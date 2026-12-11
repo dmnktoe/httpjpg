@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 interface MockScope {
   setTag: ReturnType<typeof vi.fn>;
   setContext: ReturnType<typeof vi.fn>;
+  setFingerprint: ReturnType<typeof vi.fn>;
 }
 
 const mockScope: MockScope = {
   setTag: vi.fn(),
   setContext: vi.fn(),
+  setFingerprint: vi.fn(),
 };
 
 vi.mock("@sentry/nextjs", () => ({
@@ -54,6 +56,12 @@ describe("captureServerException", () => {
     });
   });
 
+  it("groups the event under the given fingerprint", () => {
+    captureServerException(new Error("grouped"), { fingerprint: ["storyblok-mapi", "401"] });
+
+    expect(mockScope.setFingerprint).toHaveBeenCalledWith(["storyblok-mapi", "401"]);
+  });
+
   it("works without context", () => {
     const error = new Error("bare");
 
@@ -61,6 +69,7 @@ describe("captureServerException", () => {
 
     expect(mockScope.setTag).not.toHaveBeenCalled();
     expect(mockScope.setContext).not.toHaveBeenCalled();
+    expect(mockScope.setFingerprint).not.toHaveBeenCalled();
     expect(Sentry.captureException).toHaveBeenCalledWith(error);
   });
 });

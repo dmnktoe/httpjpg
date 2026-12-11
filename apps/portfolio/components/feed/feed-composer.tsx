@@ -3,6 +3,7 @@
 import { Box, Link } from "@httpjpg/ui";
 import { useEffect, useState } from "react";
 
+import { API_ERROR } from "@/lib/api-error-code";
 import {
   ComposerApiError,
   type ComposerPost,
@@ -62,12 +63,12 @@ export function FeedComposer({ slug }: FeedComposerProps) {
         if (!isCurrent) {
           return;
         }
-        const status = error instanceof ComposerApiError ? error.status : 0;
-        if (status === 401) {
+        const code = error instanceof ComposerApiError ? error.code : null;
+        if (code === API_ERROR.unauthorized) {
           setSession("signed-out");
           return;
         }
-        setLoaded({ kind: status === 404 ? "missing" : "failed" });
+        setLoaded({ kind: code === API_ERROR.notFound ? "missing" : "failed" });
       });
     return () => {
       isCurrent = false;

@@ -68,7 +68,7 @@ describe("FeedComposer", () => {
   });
 
   it("says so when that post is gone", async () => {
-    vi.mocked(loadPost).mockRejectedValue(new ComposerApiError(404, "not found"));
+    vi.mocked(loadPost).mockRejectedValue(new ComposerApiError(404, "not found", "not_found"));
     render(<FeedComposer slug="abc" />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/does not exist/);
@@ -82,7 +82,9 @@ describe("FeedComposer", () => {
   });
 
   it("asks for the token again when the session has run out", async () => {
-    vi.mocked(loadPost).mockRejectedValue(new ComposerApiError(401, "unauthorized"));
+    vi.mocked(loadPost).mockRejectedValue(
+      new ComposerApiError(401, "unauthorized", "unauthorized"),
+    );
     render(<FeedComposer slug="abc" />);
 
     expect(await screen.findByRole("button", { name: "stub sign in" })).toBeInTheDocument();

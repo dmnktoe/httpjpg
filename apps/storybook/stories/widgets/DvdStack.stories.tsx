@@ -9,7 +9,8 @@ import preview from "#.storybook/preview";
  * spines, newest on top, and a rental slip tucked under the shelf names it.
  * Clicking a spine takes that film out, the wheel, the arrow keys and the
  * slip's arrows step through, and the case opens the film's entry on
- * Letterboxd.
+ * Letterboxd. Hovering the case swings its cover open over the disc in its
+ * tray.
  */
 const meta = preview.meta({
   title: "Widgets/DvdStack",

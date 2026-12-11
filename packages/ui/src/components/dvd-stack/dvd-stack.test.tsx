@@ -23,8 +23,14 @@ describe("DvdStack", () => {
     const dvdCase = screen.getByRole("link", { name: "two (2023) on Letterboxd" });
     expect(dvdCase).toHaveAttribute("href", "https://letterboxd.com/film/two/");
     expect(dvdCase).toHaveAttribute("target", "_blank");
-    expect(dvdCase.querySelector("img")).toHaveAttribute("src", "/posters/two.webp");
+    expect(dvdCase.querySelector("[data-dvd-cover] img")).toHaveAttribute(
+      "src",
+      "/posters/two.webp",
+    );
+    expect(dvdCase.querySelector("[data-dvd-tray] [data-dvd-disc]")).not.toBeNull();
+    expect(dvdCase.querySelector("[data-dvd-tray]")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("2023 · ★★★★ · seen 2 Dec")).toBeInTheDocument();
+    expect(container.querySelector("[data-dvd-slip] [data-dvd-barcode]")).not.toBeNull();
     expect(container.querySelector("[data-dvd-stack-count]")).toHaveTextContent("2/4");
   });
 

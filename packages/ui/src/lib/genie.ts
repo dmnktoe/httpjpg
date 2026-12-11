@@ -48,6 +48,7 @@ export interface GenieOptions {
   duration?: number;
   slices?: number;
   bleed?: number;
+  fade?: boolean;
 }
 
 export interface GeniePlayback {
@@ -123,10 +124,10 @@ const SPARKLE_CLASS = css({
 export function playGenie(
   element: HTMLElement,
   target: GenieRect,
-  { direction, duration = 560, slices = 24, bleed = 0 }: GenieOptions,
+  { direction, duration = 560, slices = 24, bleed = 0, fade = false }: GenieOptions,
 ): GeniePlayback {
   const box = toRect(element.getBoundingClientRect());
-  const reduced = prefersReducedMotion();
+  const reduced = fade || prefersReducedMotion();
   const canAnimate = reduced
     ? typeof element.animate === "function"
     : typeof window.requestAnimationFrame === "function";

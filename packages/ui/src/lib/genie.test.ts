@@ -488,6 +488,20 @@ describe("playGenie", () => {
     expect(animations[0]?.options.duration).toBe(200);
   });
 
+  it("fades in place when asked to, whatever the visitor's motion setting", () => {
+    stubReducedMotion(false);
+    const frames = stubFrames();
+    const animations = stubAnimate();
+
+    playGenie(windowElement(), DOCK, { direction: "minimize", fade: true });
+
+    expect(layers()).toHaveLength(1);
+    expect(animations[0]?.keyframes[1]).toMatchObject({ opacity: 0 });
+    expect(animations[0]?.options).toMatchObject({ duration: 200, direction: "normal" });
+    frames.step(16);
+    expect(document.querySelector("[data-genie-sparkles]")).toBeNull();
+  });
+
   it("copies the picture already showing and drops the ones never loaded", () => {
     stubFrames();
     const element = windowElement();

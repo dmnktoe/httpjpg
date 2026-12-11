@@ -2,53 +2,33 @@
 
 import { Box, playGenie } from "@httpjpg/ui";
 import { Dock } from "@httpjpg/ui/dock";
-import { Suspense, useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 
 import type { DockEntry, DockLinkEntry, DockMotion } from "./dock-provider";
 
 export interface DockStageProps {
   items: DockEntry[];
   links?: DockLinkEntry[];
-  motion: DockMotion | null;
+  motions: DockMotion[];
   onSettle: (motion: DockMotion) => void;
   onOpen: (id: string) => void;
+  onMinimizeAll?: () => void;
 }
 
-export function DockStage({ items, links = [], motion, onSettle, onOpen }: DockStageProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
+const MinimizeAllMiniature = lazy(() =>
+  import("./dock-tiles").then((tiles) => ({ default: tiles.MinimizeAllMiniature })),
+);
 
-  useLayoutEffect(() => {
-    if (!motion) {
-      return;
-    }
-    const entry = items.find((item) => item.id === motion.id);
-    const frame = entry?.getWindow();
-    const slot = stageRef.current?.querySelector<HTMLElement>(
-      `[data-dock-item="${motion.id}"] [data-dock-slot]`,
-    );
-    const target = slot?.querySelector<HTMLElement>("[data-dock-target]") ?? slot;
-    let active = true;
-    const playback =
-      frame && target
-        ? playGenie(frame, target.getBoundingClientRect(), {
-            direction: motion.direction,
-            bleed: entry?.bleed,
-          })
-        : null;
-    (playback?.finished ?? Promise.resolve()).then(() => {
-      if (active) {
-        onSettle(motion);
-      }
-    });
-    return () => {
-      active = false;
-      playback?.dispose();
-    };
-  }, [motion]);
-
+export function DockStage({
+  items,
+  links = [],
+  motions,
+  onSettle,
+  onOpen,
+  onMinimizeAll,
+}: DockStageProps) {
   return (
     <Box
-      ref={stageRef}
       css={{
         position: "fixed",
         bottom: "0",
@@ -64,7 +44,7 @@ export function DockStage({ items, links = [], motion, onSettle, onOpen }: DockS
             label: item.label,
             openLabel: item.openLabel,
             content: <Suspense fallback={null}>{item.tile}</Suspense>,
-            empty: motion?.id === item.id,
+            empty: motions.some((motion) => motion.id === item.id && !motion.fade),
           })),
           ...links.map((link) => ({
             id: link.id,
@@ -73,9 +53,70 @@ export function DockStage({ items, links = [], motion, onSettle, onOpen }: DockS
             href: link.href,
             content: <Suspense fallback={null}>{link.tile}</Suspense>,
           })),
+          ...(onMinimizeAll
+            ? [
+                {
+                  id: MINIMIZE_ALL_ID,
+                  label: "minimize all",
+                  openLabel: "Minimize all windows",
+                  action: true,
+                  content: (
+                    <Suspense fallback={null}>
+                      <MinimizeAllMiniature />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
         ]}
-        onOpen={onOpen}
+        onOpen={(id) => (id === MINIMIZE_ALL_ID ? onMinimizeAll?.() : onOpen(id))}
       />
+      {motions.map((motion) => (
+        <DockGenie
+          key={motion.id}
+          motion={motion}
+          entry={items.find((item) => item.id === motion.id)}
+          onSettle={onSettle}
+        />
+      ))}
     </Box>
   );
 }
+
+interface DockGenieProps {
+  motion: DockMotion;
+  entry: DockEntry | undefined;
+  onSettle: (motion: DockMotion) => void;
+}
+
+function DockGenie({ motion, entry, onSettle }: DockGenieProps) {
+  useLayoutEffect(() => {
+    const frame = entry?.getWindow();
+    const slot = document.querySelector<HTMLElement>(
+      `[data-dock-item="${motion.id}"] [data-dock-slot]`,
+    );
+    const target = slot?.querySelector<HTMLElement>("[data-dock-target]") ?? slot;
+    let active = true;
+    const playback =
+      frame && target
+        ? playGenie(frame, target.getBoundingClientRect(), {
+            direction: motion.direction,
+            bleed: entry?.bleed,
+            fade: motion.fade,
+          })
+        : null;
+    (playback?.finished ?? Promise.resolve()).then(() => {
+      if (active) {
+        onSettle(motion);
+      }
+    });
+    return () => {
+      active = false;
+      playback?.dispose();
+    };
+  }, [motion]);
+
+  return null;
+}
+
+const MINIMIZE_ALL_ID = "minimize-all";

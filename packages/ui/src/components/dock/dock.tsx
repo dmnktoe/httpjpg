@@ -36,6 +36,7 @@ export interface DockItem {
   content: ReactNode;
   empty?: boolean;
   href?: string;
+  action?: boolean;
 }
 
 export interface DockProps {
@@ -71,8 +72,8 @@ export function Dock(props: DockProps) {
 function DockShelf({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
   const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
   const unitRef = useRef(16 * DOCK_SLOT_REM);
-  const windows = items.filter((item) => !item.href);
-  const links = items.filter((item) => item.href);
+  const windows = items.filter((item) => !isTrailing(item));
+  const trailing = items.filter(isTrailing);
 
   const measureUnit = () => {
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -157,11 +158,11 @@ function DockShelf({ items, onOpen, label = "Dock", css: cssProp }: DockProps) {
           />
         ))}
       </AnimatePresence>
-      {links.length > 0 && (
+      {trailing.length > 0 && (
         <span aria-hidden="true" data-dock-separator="" className={SEPARATOR_CLASS} />
       )}
       <AnimatePresence initial={false}>
-        {links.map((item) => (
+        {trailing.map((item) => (
           <DockSlot
             key={item.id}
             item={item}
@@ -320,12 +321,17 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
       ref={buttonRef as RefObject<HTMLButtonElement>}
       type="button"
       aria-label={item.openLabel ?? `Open ${item.label} again`}
+      data-dock-action={item.action ? "" : undefined}
       {...shared}
     >
       {inner}
-      <span aria-hidden="true" data-dock-light="" className={LIGHT_CLASS} />
+      {!item.action && <span aria-hidden="true" data-dock-light="" className={LIGHT_CLASS} />}
     </m.button>
   );
+}
+
+function isTrailing(item: DockItem): boolean {
+  return Boolean(item.href || item.action);
 }
 
 function isFocusVisible(element: Element): boolean {

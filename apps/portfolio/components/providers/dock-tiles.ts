@@ -10,3 +10,4 @@ export { RecordCrateMiniature } from "@/components/widgets/record-crate-miniatur
 export { DvdMiniature } from "@/components/widgets/dvd-miniature";
 export { WeatherMiniature } from "@/components/widgets/weather-miniature";
 export { BirdMiniature } from "@/components/widgets/bird-miniature";
+export { MinimizeAllMiniature } from "@/components/ui/minimize-all-miniature";

@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.2](https://github.com/dmnktoe/httpjpg/compare/v2.18.1...v2.18.2) (2026-12-11)
+
+
+### Fixed
+
+* **portfolio:** show a reopened search as searching, not as no matches ([#710](https://github.com/dmnktoe/httpjpg/issues/710)) ([5dc07fd](https://github.com/dmnktoe/httpjpg/commit/5dc07fde439bf0f9703501e91231a0a8fee17fc2))
+* **portfolio:** show the cover of what is playing on listenbrainz ([#715](https://github.com/dmnktoe/httpjpg/issues/715)) ([c831b4c](https://github.com/dmnktoe/httpjpg/commit/c831b4c05c0ccb3ba3c0a513352416ccdc2823d0))
+
+
+### Dependencies
+
+* **storybook:** storybook 11 with typed csf 4 stories ([#707](https://github.com/dmnktoe/httpjpg/issues/707)) ([a16245c](https://github.com/dmnktoe/httpjpg/commit/a16245cb81c861f9ea8f3d895ff874af940d2754))
+* update dependency @sentry/nextjs to ^11.24.0 ([#713](https://github.com/dmnktoe/httpjpg/issues/713)) ([c2f2ecf](https://github.com/dmnktoe/httpjpg/commit/c2f2ecf8dac45f94b09391c652a1251889959d89))
+* update dependency next to ^16.5.0 ([#692](https://github.com/dmnktoe/httpjpg/issues/692)) ([65b91c2](https://github.com/dmnktoe/httpjpg/commit/65b91c2ae56f1308240b67adb61343f5affcc67d))
+* update dependency next to ^16.5.1 ([#714](https://github.com/dmnktoe/httpjpg/issues/714)) ([711ace4](https://github.com/dmnktoe/httpjpg/commit/711ace4d334a28df1873335597d0a29084aa9b7f))
+* update github actions ([#641](https://github.com/dmnktoe/httpjpg/issues/641)) ([3e06b2d](https://github.com/dmnktoe/httpjpg/commit/3e06b2df6b3dd7ea3f85987b396cd99b3632202d))
+* update production dependencies ([#669](https://github.com/dmnktoe/httpjpg/issues/669)) ([fb5a3e0](https://github.com/dmnktoe/httpjpg/commit/fb5a3e0859ffbfec6c2226aff45f9c4ba9e7f32c))
+
 ## [2.18.1](https://github.com/dmnktoe/httpjpg/compare/v2.18.0...v2.18.1) (2026-12-09)
 
 

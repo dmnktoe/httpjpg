@@ -41,7 +41,11 @@ interface ListenbrainzListen {
     artist_name?: string;
     release_name?: string;
     mbid_mapping?: ListenbrainzMapping;
-    additional_info?: { recording_mbid?: string };
+    additional_info?: {
+      recording_mbid?: string;
+      release_mbid?: string;
+      release_group_mbid?: string;
+    };
   };
 }
 
@@ -71,6 +75,7 @@ const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
 
 const LISTENBRAINZ_USERNAME = /^[\w.-]{1,64}$/;
+const MBID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export function isListenbrainzUsername(value: unknown): value is string {
   return typeof value === "string" && LISTENBRAINZ_USERNAME.test(value);
@@ -94,10 +99,7 @@ export function toTrack(listen: ListenbrainzListen, username: string): Listenbra
     artist,
     album: meta?.release_name?.trim() || null,
     url: mbid ? `https://musicbrainz.org/recording/${mbid}` : listenbrainzProfileUrl(username),
-    image:
-      mapping?.caa_release_mbid && mapping.caa_id
-        ? `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`
-        : null,
+    image: coverUrl(meta),
     nowPlaying: listen.playing_now === true,
     listenedAt:
       typeof listen.listened_at === "number"
@@ -198,4 +200,21 @@ export function playCountOf(
 
 function nameKey(artist: string, title: string): string {
   return `${artist.trim().toLowerCase()}\n${title.trim().toLowerCase()}`;
+}
+
+function coverUrl(meta: ListenbrainzListen["track_metadata"]): string | null {
+  const mapping = meta?.mbid_mapping;
+  if (mapping?.caa_release_mbid && mapping.caa_id) {
+    return `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`;
+  }
+  const release = meta?.additional_info?.release_mbid;
+  if (isMbid(release)) {
+    return `https://coverartarchive.org/release/${release}/front-250`;
+  }
+  const group = meta?.additional_info?.release_group_mbid;
+  return isMbid(group) ? `https://coverartarchive.org/release-group/${group}/front-250` : null;
+}
+
+function isMbid(value: unknown): value is string {
+  return typeof value === "string" && MBID.test(value);
 }

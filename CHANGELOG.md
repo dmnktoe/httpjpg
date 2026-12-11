@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.0](https://github.com/dmnktoe/httpjpg/compare/v2.18.2...v2.19.0) (2026-12-11)
+
+
+### Added
+
+* **portfolio:** look up listenbrainz covers by name with a user token ([#716](https://github.com/dmnktoe/httpjpg/issues/716)) ([aead091](https://github.com/dmnktoe/httpjpg/commit/aead0919f0f41d868d5fdec9be3ccbf90267a659))
+* **portfolio:** storyblok 8 with a server-rendered live preview and less client js ([#705](https://github.com/dmnktoe/httpjpg/issues/705)) ([6aee134](https://github.com/dmnktoe/httpjpg/commit/6aee134342e522ce45751e690944868f9770e84d))
+
+
+### Fixed
+
+* **portfolio:** ask for the request before llms.txt reads its index ([#709](https://github.com/dmnktoe/httpjpg/issues/709)) ([efee275](https://github.com/dmnktoe/httpjpg/commit/efee27527847144102bb6c7a204e71294d735af1))
+* **portfolio:** hold a failed cloudflare or listenbrainz stats read for a minute ([#711](https://github.com/dmnktoe/httpjpg/issues/711)) ([1661491](https://github.com/dmnktoe/httpjpg/commit/166149193ef4563ca23177c964b3836c8d9c00ea))
+* **portfolio:** tell a refused storyblok token apart from an outage ([#708](https://github.com/dmnktoe/httpjpg/issues/708)) ([dbc6fb8](https://github.com/dmnktoe/httpjpg/commit/dbc6fb8447372d5194c84a4cf2cce01c28e7db04))
+
+
+### Changed
+
+* weekly cleanup for search helpers, studio grid export, and agents drift ([#712](https://github.com/dmnktoe/httpjpg/issues/712)) ([a197880](https://github.com/dmnktoe/httpjpg/commit/a197880c9aea06b06d40719a311657ffe71cbc25))
+
+
+### Dependencies
+
+* update dependency motion to v15 ([#694](https://github.com/dmnktoe/httpjpg/issues/694)) ([bc0a320](https://github.com/dmnktoe/httpjpg/commit/bc0a320ce1cce2e7fb738d7b67fd81b52bd7f7ef))
+* update dev dependencies ([#703](https://github.com/dmnktoe/httpjpg/issues/703)) ([7f4e68e](https://github.com/dmnktoe/httpjpg/commit/7f4e68e8e7aead19802b77e3da9f52b499acf1db))
+
 ## [2.18.2](https://github.com/dmnktoe/httpjpg/compare/v2.18.1...v2.18.2) (2026-12-11)
 
 

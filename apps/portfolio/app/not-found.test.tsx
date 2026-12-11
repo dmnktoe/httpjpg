@@ -13,6 +13,20 @@ describe("RootNotFound", () => {
     expect(screen.queryByText("page_not_found")).not.toBeInTheDocument();
   });
 
+  it("draws the cat's ears with single backslashes", () => {
+    render(<RootNotFound />);
+    const cat = screen.getByLabelText("404 — page not found");
+    expect(cat.textContent).toContain("/\\___/\\\n");
+    expect(cat.textContent).not.toContain("\\\\");
+  });
+
+  it("keeps the text off the screen edge and centred", () => {
+    render(<RootNotFound />);
+    const text = screen.getByText(/doesn't exist or has been moved/);
+    expect(text).toHaveClass("jpg-paragraph--align_center");
+    expect(text.closest("[style*='--container-max']")).not.toBeNull();
+  });
+
   it("links back to the home page", () => {
     render(<RootNotFound />);
     expect(screen.getByRole("link", { name: /back to home/i })).toHaveAttribute("href", "/");

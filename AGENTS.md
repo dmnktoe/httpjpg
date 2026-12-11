@@ -9,8 +9,8 @@ When generating or updating code: read neighboring files first, prefer the exist
 ## Stack
 
 - **TypeScript** — strict mode, `interface` for object shapes, no `enum`
-- **Node.js** ≥ 22.12 (pinned via `.nvmrc` to 26.14.0), ESM-only (`"type": "module"` in every workspace package except `@httpjpg/env`, whose `load-env.js` is CommonJS; the private root `package.json` does not declare it)
-- **Next.js 16.4** App Router + **Cache Components** (`cacheComponents` + `partialPrefetching`) — Server Components by default, route handlers in `app/api/*`
+- **Node.js** ≥ 22.12 (pinned via `.nvmrc` to 26.15.0), ESM-only (`"type": "module"` in every workspace package except `@httpjpg/env`, whose `load-env.js` is CommonJS; the private root `package.json` does not declare it)
+- **Next.js 16.5** App Router + **Cache Components** (`cacheComponents` + `partialPrefetching`) — Server Components by default, route handlers in `app/api/*`
 - **React 19** — functional components only
 - **Panda CSS** (zero-runtime) — `css({})` / `cx()` / token-aware patterns; tokens from `@httpjpg/tokens`
 - **Storyblok** — Visual Editor live-bridge in dev, draft mode in production
@@ -238,7 +238,7 @@ Command palette (`⌘K` / `Ctrl+K`) has search + ask sharing one corpus.
 - **Ask sees all the work.** `selectAskSources` = ranked matches (with `selectPassages`) + every other work as a one-line catalog, one numbering, same order as the `sources` event. The prompt carries today's date; a later date is "upcoming".
 - **Answers are cleaned server-side** (`createAnswerCleaner`): gpt-oss `【n】` → `[n]`, `**` dropped, before streaming and `firstCitedSource`. Clients render plain text.
 - **Retrieval regressions go in the eval cases of `prompt.test.ts`** (question → expected source) before weights or terms change.
-- **`GET /api/search`** → `{ results, suggestions }`. **`POST /api/ask`** streams NDJSON (`sources` → `delta` → `action`|`error`). Both rate-limited; a 429 carries `Retry-After`.
+- **`GET /api/search`** → `{ results, suggestions, terms }` (`terms` are the query words the palette highlights). **`POST /api/ask`** streams NDJSON (`sources` → `delta` → `action`|`error`). Both rate-limited; a 429 carries `Retry-After`.
 - **A busy model gets one more try** when Groq refused before the answer began and asked for at most 8 s (`retry-after` → `GroqApiError.retryAfter`); otherwise the `error` event (`ai_busy`) carries `retryAfter`, and the clients say how long to wait.
 - **`action` is derived**, not asked for: `firstCitedSource()` resolves the first `[n]` citation; `readAskStream` re-checks same-origin. External / uncited answers get no action.
 - **AI is optional.** No `GROQ_API_KEY` → ask is 503 / hidden; search still works. Prompts in the app (`buildAskMessages`), never in `@httpjpg/ai`.

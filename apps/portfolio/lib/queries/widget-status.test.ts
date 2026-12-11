@@ -218,7 +218,7 @@ describe("getWidgetStatus", () => {
   it("holds the play counts for the hour, and a failed stats read for a minute", async () => {
     vi.mocked(cacheLife).mockClear();
     fetchListenbrainzPlayCounts.mockResolvedValueOnce({ "rec-1": 12 });
-    await readListenbrainzListens("user");
+    await readListenbrainzListens("user", undefined);
     expect(vi.mocked(cacheLife).mock.calls).toEqual([
       [{ revalidate: WIDGET_MAX_AGE.listenbrainz }],
       [{ revalidate: WIDGET_MAX_AGE.listenbrainzStats }],
@@ -226,7 +226,7 @@ describe("getWidgetStatus", () => {
 
     vi.mocked(cacheLife).mockClear();
     fetchListenbrainzPlayCounts.mockResolvedValueOnce(null);
-    await readListenbrainzListens("user");
+    await readListenbrainzListens("user", undefined);
     expect(vi.mocked(cacheLife).mock.calls).toEqual([
       [{ revalidate: WIDGET_MAX_AGE.listenbrainz }],
       [{ revalidate: WIDGET_FAILURE_MAX_AGE }],

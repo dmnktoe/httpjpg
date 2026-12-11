@@ -19,7 +19,20 @@ global.fetch = vi.fn() as MockedFunction<typeof fetch>;
 const mockFetch = global.fetch as MockedFunction<typeof fetch>;
 
 function jsonResponse(body: unknown, ok = true, status = 200): Response {
-  return { ok, status, json: async () => body } as Response;
+  const headers = new Headers({ "content-type": "application/json" });
+  return { ok, status, headers, json: async () => body } as Response;
+}
+
+function browserCheckResponse(): Response {
+  const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
+  return {
+    ok: true,
+    status: 200,
+    headers,
+    json: async () => {
+      throw new SyntaxError("Unexpected token '<'");
+    },
+  } as unknown as Response;
 }
 
 const LISTEN = {
@@ -160,6 +173,37 @@ describe("fetchListenbrainzListens", () => {
     routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({ release_mbid: "x" }) });
     await fetchListenbrainzListens("dom");
     expect(mockFetch.mock.calls.some(([url]) => String(url).includes("/lookup/"))).toBe(false);
+  });
+
+  it("tells the browser check apart from a malformed answer and warns about it", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    routeFetch({
+      "/playing-now": browserCheckResponse(),
+      "/listens?count=4": browserCheckResponse(),
+    });
+
+    const result = await fetchListenbrainzListens("dom");
+
+    expect(result).toMatchObject({ ok: false, status: 503 });
+    expect(!result.ok && result.message).toContain("browser check");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("ListenBrainz listens"));
+    warn.mockRestore();
+  });
+
+  it("keeps the listens when only what is playing hits the browser check", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    routeFetch({
+      "/playing-now": browserCheckResponse(),
+      "/listens?count=4": jsonResponse({ payload: { listens: [LISTEN] } }),
+      "/listen-count": jsonResponse({ payload: { count: 7 } }),
+    });
+
+    const result = await fetchListenbrainzListens("dom");
+
+    expect(result).toMatchObject({ ok: true, total: 7 });
+    expect(result.ok && result.tracks.map((track) => track.title)).toEqual(["Teardrop"]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("ListenBrainz playing-now"));
+    warn.mockRestore();
   });
 
   it("names the config field when the user does not exist", async () => {

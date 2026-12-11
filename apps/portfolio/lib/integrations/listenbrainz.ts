@@ -70,6 +70,7 @@ const DEFAULT_LIMIT = 4;
 // The API allows no more, and the stats behind it are recomputed once a day.
 const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
+const BROWSER_CHECK = "ListenBrainz answered with its browser check instead of JSON.";
 
 const LISTENBRAINZ_USERNAME = /^[\w.-]{1,64}$/;
 
@@ -124,18 +125,18 @@ export async function fetchListenbrainzListens(
     return listensResult;
   }
 
-  const listens = await readJson<ListenbrainzListensResponse>(
+  const listens = await readListenbrainzJson<ListenbrainzListensResponse>(
     listensResult.response,
-    "ListenBrainz",
+    "listens",
   );
   if (!listens.ok) {
     return listens;
   }
   const now = nowResult.ok
-    ? await readJson<ListenbrainzListensResponse>(nowResult.response, "ListenBrainz")
+    ? await readListenbrainzJson<ListenbrainzListensResponse>(nowResult.response, "playing-now")
     : null;
   const count = countResult.ok
-    ? await readJson<ListenbrainzCountResponse>(countResult.response, "ListenBrainz")
+    ? await readListenbrainzJson<ListenbrainzCountResponse>(countResult.response, "listen-count")
     : null;
 
   const playing = now?.ok ? (now.data?.payload?.listens ?? []) : [];
@@ -169,7 +170,10 @@ export async function fetchListenbrainzPlayCounts(
   if (!result.ok || result.response.status === 204) {
     return null;
   }
-  const body = await readJson<ListenbrainzRecordingStatsResponse>(result.response, "ListenBrainz");
+  const body = await readListenbrainzJson<ListenbrainzRecordingStatsResponse>(
+    result.response,
+    "stats",
+  );
   if (!body.ok) {
     return null;
   }
@@ -221,9 +225,25 @@ async function withLookedUpCover(
   if (!result.ok) {
     return track;
   }
-  const body = await readJson<ListenbrainzLookupResponse>(result.response, "ListenBrainz");
+  const body = await readListenbrainzJson<ListenbrainzLookupResponse>(
+    result.response,
+    "metadata lookup",
+  );
   const release = body.ok ? body.data?.release_mbid : null;
   return release
     ? { ...track, image: `https://coverartarchive.org/release/${release}/front-250` }
     : track;
+}
+
+// ListenBrainz's gateway now and then answers a request with an HTML page that
+// asks a browser to prove itself — with a 200, so only the content type tells.
+async function readListenbrainzJson<T>(
+  response: Response,
+  endpoint: string,
+): Promise<{ ok: true; data: T } | HttpFailure> {
+  if (response.headers.get("content-type")?.includes("text/html")) {
+    console.warn(`ListenBrainz ${endpoint}: ${BROWSER_CHECK}`);
+    return { ok: false, status: 503, message: BROWSER_CHECK };
+  }
+  return readJson<T>(response, "ListenBrainz");
 }

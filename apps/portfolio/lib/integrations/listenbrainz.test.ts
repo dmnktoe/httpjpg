@@ -129,7 +129,7 @@ describe("fetchListenbrainzListens", () => {
     expect(result.ok && result.tracks).toHaveLength(1);
   });
 
-  it("looks up the cover of what is playing by name when a token is set", async () => {
+  it("looks up a listen without a cover by name when a token is set", async () => {
     const release = "e37dac2d-c46b-4f1f-9dde-f390a4618f6f";
     routeFetch({
       "/playing-now": jsonResponse({
@@ -142,9 +142,7 @@ describe("fetchListenbrainzListens", () => {
           ],
         },
       }),
-      "/listens?count=4": jsonResponse({
-        payload: { listens: [{ track_metadata: { track_name: "Risingson", artist_name: "x" } }] },
-      }),
+      "/listens?count=4": jsonResponse({ payload: { listens: [LISTEN] } }),
       "/metadata/lookup/": jsonResponse({ release_mbid: release }),
     });
 
@@ -152,7 +150,7 @@ describe("fetchListenbrainzListens", () => {
 
     expect(result.ok && result.tracks.map((track) => track.image)).toEqual([
       `https://coverartarchive.org/release/${release}/front-250`,
-      null,
+      "https://coverartarchive.org/release/rel-1/42-250.jpg",
     ]);
     const lookups = mockFetch.mock.calls.filter(([url]) => String(url).includes("/lookup/"));
     expect(lookups).toHaveLength(1);

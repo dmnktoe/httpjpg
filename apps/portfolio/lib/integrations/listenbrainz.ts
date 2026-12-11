@@ -227,7 +227,7 @@ async function withLookedUpCover(
   track: ListenbrainzTrack,
   token: string,
 ): Promise<ListenbrainzTrack> {
-  if (!track.nowPlaying || track.image) {
+  if (track.image) {
     return track;
   }
   const query = new URLSearchParams({ artist_name: track.artist, recording_name: track.title });

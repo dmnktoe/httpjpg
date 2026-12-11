@@ -16,6 +16,8 @@ vi.mock("next/navigation", () => ({ unstable_rethrow: vi.fn() }));
 vi.mock("next/server", () => ({ connection: vi.fn() }));
 vi.mock("@/lib/queries/config", () => ({ getSiteConfig, getSeoDefaults, getAuthor }));
 
+import { connection } from "next/server";
+
 import { GET } from "./route";
 
 beforeEach(() => {
@@ -26,6 +28,21 @@ beforeEach(() => {
 });
 
 describe("GET /llms.txt", () => {
+  it("asks for the request before it reads the index", async () => {
+    const order: string[] = [];
+    vi.mocked(connection).mockImplementationOnce(async () => {
+      order.push("connection");
+    });
+    getSearchIndex.mockImplementationOnce(async () => {
+      order.push("index");
+      return [];
+    });
+
+    await GET();
+
+    expect(order).toEqual(["connection", "index"]);
+  });
+
   it("renders an llmstxt.org index from the search corpus", async () => {
     getSearchIndex.mockResolvedValueOnce([
       { kind: "page", href: "/about", title: "About", tags: [], excerpt: "Hello there." },

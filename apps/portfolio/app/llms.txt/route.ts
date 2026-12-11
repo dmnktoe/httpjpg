@@ -11,14 +11,13 @@ const EXCERPT_LIMIT = 200;
 
 // The format follows https://llmstxt.org.
 export async function GET() {
+  await connection();
   let documents: SearchDocument[];
   try {
     documents = await getSearchIndex();
   } catch (error) {
     unstable_rethrow(error);
     captureServerException(error, { tags: { route: "llms.txt" } });
-    // This runs at request time, so a build-time outage does not freeze the fallback.
-    await connection();
     return new Response("Index unavailable", { status: 503 });
   }
 

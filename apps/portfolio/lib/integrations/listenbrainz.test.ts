@@ -129,6 +129,59 @@ describe("fetchListenbrainzListens", () => {
     expect(result.ok && result.tracks).toHaveLength(1);
   });
 
+  it("looks up the cover of what is playing by name when a token is set", async () => {
+    const release = "e37dac2d-c46b-4f1f-9dde-f390a4618f6f";
+    routeFetch({
+      "/playing-now": jsonResponse({
+        payload: {
+          listens: [
+            {
+              ...PLAYING,
+              track_metadata: { ...PLAYING.track_metadata, release_name: "Mezzanine" },
+            },
+          ],
+        },
+      }),
+      "/listens?count=4": jsonResponse({
+        payload: { listens: [{ track_metadata: { track_name: "Risingson", artist_name: "x" } }] },
+      }),
+      "/metadata/lookup/": jsonResponse({ release_mbid: release }),
+    });
+
+    const result = await fetchListenbrainzListens("dom", "tok");
+
+    expect(result.ok && result.tracks.map((track) => track.image)).toEqual([
+      `https://coverartarchive.org/release/${release}/front-250`,
+      null,
+    ]);
+    const lookups = mockFetch.mock.calls.filter(([url]) => String(url).includes("/lookup/"));
+    expect(lookups).toHaveLength(1);
+    expect(String(lookups[0]?.[0])).toContain(
+      "artist_name=Massive+Attack&recording_name=Angel&release_name=Mezzanine",
+    );
+    expect(lookups[0]?.[1]).toMatchObject({ headers: { Authorization: "Token tok" } });
+  });
+
+  it("leaves the glyph when the lookup finds nothing, fails or has no token", async () => {
+    const listens = {
+      "/playing-now": jsonResponse({ payload: { listens: [PLAYING] } }),
+      "/listens?count=4": jsonResponse({ payload: { listens: [] } }),
+    };
+
+    routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({}) });
+    const unmatched = await fetchListenbrainzListens("dom", "tok");
+    expect(unmatched.ok && unmatched.tracks[0]?.image).toBeNull();
+
+    routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({}, false, 401) });
+    const refused = await fetchListenbrainzListens("dom", "tok");
+    expect(refused.ok && refused.tracks[0]?.image).toBeNull();
+
+    mockFetch.mockClear();
+    routeFetch({ ...listens, "/metadata/lookup/": jsonResponse({ release_mbid: "x" }) });
+    await fetchListenbrainzListens("dom");
+    expect(mockFetch.mock.calls.some(([url]) => String(url).includes("/lookup/"))).toBe(false);
+  });
+
   it("names the config field when the user does not exist", async () => {
     routeFetch({});
 

@@ -1,3 +1,5 @@
+import { env } from "@httpjpg/env";
+
 import { isListenbrainzUsername } from "@/lib/integrations/listenbrainz";
 import { readListenbrainzListens, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 import {
@@ -23,7 +25,7 @@ export const GET = widgetRoute(
       return widgetNotConfigured("ListenBrainz username", "listenbrainz_username");
     }
 
-    const listens = await readListenbrainzListens(username.value);
+    const listens = await readListenbrainzListens(username.value, env.LISTENBRAINZ_TOKEN);
     if (!listens) {
       return widgetUpstreamError("ListenBrainz", {
         status: 502,

@@ -7,6 +7,7 @@ const mockEnv = vi.hoisted(() => ({
   YOUTUBE_API_KEY: "youtube-key" as string | undefined,
   GITHUB_API_TOKEN: undefined as string | undefined,
   DISCOGS_TOKEN: "discogs-token" as string | undefined,
+  LISTENBRAINZ_TOKEN: "listenbrainz-token" as string | undefined,
   WAKATIME_API_KEY: "waka-key" as string | undefined,
 }));
 
@@ -193,7 +194,7 @@ describe("getWidgetStatus", () => {
     const status = await getWidgetStatus();
 
     expect(status.listenbrainz).toMatchObject({ total: 42, playCount: 12 });
-    expect(fetchListenbrainzListens).toHaveBeenCalledWith("user");
+    expect(fetchListenbrainzListens).toHaveBeenCalledWith("user", "listenbrainz-token");
   });
 
   it("keeps the ListenBrainz line without play counts when the stats fail", async () => {

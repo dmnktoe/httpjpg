@@ -57,6 +57,10 @@ interface ListenbrainzCountResponse {
   payload?: { count?: number };
 }
 
+interface ListenbrainzLookupResponse {
+  release_mbid?: string;
+}
+
 interface ListenbrainzRecordingStat {
   track_name?: string;
   artist_name?: string;
@@ -111,6 +115,7 @@ export function toTrack(listen: ListenbrainzListen, username: string): Listenbra
 
 export async function fetchListenbrainzListens(
   username: string,
+  token?: string,
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
   const user = `${API_URL}/user/${encodeURIComponent(username)}`;
@@ -143,12 +148,15 @@ export async function fetchListenbrainzListens(
     .map((listen) => toTrack(listen, username))
     .filter((track): track is ListenbrainzTrack => track !== null)
     .slice(0, Math.max(1, limit));
+  const covered = token
+    ? await Promise.all(tracks.map((track) => withLookedUpCover(track, token)))
+    : tracks;
   const total = count?.ok ? count.data?.payload?.count : undefined;
 
   return {
     ok: true,
     total: typeof total === "number" && Number.isFinite(total) ? total : null,
-    tracks: await pixelateEach(tracks, "image", {
+    tracks: await pixelateEach(covered, "image", {
       width: PIXEL_GRID.thumb,
       height: PIXEL_GRID.thumb,
     }),
@@ -213,6 +221,31 @@ function coverUrl(meta: ListenbrainzListen["track_metadata"]): string | null {
   }
   const group = meta?.additional_info?.release_group_mbid;
   return isMbid(group) ? `https://coverartarchive.org/release-group/${group}/front-250` : null;
+}
+
+async function withLookedUpCover(
+  track: ListenbrainzTrack,
+  token: string,
+): Promise<ListenbrainzTrack> {
+  if (!track.nowPlaying || track.image) {
+    return track;
+  }
+  const query = new URLSearchParams({ artist_name: track.artist, recording_name: track.title });
+  if (track.album) {
+    query.set("release_name", track.album);
+  }
+  const result = await fetchWithTimeout(`${API_URL}/metadata/lookup/?${query}`, {
+    label: "ListenBrainz",
+    headers: { Accept: "application/json", Authorization: `Token ${token}` },
+  });
+  if (!result.ok) {
+    return track;
+  }
+  const body = await readJson<ListenbrainzLookupResponse>(result.response, "ListenBrainz");
+  const release = body.ok ? body.data?.release_mbid : null;
+  return isMbid(release)
+    ? { ...track, image: `https://coverartarchive.org/release/${release}/front-250` }
+    : track;
 }
 
 function isMbid(value: unknown): value is string {

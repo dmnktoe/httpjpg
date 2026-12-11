@@ -35,9 +35,9 @@
     "@vitest/coverage-v8": "catalog:",
     "husky": "^9.1.7",
     "jsdom": "catalog:",
-    "lint-staged": "^17.6.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "turbo": "^2.11.14",
     "typescript": "catalog:",
     "vitest": "catalog:"

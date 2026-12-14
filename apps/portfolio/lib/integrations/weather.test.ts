@@ -1,13 +1,7 @@
 // @vitest-environment node
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
-import {
-  fetchWeather,
-  fetchWeatherForecast,
-  weatherCondition,
-  weatherEmoji,
-  weatherKind,
-} from "./weather";
+import { fetchWeatherForecast, weatherCondition, weatherEmoji, weatherKind } from "./weather";
 
 global.fetch = vi.fn() as MockedFunction<typeof fetch>;
 const mockFetch = global.fetch as MockedFunction<typeof fetch>;
@@ -92,130 +86,6 @@ describe("weatherCondition", () => {
   });
 });
 
-describe("fetchWeather", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("returns the current temperature and emoji", async () => {
-    mockFetch.mockResolvedValueOnce(
-      weatherResponse({ current: { temperature_2m: 18.4, weather_code: 2, is_day: 1 } }),
-    );
-
-    const result = await fetchWeather(51.3127, 9.4797);
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("latitude=51.3127&longitude=9.4797"),
-      expect.objectContaining({ cache: "no-store" }),
-    );
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("current=temperature_2m,weather_code,is_day"),
-      expect.anything(),
-    );
-    expect(result).toEqual({
-      ok: true,
-      temperature: 18.4,
-      code: 2,
-      emoji: "⛅",
-      condition: "partly cloudy",
-      isDay: true,
-    });
-  });
-
-  it("picks the night emoji when the API reports darkness", async () => {
-    mockFetch.mockResolvedValueOnce(
-      weatherResponse({ current: { temperature_2m: 12, weather_code: 0, is_day: 0 } }),
-    );
-
-    const result = await fetchWeather(51.3127, 9.4797);
-
-    expect(result).toEqual({
-      ok: true,
-      temperature: 12,
-      code: 0,
-      emoji: "🌙",
-      condition: "clear",
-      isDay: false,
-    });
-  });
-
-  it("assumes daylight when is_day is missing", async () => {
-    mockFetch.mockResolvedValueOnce(
-      weatherResponse({ current: { temperature_2m: 12, weather_code: 0 } }),
-    );
-
-    const result = await fetchWeather(51.3127, 9.4797);
-
-    expect(result).toMatchObject({ ok: true, emoji: "☀️", isDay: true });
-  });
-
-  it("surfaces a non-200 response as a failure", async () => {
-    mockFetch.mockResolvedValueOnce(weatherResponse("", false, 503));
-    const result = await fetchWeather(0, 0);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.status).toBe(503);
-    }
-  });
-
-  it("fails on a malformed payload", async () => {
-    mockFetch.mockResolvedValueOnce(weatherResponse({ current: {} }));
-    const result = await fetchWeather(0, 0);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.status).toBe(502);
-    }
-  });
-
-  it("fails on a payload without a current block", async () => {
-    mockFetch.mockResolvedValueOnce(weatherResponse({}));
-
-    const result = await fetchWeather(0, 0);
-
-    expect(result).toMatchObject({ ok: false, status: 502 });
-  });
-
-  it("answers a body that is not JSON with a 502 instead of throwing", async () => {
-    mockFetch.mockResolvedValueOnce(notJsonResponse());
-
-    await expect(fetchWeather(0, 0)).resolves.toMatchObject({ ok: false, status: 502 });
-  });
-
-  it("reports a timeout as a 504", async () => {
-    mockFetch.mockRejectedValueOnce(new DOMException("aborted", "AbortError"));
-
-    const result = await fetchWeather(0, 0);
-
-    expect(result).toEqual({
-      ok: false,
-      status: 504,
-      message: "Weather request timed out.",
-    });
-  });
-
-  it("re-throws unexpected network errors", async () => {
-    mockFetch.mockRejectedValueOnce(new TypeError("network down"));
-
-    await expect(fetchWeather(0, 0)).rejects.toThrow("network down");
-  });
-
-  it("aborts the request once the timeout elapses", async () => {
-    vi.useFakeTimers();
-    mockFetch.mockImplementationOnce((_url, init) => {
-      const signal = (init as RequestInit).signal as AbortSignal;
-      return new Promise((_resolve, reject) => {
-        signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
-      });
-    });
-
-    const pending = fetchWeather(0, 0);
-    await vi.advanceTimersByTimeAsync(5000);
-
-    await expect(pending).resolves.toMatchObject({ ok: false, status: 504 });
-    vi.useRealTimers();
-  });
-});
-
 describe("weatherKind", () => {
   it("sorts WMO codes into the skies the glyphs draw", () => {
     expect(weatherKind(0)).toBe("clear");
@@ -271,6 +141,7 @@ describe("fetchWeatherForecast", () => {
     expect(result).toEqual({
       ok: true,
       temperature: 7.4,
+      code: 2,
       kind: "partly",
       condition: "partly cloudy",
       isDay: false,
@@ -320,6 +191,7 @@ describe("fetchWeatherForecast", () => {
     expect(result).toEqual({
       ok: true,
       temperature: 7,
+      code: 0,
       kind: "clear",
       condition: "clear",
       isDay: true,
@@ -327,6 +199,42 @@ describe("fetchWeatherForecast", () => {
       low: undefined,
       days: [],
     });
+  });
+
+  it("asks for the place and assumes daylight when is_day is missing", async () => {
+    mockFetch.mockResolvedValueOnce(
+      weatherResponse({ current: { temperature_2m: 12, weather_code: 0 } }),
+    );
+
+    const result = await fetchWeatherForecast(51.3127, 9.4797);
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining("latitude=51.3127&longitude=9.4797"),
+      expect.objectContaining({ cache: "no-store" }),
+    );
+    expect(result).toMatchObject({ ok: true, isDay: true });
+  });
+
+  it("fails on a malformed current block", async () => {
+    mockFetch.mockResolvedValueOnce(weatherResponse({ current: {} }));
+
+    await expect(fetchWeatherForecast(0, 0)).resolves.toMatchObject({ ok: false, status: 502 });
+  });
+
+  it("reports a timeout as a 504", async () => {
+    mockFetch.mockRejectedValueOnce(new DOMException("aborted", "AbortError"));
+
+    await expect(fetchWeatherForecast(0, 0)).resolves.toEqual({
+      ok: false,
+      status: 504,
+      message: "Weather request timed out.",
+    });
+  });
+
+  it("re-throws unexpected network errors", async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError("network down"));
+
+    await expect(fetchWeatherForecast(0, 0)).rejects.toThrow("network down");
   });
 
   it("fails on a payload without a current block", async () => {

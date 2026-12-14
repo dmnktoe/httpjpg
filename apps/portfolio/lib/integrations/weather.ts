@@ -2,17 +2,6 @@ import type { WeatherKind } from "@httpjpg/ui";
 
 import { fetchWithTimeout, readJson } from "./http";
 
-interface WeatherFetchResult {
-  ok: true;
-  temperature: number;
-  code: number;
-  emoji: string;
-  condition: string;
-  isDay: boolean;
-}
-
-export type WeatherResult = WeatherFetchResult | { ok: false; status: number; message: string };
-
 export interface WeatherForecastDay {
   date: string;
   kind: WeatherKind;
@@ -23,6 +12,7 @@ export interface WeatherForecastDay {
 interface WeatherForecastFetchResult {
   ok: true;
   temperature: number;
+  code: number;
   kind: WeatherKind;
   condition: string;
   isDay: boolean;
@@ -141,38 +131,6 @@ export function weatherKind(code: number): WeatherKind {
   return "cloudy";
 }
 
-export async function fetchWeather(latitude: number, longitude: number): Promise<WeatherResult> {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day`;
-
-  const result = await fetchWithTimeout(url, { label: "Weather" });
-  if (!result.ok) {
-    return result;
-  }
-
-  const body = await readJson<OpenMeteoResponse | null>(result.response, "weather");
-  if (!body.ok) {
-    return body;
-  }
-  const data = body.data;
-  const code = Number(data?.current?.weather_code);
-  const temperature = Number(data?.current?.temperature_2m);
-  if (Number.isNaN(code) || Number.isNaN(temperature)) {
-    return { ok: false, status: 502, message: "Malformed weather response." };
-  }
-
-  // Open-Meteo sends `is_day` as 1 or 0; a missing field counts as day, so a partial payload shows no moon.
-  const isDay = Number(data?.current?.is_day) !== 0;
-
-  return {
-    ok: true,
-    temperature,
-    code,
-    emoji: weatherEmoji(code, isDay),
-    condition: weatherCondition(code),
-    isDay,
-  };
-}
-
 export async function fetchWeatherForecast(
   latitude: number,
   longitude: number,
@@ -200,6 +158,7 @@ export async function fetchWeatherForecast(
   return {
     ok: true,
     temperature,
+    code,
     kind: weatherKind(code),
     condition: weatherCondition(code),
     isDay: Number(data?.current?.is_day) !== 0,

@@ -16,6 +16,7 @@ export interface WidgetConfig {
   schalkeEnabled: boolean;
   wakatimeEnabled: boolean;
   spotifyEnabled: boolean;
+  spotifyStatusEnabled: boolean;
   nostalgiaSlideshowEnabled: boolean;
   askEnabled: boolean;
   feedPanelEnabled: boolean;
@@ -47,6 +48,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     schalkeEnabled: config?.schalke_enabled ?? false,
     wakatimeEnabled: config?.wakatime_enabled ?? false,
     spotifyEnabled: config?.spotify_enabled ?? false,
+    spotifyStatusEnabled: config?.spotify_status_enabled ?? false,
     nostalgiaSlideshowEnabled: config?.nostalgia_slideshow_enabled ?? false,
     askEnabled: config?.ask_enabled ?? false,
     feedPanelEnabled: config?.feed_panel_enabled ?? false,

@@ -239,6 +239,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                       letterboxdEnabled={widgetConfig.letterboxdEnabled}
                       discogsEnabled={widgetConfig.discogsEnabled}
                       listenbrainzEnabled={widgetConfig.listenbrainzEnabled}
+                      spotifyEnabled={widgetConfig.spotifyStatusEnabled}
                       steamEnabled={widgetConfig.steamEnabled}
                       youtubeEnabled={widgetConfig.youtubeEnabled}
                       githubEnabled={widgetConfig.githubEnabled}

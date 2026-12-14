@@ -15,6 +15,7 @@ import { LetterboxdStatus } from "./letterboxd-status";
 import { ListenbrainzStatus } from "./listenbrainz-status";
 import { RedditStatus } from "./reddit-status";
 import { SchalkeStatus } from "./schalke-status";
+import { SpotifyStatus } from "./spotify-status";
 import { SteamStatus } from "./steam-status";
 import { TrophyStatus } from "./trophy-status";
 import { WakatimeStatus } from "./wakatime-status";
@@ -26,6 +27,7 @@ export interface FooterStatusProps {
   letterboxdEnabled?: boolean;
   discogsEnabled?: boolean;
   listenbrainzEnabled?: boolean;
+  spotifyEnabled?: boolean;
   steamEnabled?: boolean;
   youtubeEnabled?: boolean;
   githubEnabled?: boolean;
@@ -46,6 +48,7 @@ export function FooterStatus({
   letterboxdEnabled = false,
   discogsEnabled = false,
   listenbrainzEnabled = false,
+  spotifyEnabled = false,
   steamEnabled = false,
   youtubeEnabled = false,
   githubEnabled = false,
@@ -59,6 +62,7 @@ export function FooterStatus({
     letterboxdEnabled ||
     discogsEnabled ||
     listenbrainzEnabled ||
+    spotifyEnabled ||
     steamEnabled ||
     youtubeEnabled ||
     githubEnabled ||
@@ -131,6 +135,14 @@ export function FooterStatus({
           loaded={status.loaded}
         />
       ),
+    },
+    {
+      key: "spotify",
+      enabled: spotifyEnabled,
+      isLive: status.data?.spotify?.isPlaying ?? false,
+      date: null,
+      hasContent: Boolean(status.data?.spotify),
+      node: <SpotifyStatus track={status.data?.spotify ?? null} loaded={status.loaded} />,
     },
     {
       key: "steam",

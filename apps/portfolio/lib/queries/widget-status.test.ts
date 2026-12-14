@@ -9,6 +9,9 @@ const mockEnv = vi.hoisted(() => ({
   DISCOGS_TOKEN: "discogs-token" as string | undefined,
   LISTENBRAINZ_TOKEN: "listenbrainz-token" as string | undefined,
   WAKATIME_API_KEY: "waka-key" as string | undefined,
+  SPOTIFY_CLIENT_ID: "spotify-id",
+  SPOTIFY_CLIENT_SECRET: "spotify-secret",
+  SPOTIFY_REFRESH_TOKEN: "spotify-refresh",
 }));
 
 vi.mock("@httpjpg/env", () => ({ env: mockEnv }));
@@ -31,6 +34,7 @@ const {
   fetchListenbrainzPlayCounts,
   fetchListenbrainzTop,
   fetchListenbrainzActivity,
+  fetchSpotifyStatus,
   isPlainUsername,
 } = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -47,6 +51,7 @@ const {
   fetchListenbrainzPlayCounts: vi.fn(),
   fetchListenbrainzTop: vi.fn(),
   fetchListenbrainzActivity: vi.fn(),
+  fetchSpotifyStatus: vi.fn(),
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
 
@@ -84,6 +89,7 @@ vi.mock("../integrations/listenbrainz-charts", () => ({
   fetchListenbrainzTop,
   fetchListenbrainzActivity,
 }));
+vi.mock("../integrations/spotify-status", () => ({ fetchSpotifyStatus }));
 vi.mock("../integrations/psn-trophies", () => ({
   fetchRecentTrophies,
   isPsnUsername: isPlainUsername,
@@ -100,6 +106,14 @@ import {
   WIDGET_MAX_AGE,
 } from "./widget-status";
 
+const SPOTIFY_TRACK = {
+  title: "Angel",
+  artist: "Massive Attack",
+  image: null,
+  url: "https://open.spotify.com/track/1",
+  isPlaying: true,
+};
+
 const ALL_ENABLED = {
   letterboxd_enabled: true,
   letterboxd_username: "user",
@@ -107,6 +121,7 @@ const ALL_ENABLED = {
   discogs_username: "user",
   listenbrainz_enabled: true,
   listenbrainz_username: "user",
+  spotify_status_enabled: true,
   steam_enabled: true,
   steam_id: "76561197960435530",
   youtube_enabled: true,
@@ -149,6 +164,7 @@ beforeEach(() => {
     total: 42,
   });
   fetchListenbrainzPlayCounts.mockResolvedValue(null);
+  fetchSpotifyStatus.mockResolvedValue({ ok: true, track: SPOTIFY_TRACK });
   fetchXTimeline.mockResolvedValue({ ok: true, timeline: { profile: {}, posts: [] } });
   fetchRecentTrophies.mockResolvedValue({
     ok: true,
@@ -181,6 +197,7 @@ describe("getWidgetStatus", () => {
         total: 42,
         playCount: null,
       },
+      spotify: SPOTIFY_TRACK,
       steam: { profile: {}, games: [] },
       youtube: { channel: {}, videos: [] },
       github: { profile: {}, activity: [] },
@@ -345,6 +362,7 @@ describe("getWidgetStatus", () => {
       letterboxd: null,
       discogs: null,
       listenbrainz: null,
+      spotify: null,
       steam: null,
       youtube: null,
       github: null,
@@ -402,6 +420,37 @@ describe("getWidgetStatus", () => {
 
     expect(status.listenbrainz).toBeNull();
     expect(fetchListenbrainzListens).not.toHaveBeenCalled();
+  });
+
+  it("reads Spotify with the server credentials, and leaves it out while the line is off", async () => {
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+
+    await expect(getWidgetStatus()).resolves.toMatchObject({ spotify: SPOTIFY_TRACK });
+    expect(fetchSpotifyStatus).toHaveBeenCalledWith(
+      "spotify-id",
+      "spotify-secret",
+      "spotify-refresh",
+    );
+    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_MAX_AGE.spotify });
+
+    fetchSpotifyStatus.mockClear();
+    getConfig.mockResolvedValueOnce({ ...ALL_ENABLED, spotify_status_enabled: false });
+
+    await expect(getWidgetStatus()).resolves.toMatchObject({ spotify: null });
+    expect(fetchSpotifyStatus).not.toHaveBeenCalled();
+  });
+
+  it("leaves the Spotify line out when nothing is on or the read fails", async () => {
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    fetchSpotifyStatus.mockResolvedValueOnce({ ok: true, track: null });
+
+    await expect(getWidgetStatus()).resolves.toMatchObject({ spotify: null });
+
+    getConfig.mockResolvedValueOnce(ALL_ENABLED);
+    fetchSpotifyStatus.mockResolvedValueOnce({ ok: false, status: 502, message: "x" });
+
+    await expect(getWidgetStatus()).resolves.toMatchObject({ spotify: null });
+    expect(cacheLife).toHaveBeenCalledWith({ revalidate: WIDGET_FAILURE_MAX_AGE });
   });
 
   it("passes each new widget its setting and server key", async () => {

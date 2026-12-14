@@ -216,6 +216,11 @@ export const settingsBlocks: BlockDef[] = [
           tooltip: true,
         }),
         psn_username: field.text("PSN · Username"),
+        spotify_status_enabled: field.boolean("Spotify · Footer · Now Playing", "false", {
+          description:
+            "One-line footer status with the track that is on. It shows while Spotify has one and leaves when nothing is on.",
+          tooltip: true,
+        }),
         spotify_enabled: field.boolean("Spotify · Dock · Now Playing", "false"),
         weather_dashboard_enabled: field.boolean("Weather · Dock · Dashboard", "false", {
           description:

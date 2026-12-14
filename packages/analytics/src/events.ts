@@ -12,6 +12,7 @@ export type OutboundDestination =
   | "letterboxd"
   | "discogs"
   | "listenbrainz"
+  | "spotify"
   | "steam"
   | "youtube"
   | "reddit"

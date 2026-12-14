@@ -175,6 +175,10 @@ export default defineConfig({
           "10%, 50%, 90%": { transform: "translate(-0.25rem, 0.0625rem)" },
           "30%, 70%": { transform: "translate(0.25rem, -0.0625rem)" },
         },
+        jukeboxTubes: {
+          "0%": { filter: "hue-rotate(0deg)" },
+          "100%": { filter: "hue-rotate(360deg)" },
+        },
       },
       tokens: {
         colors: toPandaTokens(colors),

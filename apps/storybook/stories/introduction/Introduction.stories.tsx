@@ -280,7 +280,7 @@ export default function MyPage() {
                 {
                   cat: "Widgets",
                   items:
-                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter · Dock · FeedPanel · FeedPanelTab · FloatingWidget · SystemWindow · CalendarMonth · BuddyList · ActivityMonitor · RecordCrate · DvdStack · WeatherDashboard · TweetTimeline · TweetBird",
+                    "MusicPlayer · NowPlaying · MiniPlayer · CommandPalette · FooterStatusLine · CloudflareLogo · Userbars · DesktopDownloads · DesktopMedia · CookieBanner · CookieCenter · Dock · FeedPanel · FeedPanelTab · FloatingWidget · SystemWindow · CalendarMonth · BuddyList · ActivityMonitor · RecordCrate · DvdStack · Jukebox · WeatherDashboard · TweetTimeline · TweetBird",
                 },
                 {
                   cat: "Utilities",

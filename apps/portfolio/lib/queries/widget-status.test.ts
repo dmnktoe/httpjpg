@@ -29,6 +29,8 @@ const {
   fetchWakatimeWeek,
   fetchListenbrainzListens,
   fetchListenbrainzPlayCounts,
+  fetchListenbrainzTop,
+  fetchListenbrainzActivity,
   isPlainUsername,
 } = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -43,6 +45,8 @@ const {
   fetchWakatimeWeek: vi.fn(),
   fetchListenbrainzListens: vi.fn(),
   fetchListenbrainzPlayCounts: vi.fn(),
+  fetchListenbrainzTop: vi.fn(),
+  fetchListenbrainzActivity: vi.fn(),
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
 
@@ -76,6 +80,10 @@ vi.mock("../integrations/listenbrainz", async (importOriginal) => ({
   fetchListenbrainzListens,
   fetchListenbrainzPlayCounts,
 }));
+vi.mock("../integrations/listenbrainz-charts", () => ({
+  fetchListenbrainzTop,
+  fetchListenbrainzActivity,
+}));
 vi.mock("../integrations/psn-trophies", () => ({
   fetchRecentTrophies,
   isPsnUsername: isPlainUsername,
@@ -85,6 +93,7 @@ import { cacheLife } from "next/cache";
 
 import {
   getWidgetStatus,
+  readListenbrainzCharts,
   readListenbrainzListens,
   readX,
   WIDGET_FAILURE_MAX_AGE,
@@ -447,5 +456,69 @@ describe("getWidgetStatus", () => {
     expect(status.discogs).not.toBeNull();
     expect(status.letterboxd).not.toBeNull();
     expect(status.trophies).not.toBeNull();
+  });
+});
+
+describe("readListenbrainzCharts", () => {
+  const BUSY = { ok: false, status: 503, message: "busy" };
+
+  function entry(name: string) {
+    return { name, artist: null, count: 3, url: null };
+  }
+
+  beforeEach(() => {
+    fetchListenbrainzTop.mockImplementation(async (_username, kind, range) => ({
+      ok: true,
+      entries: [entry(`${kind} ${range}`)],
+      cover: kind === "releases" ? `cover ${range}` : null,
+    }));
+    fetchListenbrainzActivity.mockImplementation(async (_username, range) => ({
+      ok: true,
+      points: [{ label: range, count: 2 }],
+    }));
+  });
+
+  it("reads the three ranges with their lists, activity and cover", async () => {
+    const result = await readListenbrainzCharts("user", "token");
+
+    expect(result).toEqual({
+      ok: true,
+      charts: {
+        week: {
+          artists: [entry("artists this_week")],
+          releases: [entry("releases this_week")],
+          recordings: [entry("recordings this_week")],
+          activity: [{ label: "this_week", count: 2 }],
+          cover: "cover this_week",
+        },
+        month: expect.objectContaining({ cover: "cover this_month" }),
+        allTime: expect.objectContaining({ artists: [entry("artists all_time")] }),
+      },
+    });
+    expect(fetchListenbrainzTop).toHaveBeenCalledTimes(9);
+    expect(fetchListenbrainzTop).toHaveBeenCalledWith("user", "releases", "this_month", "token");
+    expect(fetchListenbrainzActivity).toHaveBeenCalledWith("user", "all_time", "token");
+    expect(vi.mocked(cacheLife).mock.calls).toEqual(
+      Array.from({ length: 12 }, () => [{ revalidate: WIDGET_MAX_AGE.listenbrainzStats }]),
+    );
+  });
+
+  it("keeps what it read when one list or the activity fails", async () => {
+    fetchListenbrainzTop.mockResolvedValueOnce(BUSY);
+    fetchListenbrainzActivity.mockResolvedValueOnce(BUSY);
+
+    const result = await readListenbrainzCharts("user", undefined);
+
+    expect(result).toMatchObject({
+      ok: true,
+      charts: { week: { artists: [], activity: [], releases: [entry("releases this_week")] } },
+    });
+    expect(vi.mocked(cacheLife)).toHaveBeenCalledWith({ revalidate: WIDGET_FAILURE_MAX_AGE });
+  });
+
+  it("answers the failure when no list could be read", async () => {
+    fetchListenbrainzTop.mockResolvedValue(BUSY);
+
+    await expect(readListenbrainzCharts("user", undefined)).resolves.toEqual(BUSY);
   });
 });

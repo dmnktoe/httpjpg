@@ -116,6 +116,28 @@ describe("fetchListenbrainzListens", () => {
     });
   });
 
+  it("sends the token with every request once it is set", async () => {
+    routeFetch({
+      "/playing-now": jsonResponse({ payload: { listens: [PLAYING] } }),
+      "/listens?count=4": jsonResponse({ payload: { listens: [] } }),
+      "/metadata/lookup/": jsonResponse({}),
+    });
+
+    await fetchListenbrainzListens("dom", "tok");
+    await fetchListenbrainzPlayCounts("dom", "tok");
+    expect(mockFetch.mock.calls.length).toBeGreaterThan(0);
+    for (const [, init] of mockFetch.mock.calls) {
+      expect(init?.headers).toMatchObject({ Authorization: "Token tok" });
+    }
+
+    mockFetch.mockClear();
+    await fetchListenbrainzListens("dom");
+    await fetchListenbrainzPlayCounts("dom");
+    for (const [, init] of mockFetch.mock.calls) {
+      expect(init?.headers).not.toHaveProperty("Authorization");
+    }
+  });
+
   it("names the site in the user agent of every request", async () => {
     routeFetch({
       "/playing-now": jsonResponse({ payload: { listens: [PLAYING] } }),

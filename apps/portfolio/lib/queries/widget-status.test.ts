@@ -201,6 +201,7 @@ describe("getWidgetStatus", () => {
 
     expect(status.listenbrainz).toMatchObject({ total: 42, playCount: 12 });
     expect(fetchListenbrainzListens).toHaveBeenCalledWith("user", "listenbrainz-token");
+    expect(fetchListenbrainzPlayCounts).toHaveBeenCalledWith("user", "listenbrainz-token");
   });
 
   it("keeps the ListenBrainz line without play counts when the stats fail", async () => {

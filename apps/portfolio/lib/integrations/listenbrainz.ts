@@ -116,7 +116,7 @@ export async function fetchListenbrainzListens(
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
   const user = `${API_URL}/user/${encodeURIComponent(username)}`;
-  const request = { label: "ListenBrainz", hint: HINT, headers: JSON_HEADERS };
+  const request = { label: "ListenBrainz", hint: HINT, headers: listenbrainzHeaders(token) };
   const [nowResult, listensResult, countResult] = await Promise.all([
     fetchWithTimeout(`${user}/playing-now`, request),
     fetchWithTimeout(`${user}/listens?count=${Math.max(1, limit)}`, request),
@@ -162,10 +162,11 @@ export async function fetchListenbrainzListens(
 
 export async function fetchListenbrainzPlayCounts(
   username: string,
+  token?: string,
 ): Promise<ListenbrainzPlayCounts | null> {
   const result = await fetchWithTimeout(
     `${API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
-    { label: "ListenBrainz", headers: JSON_HEADERS, timeoutMs: 10_000 },
+    { label: "ListenBrainz", headers: listenbrainzHeaders(token), timeoutMs: 10_000 },
   );
   // ListenBrainz answers 204 until it has computed the stats for this user.
   if (!result.ok || result.response.status === 204) {
@@ -221,7 +222,7 @@ async function withLookedUpCover(
   }
   const result = await fetchWithTimeout(`${API_URL}/metadata/lookup/?${query}`, {
     label: "ListenBrainz",
-    headers: { ...JSON_HEADERS, Authorization: `Token ${token}` },
+    headers: listenbrainzHeaders(token),
   });
   if (!result.ok) {
     return track;
@@ -234,6 +235,10 @@ async function withLookedUpCover(
   return release
     ? { ...track, image: `https://coverartarchive.org/release/${release}/front-250` }
     : track;
+}
+
+function listenbrainzHeaders(token: string | undefined): Record<string, string> {
+  return token ? { ...JSON_HEADERS, Authorization: `Token ${token}` } : JSON_HEADERS;
 }
 
 async function readListenbrainzJson<T>(

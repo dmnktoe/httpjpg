@@ -133,9 +133,9 @@ async function readListenbrainz(username: string, token: string | undefined) {
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
 
-async function readListenbrainzPlayCounts(username: string) {
+async function readListenbrainzPlayCounts(username: string, token: string | undefined) {
   "use cache";
-  const counts = await fetchListenbrainzPlayCounts(username);
+  const counts = await fetchListenbrainzPlayCounts(username, token);
   cacheLife({ revalidate: counts ? WIDGET_MAX_AGE.listenbrainzStats : WIDGET_FAILURE_MAX_AGE });
   return counts;
 }
@@ -154,7 +154,7 @@ export async function readListenbrainzListens(
 ): Promise<ListenbrainzListens | null> {
   const [fresh, counts] = await Promise.all([
     readListenbrainz(username, token),
-    readListenbrainzPlayCounts(username).catch(() => null),
+    readListenbrainzPlayCounts(username, token).catch(() => null),
   ]);
   if (fresh) {
     lastListenbrainz = { username, ...fresh };

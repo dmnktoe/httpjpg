@@ -8,6 +8,7 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import type { PsnTrophy } from "@/lib/integrations/psn-trophies";
 
 export interface TrophyStatusProps {
@@ -17,6 +18,8 @@ export interface TrophyStatusProps {
 }
 
 export function TrophyStatus({ trophy, avatar, loaded }: TrophyStatusProps) {
+  const openWindow = useDockOpener("psn");
+
   if (!trophy) {
     return loaded ? null : <FooterStatusLine label="psn" loading />;
   }
@@ -24,6 +27,8 @@ export function TrophyStatus({ trophy, avatar, loaded }: TrophyStatusProps) {
   return (
     <FooterStatusLine
       label="psn"
+      onOpen={openWindow}
+      openLabel="Open the trophy card"
       href={trophy.url}
       onClick={() =>
         trackOutboundClick({

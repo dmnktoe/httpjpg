@@ -11,7 +11,13 @@ vi.mock("@httpjpg/ui", async (importOriginal) => ({
   playGenie,
 }));
 
-import { type DockLinkEntry, DockProvider, useDockItem, useDockLink } from "./dock-provider";
+import {
+  type DockLinkEntry,
+  DockProvider,
+  useDockItem,
+  useDockLink,
+  useDockOpener,
+} from "./dock-provider";
 
 interface WidgetProps {
   id: string;
@@ -40,6 +46,15 @@ function Widget({ id, flag, enabled = true, bleed }: WidgetProps) {
         {`Minimize ${id}`}
       </button>
     </div>
+  );
+}
+
+function Opener({ id }: { id: string }) {
+  const open = useDockOpener(id);
+  return (
+    <button type="button" disabled={!open} onClick={open}>
+      {`Show ${id}`}
+    </button>
   );
 }
 
@@ -191,6 +206,58 @@ describe("DockProvider", () => {
 
     expect(playGenie).toHaveBeenCalledTimes(1);
     expect(music.read()).toBe(false);
+  });
+
+  describe("opening from elsewhere", () => {
+    function opener(id: string): HTMLElement {
+      return screen.getByRole("button", { name: `Show ${id}` });
+    }
+
+    it("offers nothing without a dock", () => {
+      render(<Opener id="feed" />);
+
+      expect(opener("feed")).toBeDisabled();
+    });
+
+    it("pours a docked window out, and offers nothing while it is open or unknown", async () => {
+      const feed = flag();
+      feed.write(true);
+      render(
+        <DockProvider>
+          <Widget id="feed" flag={feed} />
+          <Opener id="feed" />
+          <Opener id="music" />
+        </DockProvider>,
+      );
+
+      await waitFor(() => expect(opener("feed")).toBeEnabled());
+      expect(opener("music")).toBeDisabled();
+
+      fireEvent.click(opener("feed"));
+
+      await waitFor(() => expect(feed.read()).toBe(false));
+      expect(playGenie).toHaveBeenCalledWith(
+        screen.getByTestId("feed"),
+        expect.anything(),
+        expect.objectContaining({ direction: "restore" }),
+      );
+      expect(dockButton("feed")).toBeNull();
+      expect(opener("feed")).toBeDisabled();
+    });
+
+    it("offers nothing for a window that does not dock here", async () => {
+      const feed = flag();
+      feed.write(true);
+      render(
+        <DockProvider>
+          <Widget id="feed" flag={feed} enabled={false} />
+          <Opener id="feed" />
+        </DockProvider>,
+      );
+
+      await act(async () => {});
+      expect(opener("feed")).toBeDisabled();
+    });
   });
 
   describe("minimize all", () => {

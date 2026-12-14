@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import type { XPost, XProfile } from "@/lib/integrations/x-posts";
 
 export interface XStatusProps {
@@ -26,6 +27,8 @@ function formatFollowerCount(value: number): string {
 }
 
 export function XStatus({ profile, post, loaded }: XStatusProps) {
+  const openWindow = useDockOpener("x-client");
+
   if (!profile || !post) {
     return loaded ? null : <FooterStatusLine label="x" loading />;
   }
@@ -33,6 +36,8 @@ export function XStatus({ profile, post, loaded }: XStatusProps) {
   return (
     <FooterStatusLine
       label="x"
+      onOpen={openWindow}
+      openLabel="Open the timeline"
       href={post.url}
       onClick={() =>
         trackOutboundClick({

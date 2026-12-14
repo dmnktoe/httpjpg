@@ -8,6 +8,7 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import type { LetterboxdFilm } from "@/lib/integrations/letterboxd";
 
 export interface LetterboxdStatusProps {
@@ -22,6 +23,8 @@ function formatRating(rating: number): string {
 }
 
 export function LetterboxdStatus({ film, loaded }: LetterboxdStatusProps) {
+  const openWindow = useDockOpener("video-store");
+
   if (!film) {
     return loaded ? null : <FooterStatusLine label="letterboxd" loading />;
   }
@@ -29,6 +32,8 @@ export function LetterboxdStatus({ film, loaded }: LetterboxdStatusProps) {
   return (
     <FooterStatusLine
       label="letterboxd"
+      onOpen={openWindow}
+      openLabel="Open the video store"
       href={film.url}
       onClick={() =>
         trackOutboundClick({

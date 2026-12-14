@@ -4,6 +4,8 @@ import { publicEnv } from "@httpjpg/env/public";
 import { Box } from "@httpjpg/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
+
 const HOME_TIMEZONE = "Europe/Berlin";
 
 // Intl throws on an unknown zone and an unset one means the visitor's, so this always names the home zone.
@@ -86,6 +88,7 @@ export function WeatherTime() {
     () => "",
   );
   const [weather, setWeather] = useState<Weather | null>(null);
+  const openWeather = useDockOpener("weather");
 
   useEffect(() => {
     const fetchCurrent = async () => {
@@ -133,7 +136,24 @@ export function WeatherTime() {
         {offset}
       </Box>
       {weather && (
-        <>
+        <Box
+          as={openWeather ? "button" : "span"}
+          type={openWeather ? "button" : undefined}
+          title={openWeather ? "Open the weather" : undefined}
+          onClick={openWeather}
+          css={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            padding: "0",
+            color: "inherit",
+            fontFamily: "mono",
+            fontSize: "xs",
+            bg: "transparent",
+            border: "none",
+            cursor: openWeather ? "pointer" : undefined,
+          }}
+        >
           <Box as="span" aria-hidden="true">
             {weather.emoji}
           </Box>
@@ -148,7 +168,7 @@ export function WeatherTime() {
           <Box as="span" css={{ opacity: 70 }}>
             {Math.round(weather.temperature)}°
           </Box>
-        </>
+        </Box>
       )}
     </Box>
   );

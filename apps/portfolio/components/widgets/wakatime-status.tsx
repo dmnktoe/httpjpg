@@ -8,6 +8,7 @@ import {
   FooterStatusLineText,
 } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import { formatCodingTime, type WakatimeWeek } from "@/lib/integrations/wakatime";
 
 export interface WakatimeStatusProps {
@@ -16,6 +17,8 @@ export interface WakatimeStatusProps {
 }
 
 export function WakatimeStatus({ week, loaded }: WakatimeStatusProps) {
+  const openWindow = useDockOpener("activity-monitor");
+
   if (!week) {
     return loaded ? null : <FooterStatusLine label="wakatime" loading />;
   }
@@ -26,6 +29,8 @@ export function WakatimeStatus({ week, loaded }: WakatimeStatusProps) {
   return (
     <FooterStatusLine
       label="wakatime"
+      onOpen={openWindow}
+      openLabel="Open the activity monitor"
       href={href}
       onClick={
         href ? () => trackOutboundClick({ destination: "wakatime", href, label: time }) : undefined

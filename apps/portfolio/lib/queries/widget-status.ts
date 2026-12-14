@@ -133,25 +133,45 @@ async function readListenbrainz(username: string, token: string | undefined) {
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
 
-async function readListenbrainzPlayCounts(username: string) {
+async function readListenbrainzPlayCounts(username: string, token: string | undefined) {
   "use cache";
-  const counts = await fetchListenbrainzPlayCounts(username);
+  const counts = await fetchListenbrainzPlayCounts(username, token);
   cacheLife({ revalidate: counts ? WIDGET_MAX_AGE.listenbrainzStats : WIDGET_FAILURE_MAX_AGE });
   return counts;
 }
+
+interface HeldListenbrainz {
+  username: string;
+  tracks: ListenbrainzListens["tracks"];
+  total: ListenbrainzListens["total"];
+}
+
+let lastListenbrainz: HeldListenbrainz | null = null;
 
 export async function readListenbrainzListens(
   username: string,
   token: string | undefined,
 ): Promise<ListenbrainzListens | null> {
-  const [listens, counts] = await Promise.all([
+  const [fresh, counts] = await Promise.all([
     readListenbrainz(username, token),
-    readListenbrainzPlayCounts(username).catch(() => null),
+    readListenbrainzPlayCounts(username, token).catch(() => null),
   ]);
+  if (fresh) {
+    lastListenbrainz = { username, ...fresh };
+  }
+  const listens = fresh ?? heldListenbrainz(username);
   if (!listens) {
     return null;
   }
   return { ...listens, playCount: playCountOf(listens.tracks[0], counts) };
+}
+
+function heldListenbrainz(username: string): Omit<ListenbrainzListens, "playCount"> | null {
+  if (lastListenbrainz?.username !== username) {
+    return null;
+  }
+  const tracks = lastListenbrainz.tracks.filter((track) => !track.nowPlaying);
+  return tracks.length > 0 ? { tracks, total: lastListenbrainz.total } : null;
 }
 
 export async function readSteamStatus(steamId: string, apiKey: string): Promise<SteamFetchResult> {

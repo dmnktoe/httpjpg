@@ -341,6 +341,40 @@ describe("Dock", () => {
     });
   });
 
+  describe("actions", () => {
+    const ACTION: DockItem = {
+      id: "minimize-all",
+      label: "minimize all",
+      openLabel: "Minimize all windows",
+      action: true,
+      content: <i>windows</i>,
+    };
+
+    it("stands behind the separator as a button without a light", () => {
+      const { container } = render(
+        <Dock items={[ITEMS[0] as DockItem, ACTION]} onOpen={() => {}} />,
+      );
+      const button = screen.getByRole("button", { name: "Minimize all windows" });
+
+      expect(button).toHaveAttribute("data-dock-action");
+      expect(button.querySelector("[data-dock-light]")).toBeNull();
+      expect(button.querySelector("[data-dock-label]")).toHaveTextContent("minimize all");
+      expect(container.querySelector("[data-dock-separator]")?.nextElementSibling).toBe(button);
+    });
+
+    it("bounces, then runs", async () => {
+      const bounces = stubAnimate();
+      const onOpen = vi.fn();
+      render(<Dock items={[ACTION]} onOpen={onOpen} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Minimize all windows" }));
+      expect(onOpen).not.toHaveBeenCalled();
+      await act(async () => bounces[0]?.finish());
+
+      expect(onOpen).toHaveBeenCalledExactlyOnceWith("minimize-all");
+    });
+  });
+
   it("adds and drops windows at once for visitors who asked for less motion", () => {
     mockReducedMotion.mockReturnValue(true);
     const { rerender } = render(<Dock items={ITEMS.slice(0, 1)} onOpen={() => {}} />);

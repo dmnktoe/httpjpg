@@ -53,6 +53,10 @@ export function CalendarMiniature() {
             <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
             <stop offset="1" stopColor="#ffffff" stopOpacity="0.05" />
           </linearGradient>
+          <linearGradient id={`${id}-seat`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000000" stopOpacity="0.34" />
+            <stop offset="1" stopColor="#000000" stopOpacity="0" />
+          </linearGradient>
           <linearGradient id={`${id}-wire`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#6d747b" />
             <stop offset="0.4" stopColor="#ffffff" />
@@ -75,6 +79,8 @@ export function CalendarMiniature() {
         <path d="M14 99H114L118 105H10Z" fill={ref("base-top")} />
         <path d="M11 104.6H117" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="0.6" />
         <path d="M12 113.6H116" stroke="#4d5359" strokeOpacity="0.6" strokeWidth="0.6" />
+
+        <path data-calendar-seat="" d="M17 103H112L114.5 106.4H14.5Z" fill={ref("seat")} />
 
         <rect x="19" y="27" width="91" height="76" rx="2.5" fill={ref("edges")} />
         <g stroke="#b8b1a3" strokeWidth="0.45">
@@ -172,7 +178,21 @@ export function CalendarMiniature() {
         {RINGS.map((x) => (
           <g key={x}>
             <ellipse cx={x} cy="30.5" rx="1.6" ry="1.2" fill="#3b1210" />
+            <path
+              d={`M${x + 1.5} 30.6L${x + 2.9} 33.4`}
+              stroke="#5c0c07"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
             <rect x={x - 1.1} y="18.5" width="2.2" height="12.5" rx="1.1" fill={ref("wire")} />
+            <path
+              d={`M${x - 0.25} 19.3V21.6`}
+              stroke="#ffffff"
+              strokeOpacity="0.9"
+              strokeWidth="0.5"
+              strokeLinecap="round"
+            />
           </g>
         ))}
       </svg>

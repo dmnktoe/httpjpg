@@ -36,6 +36,14 @@ describe("RecordCrate", () => {
     expect(screen.getByRole("button", { name: "Flip to three by DJ Shadow" })).toHaveStyle({
       "--depth": "1",
     });
+    const leans = [...container.querySelectorAll<HTMLElement>("[data-record-crate-sleeve]")].map(
+      (sleeve) => sleeve.style.getPropertyValue("--lean"),
+    );
+    expect(new Set(leans).size).toBeGreaterThan(4);
+    expect(container.querySelector("[data-record-crate-back]")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
     expect(screen.getByText("two")).toBeInTheDocument();
     expect(screen.getByText("DJ Shadow · 1996 · Vinyl LP")).toBeInTheDocument();
     expect(container.querySelector("[data-record-crate-count]")).toHaveTextContent("2/8");

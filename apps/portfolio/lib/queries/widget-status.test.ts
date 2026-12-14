@@ -201,6 +201,7 @@ describe("getWidgetStatus", () => {
 
     expect(status.listenbrainz).toMatchObject({ total: 42, playCount: 12 });
     expect(fetchListenbrainzListens).toHaveBeenCalledWith("user", "listenbrainz-token");
+    expect(fetchListenbrainzPlayCounts).toHaveBeenCalledWith("user", "listenbrainz-token");
   });
 
   it("keeps the ListenBrainz line without play counts when the stats fail", async () => {
@@ -213,6 +214,35 @@ describe("getWidgetStatus", () => {
     fetchListenbrainzPlayCounts.mockRejectedValueOnce(new Error("timeout"));
 
     expect((await getWidgetStatus()).listenbrainz).toMatchObject({ playCount: null, total: 1 });
+  });
+
+  it("keeps the last listens when a later read fails, without what was playing", async () => {
+    fetchListenbrainzListens.mockResolvedValueOnce({
+      ok: true,
+      tracks: [
+        { title: "Angel", artist: "Massive Attack", mbid: null, nowPlaying: true },
+        { title: "Teardrop", artist: "Massive Attack", mbid: "rec-1", nowPlaying: false },
+      ],
+      total: 42,
+    });
+    await readListenbrainzListens("held", undefined);
+
+    fetchListenbrainzListens.mockResolvedValueOnce({
+      ok: false,
+      status: 503,
+      message: "browser check",
+    });
+    fetchListenbrainzPlayCounts.mockResolvedValueOnce({ "rec-1": 12 });
+    const held = await readListenbrainzListens("held", undefined);
+
+    expect(held).toEqual({
+      tracks: [{ title: "Teardrop", artist: "Massive Attack", mbid: "rec-1", nowPlaying: false }],
+      total: 42,
+      playCount: 12,
+    });
+
+    fetchListenbrainzListens.mockResolvedValueOnce({ ok: false, status: 503, message: "x" });
+    expect(await readListenbrainzListens("someone-else", undefined)).toBeNull();
   });
 
   it("holds the play counts for the hour, and a failed stats read for a minute", async () => {

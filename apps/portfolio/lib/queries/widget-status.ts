@@ -140,11 +140,13 @@ async function readListenbrainzPlayCounts(username: string) {
   return counts;
 }
 
-// The last listens read, kept in the process: ListenBrainz now and then answers
-// with a browser check instead of JSON, and the line should not vanish for it.
-let lastListenbrainz: { username: string; listens: HeldListens } | null = null;
+interface HeldListenbrainz {
+  username: string;
+  tracks: ListenbrainzListens["tracks"];
+  total: ListenbrainzListens["total"];
+}
 
-type HeldListens = Omit<ListenbrainzListens, "playCount">;
+let lastListenbrainz: HeldListenbrainz | null = null;
 
 export async function readListenbrainzListens(
   username: string,
@@ -155,7 +157,7 @@ export async function readListenbrainzListens(
     readListenbrainzPlayCounts(username).catch(() => null),
   ]);
   if (fresh) {
-    lastListenbrainz = { username, listens: fresh };
+    lastListenbrainz = { username, ...fresh };
   }
   const listens = fresh ?? heldListenbrainz(username);
   if (!listens) {
@@ -164,13 +166,12 @@ export async function readListenbrainzListens(
   return { ...listens, playCount: playCountOf(listens.tracks[0], counts) };
 }
 
-// A held answer no longer knows what is playing, so it keeps the stored listens only.
-function heldListenbrainz(username: string): HeldListens | null {
+function heldListenbrainz(username: string): Omit<ListenbrainzListens, "playCount"> | null {
   if (lastListenbrainz?.username !== username) {
     return null;
   }
-  const tracks = lastListenbrainz.listens.tracks.filter((track) => !track.nowPlaying);
-  return tracks.length > 0 ? { ...lastListenbrainz.listens, tracks } : null;
+  const tracks = lastListenbrainz.tracks.filter((track) => !track.nowPlaying);
+  return tracks.length > 0 ? { tracks, total: lastListenbrainz.total } : null;
 }
 
 export async function readSteamStatus(steamId: string, apiKey: string): Promise<SteamFetchResult> {

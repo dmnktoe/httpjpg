@@ -235,8 +235,6 @@ async function withLookedUpCover(
     : track;
 }
 
-// ListenBrainz's gateway now and then answers a request with an HTML page that
-// asks a browser to prove itself — with a 200, so only the content type tells.
 async function readListenbrainzJson<T>(
   response: Response,
   endpoint: string,

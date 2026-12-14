@@ -18,6 +18,10 @@ interface PaneProps {
   pane: PouringPane;
 }
 
+interface ContentProps {
+  kind: PaneKind;
+}
+
 export function MinimizeAllMiniature() {
   const id = useId().replace(/[^\w-]/g, "");
   const ref = (name: string) => `url(#${id}-${name})`;
@@ -246,7 +250,7 @@ function Pane({ id, index, pane }: PaneProps) {
   );
 }
 
-function Content({ kind }: { kind: PaneKind }) {
+function Content({ kind }: ContentProps) {
   if (kind === "graph") {
     return (
       <g fill="#3fe06a">

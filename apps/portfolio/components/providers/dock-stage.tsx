@@ -15,6 +15,12 @@ export interface DockStageProps {
   onMinimizeAll?: () => void;
 }
 
+interface DockGenieProps {
+  motion: DockMotion;
+  entry: DockEntry | undefined;
+  onSettle: (motion: DockMotion) => void;
+}
+
 const MinimizeAllMiniature = lazy(() =>
   import("./dock-tiles").then((tiles) => ({ default: tiles.MinimizeAllMiniature })),
 );
@@ -81,12 +87,6 @@ export function DockStage({
       ))}
     </Box>
   );
-}
-
-interface DockGenieProps {
-  motion: DockMotion;
-  entry: DockEntry | undefined;
-  onSettle: (motion: DockMotion) => void;
 }
 
 function DockGenie({ motion, entry, onSettle }: DockGenieProps) {

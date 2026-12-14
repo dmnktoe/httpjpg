@@ -1,4 +1,4 @@
-import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
+import { API_USER_AGENT, fetchWithTimeout, type HttpFailure, readJson } from "./http";
 import { PIXEL_GRID, pixelateEach } from "./pixelate";
 
 export interface ListenbrainzTrack {
@@ -70,6 +70,7 @@ const DEFAULT_LIMIT = 4;
 // The API allows no more, and the stats behind it are recomputed once a day.
 const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
+const JSON_HEADERS = { Accept: "application/json", "User-Agent": API_USER_AGENT };
 const BROWSER_CHECK = "ListenBrainz answered with its browser check instead of JSON.";
 
 const LISTENBRAINZ_USERNAME = /^[\w.-]{1,64}$/;
@@ -115,7 +116,7 @@ export async function fetchListenbrainzListens(
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
   const user = `${API_URL}/user/${encodeURIComponent(username)}`;
-  const request = { label: "ListenBrainz", hint: HINT, headers: { Accept: "application/json" } };
+  const request = { label: "ListenBrainz", hint: HINT, headers: JSON_HEADERS };
   const [nowResult, listensResult, countResult] = await Promise.all([
     fetchWithTimeout(`${user}/playing-now`, request),
     fetchWithTimeout(`${user}/listens?count=${Math.max(1, limit)}`, request),
@@ -164,7 +165,7 @@ export async function fetchListenbrainzPlayCounts(
 ): Promise<ListenbrainzPlayCounts | null> {
   const result = await fetchWithTimeout(
     `${API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
-    { label: "ListenBrainz", headers: { Accept: "application/json" }, timeoutMs: 10_000 },
+    { label: "ListenBrainz", headers: JSON_HEADERS, timeoutMs: 10_000 },
   );
   // ListenBrainz answers 204 until it has computed the stats for this user.
   if (!result.ok || result.response.status === 204) {
@@ -220,7 +221,7 @@ async function withLookedUpCover(
   }
   const result = await fetchWithTimeout(`${API_URL}/metadata/lookup/?${query}`, {
     label: "ListenBrainz",
-    headers: { Accept: "application/json", Authorization: `Token ${token}` },
+    headers: { ...JSON_HEADERS, Authorization: `Token ${token}` },
   });
   if (!result.ok) {
     return track;

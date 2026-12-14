@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, type MockedFunction, vi } from "vitest";
 
+import { API_USER_AGENT } from "./http";
 import {
   fetchListenbrainzPlayCounts,
   fetchListenbrainzListens,
@@ -113,6 +114,22 @@ describe("fetchListenbrainzListens", () => {
       width: 12,
       height: 12,
     });
+  });
+
+  it("names the site in the user agent of every request", async () => {
+    routeFetch({
+      "/playing-now": jsonResponse({ payload: { listens: [PLAYING] } }),
+      "/listens?count=4": jsonResponse({ payload: { listens: [] } }),
+      "/metadata/lookup/": jsonResponse({}),
+    });
+
+    await fetchListenbrainzListens("dom", "tok");
+    await fetchListenbrainzPlayCounts("dom");
+
+    expect(mockFetch.mock.calls.length).toBeGreaterThan(0);
+    for (const [, init] of mockFetch.mock.calls) {
+      expect(init?.headers).toMatchObject({ "User-Agent": API_USER_AGENT });
+    }
   });
 
   it("keeps the listens when the count and what is playing fail", async () => {

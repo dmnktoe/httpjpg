@@ -55,21 +55,23 @@ describe("DiscogsStatus", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", release.url);
   });
 
-  it("opens the record crate while it sits in the dock, and still links out on a modified click", () => {
+  it("opens the record crate from its label while it sits in the dock, and still links out", () => {
     const open = vi.fn();
     useDockOpener.mockReturnValue(open);
     render(<DiscogsStatus release={release} loaded />);
 
     const link = screen.getByRole("link");
+    const opener = screen.getByRole("button", { name: "discogs:" });
     expect(useDockOpener).toHaveBeenCalledWith("record-crate");
-    expect(link).toHaveAttribute("title", "Open the record crate");
-
-    fireEvent.click(link);
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(trackOutboundClick).not.toHaveBeenCalled();
+    expect(link).toHaveAttribute("href", release.url);
+    expect(opener).toHaveAttribute("title", "Open the record crate");
 
     link.addEventListener("click", (event) => event.preventDefault());
-    fireEvent.click(link, { ctrlKey: true });
+    fireEvent.click(link);
+    expect(trackOutboundClick).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+
+    fireEvent.click(opener);
     expect(open).toHaveBeenCalledTimes(1);
     expect(trackOutboundClick).toHaveBeenCalledTimes(1);
   });

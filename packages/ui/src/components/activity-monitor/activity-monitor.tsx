@@ -43,8 +43,8 @@ export function ActivityMonitor({ series, stats, loading = false }: ActivityMoni
       }}
     >
       <dl className={STATS_CLASS}>
-        {stats.map((stat) => (
-          <div key={stat.label} className={STAT_CLASS}>
+        {stats.map((stat, index) => (
+          <div key={`${index}:${stat.label}`} className={STAT_CLASS}>
             <dt>
               {stat.color && <span data-color={stat.color} className={SWATCH_CLASS} />}
               {stat.label}

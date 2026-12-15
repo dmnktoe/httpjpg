@@ -62,12 +62,15 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
       css={{ position: "relative", w: "15rem", pt: "1.25rem" }}
     >
       <fieldset data-record-crate-stage="" aria-label="New additions" className={STAGE_CLASS}>
+        <span aria-hidden="true" data-record-crate-back="" className={BACK_CLASS} />
         {records.map((record, position) => {
           const depth = position - index;
           const place =
             depth < 0 ? "gone" : depth === 0 ? "front" : depth <= DEPTH ? "back" : "gone";
           const style = {
             "--depth": Math.max(depth, 0),
+            "--lean": `${LEANS[position % LEANS.length]}deg`,
+            "--nudge": `${NUDGES[position % NUDGES.length]}rem`,
             zIndex: records.length - Math.abs(depth),
           } as CSSProperties;
 
@@ -172,6 +175,8 @@ function Sleeve({ record }: { record: CrateRecord }) {
 }
 
 const DEPTH = 5;
+const LEANS = [0.6, -1.4, 0.9, -0.5, 1.6, -1.1, 0.3, -1.8];
+const NUDGES = [0.0625, -0.1875, 0.125, 0.25, -0.125, 0.1875, -0.25, 0];
 const WHEEL_STEP = 40;
 const WHEEL_PAUSE_MS = 140;
 
@@ -208,14 +213,14 @@ const SLEEVE_CLASS = css({
     transform: "translateY(-0.375rem) rotateX(-18deg)",
   },
   "&[data-place=back]": {
-    filter: "brightness(calc(1 - var(--depth) * 0.13))",
+    filter: "brightness(calc(1 - var(--depth) * 0.12))",
     transform:
-      "translateY(calc(var(--depth) * -0.5rem)) translateZ(calc(var(--depth) * -0.875rem)) rotateX(6deg)",
+      "translate(var(--nudge), calc(var(--depth) * -0.5rem)) translateZ(calc(var(--depth) * -0.875rem)) rotateX(6deg) rotate(var(--lean))",
   },
   "&[data-place=back]:hover, &[data-place=back]:focus-visible": {
     filter: "brightness(1)",
     transform:
-      "translateY(max(calc(var(--depth) * -0.5rem - 1.75rem), -3.75rem)) translateZ(calc(var(--depth) * -0.875rem)) rotateX(-4deg)",
+      "translate(var(--nudge), max(calc(var(--depth) * -0.5rem - 1.75rem), -3.75rem)) translateZ(calc(var(--depth) * -0.875rem)) rotateX(-4deg)",
   },
   "&[data-place=gone]": {
     opacity: "0",
@@ -238,7 +243,9 @@ const COVER_CLASS = css({
     position: "absolute",
     inset: "0",
     content: '""',
-    bg: "linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.12) 100%)",
+    bg: "radial-gradient(circle closest-side, rgba(255, 255, 255, 0) 0 86%, rgba(255, 255, 255, 0.1) 88% 90%, rgba(0, 0, 0, 0.08) 91% 93%, rgba(255, 255, 255, 0) 95%), linear-gradient(125deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.14) 100%)",
+    boxShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0.125rem 0 0.125rem -0.0625rem rgba(255, 255, 255, 0.28), inset -0.1875rem 0 0.1875rem -0.125rem rgba(0, 0, 0, 0.35)",
     pointerEvents: "none",
   },
 });
@@ -259,14 +266,13 @@ const BLANK_CLASS = css({
 
 const DISC_CLASS = css({
   position: "absolute",
-  top: "0.25rem",
+  top: "-0.375rem",
   left: "0.5rem",
   w: "6rem",
   h: "6rem",
-  bg: "radial-gradient(circle, #e94f37 0 0.875rem, #111 0.9rem 1rem, #1b1b1b 1.05rem), repeating-radial-gradient(circle, #151515 0 0.125rem, #262626 0.1875rem)",
-  backgroundBlendMode: "normal, normal",
+  bg: "radial-gradient(circle, #0c0c0c 0 0.0625rem, #f4e9cf 0.075rem 0.15rem, #e94f37 0.17rem 0.875rem, #111111 0.9rem 1rem, rgba(0, 0, 0, 0) 1.05rem), conic-gradient(from 28deg, rgba(255, 255, 255, 0) 0 4%, rgba(255, 255, 255, 0.3) 9%, rgba(255, 255, 255, 0) 15% 50%, rgba(255, 255, 255, 0.2) 58%, rgba(255, 255, 255, 0) 65%), repeating-radial-gradient(circle, #121212 0 0.0625rem, #242424 0.09375rem 0.125rem)",
   borderRadius: "full",
-  boxShadow: "0 0 0 1px #000",
+  boxShadow: "0 0 0 1px #000000, inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.14)",
   transition: "transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1)",
   pointerEvents: "none",
   _motionReduce: { transition: "none" },
@@ -287,11 +293,43 @@ const CRATE_CLASS = css({
   h: "4.75rem",
   ml: "-6.5rem",
   pt: "0.375rem",
-  bg: "repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.05) 0 0.1875rem, rgba(0, 0, 0, 0.06) 0.1875rem 0.4375rem), linear-gradient(to bottom, #c08a55, #9a6634)",
-  borderTop: "2px solid #d9a878",
-  borderRadius: "0.25rem",
+  bg: "radial-gradient(circle at 0.5rem 1.125rem, #f1d9b4 0 0.03125rem, #4a2c14 0.04rem 0.09375rem, rgba(0, 0, 0, 0) 0.11rem), radial-gradient(circle at calc(100% - 0.5rem) 1.125rem, #f1d9b4 0 0.03125rem, #4a2c14 0.04rem 0.09375rem, rgba(0, 0, 0, 0) 0.11rem), radial-gradient(circle at 0.5rem 3.5rem, #f1d9b4 0 0.03125rem, #4a2c14 0.04rem 0.09375rem, rgba(0, 0, 0, 0) 0.11rem), radial-gradient(circle at calc(100% - 0.5rem) 3.5rem, #f1d9b4 0 0.03125rem, #4a2c14 0.04rem 0.09375rem, rgba(0, 0, 0, 0) 0.11rem), linear-gradient(to bottom, rgba(0, 0, 0, 0) calc(50% - 0.0625rem), rgba(30, 14, 4, 0.75) calc(50% - 0.0625rem) 50%, rgba(255, 226, 184, 0.4) 50% calc(50% + 0.0625rem), rgba(0, 0, 0, 0) calc(50% + 0.0625rem)), repeating-linear-gradient(178.6deg, rgba(255, 255, 255, 0.07) 0 0.0625rem, rgba(0, 0, 0, 0) 0.0625rem 0.25rem, rgba(60, 28, 6, 0.09) 0.25rem 0.3125rem, rgba(0, 0, 0, 0) 0.3125rem 0.5625rem, rgba(60, 28, 6, 0.06) 0.5625rem 0.75rem), linear-gradient(to bottom, #cf9a62, #b07a45 49%, #c58f58 51%, #96622f)",
+  borderTop: "2px solid #e6bb8c",
+  borderRadius: "0.1875rem",
   boxShadow:
-    "inset 0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.45), inset -0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.45), inset 0 -0.25rem 0.375rem -0.125rem rgba(0, 0, 0, 0.35), 0 0.5rem 1rem rgba(0, 0, 0, 0.35)",
+    "inset 0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.4), inset -0.5rem 0 0.5rem -0.375rem rgba(0, 0, 0, 0.4), inset 0 -0.25rem 0.375rem -0.125rem rgba(0, 0, 0, 0.35), 0 0.0625rem 0 #5a3615, 0 0.5rem 0.75rem -0.125rem rgba(0, 0, 0, 0.45), 0 0.875rem 1.25rem -0.5rem rgba(0, 0, 0, 0.4)",
+});
+
+const BACK_CLASS = css({
+  position: "absolute",
+  bottom: "4.625rem",
+  left: "50%",
+  w: "11.25rem",
+  h: "1.375rem",
+  ml: "-5.625rem",
+  bg: "repeating-linear-gradient(178.6deg, rgba(255, 255, 255, 0.05) 0 0.0625rem, rgba(0, 0, 0, 0) 0.0625rem 0.3125rem), linear-gradient(to bottom, #8a5a2d, #432711)",
+  borderTop: "2px solid #c08a55",
+  boxShadow: "inset 0 -0.75rem 0.75rem -0.25rem rgba(0, 0, 0, 0.6)",
+  _before: {
+    position: "absolute",
+    top: "-2px",
+    right: "100%",
+    bottom: "0",
+    content: '""',
+    w: "0.875rem",
+    bg: "linear-gradient(to bottom, #a26c38, #54321a)",
+    clipPath: "polygon(100% 0, 100% 100%, 0 100%)",
+  },
+  _after: {
+    position: "absolute",
+    top: "-2px",
+    bottom: "0",
+    left: "100%",
+    content: '""',
+    w: "0.875rem",
+    bg: "linear-gradient(to bottom, #8d5c2e, #432711)",
+    clipPath: "polygon(0 0, 100% 100%, 0 100%)",
+  },
 });
 
 const HANDLE_CLASS = css({

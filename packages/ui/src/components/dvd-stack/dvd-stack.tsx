@@ -75,21 +75,26 @@ export function DvdStack({ films, index, onIndexChange, loading = false }: DvdSt
             data-dvd-case=""
             className={CASE_CLASS}
           >
-            <span className={ARTWORK_CLASS}>
-              {current.poster ? (
-                <img src={current.poster} alt="" draggable={false} className={POSTER_CLASS} />
-              ) : (
-                <span className={BLANK_CLASS}>{current.title}</span>
-              )}
-              <span aria-hidden="true" className={BAND_CLASS}>
-                DVD
-              </span>
+            <span aria-hidden="true" data-dvd-tray="" className={TRAY_CLASS}>
+              <span data-dvd-disc="" className={DISC_CLASS} />
             </span>
-            {index === 0 && (
-              <span aria-hidden="true" data-dvd-sticker="" className={STICKER_CLASS}>
-                just watched
+            <span data-dvd-cover="" className={COVER_CLASS}>
+              <span className={ARTWORK_CLASS}>
+                {current.poster ? (
+                  <img src={current.poster} alt="" draggable={false} className={POSTER_CLASS} />
+                ) : (
+                  <span className={BLANK_CLASS}>{current.title}</span>
+                )}
+                <span aria-hidden="true" className={BAND_CLASS}>
+                  DVD
+                </span>
               </span>
-            )}
+              {index === 0 && (
+                <span aria-hidden="true" data-dvd-sticker="" className={STICKER_CLASS}>
+                  just watched
+                </span>
+              )}
+            </span>
           </a>
         )}
         <span className={PILE_CLASS}>
@@ -163,6 +168,10 @@ export function DvdStack({ films, index, onIndexChange, loading = false }: DvdSt
               <p className={TITLE_CLASS}>{loading ? "Rewinding…" : "Nothing watched yet."}</p>
             )}
           </div>
+          <div aria-hidden="true" className={FOOT_CLASS}>
+            <span data-dvd-barcode="" className={BARCODE_CLASS} />
+            <span>be kind · rewind</span>
+          </div>
         </div>
       </div>
     </Box>
@@ -234,6 +243,40 @@ const CASE_CLASS = css({
   display: "block",
   w: "6.25rem",
   h: "8.875rem",
+  borderRadius: "0.3125rem 0.1875rem 0.1875rem 0.3125rem",
+  perspective: "26rem",
+  perspectiveOrigin: "50% 100%",
+  _focusVisible: { outline: "2px solid #5b9dd9", outlineOffset: "2px" },
+});
+
+const TRAY_CLASS = css({
+  position: "absolute",
+  inset: "0",
+  bg: "linear-gradient(to right, #050505, #17181b 0.5rem, #0b0c0e)",
+  borderRadius: "0.3125rem 0.1875rem 0.1875rem 0.3125rem",
+  boxShadow:
+    "0 0.375rem 0.875rem rgba(0, 0, 0, 0.6), inset 0 0 0 0.125rem #000000, inset 0 0 0.5rem rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+});
+
+const DISC_CLASS = css({
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  w: "5.25rem",
+  h: "5.25rem",
+  mt: "-2.625rem",
+  ml: "-2.5rem",
+  bg: "radial-gradient(circle, #0a0a0b 0 0.3125rem, #2a2c30 0.33rem 0.4375rem, rgba(255, 255, 255, 0.85) 0.46rem 0.8125rem, rgba(190, 198, 208, 0.9) 0.84rem 0.9375rem, rgba(0, 0, 0, 0) 0.97rem), conic-gradient(from 205deg, #d8dde3 0%, #ff9ab0 7%, #ffe08a 13%, #a6ffc4 19%, #8fd8ff 25%, #c4a8ff 31%, #d8dde3 40%, #f6f8fa 54%, #b9c0c8 68%, #8fd8ff 76%, #ffb3d0 83%, #d8dde3 92%)",
+  borderRadius: "full",
+  boxShadow:
+    "0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.7)",
+});
+
+const COVER_CLASS = css({
+  position: "relative",
+  display: "block",
+  w: "full",
+  h: "full",
   pt: "0.25rem",
   pr: "0.25rem",
   pb: "0.25rem",
@@ -241,12 +284,13 @@ const CASE_CLASS = css({
   bg: "linear-gradient(to right, #050505, #1a1a1a 0.5rem, #101010)",
   borderRadius: "0.3125rem 0.1875rem 0.1875rem 0.3125rem",
   boxShadow:
-    "0 0.375rem 0.875rem rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.6)",
-  transformOrigin: "0 100%",
-  transition: "transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "0.125rem 0 0.375rem rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.6)",
+  transformOrigin: "0 50%",
+  transition: "transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1)",
   _motionReduce: { transition: "none" },
-  _hover: { transform: "rotateY(-16deg) translateY(-0.25rem)" },
-  _focusVisible: { outline: "2px solid #5b9dd9", outlineOffset: "2px" },
+  "[data-dvd-case]:hover > &, [data-dvd-case]:focus-visible > &": {
+    transform: "rotateY(-50deg)",
+  },
   _before: {
     position: "absolute",
     top: "0.5rem",
@@ -330,8 +374,9 @@ const SPINE_CLASS = css({
   textAlign: "left",
   bg: "linear-gradient(to bottom, #3a3a3a, #121212)",
   border: "none",
-  borderRadius: "0.0625rem",
-  boxShadow: "0 1px 0 rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
+  borderRadius: "0.125rem 0.0625rem 0.0625rem 0.125rem",
+  boxShadow:
+    "0 0.0625rem 0.125rem rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.55)",
   transform: "translateX(var(--shift)) rotate(var(--tilt))",
   transition: "transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.25s ease",
   cursor: "pointer",
@@ -341,7 +386,7 @@ const SPINE_CLASS = css({
   _focusVisible: { outline: "2px solid #5b9dd9", outlineOffset: "1px" },
   "&[aria-pressed=true]": {
     boxShadow:
-      "0 1px 0 rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset -0.1875rem 0 0 #f5c400",
+      "0 0.0625rem 0.125rem rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.55), inset -0.1875rem 0 0 #f5c400",
     filter: "brightness(1.2)",
     transform: "translateX(calc(var(--shift) - 0.75rem)) rotate(0deg)",
   },
@@ -358,7 +403,7 @@ const SPINE_CLASS = css({
     position: "absolute",
     inset: "0",
     content: '""',
-    bg: "linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.3))",
+    bg: "linear-gradient(to right, rgba(255, 255, 255, 0) calc(100% - 0.5rem), rgba(255, 255, 255, 0.16) calc(100% - 0.4375rem), rgba(255, 255, 255, 0) calc(100% - 0.3125rem)), linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.32))",
     pointerEvents: "none",
   },
 });
@@ -407,10 +452,10 @@ const PLANK_CLASS = css({
   left: "0",
   zIndex: "2",
   h: "0.625rem",
-  bg: "linear-gradient(to bottom, #e2b17f, #b47c46 45%, #8a5a2e)",
-  borderTop: "1px solid #f0c99c",
+  bg: "repeating-linear-gradient(179.4deg, rgba(255, 255, 255, 0.09) 0 0.0625rem, rgba(0, 0, 0, 0) 0.0625rem 0.1875rem, rgba(70, 34, 8, 0.1) 0.1875rem 0.25rem, rgba(0, 0, 0, 0) 0.25rem 0.4375rem), linear-gradient(to bottom, #f0c99c 0 0.125rem, #c98f58 0.125rem, #b47c46 55%, #8a5a2e)",
   borderRadius: "0.125rem",
-  boxShadow: "0 0.375rem 0.625rem rgba(0, 0, 0, 0.35)",
+  boxShadow:
+    "inset 0 -1px 0 rgba(50, 24, 6, 0.7), 0 0.375rem 0.625rem rgba(0, 0, 0, 0.35), 0 0.75rem 1rem -0.5rem rgba(0, 0, 0, 0.3)",
   _before: {
     position: "absolute",
     top: "100%",
@@ -486,6 +531,25 @@ const DETAIL_CLASS = css({
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
   overflow: "hidden",
+});
+
+const FOOT_CLASS = css({
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  mt: "0.375rem",
+  pt: "0.25rem",
+  color: "#8a867b",
+  fontSize: "0.4375rem",
+  letterSpacing: "0.14em",
+  textTransform: "uppercase",
+  borderTop: "1px dashed #b9b5aa",
+});
+
+const BARCODE_CLASS = css({
+  w: "3.5rem",
+  h: "0.625rem",
+  bg: "repeating-linear-gradient(to right, #2a2a2a 0 0.0625rem, rgba(0, 0, 0, 0) 0.0625rem 0.1875rem, #2a2a2a 0.1875rem 0.3125rem, rgba(0, 0, 0, 0) 0.3125rem 0.375rem, #2a2a2a 0.375rem 0.4375rem, rgba(0, 0, 0, 0) 0.4375rem 0.625rem, #2a2a2a 0.625rem 0.75rem, rgba(0, 0, 0, 0) 0.75rem 0.875rem)",
 });
 
 const COUNT_CLASS = css({ fontVariantNumeric: "tabular-nums" });

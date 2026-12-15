@@ -35,6 +35,8 @@ export interface TrophyMedal {
 export interface TrophyPodiumModel {
   shadow: SceneEllipse;
   plinth: SceneFace[];
+  lips: string[];
+  sheen: string;
   plaque: string;
   glow: SceneEllipse;
   handleBehind: string;
@@ -69,6 +71,8 @@ export function buildTrophyPodium(grade: TrophyGrade): TrophyPodiumModel {
       ...SCENE.band(step[2], step[1], LACQUER, [0, 25.5, 0], [1.5, 1.1]),
       slabTop(step[2], 1.35, 0.75),
     ],
+    lips: [lip(base[2]), lip(step[2])],
+    sheen: SCENE.polygon(SHEEN),
     plaque: SCENE.plane([-12, 12.4, 23.5], [1, 0, 0], [0, -1, 0]),
     glow: { cx: glowAt[0], cy: glowAt[1], rx: 15, ry: 4 },
     handleBehind,
@@ -131,6 +135,10 @@ function radiusAt(y: number): number {
 
 function slab(width: number, depth: number, y: number): Vec3[] {
   return loop(rounded(width, depth, 3.5), (u, w) => [u, y, w]);
+}
+
+function lip(points: Vec3[]): string {
+  return line([points.at(-1)!, ...points.slice(0, points.length / 4 + 1)]);
 }
 
 function ring(r: number, y: number): Vec3[] {
@@ -235,6 +243,13 @@ const TINTS: Record<TrophyGrade, Rgb> = {
   silver: [214, 218, 226],
   bronze: [222, 134, 78],
 };
+
+const SHEEN: Vec3[] = [
+  [-23.5, 16.4, 23.05],
+  [-15, 16.4, 23.05],
+  [-19, 0.8, 24.05],
+  [-24.5, 0.8, 24.05],
+];
 
 const STEP_TOP = 26.2;
 const RING_STEPS = 96;

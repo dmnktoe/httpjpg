@@ -1,6 +1,6 @@
 import type { GeniePlayback } from "@httpjpg/ui";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 import { createVisitFlag, useVisitFlag, type VisitFlag } from "@/lib/visit-flag";
@@ -193,6 +193,170 @@ describe("DockProvider", () => {
     expect(music.read()).toBe(false);
   });
 
+  describe("minimize all", () => {
+    function minimizeAll(): HTMLElement | null {
+      return screen.queryByRole("button", { name: "Minimize all windows" });
+    }
+
+    it("offers itself in the dock once two windows are open", async () => {
+      const feed = flag();
+      const music = flag();
+      music.write(true);
+      render(
+        <DockProvider>
+          <Widget id="feed" flag={feed} />
+          <Widget id="music" flag={music} />
+        </DockProvider>,
+      );
+
+      await screen.findByRole("button", { name: "Open music again" });
+      expect(minimizeAll()).toBeNull();
+
+      fireEvent.click(screen.getByRole("button", { name: "Open music again" }));
+
+      await waitFor(() => expect(minimizeAll()).toBeInTheDocument());
+      expect(minimizeAll()).toHaveAttribute("data-dock-action");
+    });
+
+    it("brings up the dock for open windows alone", async () => {
+      render(
+        <DockProvider>
+          <Widget id="feed" flag={flag()} />
+          <Widget id="music" flag={flag()} />
+        </DockProvider>,
+      );
+
+      await waitFor(() => expect(minimizeAll()).toBeInTheDocument());
+      expect(dockButton("feed")).toBeNull();
+    });
+
+    it("fades every open window into the dock at once and then leaves", async () => {
+      const feed = flag();
+      const music = flag();
+      const calendar = flag();
+      calendar.write(true);
+      const landings: (() => void)[] = [];
+      playGenie.mockImplementation(() =>
+        playback(
+          new Promise<void>((resolve) => {
+            landings.push(resolve);
+          }),
+        ),
+      );
+      render(
+        <DockProvider>
+          <Widget id="feed" flag={feed} bleed={12} />
+          <Widget id="music" flag={music} />
+          <Widget id="calendar" flag={calendar} />
+          <Widget id="page" flag={flag()} enabled={false} />
+        </DockProvider>,
+      );
+
+      fireEvent.click(await screen.findByRole("button", { name: "Minimize all windows" }));
+
+      await waitFor(() => expect(playGenie).toHaveBeenCalledTimes(2));
+      expect(playGenie).toHaveBeenCalledWith(screen.getByTestId("feed"), expect.anything(), {
+        direction: "minimize",
+        bleed: 12,
+        fade: true,
+      });
+      expect(playGenie).toHaveBeenCalledWith(screen.getByTestId("music"), expect.anything(), {
+        direction: "minimize",
+        bleed: undefined,
+        fade: true,
+      });
+      expect(dockButton("feed")).not.toHaveAttribute("data-empty");
+      expect(dockButton("music")).not.toHaveAttribute("data-empty");
+      expect(screen.getByTestId("feed")).toHaveAttribute("data-hidden");
+      expect(screen.getByTestId("music")).toHaveAttribute("data-hidden");
+      expect(screen.getByTestId("page")).not.toHaveAttribute("data-hidden");
+
+      await act(async () => landings[0]?.());
+
+      expect(feed.read()).toBe(true);
+      expect(music.read()).toBe(false);
+      expect(screen.getByTestId("music")).toHaveAttribute("data-hidden");
+      expect(dockButton("feed")).not.toHaveFocus();
+
+      await act(async () => landings[1]?.());
+
+      expect(music.read()).toBe(true);
+      expect(dockButton("music")).toHaveFocus();
+      await waitFor(() => expect(minimizeAll()).toBeNull());
+      const order = Array.from(
+        document.querySelectorAll("[data-dock-item]:not([data-dock-action])"),
+      ).map((item) => (item as HTMLElement).dataset.dockItem);
+      expect(order).toEqual(["calendar", "feed", "music"]);
+    });
+
+    it("lines the windows up in the dock as they stood on the screen, left to right", async () => {
+      const centres: Record<string, number> = { feed: 900, music: 200 };
+      function Placed({ id }: { id: string }) {
+        const [own] = useState(flag);
+        const minimized = useVisitFlag(own);
+        useDockItem({
+          id,
+          label: id,
+          tile: null,
+          minimized,
+          enabled: true,
+          getWindow: () =>
+            ({
+              getBoundingClientRect: () => DOMRect.fromRect({ x: centres[id], width: 100 }),
+            }) as HTMLElement,
+          setMinimized: own.write,
+        });
+        return null;
+      }
+      playGenie.mockImplementation(() => playback(new Promise<void>(() => {})));
+      render(
+        <DockProvider>
+          <Placed id="feed" />
+          <Placed id="music" />
+        </DockProvider>,
+      );
+
+      fireEvent.click(await screen.findByRole("button", { name: "Minimize all windows" }));
+
+      await waitFor(() => expect(dockButton("feed")).toBeInTheDocument());
+      const order = Array.from(
+        document.querySelectorAll("[data-dock-item]:not([data-dock-action])"),
+      ).map((item) => (item as HTMLElement).dataset.dockItem);
+      expect(order).toEqual(["music", "feed"]);
+    });
+
+    it("waits while a window is still on its way", async () => {
+      const feed = flag();
+      const music = flag();
+      const calendar = flag();
+      let land = () => {};
+      playGenie.mockReturnValueOnce(
+        playback(
+          new Promise<void>((resolve) => {
+            land = resolve;
+          }),
+        ),
+      );
+      render(
+        <DockProvider>
+          <Widget id="feed" flag={feed} />
+          <Widget id="music" flag={music} />
+          <Widget id="calendar" flag={calendar} />
+        </DockProvider>,
+      );
+
+      const all = await screen.findByRole("button", { name: "Minimize all windows" });
+      fireEvent.click(screen.getByRole("button", { name: "Minimize feed" }));
+      await waitFor(() => expect(dockButton("feed")).toBeInTheDocument());
+      fireEvent.click(all);
+      await act(async () => land());
+
+      expect(playGenie).toHaveBeenCalledTimes(1);
+      expect(music.read()).toBe(false);
+      expect(calendar.read()).toBe(false);
+    });
+  });
+
   it("lines items up in the order they were minimized", async () => {
     const feed = flag();
     const music = flag();
@@ -208,9 +372,9 @@ describe("DockProvider", () => {
     fireEvent.click(screen.getByRole("button", { name: "Minimize feed" }));
     await waitFor(() => expect(feed.read()).toBe(true));
 
-    const order = Array.from(document.querySelectorAll("[data-dock-item]")).map(
-      (item) => (item as HTMLElement).dataset.dockItem,
-    );
+    const order = Array.from(
+      document.querySelectorAll("[data-dock-item]:not([data-dock-action])"),
+    ).map((item) => (item as HTMLElement).dataset.dockItem);
     expect(order).toEqual(["music", "feed"]);
   });
 

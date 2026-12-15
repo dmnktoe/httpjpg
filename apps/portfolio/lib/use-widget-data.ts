@@ -26,6 +26,8 @@ export function useWidgetData<T>(
 
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let isRunning = false;
+    let hasRun = false;
 
     const schedule = () => {
       if (pollMs === undefined || controller.signal.aborted) {
@@ -40,6 +42,7 @@ export function useWidgetData<T>(
         return;
       }
 
+      isRunning = true;
       try {
         const response = await fetch(url, { signal: controller.signal });
         if (response.ok) {
@@ -50,8 +53,11 @@ export function useWidgetData<T>(
           return;
         }
         console.error(`Failed to fetch ${url}:`, error);
+      } finally {
+        isRunning = false;
       }
 
+      hasRun = true;
       if (!controller.signal.aborted) {
         setFetched(true);
         schedule();
@@ -59,7 +65,12 @@ export function useWidgetData<T>(
     }
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && pollMs !== undefined) {
+      // A running request schedules the next one itself; a second run would start a second loop.
+      if (
+        document.visibilityState === "visible" &&
+        !isRunning &&
+        (pollMs !== undefined || !hasRun)
+      ) {
         clearTimeout(timer);
         run();
       }

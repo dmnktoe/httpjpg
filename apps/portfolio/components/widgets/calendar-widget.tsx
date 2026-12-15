@@ -21,6 +21,7 @@ import {
   shiftMonth,
   WEEKDAYS,
 } from "@/lib/calendar/month";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
 export interface CalendarWidgetProps {
@@ -33,7 +34,6 @@ const CalendarMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const minimizedFlag = createVisitFlag("httpjpg:calendar-minimized", true);
 
 export function CalendarWidget({ entries }: CalendarWidgetProps) {

@@ -6,6 +6,8 @@ import { css } from "styled-system/css";
 import type { ExportedGrid } from "./grid-export";
 import { type GridSettings, SPACING_OPTIONS, type Viewport } from "./lib";
 import { ColField } from "./toolbar-col-field";
+import { btn } from "./toolbar-css";
+import { ToolbarPushPanel, type ToolbarStatus } from "./toolbar-push-panel";
 import { SelectField } from "./toolbar-select-field";
 
 interface ToolbarProps {
@@ -31,8 +33,6 @@ const VIEWPORTS: { id: Viewport; label: string }[] = [
   { id: "lg", label: "Desktop" },
 ];
 
-type Status = { kind: "idle" } | { kind: "ok"; text: string } | { kind: "error"; text: string };
-
 export function Toolbar({
   settings,
   onSettingsChange,
@@ -51,11 +51,7 @@ export function Toolbar({
 }: ToolbarProps) {
   const siteHost = (siteUrl ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const [showPush, setShowPush] = useState(false);
-  const [slug, setSlug] = useState("");
-  const [mode, setMode] = useState<"append" | "replace">("append");
-  const [replaceIndex, setReplaceIndex] = useState(0);
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [pushing, setPushing] = useState(false);
+  const [status, setStatus] = useState<ToolbarStatus>({ kind: "idle" });
 
   const handleCopy = async () => {
     try {
@@ -63,44 +59,6 @@ export function Toolbar({
       setStatus({ kind: "ok", text: "JSON copied" });
     } catch {
       setStatus({ kind: "error", text: "Clipboard failed" });
-    }
-  };
-
-  const handlePush = async () => {
-    if (!slug) {
-      setStatus({ kind: "error", text: "Enter target story full_slug" });
-      return;
-    }
-    setPushing(true);
-    setStatus({ kind: "idle" });
-    try {
-      const res = await fetch("/api/push", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          slug,
-          grid: exported,
-          mode,
-          replaceIndex: mode === "replace" ? replaceIndex : undefined,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        action?: "appended" | "replaced";
-        index?: number;
-      };
-      if (!res.ok || !data.ok) {
-        setStatus({ kind: "error", text: data.error ?? `HTTP ${res.status}` });
-      } else {
-        const verb = data.action === "replaced" ? "Replaced" : "Appended";
-        const where = typeof data.index === "number" ? ` at body[${data.index}]` : "";
-        setStatus({ kind: "ok", text: `${verb}${where} in ${slug}` });
-      }
-    } catch (e) {
-      setStatus({ kind: "error", text: (e as Error).message });
-    } finally {
-      setPushing(false);
     }
   };
 
@@ -245,121 +203,10 @@ export function Toolbar({
         </output>
       )}
 
-      {pushEnabled && showPush && (
-        <div
-          className={css({
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            gap: 2,
-            width: "100%",
-            mt: 1,
-            pt: 2,
-            borderColor: "pageBorder",
-            borderTop: "1px solid",
-          })}
-        >
-          <label className={css({ display: "flex", flex: 1, alignItems: "center", gap: 1 })}>
-            <span className={css({ opacity: 0.6, whiteSpace: "nowrap" })}>Target full_slug</span>
-            <input
-              type="text"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              aria-label="Target full_slug"
-              placeholder="e.g. work/example or studio/scratch"
-              className={css({
-                flex: 1,
-                padding: 1,
-                color: "pageFg",
-                fontFamily: "mono",
-                fontSize: "sm",
-                bg: "pageBg",
-                border: "1px solid",
-                borderColor: "pageBorder",
-              })}
-            />
-          </label>
-
-          <div
-            className={css({
-              display: "inline-flex",
-              border: "1px solid",
-              borderColor: "pageBorder",
-            })}
-          >
-            {(["append", "replace"] as const).map((m) => {
-              const active = m === mode;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMode(m)}
-                  aria-pressed={active}
-                  className={css({
-                    padding: "1px 8px",
-                    color: active ? "pageBg" : "pageFg",
-                    fontFamily: "mono",
-                    fontSize: "sm",
-                    bg: active ? "pageFg" : "pageBg",
-                    border: "none",
-                    cursor: "pointer",
-                    _hover: { color: "pageBg", bg: "pageFg" },
-                  })}
-                >
-                  {m === "append" ? "Append" : "Replace"}
-                </button>
-              );
-            })}
-          </div>
-
-          {mode === "replace" && (
-            <label className={css({ display: "flex", alignItems: "center", gap: 1 })}>
-              <span className={css({ opacity: 0.6, whiteSpace: "nowrap" })}>body[N]</span>
-              <input
-                type="number"
-                min={0}
-                value={replaceIndex}
-                aria-label="body[N]"
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  if (Number.isFinite(n) && n >= 0) setReplaceIndex(n);
-                }}
-                className={css({
-                  width: "50px",
-                  padding: 1,
-                  color: "pageFg",
-                  fontFamily: "mono",
-                  fontSize: "sm",
-                  bg: "pageBg",
-                  border: "1px solid",
-                  borderColor: "pageBorder",
-                })}
-              />
-            </label>
-          )}
-
-          <button type="button" onClick={handlePush} disabled={pushing} className={btn}>
-            {pushing ? "Pushing…" : mode === "replace" ? "Replace in story" : "Append to story"}
-          </button>
-        </div>
-      )}
+      {pushEnabled && <ToolbarPushPanel open={showPush} exported={exported} onStatus={setStatus} />}
     </header>
   );
 }
-
-const btn = css({
-  height: "24px",
-  padding: "1px 8px",
-  color: "pageFg",
-  fontFamily: "mono",
-  fontSize: "sm",
-  bg: "pageBg",
-  border: "1px solid",
-  borderColor: "pageBorder",
-  cursor: "pointer",
-  _hover: { color: "pageBg", bg: "pageFg" },
-  _disabled: { opacity: 0.5, cursor: "not-allowed", _hover: { color: "pageFg", bg: "pageBg" } },
-});
 
 function Divider() {
   return (

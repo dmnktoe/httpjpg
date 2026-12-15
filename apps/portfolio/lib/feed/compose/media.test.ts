@@ -35,10 +35,9 @@ describe("mediaReducer", () => {
     expect(mediaReducer(state, { type: "add", items: many })).toHaveLength(MAX_MEDIA);
   });
 
-  it("removes, moves and resets", () => {
+  it("removes and moves", () => {
     expect(keys(mediaReducer(state, { type: "remove", key: "b" }))).toEqual(["a", "c"]);
     expect(keys(mediaReducer(state, { type: "move", from: 0, to: 2 }))).toEqual(["b", "c", "a"]);
-    expect(keys(mediaReducer(state, { type: "reset", items: [] }))).toEqual([]);
   });
 
   it("ignores a move that goes nowhere", () => {

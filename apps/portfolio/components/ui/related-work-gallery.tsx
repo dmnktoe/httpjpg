@@ -2,7 +2,7 @@
 
 import { trackRelatedWorkClick, trackRelatedWorkView } from "@httpjpg/analytics";
 import { Box } from "@httpjpg/ui";
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import type { RelatedWorkItem } from "@/lib/queries/related-work";
 
@@ -30,17 +30,14 @@ export interface RelatedWorkGalleryProps {
 export function RelatedWorkGallery({ items }: RelatedWorkGalleryProps) {
   const view = useSyncExternalStore(subscribeView, getViewSnapshot, getServerView);
 
-  const handleChange = useCallback((next: RelatedWorkView) => {
+  const handleChange = (next: RelatedWorkView) => {
     writeStoredView(next);
     trackRelatedWorkView(next);
-  }, []);
+  };
 
-  const handleItemClick = useCallback(
-    (item: RelatedWorkItem) => {
-      trackRelatedWorkClick({ href: item.href, view, title: item.title });
-    },
-    [view],
-  );
+  const handleItemClick = (item: RelatedWorkItem) => {
+    trackRelatedWorkClick({ href: item.href, view, title: item.title });
+  };
 
   return (
     <Box>

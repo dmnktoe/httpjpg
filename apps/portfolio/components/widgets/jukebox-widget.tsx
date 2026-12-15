@@ -12,6 +12,7 @@ import {
 import { lazy, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import type { ListenbrainzChart, ListenbrainzCharts } from "@/lib/integrations/listenbrainz-charts";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
@@ -24,7 +25,6 @@ const JukeboxMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const minimizedFlag = createVisitFlag("httpjpg:jukebox-minimized", true);
 
 interface ChartsPayload extends ListenbrainzCharts {
@@ -86,9 +86,7 @@ export function JukeboxWidget() {
         profileHref={data?.profileUrl}
         loading={!loaded}
       />
-      {floating && dock.minimize && (
-        <MinimizeBadge label="Minimize the jukebox" onMinimize={dock.minimize} />
-      )}
+      {dock.minimize && <MinimizeBadge label="Minimize the jukebox" onMinimize={dock.minimize} />}
     </FloatingWidget>
   );
 }

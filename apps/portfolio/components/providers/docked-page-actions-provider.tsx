@@ -8,13 +8,13 @@ import {
 } from "@httpjpg/ui";
 import { lazy, useState } from "react";
 
+import { FLOATING_QUERY } from "@/lib/floating-query";
+
 import { useDockLink } from "./dock-provider";
 
 const WeblocMiniature = lazy(() =>
   import("./dock-tiles").then((tiles) => ({ default: tiles.WeblocMiniature })),
 );
-
-const FLOATING_QUERY = "(min-width: 64rem)";
 
 export function DockedPageActionsProvider(
   props: Omit<PageActionsProviderProps, "previewInDock" | "onPreviewChange">,

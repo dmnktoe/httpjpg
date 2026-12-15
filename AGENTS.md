@@ -250,7 +250,7 @@ Command palette (`⌘K` / `Ctrl+K`) has search + ask sharing one corpus.
 ## Analytics & consent
 
 - `@httpjpg/analytics` is Umami-only (no GA). Typed `track*` helpers live here; prompts stay in the app.
-- Analytics is **opt-out**: `OPT_OUT_CATEGORIES` in `@httpjpg/consent` keeps Umami on until the visitor rejects it. `ConsentGate` still wraps `UmamiAnalytics` (`data-do-not-track` + `data-performance`).
+- Analytics is **opt-out**: `OPT_OUT_CATEGORIES` in `@httpjpg/consent` keeps Umami on until the visitor rejects it. `ConsentGate` still wraps `UmamiAnalytics` (`data-do-not-track` + `data-performance`) and mounts nothing until hydrated: the server answers "no decision yet", which allows analytics, and `next/script` would load from its own effect before a stored rejection is read.
 - Vendors and first-party cookies are listed on `/cookie-policy` (`EXTERNAL_VENDORS`, `SITE_COOKIES`, cookiedatabase.org).
 - Portfolio wraps header / audio / lightbox as `TrackedHeader` / `TrackedAudioPlayerProvider` / `TrackedLightboxProvider` so `@httpjpg/ui` stays analytics-free.
 

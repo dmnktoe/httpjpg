@@ -138,4 +138,41 @@ describe("useWidgetData", () => {
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
+
+  it("loads a widget without an interval once its background tab is shown", async () => {
+    visibility = "hidden";
+
+    render(<Probe url="/api/visitors" />);
+    await act(async () => {});
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    visibility = "visible";
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("loaded:first"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps one polling loop when the tab is shown during a request", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let answer: (response: Response) => void = () => {};
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve)));
+
+    render(<Probe url="/api/discord" pollMs={30_000} />);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await act(async () => {
+      answer(jsonResponse("first"));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

@@ -1,23 +1,14 @@
 "use client";
 
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 
 import { getFaviconUrl } from "../../lib/favicon-url";
+import { AsciiSpinner } from "../ascii-spinner/ascii-spinner";
 import { Box } from "../box/box";
-
-const SPINNER_FRAMES = ["|", "/", "-", "\\"];
-const SPINNER_INTERVAL_MS = 120;
 
 export function Favicon({ href }: { href: string }) {
   const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
-  const [frame, setFrame] = useState(0);
   const src = getFaviconUrl(href);
-
-  useEffect(() => {
-    if (!src || state !== "loading") return;
-    const timer = setInterval(() => setFrame((current) => current + 1), SPINNER_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [src, state]);
 
   const settleFromDom = (node: HTMLImageElement | null) => {
     if (node?.complete) {
@@ -39,7 +30,7 @@ export function Favicon({ href }: { href: string }) {
     <>
       {state === "loading" && (
         <Box as="span" aria-hidden="true" css={SPINNER_STYLES}>
-          {SPINNER_FRAMES[frame % SPINNER_FRAMES.length]}
+          <AsciiSpinner />
         </Box>
       )}
       <Box

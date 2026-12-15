@@ -309,7 +309,7 @@ describe("FooterStatus", () => {
     expect(screen.getByText("Hello world")).not.toBeVisible();
   });
 
-  it("counts the folded lines only once they have loaded", async () => {
+  it("turns the favicon spinner in the tally until the folded lines have loaded", async () => {
     let answer: (value: unknown) => void = () => {};
     vi.stubGlobal(
       "fetch",
@@ -333,6 +333,7 @@ describe("FooterStatus", () => {
     );
 
     const toggle = await screen.findByRole("button", { name: "[ + more ]" });
+    expect(toggle).toHaveTextContent("[ + | more ]");
 
     answer({ ok: true, json: async () => ({ ...STATUS_PAYLOAD, x: null, spotify: null }) });
 

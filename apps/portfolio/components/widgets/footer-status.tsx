@@ -1,5 +1,6 @@
 "use client";
 
+import { AsciiSpinner } from "@httpjpg/ui";
 import { Fragment, type ReactNode, useId, useState } from "react";
 import { css } from "styled-system/css";
 
@@ -291,11 +292,22 @@ function FooterStatusMore({ count, isSettled, children }: FooterStatusMoreProps)
   );
 }
 
-function toggleLabel(isExpanded: boolean, count: number | null): string {
+function toggleLabel(isExpanded: boolean, count: number | null): ReactNode {
   if (isExpanded) {
     return "[ − less ]";
   }
-  return count === null ? "[ + more ]" : `[ + ${count} more ]`;
+  if (count === null) {
+    return (
+      <>
+        [ +{" "}
+        <span aria-hidden="true">
+          <AsciiSpinner />
+        </span>{" "}
+        more ]
+      </>
+    );
+  }
+  return `[ + ${count} more ]`;
 }
 
 const panelClass = css({ display: "contents" });

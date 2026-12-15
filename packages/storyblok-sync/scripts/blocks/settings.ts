@@ -150,108 +150,112 @@ export const settingsBlocks: BlockDef[] = [
         }),
       }),
       ...tabbed("Widgets", "widgets", {
-        spotify_enabled: field.boolean("Spotify · Now Playing", "false"),
-        nostalgia_slideshow_enabled: field.boolean("Nostalgia · Slideshow", "false"),
-        ask_enabled: field.boolean("Ask · Search & AI Palette", "false"),
-        feed_panel_enabled: field.boolean("Feed · Floating Panel", "false", {
-          description:
-            "Square panel cycling through the newest feed posts: draggable on desktop, a block above the footer on a phone. Hidden on the feed itself.",
-          tooltip: true,
-        }),
-        calendar_enabled: field.boolean("Calendar · Dock iCal", "false", {
-          description:
-            "A month view from lg up that starts in the dock, its tile a desk calendar showing today: days with posts and work carry dots and open them.",
-          tooltip: true,
-        }),
-        buddy_list_enabled: field.boolean("Messenger · Discord", "false", {
+        discord_enabled: field.boolean("Discord · Footer · Live Status", "false"),
+        buddy_list_enabled: field.boolean("Discord · Dock · Messenger", "false", {
           description:
             "An old-school jelly messenger from lg up that starts in the dock: your Discord status, game and status message, and a Buzz! button. Its tile is a webcam whose lamp shows your status and pulses while you are online. Needs the Discord User ID.",
           tooltip: true,
         }),
-        activity_monitor_enabled: field.boolean("Activity Monitor · Dock Graph", "false", {
-          description:
-            "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile is a chrome dial with the commits as glowing wedges, today at twelve.",
-          tooltip: true,
-        }),
-        record_crate_enabled: field.boolean("Record Crate · Dock Discogs", "false", {
-          description:
-            "A crate of the newest Discogs additions from lg up that starts in the dock: flip through the sleeves, the front one opens the release.",
-          tooltip: true,
-        }),
-        jukebox_enabled: field.boolean("Jukebox · Dock ListenBrainz", "false", {
-          description:
-            "A jukebox from lg up that starts in the dock: your ListenBrainz top artists, albums and tracks of the week, the month and all time on its title strips, the number one album turning behind the glass and the listens per day glowing in the grille. Needs ListenBrainz · Username.",
-          tooltip: true,
-        }),
-        video_store_enabled: field.boolean("Video Store · Dock Letterboxd", "false", {
-          description:
-            "The latest Letterboxd films from lg up as a pile of DVDs that starts in the dock: take one out to see its case, which opens the film.",
-          tooltip: true,
-        }),
-        weather_dashboard_enabled: field.boolean("Weather · Dock Dashboard", "false", {
-          description:
-            "A Snow Leopard Dashboard weather widget from lg up that starts in the dock: the sky now, by day or night, and six days ahead (WEATHER_LATITUDE / WEATHER_LONGITUDE / WEATHER_PLACE). Its tile is a glass globe with the sky and the temperature.",
-          tooltip: true,
-        }),
-        x_client_enabled: field.boolean("X · Dock Client", "false", {
-          description:
-            "An X client from lg up that starts in the dock: an Aqua glass speech bubble with a bluebird on its rim, the profile and the latest posts, with a blue dot on the ones a visitor has not read yet. Its tile is the bird on a smaller bubble with a red badge counting them, chirping while there is something new. Needs the X username and XFLUX_API_KEY.",
-          tooltip: true,
-        }),
-        discord_enabled: field.boolean("Discord · Live Status", "false"),
         discord_user_id: field.text("Discord · User ID", {
           description: "17–20 digit Discord snowflake; powers the live status widget.",
           tooltip: true,
         }),
-        letterboxd_enabled: field.boolean("Letterboxd · Latest Film", "false"),
-        letterboxd_username: field.text("Letterboxd · Username"),
-        discogs_enabled: field.boolean("Discogs · Latest Record"),
+        discogs_enabled: field.boolean("Discogs · Footer · Latest Record"),
+        record_crate_enabled: field.boolean("Discogs · Dock · Record Crate", "false", {
+          description:
+            "A crate of the newest Discogs additions from lg up that starts in the dock: flip through the sleeves, the front one opens the release.",
+          tooltip: true,
+        }),
         discogs_username: field.text("Discogs · Username"),
-        listenbrainz_enabled: field.boolean("ListenBrainz · Latest Listen", "false"),
+        listenbrainz_enabled: field.boolean("ListenBrainz · Footer · Latest Listen", "false"),
+        jukebox_enabled: field.boolean("ListenBrainz · Dock · Jukebox", "false", {
+          description:
+            "A jukebox from lg up that starts in the dock: your ListenBrainz top artists, albums and tracks of the week, the month and all time on its title strips, the number one album turning behind the glass and the listens per day glowing in the grille. Needs ListenBrainz · Username.",
+          tooltip: true,
+        }),
         listenbrainz_username: field.text("ListenBrainz · Username"),
-        steam_enabled: field.boolean("Steam · Recently Played", "false"),
+        letterboxd_enabled: field.boolean("Letterboxd · Footer · Latest Film", "false"),
+        video_store_enabled: field.boolean("Letterboxd · Dock · Video Store", "false", {
+          description:
+            "The latest Letterboxd films from lg up as a pile of DVDs that starts in the dock: take one out to see its case, which opens the film.",
+          tooltip: true,
+        }),
+        letterboxd_username: field.text("Letterboxd · Username"),
+        github_enabled: field.boolean("GitHub · Footer · Latest Activity", "false"),
+        github_username: field.text("GitHub · Username"),
+        wakatime_enabled: field.boolean("WakaTime · Footer · Coding This Week", "false", {
+          description:
+            "One-line footer status with the time coded in the last 7 days and the top language. Needs WAKATIME_API_KEY (a WakaTime OAuth token).",
+          tooltip: true,
+        }),
+        activity_monitor_enabled: field.boolean(
+          "GitHub & WakaTime · Dock · Activity Monitor",
+          "false",
+          {
+            description:
+              "A Snow Leopard Activity Monitor from lg up that starts in the dock: commits of the last 14 days (GitHub username) and coding hours of the last 7 (WAKATIME_API_KEY). Its tile is a chrome dial with the commits as glowing wedges, today at twelve.",
+            tooltip: true,
+          },
+        ),
+        x_enabled: field.boolean("X · Footer · Latest Post"),
+        x_client_enabled: field.boolean("X · Dock · Client", "false", {
+          description:
+            "An X client from lg up that starts in the dock: an Aqua glass speech bubble with a bluebird on its rim, the profile and the latest posts, with a blue dot on the ones a visitor has not read yet. Its tile is the bird on a smaller bubble with a red badge counting them, chirping while there is something new. Needs the X username and XFLUX_API_KEY.",
+          tooltip: true,
+        }),
+        x_username: field.text("X · Username", {
+          description: "Handle without @, e.g. dmnktoe. Needs XFLUX_API_KEY to be set.",
+          tooltip: true,
+        }),
+        psn_trophy_enabled: field.boolean("PSN · Footer · Latest Trophy", "false", {
+          description: "One-line footer status with the most recent trophy.",
+          tooltip: true,
+        }),
+        psn_enabled: field.boolean("PSN · Dock · Trophy Card", "false", {
+          description: "Floating card with the trophy summary.",
+          tooltip: true,
+        }),
+        psn_username: field.text("PSN · Username"),
+        spotify_enabled: field.boolean("Spotify · Dock · Now Playing", "false"),
+        weather_dashboard_enabled: field.boolean("Weather · Dock · Dashboard", "false", {
+          description:
+            "A Snow Leopard Dashboard weather widget from lg up that starts in the dock: the sky now, by day or night, and six days ahead (WEATHER_LATITUDE / WEATHER_LONGITUDE / WEATHER_PLACE). Its tile is a glass globe with the sky and the temperature. The clock line in the footer shows the weather either way.",
+          tooltip: true,
+        }),
+        steam_enabled: field.boolean("Steam · Footer · Recently Played", "false"),
         steam_id: field.text("Steam · Profile", {
           description:
             "SteamID64 (17 digits, starts with 7656119) or the custom URL name from steamcommunity.com/id/<name>. Needs STEAM_API_KEY and public game details.",
           tooltip: true,
         }),
-        youtube_enabled: field.boolean("YouTube · Latest Upload", "false"),
+        youtube_enabled: field.boolean("YouTube · Footer · Latest Upload", "false"),
         youtube_channel_id: field.text("YouTube · Channel ID", {
           description: "UC… id from youtube.com/account_advanced. Needs YOUTUBE_API_KEY.",
           tooltip: true,
         }),
-        github_enabled: field.boolean("GitHub · Latest Activity", "false"),
-        github_username: field.text("GitHub · Username"),
-        reddit_enabled: field.boolean("Reddit · Karma", "false"),
+        reddit_enabled: field.boolean("Reddit · Footer · Karma", "false"),
         reddit_username: field.text("Reddit · Username", {
           description:
             "Without u/. Reddit's API needs an approved app, so the karma is typed in here.",
           tooltip: true,
         }),
         reddit_karma: field.number("Reddit · Karma (manual)"),
-        x_enabled: field.boolean("X · Latest Post"),
-        x_username: field.text("X · Username", {
-          description: "Handle without @, e.g. dmnktoe. Needs XFLUX_API_KEY to be set.",
-          tooltip: true,
-        }),
-        psn_enabled: field.boolean("PSN · Trophy Card", "false", {
-          description: "Floating card with the trophy summary.",
-          tooltip: true,
-        }),
-        psn_trophy_enabled: field.boolean("PSN · Latest Trophy", "false", {
-          description: "One-line footer status with the most recent trophy.",
-          tooltip: true,
-        }),
-        psn_username: field.text("PSN · Username"),
-        schalke_enabled: field.boolean("Schalke 04 · Last Result & Table", "false", {
+        schalke_enabled: field.boolean("Schalke 04 · Footer · Last Result & Table", "false", {
           description: "One-line footer status with the last fixture and the league position.",
           tooltip: true,
         }),
-        wakatime_enabled: field.boolean("WakaTime · Coding This Week", "false", {
+        feed_panel_enabled: field.boolean("Feed · Dock · Panel", "false", {
           description:
-            "One-line footer status with the time coded in the last 7 days and the top language. Needs WAKATIME_API_KEY (a WakaTime OAuth token).",
+            "Square panel cycling through the newest feed posts: draggable on desktop, a block above the footer on a phone. Hidden on the feed itself.",
           tooltip: true,
         }),
+        calendar_enabled: field.boolean("Calendar · Dock · iCal", "false", {
+          description:
+            "A month view from lg up that starts in the dock, its tile a desk calendar showing today: days with posts and work carry dots and open them.",
+          tooltip: true,
+        }),
+        nostalgia_slideshow_enabled: field.boolean("Nostalgia · Dock · Slideshow", "false"),
+        ask_enabled: field.boolean("Ask · Search & AI Palette", "false"),
       }),
       ...tabbed("Features", "features", {
         last_updated_badge_enabled: field.boolean("Last-Updated · Footer Badge", "false"),

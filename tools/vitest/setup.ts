@@ -46,3 +46,9 @@ if (typeof globalThis.HTMLMediaElement !== "undefined") {
   media.pause = () => {};
   media.load = () => {};
 }
+
+if (typeof globalThis.Element !== "undefined") {
+  const element = globalThis.Element.prototype;
+  element.setPointerCapture = () => {};
+  element.releasePointerCapture = () => {};
+}

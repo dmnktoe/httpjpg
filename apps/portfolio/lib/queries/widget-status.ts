@@ -42,7 +42,11 @@ import {
   type SchalkeFetchResult,
   type SchalkeStatus,
 } from "../integrations/schalke";
-import { fetchSpotifyStatus, type SpotifyTrackStatus } from "../integrations/spotify-status";
+import {
+  fetchSpotifyStatus,
+  type SpotifyStatusResult,
+  type SpotifyTrackStatus,
+} from "../integrations/spotify-status";
 import {
   fetchSteamStatus,
   isSteamProfile,
@@ -258,10 +262,19 @@ async function readListenbrainzActivity(
   return result;
 }
 
-async function readSpotify(clientId: string, clientSecret: string, refreshToken: string) {
+export async function readSpotifyStatus(
+  clientId: string,
+  clientSecret: string,
+  refreshToken: string,
+): Promise<SpotifyStatusResult> {
   "use cache";
   const result = await fetchSpotifyStatus(clientId, clientSecret, refreshToken);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.spotify) });
+  return result;
+}
+
+async function readSpotify(clientId: string, clientSecret: string, refreshToken: string) {
+  const result = await readSpotifyStatus(clientId, clientSecret, refreshToken);
   return result.ok ? result.track : null;
 }
 

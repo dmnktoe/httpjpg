@@ -35,6 +35,9 @@ const {
   fetchListenbrainzTop,
   fetchListenbrainzActivity,
   fetchSpotifyStatus,
+  fetchDiscordPresence,
+  fetchGithubCommitDays,
+  fetchWakatimeDays,
   isPlainUsername,
 } = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -52,6 +55,9 @@ const {
   fetchListenbrainzTop: vi.fn(),
   fetchListenbrainzActivity: vi.fn(),
   fetchSpotifyStatus: vi.fn(),
+  fetchDiscordPresence: vi.fn(),
+  fetchGithubCommitDays: vi.fn(),
+  fetchWakatimeDays: vi.fn(),
   isPlainUsername: (value: string) => !/[\s/\\]/.test(value),
 }));
 
@@ -70,8 +76,10 @@ vi.mock("../integrations/youtube", () => ({
   fetchYoutubeStatus,
   isYoutubeChannelId: isPlainUsername,
 }));
+vi.mock("../integrations/discord", () => ({ fetchDiscordPresence }));
 vi.mock("../integrations/github", () => ({
   fetchGithubActivity,
+  fetchGithubCommitDays,
   isGithubUsername: isPlainUsername,
 }));
 vi.mock("../integrations/x-posts", () => ({
@@ -79,7 +87,7 @@ vi.mock("../integrations/x-posts", () => ({
   isXUsername: isPlainUsername,
 }));
 vi.mock("../integrations/schalke", () => ({ fetchSchalkeStatus }));
-vi.mock("../integrations/wakatime", () => ({ fetchWakatimeWeek }));
+vi.mock("../integrations/wakatime", () => ({ fetchWakatimeWeek, fetchWakatimeDays }));
 vi.mock("../integrations/listenbrainz", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../integrations/listenbrainz")>()),
   fetchListenbrainzListens,
@@ -99,8 +107,15 @@ import { cacheLife } from "next/cache";
 
 import {
   getWidgetStatus,
+  readDiscogsCollection,
+  readDiscordPresence,
+  readGithubActivity,
+  readGithubCommitDays,
+  readLetterboxdFilms,
   readListenbrainzCharts,
   readListenbrainzListens,
+  readWakatimeDays,
+  readWakatimeWeek,
   readX,
   WIDGET_FAILURE_MAX_AGE,
   WIDGET_MAX_AGE,
@@ -569,5 +584,50 @@ describe("readListenbrainzCharts", () => {
     fetchListenbrainzTop.mockResolvedValue(BUSY);
 
     await expect(readListenbrainzCharts("user", undefined)).resolves.toEqual(BUSY);
+  });
+});
+
+describe("route readers", () => {
+  const FAILURE = { ok: false, status: 503, message: "down" };
+
+  it("hold Discord's presence for its age and a failed read for a minute", async () => {
+    const presence = { ok: true, presence: { status: "online" } };
+    fetchDiscordPresence.mockResolvedValueOnce(presence);
+
+    await expect(readDiscordPresence("123")).resolves.toEqual(presence);
+    expect(fetchDiscordPresence).toHaveBeenCalledWith("123");
+    expect(cacheLife).toHaveBeenLastCalledWith({ revalidate: WIDGET_MAX_AGE.discord });
+
+    fetchDiscordPresence.mockResolvedValueOnce(FAILURE);
+
+    await expect(readDiscordPresence("123")).resolves.toEqual(FAILURE);
+    expect(cacheLife).toHaveBeenLastCalledWith({ revalidate: WIDGET_FAILURE_MAX_AGE });
+  });
+
+  it("hold the activity monitor's two histories for its age", async () => {
+    const commits = { ok: true, days: [{ date: "2026-12-02", commits: 3 }], profileUrl: "u" };
+    const coding = { ok: true, days: [{ date: "2026-12-02", seconds: 3600 }] };
+    fetchGithubCommitDays.mockResolvedValueOnce(commits);
+    fetchWakatimeDays.mockResolvedValueOnce(coding);
+
+    await expect(readGithubCommitDays("user", "token")).resolves.toEqual(commits);
+    expect(fetchGithubCommitDays).toHaveBeenCalledWith("user", "token");
+    expect(cacheLife).toHaveBeenLastCalledWith({ revalidate: WIDGET_MAX_AGE.activity });
+
+    await expect(readWakatimeDays("waka-key")).resolves.toEqual(coding);
+    expect(fetchWakatimeDays).toHaveBeenCalledWith("waka-key");
+    expect(cacheLife).toHaveBeenLastCalledWith({ revalidate: WIDGET_MAX_AGE.activity });
+  });
+
+  it("hand a route the failure the envelope turns into an empty line", async () => {
+    fetchLetterboxdFilms.mockResolvedValueOnce(FAILURE);
+    fetchDiscogsCollection.mockResolvedValueOnce(FAILURE);
+    fetchGithubActivity.mockResolvedValueOnce(FAILURE);
+    fetchWakatimeWeek.mockResolvedValueOnce(FAILURE);
+
+    await expect(readLetterboxdFilms("user")).resolves.toEqual(FAILURE);
+    await expect(readDiscogsCollection("user", "token")).resolves.toEqual(FAILURE);
+    await expect(readGithubActivity("user", undefined)).resolves.toEqual(FAILURE);
+    await expect(readWakatimeWeek("waka-key")).resolves.toEqual(FAILURE);
   });
 });

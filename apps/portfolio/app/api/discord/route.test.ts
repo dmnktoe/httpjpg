@@ -11,16 +11,22 @@ vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),
 }));
 
-const { getConfig, enforceRateLimit, fetchDiscordPresence, isDiscordUserId } = vi.hoisted(() => ({
+const { getConfig, enforceRateLimit, readDiscordPresence, isDiscordUserId } = vi.hoisted(() => ({
   getConfig: vi.fn(),
   enforceRateLimit: vi.fn(async (): Promise<Response | null> => null),
-  fetchDiscordPresence: vi.fn(),
+  readDiscordPresence: vi.fn(),
   isDiscordUserId: vi.fn(() => true),
 }));
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
-vi.mock("@/lib/integrations/discord", () => ({ fetchDiscordPresence, isDiscordUserId }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
+vi.mock("@/lib/integrations/discord", () => ({ isDiscordUserId }));
+vi.mock("@/lib/queries/widget-status", () => ({
+  WIDGET_MAX_AGE: { discord: 30 },
+  readDiscordPresence,
+}));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 import type { NextRequest } from "next/server";
@@ -31,6 +37,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ discordEnabled: true, buddyListEnabled: false });
   enforceRateLimit.mockResolvedValue(null);
   isDiscordUserId.mockReturnValue(true);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -42,9 +49,19 @@ afterEach(() => {
 });
 
 describe("GET /api/discord", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ discordEnabled: false, buddyListEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readDiscordPresence).not.toHaveBeenCalled();
+  });
+
   it("returns the presence payload when configured", async () => {
     getConfig.mockResolvedValueOnce({ discord_user_id: "123" });
-    fetchDiscordPresence.mockResolvedValueOnce({ ok: true, presence: { status: "online" } });
+    readDiscordPresence.mockResolvedValueOnce({ ok: true, presence: { status: "online" } });
 
     const response = await GET(request);
 
@@ -80,12 +97,12 @@ describe("GET /api/discord", () => {
     const response = await GET(request);
 
     expect(response.status).toBe(501);
-    expect(fetchDiscordPresence).not.toHaveBeenCalled();
+    expect(readDiscordPresence).not.toHaveBeenCalled();
   });
 
   it("propagates the upstream status when Lanyard is unavailable", async () => {
     getConfig.mockResolvedValueOnce({ discord_user_id: "123" });
-    fetchDiscordPresence.mockResolvedValueOnce({ ok: false, status: 404, message: "not found" });
+    readDiscordPresence.mockResolvedValueOnce({ ok: false, status: 404, message: "not found" });
 
     const response = await GET(request);
 
@@ -103,7 +120,7 @@ describe("GET /api/discord", () => {
 
   it("reports unexpected errors as a 500 without leaking the message", async () => {
     getConfig.mockResolvedValueOnce({ discord_user_id: "123" });
-    fetchDiscordPresence.mockRejectedValueOnce(new Error("boom"));
+    readDiscordPresence.mockRejectedValueOnce(new Error("boom"));
 
     const response = await GET(request);
 

@@ -23,6 +23,8 @@ const { getConfig, enforceRateLimit, readListenbrainzListens } = vi.hoisted(() =
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/queries/widget-status", () => ({
   WIDGET_MAX_AGE: { listenbrainz: 60 },
   readListenbrainzListens,
@@ -38,6 +40,7 @@ const LISTENS = { tracks: [{ title: "Teardrop" }], total: 48213, playCount: 12 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ listenbrainzEnabled: true });
   enforceRateLimit.mockResolvedValue(null);
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -48,6 +51,16 @@ afterEach(() => {
 });
 
 describe("GET /api/listenbrainz", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ listenbrainzEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readListenbrainzListens).not.toHaveBeenCalled();
+  });
+
   it("returns the listens, cached at the edge for a minute", async () => {
     getConfig.mockResolvedValue({ listenbrainz_username: "yl33ly" });
     readListenbrainzListens.mockResolvedValueOnce(LISTENS);

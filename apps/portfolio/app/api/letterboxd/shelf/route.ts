@@ -1,5 +1,6 @@
 import { isLetterboxdUsername } from "@/lib/integrations/letterboxd";
 import { readLetterboxdShelf, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -12,6 +13,11 @@ import {
 export const GET = widgetRoute(
   { route: "letterboxd-shelf", label: "Letterboxd shelf" },
   async ({ isDraft }) => {
+    const { videoStoreEnabled } = await getWidgetConfig();
+    if (!videoStoreEnabled) {
+      return widgetNotConfigured("Video store", "video_store_enabled");
+    }
+
     const username = await resolveWidgetSetting({
       field: "letterboxd_username",
       validate: isLetterboxdUsername,

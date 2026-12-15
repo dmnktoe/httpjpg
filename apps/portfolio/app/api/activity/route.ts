@@ -1,8 +1,12 @@
 import { env } from "@httpjpg/env";
 
-import { fetchGithubCommitDays, isGithubUsername } from "@/lib/integrations/github";
-import { fetchWakatimeDays } from "@/lib/integrations/wakatime";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isGithubUsername } from "@/lib/integrations/github";
+import {
+  readGithubCommitDays,
+  readWakatimeDays,
+  WIDGET_MAX_AGE,
+} from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   settingValue,
@@ -14,6 +18,11 @@ import {
 } from "@/lib/widget-route";
 
 export const GET = widgetRoute({ route: "activity", label: "activity" }, async ({ isDraft }) => {
+  const { activityMonitorEnabled } = await getWidgetConfig();
+  if (!activityMonitorEnabled) {
+    return widgetNotConfigured("Activity monitor", "activity_monitor_enabled");
+  }
+
   const setting = await resolveWidgetSetting({
     field: "github_username",
     validate: isGithubUsername,
@@ -28,8 +37,8 @@ export const GET = widgetRoute({ route: "activity", label: "activity" }, async (
   }
 
   const [github, wakatime] = await Promise.all([
-    username ? fetchGithubCommitDays(username, env.GITHUB_API_TOKEN) : null,
-    apiKey ? fetchWakatimeDays(apiKey) : null,
+    username ? readGithubCommitDays(username, env.GITHUB_API_TOKEN) : null,
+    apiKey ? readWakatimeDays(apiKey) : null,
   ]);
   const commits = github?.ok ? github.days : null;
   const coding = wakatime?.ok ? wakatime.days : null;

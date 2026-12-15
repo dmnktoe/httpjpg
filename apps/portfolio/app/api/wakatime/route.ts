@@ -1,9 +1,10 @@
 import { env } from "@httpjpg/env";
 
-import { fetchWakatimeWeek } from "@/lib/integrations/wakatime";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { readWakatimeWeek, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   widgetMissingEnv,
+  widgetNotConfigured,
   widgetPayload,
   widgetRoute,
   widgetUpstreamError,
@@ -12,12 +13,17 @@ import {
 export const GET = widgetRoute(
   { route: "wakatime", label: "WakaTime week" },
   async ({ isDraft }) => {
+    const { wakatimeEnabled } = await getWidgetConfig();
+    if (!wakatimeEnabled) {
+      return widgetNotConfigured("WakaTime", "wakatime_enabled");
+    }
+
     const apiKey = env.WAKATIME_API_KEY;
     if (!apiKey) {
       return widgetMissingEnv("WakaTime", "WAKATIME_API_KEY");
     }
 
-    const result = await fetchWakatimeWeek(apiKey);
+    const result = await readWakatimeWeek(apiKey);
     if (!result.ok) {
       return widgetUpstreamError("WakaTime", result);
     }

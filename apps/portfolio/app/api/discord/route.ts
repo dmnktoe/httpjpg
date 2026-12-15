@@ -1,5 +1,6 @@
-import { fetchDiscordPresence, isDiscordUserId } from "@/lib/integrations/discord";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isDiscordUserId } from "@/lib/integrations/discord";
+import { readDiscordPresence, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -12,6 +13,11 @@ import {
 export const GET = widgetRoute(
   { route: "discord", label: "Discord status" },
   async ({ isDraft }) => {
+    const { discordEnabled, buddyListEnabled } = await getWidgetConfig();
+    if (!discordEnabled && !buddyListEnabled) {
+      return widgetNotConfigured("Discord", "discord_enabled or buddy_list_enabled");
+    }
+
     const userId = await resolveWidgetSetting({
       field: "discord_user_id",
       validate: isDiscordUserId,
@@ -23,7 +29,7 @@ export const GET = widgetRoute(
       return widgetNotConfigured("Discord User ID", "discord_user_id");
     }
 
-    const result = await fetchDiscordPresence(userId.value);
+    const result = await readDiscordPresence(userId.value);
     if (!result.ok) {
       return widgetUpstreamError("Lanyard API", result);
     }

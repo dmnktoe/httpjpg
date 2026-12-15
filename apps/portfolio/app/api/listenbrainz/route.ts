@@ -2,6 +2,7 @@ import { env } from "@httpjpg/env";
 
 import { isListenbrainzUsername } from "@/lib/integrations/listenbrainz";
 import { readListenbrainzListens, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -14,6 +15,11 @@ import {
 export const GET = widgetRoute(
   { route: "listenbrainz", label: "ListenBrainz listens" },
   async ({ isDraft }) => {
+    const { listenbrainzEnabled } = await getWidgetConfig();
+    if (!listenbrainzEnabled) {
+      return widgetNotConfigured("ListenBrainz", "listenbrainz_enabled");
+    }
+
     const username = await resolveWidgetSetting({
       field: "listenbrainz_username",
       validate: isListenbrainzUsername,

@@ -2,6 +2,7 @@ import { env } from "@httpjpg/env";
 
 import { isDiscogsUsername } from "@/lib/integrations/discogs";
 import { readDiscogsCrate, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -14,6 +15,11 @@ import {
 export const GET = widgetRoute(
   { route: "discogs-crate", label: "Discogs crate" },
   async ({ isDraft }) => {
+    const { recordCrateEnabled } = await getWidgetConfig();
+    if (!recordCrateEnabled) {
+      return widgetNotConfigured("Record crate", "record_crate_enabled");
+    }
+
     const username = await resolveWidgetSetting({
       field: "discogs_username",
       validate: isDiscogsUsername,

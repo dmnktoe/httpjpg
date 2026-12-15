@@ -29,6 +29,8 @@ const { getConfig, readX, isXUsername, enforceRateLimit } = vi.hoisted(() => ({
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/integrations/x-posts", () => ({ isXUsername }));
 vi.mock("@/lib/queries/widget-status", () => ({ WIDGET_MAX_AGE: { x: 3600 }, readX }));
 
@@ -41,6 +43,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ xEnabled: true, xClientEnabled: false });
   env.XFLUX_API_KEY = "xflux_secret";
   isXUsername.mockReturnValue(true);
   enforceRateLimit.mockResolvedValue(null);
@@ -53,6 +56,16 @@ afterEach(() => {
 });
 
 describe("GET /api/x", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ xEnabled: false, xClientEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readX).not.toHaveBeenCalled();
+  });
+
   it("returns the timeline when configured", async () => {
     getConfig.mockResolvedValueOnce({ x_username: "dmnktoe" });
     readX.mockResolvedValueOnce({ profile: { username: "dmnktoe" }, posts: [{ text: "Hello" }] });

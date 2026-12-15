@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { lazy, useRef, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
 export interface FeedPanelWidgetProps {
@@ -26,7 +27,6 @@ const FeedPanelMiniature = lazy(() =>
 );
 
 const FEED_PATH = "/feed";
-const FLOATING_QUERY = "(min-width: 64rem)";
 const ZOOMED_SIZES = "(min-width: 768px) 384px, 100vw";
 const closedFlag = createVisitFlag("httpjpg:feed-panel-closed");
 const minimizedFlag = createVisitFlag("httpjpg:feed-panel-minimized", true);

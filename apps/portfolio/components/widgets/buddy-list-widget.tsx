@@ -11,6 +11,7 @@ import {
 import { lazy } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
@@ -20,7 +21,6 @@ const BuddyMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const POLL_MS = 30_000;
 const minimizedFlag = createVisitFlag("httpjpg:buddy-list-minimized", true);
 

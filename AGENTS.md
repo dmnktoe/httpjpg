@@ -284,7 +284,7 @@ Metadata comes from one place: `extractStoryMetadata()` → `toNextMetadata()` i
 
 ## Page-wide audio
 
-Audio outlives client navigations (like the iOS app's `AudioPlayerModel`; native reader: `dmnktoe/httpjpg-ios`).
+Audio outlives client navigations (like the iOS app's `AudioPlayerModel`; native reader: `dmnktoe/httpjpg-xcode`).
 
 - One `AudioPlayerProvider` in root `app/layout.tsx`, wrapped as `TrackedAudioPlayerProvider` — never a second, never under a route segment.
 - `useAudioPlayer()` → `null` outside the provider so Storybook/tests work without an engine.
@@ -353,7 +353,7 @@ Work pages scatter XP desktop icons via `DesktopDownloads` (`@httpjpg/ui`). CMS 
 
 ## Feed
 
-Insta-style posts (photo dumps, music), published from the native app's composer (`dmnktoe/httpjpg-ios`). One feed — don't add a second.
+Insta-style posts (photo dumps, music), published from the native app's composer (`dmnktoe/httpjpg-xcode`). One feed — don't add a second.
 
 - **Posts are stories.** Content type `post` in the `feed/` folder (`STORYBLOK_SLUGS.FEED_PREFIX`). `/feed` is a route (`app/(portfolio)/feed`), not a story; `/feed/<slug>` is the permalink, served by the catch-all (`post: SbPagePost`). `SbPagePost` is the one `Sb*` without `editableAttrs` on its root: the nested `SbPost` carries them, and a second copy would nest the editor outline.
 - **Shape:** `images` (`post_image` bloks: asset + `fit`) and/or one `music_player` blok, plus `caption`, `date`, `format` (`1/1` · `4/5` · `original`). One format per post, so a carousel does not jump.

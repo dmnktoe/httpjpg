@@ -41,6 +41,7 @@ import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
 import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
 import { FooterStatus } from "@/components/widgets/footer-status";
+import { JukeboxWidget } from "@/components/widgets/jukebox-widget";
 import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
 import { PSNCard } from "@/components/widgets/psn-card";
 import { RecordCrateWidget } from "@/components/widgets/record-crate-widget";
@@ -186,6 +187,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
               {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
               {widgetConfig.buddyListEnabled && <BuddyListWidget />}
               {widgetConfig.recordCrateEnabled && <RecordCrateWidget />}
+              {widgetConfig.jukeboxEnabled && <JukeboxWidget />}
               {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
               {widgetConfig.weatherDashboardEnabled && <WeatherDashboardWidget />}
               {widgetConfig.activityMonitorEnabled && <ActivityMonitorWidget />}

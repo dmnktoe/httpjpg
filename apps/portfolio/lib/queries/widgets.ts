@@ -23,6 +23,7 @@ export interface WidgetConfig {
   buddyListEnabled: boolean;
   activityMonitorEnabled: boolean;
   recordCrateEnabled: boolean;
+  jukeboxEnabled: boolean;
   videoStoreEnabled: boolean;
   weatherDashboardEnabled: boolean;
   xClientEnabled: boolean;
@@ -53,6 +54,7 @@ export async function getWidgetConfig(): Promise<WidgetConfig> {
     buddyListEnabled: config?.buddy_list_enabled ?? false,
     activityMonitorEnabled: config?.activity_monitor_enabled ?? false,
     recordCrateEnabled: config?.record_crate_enabled ?? false,
+    jukeboxEnabled: config?.jukebox_enabled ?? false,
     videoStoreEnabled: config?.video_store_enabled ?? false,
     weatherDashboardEnabled: config?.weather_dashboard_enabled ?? false,
     xClientEnabled: config?.x_client_enabled ?? false,

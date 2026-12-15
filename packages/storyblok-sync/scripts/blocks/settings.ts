@@ -178,6 +178,11 @@ export const settingsBlocks: BlockDef[] = [
             "A crate of the newest Discogs additions from lg up that starts in the dock: flip through the sleeves, the front one opens the release.",
           tooltip: true,
         }),
+        jukebox_enabled: field.boolean("Jukebox · Dock ListenBrainz", "false", {
+          description:
+            "A jukebox from lg up that starts in the dock: your ListenBrainz top artists, albums and tracks of the week, the month and all time on its title strips, the number one album turning behind the glass and the listens per day glowing in the grille. Needs ListenBrainz · Username.",
+          tooltip: true,
+        }),
         video_store_enabled: field.boolean("Video Store · Dock Letterboxd", "false", {
           description:
             "The latest Letterboxd films from lg up as a pile of DVDs that starts in the dock: take one out to see its case, which opens the film.",

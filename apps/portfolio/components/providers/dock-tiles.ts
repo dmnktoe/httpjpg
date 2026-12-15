@@ -8,6 +8,7 @@ export { BuddyMiniature } from "@/components/widgets/buddy-miniature";
 export { ActivityMiniature } from "@/components/widgets/activity-miniature";
 export { RecordCrateMiniature } from "@/components/widgets/record-crate-miniature";
 export { DvdMiniature } from "@/components/widgets/dvd-miniature";
+export { JukeboxMiniature } from "@/components/widgets/jukebox-miniature";
 export { WeatherMiniature } from "@/components/widgets/weather-miniature";
 export { BirdMiniature } from "@/components/widgets/bird-miniature";
 export { MinimizeAllMiniature } from "@/components/ui/minimize-all-miniature";

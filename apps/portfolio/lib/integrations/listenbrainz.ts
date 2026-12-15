@@ -65,7 +65,7 @@ interface ListenbrainzRecordingStatsResponse {
   payload?: { recordings?: ListenbrainzRecordingStat[] };
 }
 
-const API_URL = "https://api.listenbrainz.org/1";
+export const LISTENBRAINZ_API_URL = "https://api.listenbrainz.org/1";
 const DEFAULT_LIMIT = 4;
 // The API allows no more, and the stats behind it are recomputed once a day.
 const STATS_LIMIT = 1000;
@@ -115,7 +115,7 @@ export async function fetchListenbrainzListens(
   token?: string,
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
-  const user = `${API_URL}/user/${encodeURIComponent(username)}`;
+  const user = `${LISTENBRAINZ_API_URL}/user/${encodeURIComponent(username)}`;
   const request = { label: "ListenBrainz", hint: HINT, headers: listenbrainzHeaders(token) };
   const [nowResult, listensResult, countResult] = await Promise.all([
     fetchWithTimeout(`${user}/playing-now`, request),
@@ -165,7 +165,7 @@ export async function fetchListenbrainzPlayCounts(
   token?: string,
 ): Promise<ListenbrainzPlayCounts | null> {
   const result = await fetchWithTimeout(
-    `${API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
+    `${LISTENBRAINZ_API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
     { label: "ListenBrainz", headers: listenbrainzHeaders(token), timeoutMs: 10_000 },
   );
   // ListenBrainz answers 204 until it has computed the stats for this user.
@@ -220,7 +220,7 @@ async function withLookedUpCover(
   if (track.album) {
     query.set("release_name", track.album);
   }
-  const result = await fetchWithTimeout(`${API_URL}/metadata/lookup/?${query}`, {
+  const result = await fetchWithTimeout(`${LISTENBRAINZ_API_URL}/metadata/lookup/?${query}`, {
     label: "ListenBrainz",
     headers: listenbrainzHeaders(token),
   });
@@ -237,11 +237,11 @@ async function withLookedUpCover(
     : track;
 }
 
-function listenbrainzHeaders(token: string | undefined): Record<string, string> {
+export function listenbrainzHeaders(token: string | undefined): Record<string, string> {
   return token ? { ...JSON_HEADERS, Authorization: `Token ${token}` } : JSON_HEADERS;
 }
 
-async function readListenbrainzJson<T>(
+export async function readListenbrainzJson<T>(
   response: Response,
   endpoint: string,
 ): Promise<{ ok: true; data: T } | HttpFailure> {

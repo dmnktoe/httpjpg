@@ -243,13 +243,14 @@ export function FooterStatus({
   );
   const head = shown.slice(0, VISIBLE_LINES);
   const rest = shown.slice(VISIBLE_LINES);
+  const isSettled = rest.every((line) => isLoaded(line.key));
 
   return (
     <>
       {head.map((line) => (
         <Fragment key={line.key}>{line.node}</Fragment>
       ))}
-      <FooterStatusMore count={rest.length}>
+      <FooterStatusMore count={rest.length} isSettled={isSettled}>
         {rest.map((line) => (
           <Fragment key={line.key}>{line.node}</Fragment>
         ))}
@@ -260,10 +261,11 @@ export function FooterStatus({
 
 interface FooterStatusMoreProps {
   count: number;
+  isSettled: boolean;
   children: ReactNode;
 }
 
-function FooterStatusMore({ count, children }: FooterStatusMoreProps) {
+function FooterStatusMore({ count, isSettled, children }: FooterStatusMoreProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const panelId = `footer-status-more-${useId().replace(/:/g, "")}`;
 
@@ -283,10 +285,17 @@ function FooterStatusMore({ count, children }: FooterStatusMoreProps) {
         onClick={() => setIsExpanded((value) => !value)}
         className={toggleClass}
       >
-        {isExpanded ? "[ − less ]" : `[ + ${count} more ]`}
+        {toggleLabel(isExpanded, isSettled ? count : null)}
       </button>
     </>
   );
+}
+
+function toggleLabel(isExpanded: boolean, count: number | null): string {
+  if (isExpanded) {
+    return "[ − less ]";
+  }
+  return count === null ? "[ + more ]" : `[ + ${count} more ]`;
 }
 
 const panelClass = css({ display: "contents" });

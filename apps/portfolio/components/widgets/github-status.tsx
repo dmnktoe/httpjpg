@@ -3,6 +3,7 @@
 import { trackOutboundClick } from "@httpjpg/analytics";
 import { FooterStatusLine, FooterStatusLineText, FooterStatusLineThumb } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import type { GithubActivity, GithubProfile } from "@/lib/integrations/github";
 
 export interface GithubStatusProps {
@@ -12,6 +13,8 @@ export interface GithubStatusProps {
 }
 
 export function GithubStatus({ profile, activity, loaded }: GithubStatusProps) {
+  const openWindow = useDockOpener("activity-monitor");
+
   if (!profile || !activity) {
     return loaded ? null : <FooterStatusLine label="github" loading />;
   }
@@ -19,6 +22,8 @@ export function GithubStatus({ profile, activity, loaded }: GithubStatusProps) {
   return (
     <FooterStatusLine
       label="github"
+      onOpen={openWindow}
+      openLabel="Open the activity monitor"
       href={activity.url}
       onClick={() =>
         trackOutboundClick({

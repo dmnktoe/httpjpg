@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const envMock = vi.hoisted(() => ({
@@ -12,6 +12,11 @@ vi.mock("@httpjpg/env/public", () => ({
     return envMock.current;
   },
 }));
+
+const { useDockOpener } = vi.hoisted(() => ({
+  useDockOpener: vi.fn<(id: string) => (() => void) | undefined>(),
+}));
+vi.mock("@/components/providers/dock-provider", () => ({ useDockOpener }));
 
 import { WeatherTime } from "./weather-time-widget";
 
@@ -42,6 +47,7 @@ describe("WeatherTime", () => {
 
   afterEach(() => {
     cleanup();
+    useDockOpener.mockReset();
     vi.unstubAllGlobals();
     vi.useRealTimers();
     process.env.TZ = ORIGINAL_TZ;
@@ -61,6 +67,29 @@ describe("WeatherTime", () => {
     expect(await screen.findByText("⛅")).toBeInTheDocument();
     expect(screen.getByText("partly cloudy")).toBeInTheDocument();
     expect(screen.getByText("18°")).toBeInTheDocument();
+  });
+
+  it("opens the weather dashboard from the weather, not from the clock", async () => {
+    const open = vi.fn();
+    useDockOpener.mockReturnValue(open);
+    mockFetch({ temperature: 18.4, code: 2, emoji: "⛅", condition: "partly cloudy" });
+    render(<WeatherTime />);
+
+    const button = await screen.findByRole("button", { name: /partly cloudy/ });
+    expect(useDockOpener).toHaveBeenCalledWith("weather");
+    expect(button).toHaveAttribute("title", "Open the weather");
+    expect(button).not.toHaveTextContent(/\d{2}:\d{2}:\d{2}/);
+
+    fireEvent.click(button);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the weather as text without a dock window", async () => {
+    mockFetch({ temperature: 18.4, code: 2, emoji: "⛅", condition: "partly cloudy" });
+    render(<WeatherTime />);
+
+    expect(await screen.findByText("partly cloudy")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("still renders the clock when the weather request fails", async () => {

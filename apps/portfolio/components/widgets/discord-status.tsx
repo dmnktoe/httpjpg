@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Box,
   FooterStatusLine,
@@ -6,6 +8,8 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 import { token } from "@httpjpg/ui/tokens";
+
+import { useDockOpener } from "@/components/providers/dock-provider";
 
 const STATUS = { online: "online", idle: "idle", dnd: "dnd", offline: "offline" } as const;
 type DiscordStatusValue = (typeof STATUS)[keyof typeof STATUS];
@@ -36,6 +40,8 @@ export interface DiscordStatusProps {
 }
 
 export function DiscordStatus({ presence, loaded }: DiscordStatusProps) {
+  const openWindow = useDockOpener("buddy-list");
+
   if (!loaded) {
     return <FooterStatusLine label="discord" loading />;
   }
@@ -46,7 +52,7 @@ export function DiscordStatus({ presence, loaded }: DiscordStatusProps) {
   const activityIcon = presence?.activityDetails?.icon || null;
 
   return (
-    <FooterStatusLine label="discord">
+    <FooterStatusLine label="discord" onOpen={openWindow} openLabel="Open the buddy list">
       <Box as="span" aria-hidden="true">
         {STATUS_EMOJI[status]}
       </Box>

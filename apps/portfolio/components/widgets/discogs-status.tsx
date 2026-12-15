@@ -8,6 +8,7 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import type { DiscogsRelease } from "@/lib/integrations/discogs";
 
 export interface DiscogsStatusProps {
@@ -16,6 +17,8 @@ export interface DiscogsStatusProps {
 }
 
 export function DiscogsStatus({ release, loaded }: DiscogsStatusProps) {
+  const openWindow = useDockOpener("record-crate");
+
   if (!release) {
     return loaded ? null : <FooterStatusLine label="discogs" loading />;
   }
@@ -23,6 +26,8 @@ export function DiscogsStatus({ release, loaded }: DiscogsStatusProps) {
   return (
     <FooterStatusLine
       label="discogs"
+      onOpen={openWindow}
+      openLabel="Open the record crate"
       href={release.url}
       onClick={() =>
         trackOutboundClick({

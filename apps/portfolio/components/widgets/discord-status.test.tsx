@@ -1,9 +1,17 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const { useDockOpener } = vi.hoisted(() => ({
+  useDockOpener: vi.fn<(id: string) => (() => void) | undefined>(),
+}));
+vi.mock("@/components/providers/dock-provider", () => ({ useDockOpener }));
 
 import { DiscordStatus } from "./discord-status";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useDockOpener.mockReset();
+});
 
 describe("DiscordStatus", () => {
   it("holds a loading line until the first response lands", () => {
@@ -11,6 +19,22 @@ describe("DiscordStatus", () => {
 
     expect(screen.getByText("loading ...")).toBeInTheDocument();
     expect(screen.queryByText("offline")).not.toBeInTheDocument();
+  });
+
+  it("is plain text without a dock window, and a button that opens the buddy list with one", () => {
+    const { unmount } = render(<DiscordStatus presence={{ status: "online" }} loaded />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    unmount();
+
+    const open = vi.fn();
+    useDockOpener.mockReturnValue(open);
+    render(<DiscordStatus presence={{ status: "online" }} loaded />);
+
+    fireEvent.click(screen.getByRole("button", { name: /online/ }));
+
+    expect(useDockOpener).toHaveBeenCalledWith("buddy-list");
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to offline when the endpoint returned nothing", () => {

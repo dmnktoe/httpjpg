@@ -9,6 +9,7 @@ import {
   FooterStatusLineThumb,
 } from "@httpjpg/ui";
 
+import { useDockOpener } from "@/components/providers/dock-provider";
 import type { ListenbrainzTrack } from "@/lib/integrations/listenbrainz";
 
 export interface ListenbrainzStatusProps {
@@ -24,6 +25,8 @@ export function ListenbrainzStatus({
   playCount = null,
   loaded,
 }: ListenbrainzStatusProps) {
+  const openWindow = useDockOpener("jukebox");
+
   if (!track) {
     return loaded ? null : <FooterStatusLine label="listenbrainz" loading />;
   }
@@ -31,6 +34,8 @@ export function ListenbrainzStatus({
   return (
     <FooterStatusLine
       label="listenbrainz"
+      onOpen={openWindow}
+      openLabel="Open the jukebox"
       href={track.url}
       onClick={() =>
         trackOutboundClick({

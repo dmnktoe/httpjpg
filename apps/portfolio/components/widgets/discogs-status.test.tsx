@@ -5,6 +5,11 @@ vi.mock("@httpjpg/analytics", () => ({
   trackOutboundClick: vi.fn(),
 }));
 
+const { useDockOpener } = vi.hoisted(() => ({
+  useDockOpener: vi.fn<(id: string) => (() => void) | undefined>(),
+}));
+vi.mock("@/components/providers/dock-provider", () => ({ useDockOpener }));
+
 import { trackOutboundClick } from "@httpjpg/analytics";
 
 import type { DiscogsRelease } from "@/lib/integrations/discogs";
@@ -21,7 +26,11 @@ const release: DiscogsRelease = {
   thumb: "https://i.discogs.com/thumb.jpeg",
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  useDockOpener.mockReset();
+});
 
 describe("DiscogsStatus", () => {
   it("holds a loading label until the data arrives", () => {
@@ -44,6 +53,27 @@ describe("DiscogsStatus", () => {
     expect(screen.getByText("Vinyl LP")).toBeInTheDocument();
     expect(document.querySelector(`img[src="${release.thumb}"]`)).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveAttribute("href", release.url);
+  });
+
+  it("opens the record crate from its label while it sits in the dock, and still links out", () => {
+    const open = vi.fn();
+    useDockOpener.mockReturnValue(open);
+    render(<DiscogsStatus release={release} loaded />);
+
+    const link = screen.getByRole("link");
+    const opener = screen.getByRole("button", { name: "discogs:" });
+    expect(useDockOpener).toHaveBeenCalledWith("record-crate");
+    expect(link).toHaveAttribute("href", release.url);
+    expect(opener).toHaveAttribute("title", "Open the record crate");
+
+    link.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link);
+    expect(trackOutboundClick).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+
+    fireEvent.click(opener);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(trackOutboundClick).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the line unbreakable, letting only the title ellipsize", () => {

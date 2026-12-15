@@ -61,7 +61,13 @@ interface DockRegistry {
   removeLink: (id: string) => void;
 }
 
+interface DockOpener {
+  ids: string[];
+  open: (id: string) => void;
+}
+
 const DockRegistryContext = createContext<DockRegistry | null>(null);
+const DockOpenerContext = createContext<DockOpener | null>(null);
 const DockMotionContext = createContext<DockMotion[]>([]);
 
 export function DockProvider({ children }: DockProviderProps) {
@@ -134,6 +140,18 @@ export function DockProvider({ children }: DockProviderProps) {
 
   const restore = useCallback((id: string) => start([{ id, direction: "restore" }]), [start]);
 
+  const open = useCallback(
+    (id: string) => {
+      loadStage().then((loaded) => {
+        const entry = entriesRef.current[id];
+        if (loaded && entry?.enabled && entry.minimized) {
+          restore(id);
+        }
+      });
+    },
+    [loadStage, restore],
+  );
+
   const settle = useCallback((done: DockMotion) => {
     const entry = entriesRef.current[done.id];
     const running = motionsRef.current.filter((motion) => motion.id !== done.id);
@@ -179,6 +197,14 @@ export function DockProvider({ children }: DockProviderProps) {
   const docked = Object.values(entries)
     .filter((entry) => entry.enabled && (entry.minimized || isMoving(motions, entry.id)))
     .sort((a, b) => rank(order, a.id) - rank(order, b.id));
+  const openable = docked
+    .filter((entry) => entry.minimized && !isMoving(motions, entry.id))
+    .map((entry) => entry.id)
+    .join(ID_SEPARATOR);
+  const opener = useMemo(
+    () => ({ ids: openable ? openable.split(ID_SEPARATOR) : [], open }),
+    [openable, open],
+  );
   const shownLinks = Object.values(links).filter((link) => link.enabled);
   const canMinimizeAll = openWindows(entries).length >= MINIMIZE_ALL_FROM;
   const hasDocked = docked.length > 0 || shownLinks.length > 0 || canMinimizeAll;
@@ -192,7 +218,7 @@ export function DockProvider({ children }: DockProviderProps) {
   return (
     <DockRegistryContext.Provider value={registry}>
       <DockMotionContext.Provider value={motions}>
-        {children}
+        <DockOpenerContext.Provider value={opener}>{children}</DockOpenerContext.Provider>
         {Stage && (
           <Stage
             items={docked}
@@ -247,6 +273,15 @@ export function useDockLink(link: DockLinkEntry | null) {
   }, [registry, id]);
 }
 
+export function useDockOpener(id: string): (() => void) | undefined {
+  const opener = useContext(DockOpenerContext);
+
+  if (!opener?.ids.includes(id)) {
+    return undefined;
+  }
+  return () => opener.open(id);
+}
+
 function rank(order: string[], id: string): number {
   return order.indexOf(id);
 }
@@ -265,3 +300,4 @@ function centreOf(entry: DockEntry): number {
 }
 
 const MINIMIZE_ALL_FROM = 2;
+const ID_SEPARATOR = " ";

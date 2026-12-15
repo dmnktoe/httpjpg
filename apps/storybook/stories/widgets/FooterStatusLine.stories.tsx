@@ -29,6 +29,11 @@ const meta = preview.meta({
       action: "click",
       description: "Outbound analytics hook when the line is a link",
     },
+    onOpen: {
+      action: "open",
+      description: "Opens the line's window from its label; the rest of the line stays the link",
+    },
+    openLabel: { control: "text" },
   },
 });
 
@@ -51,6 +56,16 @@ export const Unlabelled = meta.story({
 /** Given an href the whole line becomes one external link to the item it describes. */
 export const AsLink = meta.story({
   args: { href: "https://www.discogs.com/release/1", label: "discogs" },
+});
+
+/** With a window in the dock, the label opens it and the rest of the line stays the link. */
+export const OpensWindow = meta.story({
+  args: {
+    href: "https://www.discogs.com/release/1",
+    label: "discogs",
+    openLabel: "Open the record crate",
+    onOpen: () => {},
+  },
 });
 
 /** A long title truncates rather than wrapping the footer onto a second row. */

@@ -49,6 +49,69 @@ describe("FooterStatusLine", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps its link and opens its window from the label", () => {
+    const onClick = vi.fn();
+    const onOpen = vi.fn();
+    render(
+      <FooterStatusLine
+        label="letterboxd"
+        href="https://letterboxd.com/film/dune"
+        onClick={onClick}
+        onOpen={onOpen}
+        openLabel="Open the video store"
+      >
+        Dune
+      </FooterStatusLine>,
+    );
+
+    const link = screen.getByRole("link", { name: "Dune" });
+    const opener = screen.getByRole("button", { name: "letterboxd:" });
+    expect(link).toHaveAttribute("href", "https://letterboxd.com/film/dune");
+    expect(link).not.toContainElement(opener);
+    expect(opener).toHaveAttribute("title", "Open the video store");
+    expect(opener).toHaveAttribute("type", "button");
+
+    link.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+
+    fireEvent.click(opener);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays one link when it has a window but no label to open it from", () => {
+    render(
+      <FooterStatusLine href="https://letterboxd.com/film/dune" onOpen={vi.fn()}>
+        Dune
+      </FooterStatusLine>,
+    );
+
+    expect(screen.getByRole("link")).toHaveAttribute("href", "https://letterboxd.com/film/dune");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("is a button when it opens a window and has no link", () => {
+    const onOpen = vi.fn();
+    render(
+      <FooterStatusLine label="discord" onOpen={onOpen}>
+        online
+      </FooterStatusLine>,
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button")).toHaveAttribute("type", "button");
+  });
+
+  it("opens nothing while loading", () => {
+    render(<FooterStatusLine label="discord" onOpen={vi.fn()} loading />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("shows the placeholder instead of children while loading", () => {
     render(
       <FooterStatusLine label="x" loading>

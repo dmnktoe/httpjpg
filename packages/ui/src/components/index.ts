@@ -53,6 +53,7 @@ export * from "./image-overlay/image-overlay";
 export * from "./image-overlay/use-parallax";
 export * from "./image-preview/image-preview";
 export * from "./image/image";
+export * from "./jukebox/jukebox";
 export * from "./lazy-motion-provider/lazy-motion-provider";
 export * from "./lightbox/lightbox";
 export * from "./lightbox/lightbox-context";

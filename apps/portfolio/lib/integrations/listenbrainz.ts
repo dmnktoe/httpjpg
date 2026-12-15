@@ -1,4 +1,4 @@
-import { fetchWithTimeout, type HttpFailure, readJson } from "./http";
+import { API_USER_AGENT, fetchWithTimeout, type HttpFailure, readJson } from "./http";
 import { PIXEL_GRID, pixelateEach } from "./pixelate";
 
 export interface ListenbrainzTrack {
@@ -65,11 +65,13 @@ interface ListenbrainzRecordingStatsResponse {
   payload?: { recordings?: ListenbrainzRecordingStat[] };
 }
 
-const API_URL = "https://api.listenbrainz.org/1";
+export const LISTENBRAINZ_API_URL = "https://api.listenbrainz.org/1";
 const DEFAULT_LIMIT = 4;
 // The API allows no more, and the stats behind it are recomputed once a day.
 const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
+const JSON_HEADERS = { Accept: "application/json", "User-Agent": API_USER_AGENT };
+const BROWSER_CHECK = "ListenBrainz answered with its browser check instead of JSON.";
 
 const LISTENBRAINZ_USERNAME = /^[\w.-]{1,64}$/;
 
@@ -113,8 +115,8 @@ export async function fetchListenbrainzListens(
   token?: string,
   limit = DEFAULT_LIMIT,
 ): Promise<ListenbrainzFetchResult> {
-  const user = `${API_URL}/user/${encodeURIComponent(username)}`;
-  const request = { label: "ListenBrainz", hint: HINT, headers: { Accept: "application/json" } };
+  const user = `${LISTENBRAINZ_API_URL}/user/${encodeURIComponent(username)}`;
+  const request = { label: "ListenBrainz", hint: HINT, headers: listenbrainzHeaders(token) };
   const [nowResult, listensResult, countResult] = await Promise.all([
     fetchWithTimeout(`${user}/playing-now`, request),
     fetchWithTimeout(`${user}/listens?count=${Math.max(1, limit)}`, request),
@@ -124,18 +126,18 @@ export async function fetchListenbrainzListens(
     return listensResult;
   }
 
-  const listens = await readJson<ListenbrainzListensResponse>(
+  const listens = await readListenbrainzJson<ListenbrainzListensResponse>(
     listensResult.response,
-    "ListenBrainz",
+    "listens",
   );
   if (!listens.ok) {
     return listens;
   }
   const now = nowResult.ok
-    ? await readJson<ListenbrainzListensResponse>(nowResult.response, "ListenBrainz")
+    ? await readListenbrainzJson<ListenbrainzListensResponse>(nowResult.response, "playing-now")
     : null;
   const count = countResult.ok
-    ? await readJson<ListenbrainzCountResponse>(countResult.response, "ListenBrainz")
+    ? await readListenbrainzJson<ListenbrainzCountResponse>(countResult.response, "listen-count")
     : null;
 
   const playing = now?.ok ? (now.data?.payload?.listens ?? []) : [];
@@ -160,16 +162,20 @@ export async function fetchListenbrainzListens(
 
 export async function fetchListenbrainzPlayCounts(
   username: string,
+  token?: string,
 ): Promise<ListenbrainzPlayCounts | null> {
   const result = await fetchWithTimeout(
-    `${API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
-    { label: "ListenBrainz", headers: { Accept: "application/json" }, timeoutMs: 10_000 },
+    `${LISTENBRAINZ_API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
+    { label: "ListenBrainz", headers: listenbrainzHeaders(token), timeoutMs: 10_000 },
   );
   // ListenBrainz answers 204 until it has computed the stats for this user.
   if (!result.ok || result.response.status === 204) {
     return null;
   }
-  const body = await readJson<ListenbrainzRecordingStatsResponse>(result.response, "ListenBrainz");
+  const body = await readListenbrainzJson<ListenbrainzRecordingStatsResponse>(
+    result.response,
+    "stats",
+  );
   if (!body.ok) {
     return null;
   }
@@ -214,16 +220,34 @@ async function withLookedUpCover(
   if (track.album) {
     query.set("release_name", track.album);
   }
-  const result = await fetchWithTimeout(`${API_URL}/metadata/lookup/?${query}`, {
+  const result = await fetchWithTimeout(`${LISTENBRAINZ_API_URL}/metadata/lookup/?${query}`, {
     label: "ListenBrainz",
-    headers: { Accept: "application/json", Authorization: `Token ${token}` },
+    headers: listenbrainzHeaders(token),
   });
   if (!result.ok) {
     return track;
   }
-  const body = await readJson<ListenbrainzLookupResponse>(result.response, "ListenBrainz");
+  const body = await readListenbrainzJson<ListenbrainzLookupResponse>(
+    result.response,
+    "metadata lookup",
+  );
   const release = body.ok ? body.data?.release_mbid : null;
   return release
     ? { ...track, image: `https://coverartarchive.org/release/${release}/front-250` }
     : track;
+}
+
+export function listenbrainzHeaders(token: string | undefined): Record<string, string> {
+  return token ? { ...JSON_HEADERS, Authorization: `Token ${token}` } : JSON_HEADERS;
+}
+
+export async function readListenbrainzJson<T>(
+  response: Response,
+  endpoint: string,
+): Promise<{ ok: true; data: T } | HttpFailure> {
+  if (response.headers.get("content-type")?.includes("text/html")) {
+    console.warn(`ListenBrainz ${endpoint}: ${BROWSER_CHECK}`);
+    return { ok: false, status: 503, message: BROWSER_CHECK };
+  }
+  return readJson<T>(response, "ListenBrainz");
 }

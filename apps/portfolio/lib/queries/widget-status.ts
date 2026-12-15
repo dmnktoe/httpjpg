@@ -10,6 +10,7 @@ import {
   isDiscogsUsername,
 } from "../integrations/discogs";
 import { fetchGithubActivity, type GithubStatus, isGithubUsername } from "../integrations/github";
+import type { HttpFailure } from "../integrations/http";
 import {
   fetchLetterboxdFilms,
   fetchLetterboxdShelf,
@@ -24,6 +25,16 @@ import {
   type ListenbrainzListens,
   playCountOf,
 } from "../integrations/listenbrainz";
+import {
+  type ChartKind,
+  type ChartRange,
+  fetchListenbrainzActivity,
+  fetchListenbrainzTop,
+  type ListenbrainzActivityResult,
+  type ListenbrainzChart,
+  type ListenbrainzCharts,
+  type ListenbrainzTopResult,
+} from "../integrations/listenbrainz-charts";
 import { fetchRecentTrophies, isPsnUsername, type PsnTrophy } from "../integrations/psn-trophies";
 import { readRedditKarma, type RedditKarma } from "../integrations/reddit";
 import {
@@ -133,25 +144,115 @@ async function readListenbrainz(username: string, token: string | undefined) {
   return result.ok ? { tracks: result.tracks, total: result.total } : null;
 }
 
-async function readListenbrainzPlayCounts(username: string) {
+async function readListenbrainzPlayCounts(username: string, token: string | undefined) {
   "use cache";
-  const counts = await fetchListenbrainzPlayCounts(username);
+  const counts = await fetchListenbrainzPlayCounts(username, token);
   cacheLife({ revalidate: counts ? WIDGET_MAX_AGE.listenbrainzStats : WIDGET_FAILURE_MAX_AGE });
   return counts;
 }
+
+interface HeldListenbrainz {
+  username: string;
+  tracks: ListenbrainzListens["tracks"];
+  total: ListenbrainzListens["total"];
+}
+
+let lastListenbrainz: HeldListenbrainz | null = null;
 
 export async function readListenbrainzListens(
   username: string,
   token: string | undefined,
 ): Promise<ListenbrainzListens | null> {
-  const [listens, counts] = await Promise.all([
+  const [fresh, counts] = await Promise.all([
     readListenbrainz(username, token),
-    readListenbrainzPlayCounts(username).catch(() => null),
+    readListenbrainzPlayCounts(username, token).catch(() => null),
   ]);
+  if (fresh) {
+    lastListenbrainz = { username, ...fresh };
+  }
+  const listens = fresh ?? heldListenbrainz(username);
   if (!listens) {
     return null;
   }
   return { ...listens, playCount: playCountOf(listens.tracks[0], counts) };
+}
+
+function heldListenbrainz(username: string): Omit<ListenbrainzListens, "playCount"> | null {
+  if (lastListenbrainz?.username !== username) {
+    return null;
+  }
+  const tracks = lastListenbrainz.tracks.filter((track) => !track.nowPlaying);
+  return tracks.length > 0 ? { tracks, total: lastListenbrainz.total } : null;
+}
+
+export type ListenbrainzChartsResult = { ok: true; charts: ListenbrainzCharts } | HttpFailure;
+
+export async function readListenbrainzCharts(
+  username: string,
+  token: string | undefined,
+): Promise<ListenbrainzChartsResult> {
+  const week = await readListenbrainzChart(username, token, "this_week");
+  const month = await readListenbrainzChart(username, token, "this_month");
+  const allTime = await readListenbrainzChart(username, token, "all_time");
+  const failure = week.failure ?? month.failure ?? allTime.failure;
+  if (failure && !week.read && !month.read && !allTime.read) {
+    return failure;
+  }
+  return { ok: true, charts: { week: week.chart, month: month.chart, allTime: allTime.chart } };
+}
+
+interface ReadChart {
+  chart: ListenbrainzChart;
+  read: boolean;
+  failure: HttpFailure | null;
+}
+
+async function readListenbrainzChart(
+  username: string,
+  token: string | undefined,
+  range: ChartRange,
+): Promise<ReadChart> {
+  const [artists, releases, recordings, activity] = await Promise.all([
+    readListenbrainzTop(username, token, "artists", range),
+    readListenbrainzTop(username, token, "releases", range),
+    readListenbrainzTop(username, token, "recordings", range),
+    readListenbrainzActivity(username, token, range),
+  ]);
+  const tops = [artists, releases, recordings];
+  return {
+    chart: {
+      artists: artists.ok ? artists.entries : [],
+      releases: releases.ok ? releases.entries : [],
+      recordings: recordings.ok ? recordings.entries : [],
+      activity: activity.ok ? activity.points : [],
+      cover: releases.ok ? releases.cover : null,
+    },
+    read: tops.some((top) => top.ok),
+    failure: tops.find((top): top is HttpFailure => !top.ok) ?? null,
+  };
+}
+
+async function readListenbrainzTop(
+  username: string,
+  token: string | undefined,
+  kind: ChartKind,
+  range: ChartRange,
+): Promise<ListenbrainzTopResult> {
+  "use cache";
+  const result = await fetchListenbrainzTop(username, kind, range, token);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.listenbrainzStats) });
+  return result;
+}
+
+async function readListenbrainzActivity(
+  username: string,
+  token: string | undefined,
+  range: ChartRange,
+): Promise<ListenbrainzActivityResult> {
+  "use cache";
+  const result = await fetchListenbrainzActivity(username, range, token);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.listenbrainzStats) });
+  return result;
 }
 
 export async function readSteamStatus(steamId: string, apiKey: string): Promise<SteamFetchResult> {

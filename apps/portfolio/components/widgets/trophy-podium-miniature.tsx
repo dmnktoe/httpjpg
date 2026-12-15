@@ -60,6 +60,10 @@ export function TrophyPodiumMiniature({ grade, icon }: TrophyPodiumMiniatureProp
             <stop offset="0" stopColor="#ffffff" stopOpacity="0.6" />
             <stop offset="1" stopColor="#ffffff" stopOpacity="0.04" />
           </linearGradient>
+          <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.3" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0.02" />
+          </linearGradient>
           <clipPath id={`${id}-well`}>
             <path d={medal.well} />
           </clipPath>
@@ -73,6 +77,19 @@ export function TrophyPodiumMiniature({ grade, icon }: TrophyPodiumMiniatureProp
           fill={ref("shadow")}
         />
         <SceneFaces id={`${id}-plinth`} faces={podium.plinth} />
+        <path data-trophy-sheen="" d={podium.sheen} fill={ref("sheen")} />
+        {podium.lips.map((d) => (
+          <path
+            key={d}
+            d={d}
+            fill="none"
+            stroke="#ffffff"
+            strokeOpacity="0.42"
+            strokeWidth="0.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
 
         <g transform={podium.plaque}>
           <rect x="-0.6" y="-0.6" width="25.2" height="9.2" rx="1.4" fill="#000000" opacity="0.5" />

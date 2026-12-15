@@ -45,6 +45,7 @@ export interface DockLinkEntry {
 export interface DockMotion {
   id: string;
   direction: "minimize" | "restore";
+  fade?: boolean;
 }
 
 export interface DockItemControls {
@@ -61,16 +62,16 @@ interface DockRegistry {
 }
 
 const DockRegistryContext = createContext<DockRegistry | null>(null);
-const DockMotionContext = createContext<DockMotion | null>(null);
+const DockMotionContext = createContext<DockMotion[]>([]);
 
 export function DockProvider({ children }: DockProviderProps) {
   const [entries, setEntries] = useState<Record<string, DockEntry>>({});
   const [links, setLinks] = useState<Record<string, DockLinkEntry>>({});
-  const [motion, setMotion] = useState<DockMotion | null>(null);
+  const [motions, setMotions] = useState<DockMotion[]>([]);
   const [order, setOrder] = useState<string[]>([]);
   const [Stage, setStage] = useState<ComponentType<DockStageProps> | null>(null);
   const entriesRef = useRef(entries);
-  const motionRef = useRef<DockMotion | null>(null);
+  const motionsRef = useRef<DockMotion[]>([]);
   const stageRef = useRef<Promise<boolean> | null>(null);
 
   useLayoutEffect(() => {
@@ -96,44 +97,58 @@ export function DockProvider({ children }: DockProviderProps) {
     return stageRef.current;
   }, []);
 
-  const start = useCallback((next: DockMotion) => {
-    if (motionRef.current) {
+  const start = useCallback((next: DockMotion[]) => {
+    if (motionsRef.current.length > 0 || next.length === 0) {
       return;
     }
-    motionRef.current = next;
-    setMotion(next);
-    if (next.direction === "minimize") {
-      setOrder((current) => [...current.filter((id) => id !== next.id), next.id]);
+    motionsRef.current = next;
+    setMotions(next);
+    const joining = next.filter((motion) => motion.direction === "minimize").map(({ id }) => id);
+    if (joining.length > 0) {
+      setOrder((current) => [...current.filter((id) => !joining.includes(id)), ...joining]);
     }
   }, []);
 
   const minimize = useCallback(
     (id: string) => {
-      if (motionRef.current) {
+      if (motionsRef.current.length > 0) {
         return;
       }
       loadStage().then((loaded) => {
         if (loaded) {
-          start({ id, direction: "minimize" });
+          start([{ id, direction: "minimize" }]);
         }
       });
     },
     [loadStage, start],
   );
 
-  const restore = useCallback((id: string) => start({ id, direction: "restore" }), [start]);
+  const minimizeAll = useCallback(() => {
+    start(
+      openWindows(entriesRef.current)
+        .map((entry) => ({ id: entry.id, centre: centreOf(entry) }))
+        .sort((a, b) => a.centre - b.centre)
+        .map(({ id }): DockMotion => ({ id, direction: "minimize", fade: true })),
+    );
+  }, [start]);
+
+  const restore = useCallback((id: string) => start([{ id, direction: "restore" }]), [start]);
 
   const settle = useCallback((done: DockMotion) => {
     const entry = entriesRef.current[done.id];
-    motionRef.current = null;
+    const running = motionsRef.current.filter((motion) => motion.id !== done.id);
+    motionsRef.current = running;
     const minimized = done.direction === "minimize";
     flushSync(() => {
       entry?.setMinimized(minimized);
       if (entry) {
         setEntries((current) => ({ ...current, [done.id]: { ...entry, minimized } }));
       }
-      setMotion(null);
+      setMotions(running);
     });
+    if (running.length > 0) {
+      return;
+    }
     const focusTarget = minimized
       ? document.querySelector<HTMLElement>(`[data-dock-item="${done.id}"]`)
       : entry?.getFocusTarget?.();
@@ -162,10 +177,11 @@ export function DockProvider({ children }: DockProviderProps) {
   );
 
   const docked = Object.values(entries)
-    .filter((entry) => entry.enabled && (entry.minimized || motion?.id === entry.id))
+    .filter((entry) => entry.enabled && (entry.minimized || isMoving(motions, entry.id)))
     .sort((a, b) => rank(order, a.id) - rank(order, b.id));
   const shownLinks = Object.values(links).filter((link) => link.enabled);
-  const hasDocked = docked.length > 0 || shownLinks.length > 0;
+  const canMinimizeAll = openWindows(entries).length >= MINIMIZE_ALL_FROM;
+  const hasDocked = docked.length > 0 || shownLinks.length > 0 || canMinimizeAll;
 
   useEffect(() => {
     if (hasDocked) {
@@ -175,15 +191,16 @@ export function DockProvider({ children }: DockProviderProps) {
 
   return (
     <DockRegistryContext.Provider value={registry}>
-      <DockMotionContext.Provider value={motion}>
+      <DockMotionContext.Provider value={motions}>
         {children}
         {Stage && (
           <Stage
             items={docked}
             links={shownLinks}
-            motion={motion}
+            motions={motions}
             onSettle={settle}
             onOpen={restore}
+            onMinimizeAll={canMinimizeAll ? minimizeAll : undefined}
           />
         )}
       </DockMotionContext.Provider>
@@ -193,7 +210,7 @@ export function DockProvider({ children }: DockProviderProps) {
 
 export function useDockItem(entry: DockEntry): DockItemControls {
   const registry = useContext(DockRegistryContext);
-  const motion = useContext(DockMotionContext);
+  const motions = useContext(DockMotionContext);
 
   useLayoutEffect(() => {
     registry?.upsert(entry);
@@ -207,7 +224,7 @@ export function useDockItem(entry: DockEntry): DockItemControls {
     return { hidden: false };
   }
   return {
-    hidden: entry.enabled && (entry.minimized || motion?.id === entry.id),
+    hidden: entry.enabled && (entry.minimized || isMoving(motions, entry.id)),
     minimize: () => registry.minimize(entry.id),
   };
 }
@@ -233,3 +250,18 @@ export function useDockLink(link: DockLinkEntry | null) {
 function rank(order: string[], id: string): number {
   return order.indexOf(id);
 }
+
+function isMoving(motions: DockMotion[], id: string): boolean {
+  return motions.some((motion) => motion.id === id);
+}
+
+function openWindows(entries: Record<string, DockEntry>): DockEntry[] {
+  return Object.values(entries).filter((entry) => entry.enabled && !entry.minimized);
+}
+
+function centreOf(entry: DockEntry): number {
+  const box = entry.getWindow()?.getBoundingClientRect();
+  return box ? box.left + box.width / 2 : 0;
+}
+
+const MINIMIZE_ALL_FROM = 2;

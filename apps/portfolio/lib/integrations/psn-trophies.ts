@@ -177,7 +177,13 @@ async function exchangeNpsso(npsso: string): Promise<PsnAuthTokens> {
       "code exchange",
     );
   } catch (error) {
-    if (error instanceof PsnAuthError) {
+    // psn-api's fetch fails with a TypeError when Sony is unreachable and with a
+    // SyntaxError when an outage page is not JSON: an outage, not a rejected token.
+    if (
+      error instanceof PsnAuthError ||
+      error instanceof TypeError ||
+      error instanceof SyntaxError
+    ) {
       throw error;
     }
     throw new PsnAuthError("PSN rejected the NPSSO token — it is expired or malformed", {

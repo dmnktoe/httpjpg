@@ -16,18 +16,24 @@ const { env } = vi.hoisted(() => ({
 }));
 vi.mock("@httpjpg/env", () => ({ env }));
 
-const { getConfig, enforceRateLimit, fetchDiscogsCollection, isDiscogsUsername } = vi.hoisted(
+const { getConfig, enforceRateLimit, readDiscogsCollection, isDiscogsUsername } = vi.hoisted(
   () => ({
     getConfig: vi.fn(),
     enforceRateLimit: vi.fn(async (): Promise<Response | null> => null),
-    fetchDiscogsCollection: vi.fn(),
+    readDiscogsCollection: vi.fn(),
     isDiscogsUsername: vi.fn(() => true),
   }),
 );
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
-vi.mock("@/lib/integrations/discogs", () => ({ fetchDiscogsCollection, isDiscogsUsername }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
+vi.mock("@/lib/integrations/discogs", () => ({ isDiscogsUsername }));
+vi.mock("@/lib/queries/widget-status", () => ({
+  WIDGET_MAX_AGE: { discogs: 900 },
+  readDiscogsCollection,
+}));
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 import type { NextRequest } from "next/server";
@@ -38,6 +44,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ discogsEnabled: true });
   enforceRateLimit.mockResolvedValue(null);
   isDiscogsUsername.mockReturnValue(true);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -49,9 +56,19 @@ afterEach(() => {
 });
 
 describe("GET /api/discogs", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ discogsEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readDiscogsCollection).not.toHaveBeenCalled();
+  });
+
   it("returns the releases when configured", async () => {
     getConfig.mockResolvedValueOnce({ discogs_username: "user" });
-    fetchDiscogsCollection.mockResolvedValueOnce({
+    readDiscogsCollection.mockResolvedValueOnce({
       ok: true,
       releases: [{ title: "Endtroducing....." }],
     });
@@ -62,12 +79,12 @@ describe("GET /api/discogs", () => {
     await expect(response.json()).resolves.toEqual({
       releases: [{ title: "Endtroducing....." }],
     });
-    expect(fetchDiscogsCollection).toHaveBeenCalledWith("user", "tok");
+    expect(readDiscogsCollection).toHaveBeenCalledWith("user", "tok");
   });
 
   it("caches the response at the edge", async () => {
     getConfig.mockResolvedValueOnce({ discogs_username: "user" });
-    fetchDiscogsCollection.mockResolvedValueOnce({ ok: true, releases: [] });
+    readDiscogsCollection.mockResolvedValueOnce({ ok: true, releases: [] });
 
     const response = await GET(request);
 
@@ -78,7 +95,7 @@ describe("GET /api/discogs", () => {
     const { draftMode } = await import("next/headers");
     vi.mocked(draftMode).mockResolvedValueOnce({ isEnabled: true } as never);
     getConfig.mockResolvedValueOnce({ discogs_username: "user" });
-    fetchDiscogsCollection.mockResolvedValueOnce({ ok: true, releases: [] });
+    readDiscogsCollection.mockResolvedValueOnce({ ok: true, releases: [] });
 
     const response = await GET(request);
 
@@ -103,7 +120,7 @@ describe("GET /api/discogs", () => {
     const response = await GET(request);
 
     expect(response.status).toBe(501);
-    expect(fetchDiscogsCollection).not.toHaveBeenCalled();
+    expect(readDiscogsCollection).not.toHaveBeenCalled();
   });
 
   it("returns 503 when the config story cannot be read", async () => {
@@ -126,7 +143,7 @@ describe("GET /api/discogs", () => {
 
   it("propagates the upstream status when the collection fetch fails", async () => {
     getConfig.mockResolvedValueOnce({ discogs_username: "user" });
-    fetchDiscogsCollection.mockResolvedValueOnce({ ok: false, status: 404, message: "private" });
+    readDiscogsCollection.mockResolvedValueOnce({ ok: false, status: 404, message: "private" });
 
     const response = await GET(request);
 
@@ -136,7 +153,7 @@ describe("GET /api/discogs", () => {
 
   it("reports unexpected errors and returns a 500", async () => {
     getConfig.mockResolvedValueOnce({ discogs_username: "user" });
-    fetchDiscogsCollection.mockRejectedValueOnce(new Error("boom"));
+    readDiscogsCollection.mockRejectedValueOnce(new Error("boom"));
 
     const response = await GET(request);
 

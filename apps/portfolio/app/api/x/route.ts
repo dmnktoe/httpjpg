@@ -2,6 +2,7 @@ import { env } from "@httpjpg/env";
 
 import { isXUsername } from "@/lib/integrations/x-posts";
 import { readX, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -13,6 +14,11 @@ import {
 } from "@/lib/widget-route";
 
 export const GET = widgetRoute({ route: "x", label: "X posts" }, async ({ isDraft }) => {
+  const { xEnabled, xClientEnabled } = await getWidgetConfig();
+  if (!xEnabled && !xClientEnabled) {
+    return widgetNotConfigured("X", "x_enabled or x_client_enabled");
+  }
+
   const apiKey = env.XFLUX_API_KEY;
   if (!apiKey) {
     return widgetMissingEnv("X", "XFLUX_API_KEY");

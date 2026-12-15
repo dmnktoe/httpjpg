@@ -16,13 +16,18 @@ const { env } = vi.hoisted(() => ({
 }));
 vi.mock("@httpjpg/env", () => ({ env }));
 
-const { enforceRateLimit, fetchWakatimeWeek } = vi.hoisted(() => ({
+const { enforceRateLimit, readWakatimeWeek } = vi.hoisted(() => ({
   enforceRateLimit: vi.fn(async (): Promise<Response | null> => null),
-  fetchWakatimeWeek: vi.fn(),
+  readWakatimeWeek: vi.fn(),
 }));
 
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
-vi.mock("@/lib/integrations/wakatime", () => ({ fetchWakatimeWeek }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
+vi.mock("@/lib/queries/widget-status", () => ({
+  WIDGET_MAX_AGE: { wakatime: 1800 },
+  readWakatimeWeek,
+}));
 
 import type { NextRequest } from "next/server";
 
@@ -32,6 +37,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ wakatimeEnabled: true });
   env.WAKATIME_API_KEY = "waka_key";
   enforceRateLimit.mockResolvedValue(null);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -43,8 +49,18 @@ afterEach(() => {
 });
 
 describe("GET /api/wakatime", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ wakatimeEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readWakatimeWeek).not.toHaveBeenCalled();
+  });
+
   it("returns the week", async () => {
-    fetchWakatimeWeek.mockResolvedValueOnce({
+    readWakatimeWeek.mockResolvedValueOnce({
       ok: true,
       totalSeconds: 87180,
       topLanguage: "TypeScript",
@@ -59,7 +75,7 @@ describe("GET /api/wakatime", () => {
       topLanguage: "TypeScript",
       profileUrl: "https://wakatime.com/@dmnktoe",
     });
-    expect(fetchWakatimeWeek).toHaveBeenCalledWith("waka_key");
+    expect(readWakatimeWeek).toHaveBeenCalledWith("waka_key");
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=1800");
   });
 
@@ -72,11 +88,11 @@ describe("GET /api/wakatime", () => {
     await expect(response.json()).resolves.toMatchObject({
       message: expect.stringContaining("WAKATIME_API_KEY"),
     });
-    expect(fetchWakatimeWeek).not.toHaveBeenCalled();
+    expect(readWakatimeWeek).not.toHaveBeenCalled();
   });
 
   it("passes WakaTime's own reason on", async () => {
-    fetchWakatimeWeek.mockResolvedValueOnce({
+    readWakatimeWeek.mockResolvedValueOnce({
       ok: false,
       status: 503,
       message: "WakaTime has not added up the week yet.",

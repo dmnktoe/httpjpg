@@ -1,7 +1,8 @@
 import { env } from "@httpjpg/env";
 
-import { fetchDiscogsCollection, isDiscogsUsername } from "@/lib/integrations/discogs";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isDiscogsUsername } from "@/lib/integrations/discogs";
+import { readDiscogsCollection, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -14,6 +15,11 @@ import {
 export const GET = widgetRoute(
   { route: "discogs", label: "Discogs collection" },
   async ({ isDraft }) => {
+    const { discogsEnabled } = await getWidgetConfig();
+    if (!discogsEnabled) {
+      return widgetNotConfigured("Discogs", "discogs_enabled");
+    }
+
     const username = await resolveWidgetSetting({
       field: "discogs_username",
       validate: isDiscogsUsername,
@@ -25,7 +31,7 @@ export const GET = widgetRoute(
       return widgetNotConfigured("Discogs username", "discogs_username");
     }
 
-    const result = await fetchDiscogsCollection(username.value, env.DISCOGS_TOKEN);
+    const result = await readDiscogsCollection(username.value, env.DISCOGS_TOKEN);
     if (!result.ok) {
       return widgetUpstreamError("Discogs", result);
     }

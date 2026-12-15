@@ -22,6 +22,8 @@ const { getConfig, enforceRateLimit, readLetterboxdShelf, isLetterboxdUsername }
 
 vi.mock("@/lib/queries/config", () => ({ getConfig }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/integrations/letterboxd", () => ({ isLetterboxdUsername }));
 vi.mock("@/lib/queries/widget-status", () => ({
   readLetterboxdShelf,
@@ -36,6 +38,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ videoStoreEnabled: true });
   enforceRateLimit.mockResolvedValue(null);
   isLetterboxdUsername.mockReturnValue(true);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -46,6 +49,16 @@ afterEach(() => {
 });
 
 describe("GET /api/letterboxd/shelf", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ videoStoreEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readLetterboxdShelf).not.toHaveBeenCalled();
+  });
+
   it("returns the latest films with their posters", async () => {
     getConfig.mockResolvedValueOnce({ letterboxd_username: "dom" });
     readLetterboxdShelf.mockResolvedValueOnce({

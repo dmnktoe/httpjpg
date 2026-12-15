@@ -1,5 +1,6 @@
-import { fetchLetterboxdFilms, isLetterboxdUsername } from "@/lib/integrations/letterboxd";
-import { WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { isLetterboxdUsername } from "@/lib/integrations/letterboxd";
+import { readLetterboxdFilms, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
+import { getWidgetConfig } from "@/lib/queries/widgets";
 import {
   resolveWidgetSetting,
   widgetConfigUnavailable,
@@ -12,6 +13,11 @@ import {
 export const GET = widgetRoute(
   { route: "letterboxd", label: "Letterboxd films" },
   async ({ isDraft }) => {
+    const { letterboxdEnabled } = await getWidgetConfig();
+    if (!letterboxdEnabled) {
+      return widgetNotConfigured("Letterboxd", "letterboxd_enabled");
+    }
+
     const username = await resolveWidgetSetting({
       field: "letterboxd_username",
       validate: isLetterboxdUsername,
@@ -23,7 +29,7 @@ export const GET = widgetRoute(
       return widgetNotConfigured("Letterboxd username", "letterboxd_username");
     }
 
-    const result = await fetchLetterboxdFilms(username.value);
+    const result = await readLetterboxdFilms(username.value);
     if (!result.ok) {
       return widgetUpstreamError("Letterboxd", result);
     }

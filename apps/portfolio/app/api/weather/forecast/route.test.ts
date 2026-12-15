@@ -21,6 +21,8 @@ const { enforceRateLimit, readWeatherForecast } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit }));
+const { getWidgetConfig } = vi.hoisted(() => ({ getWidgetConfig: vi.fn() }));
+vi.mock("@/lib/queries/widgets", () => ({ getWidgetConfig }));
 vi.mock("@/lib/queries/widget-status", () => ({
   readWeatherForecast,
   WIDGET_MAX_AGE: { weather: 900 },
@@ -34,6 +36,7 @@ const request = {} as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getWidgetConfig.mockResolvedValue({ weatherDashboardEnabled: true });
   enforceRateLimit.mockResolvedValue(null);
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -44,6 +47,16 @@ afterEach(() => {
 });
 
 describe("GET /api/weather/forecast", () => {
+  it("answers 501 without asking upstream while it is switched off", async () => {
+    getWidgetConfig.mockResolvedValueOnce({ weatherDashboardEnabled: false });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toMatchObject({ error: "not_configured" });
+    expect(readWeatherForecast).not.toHaveBeenCalled();
+  });
+
   it("returns the place, the sky now and the days ahead", async () => {
     readWeatherForecast.mockResolvedValueOnce({
       ok: true,

@@ -9,7 +9,15 @@ import {
   fetchDiscogsCrate,
   isDiscogsUsername,
 } from "../integrations/discogs";
-import { fetchGithubActivity, type GithubStatus, isGithubUsername } from "../integrations/github";
+import { fetchDiscordPresence, type LanyardFetchResult } from "../integrations/discord";
+import {
+  fetchGithubActivity,
+  fetchGithubCommitDays,
+  type GithubDaysResult,
+  type GithubFetchResult,
+  type GithubStatus,
+  isGithubUsername,
+} from "../integrations/github";
 import type { HttpFailure } from "../integrations/http";
 import {
   fetchLetterboxdFilms,
@@ -53,7 +61,13 @@ import {
   type SteamFetchResult,
   type SteamStatus,
 } from "../integrations/steam";
-import { fetchWakatimeWeek, type WakatimeWeek } from "../integrations/wakatime";
+import {
+  fetchWakatimeDays,
+  fetchWakatimeWeek,
+  type WakatimeDaysResult,
+  type WakatimeFetchResult,
+  type WakatimeWeek,
+} from "../integrations/wakatime";
 import { fetchWeatherForecast, type WeatherForecastResult } from "../integrations/weather";
 import { fetchXTimeline, isXUsername, type XTimeline } from "../integrations/x-posts";
 import {
@@ -113,10 +127,22 @@ export async function readWeatherForecast(
   return result;
 }
 
-async function readLetterboxd(username: string) {
+export async function readDiscordPresence(userId: string): Promise<LanyardFetchResult> {
+  "use cache";
+  const result = await fetchDiscordPresence(userId);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.discord) });
+  return result;
+}
+
+export async function readLetterboxdFilms(username: string): Promise<LetterboxdFetchResult> {
   "use cache";
   const result = await fetchLetterboxdFilms(username);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.letterboxd) });
+  return result;
+}
+
+async function readLetterboxd(username: string) {
+  const result = await readLetterboxdFilms(username);
   return result.ok ? { films: result.films } : null;
 }
 
@@ -127,10 +153,18 @@ export async function readLetterboxdShelf(username: string): Promise<LetterboxdF
   return result;
 }
 
-async function readDiscogs(username: string, token: string | undefined) {
+export async function readDiscogsCollection(
+  username: string,
+  token: string | undefined,
+): Promise<DiscogsFetchResult> {
   "use cache";
   const result = await fetchDiscogsCollection(username, token);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.discogs) });
+  return result;
+}
+
+async function readDiscogs(username: string, token: string | undefined) {
+  const result = await readDiscogsCollection(username, token);
   return result.ok ? { releases: result.releases } : null;
 }
 
@@ -305,11 +339,29 @@ async function readYoutube(channelId: string, apiKey: string) {
   return result.ok ? result.status : null;
 }
 
-async function readGithub(username: string, token: string | undefined) {
+export async function readGithubActivity(
+  username: string,
+  token: string | undefined,
+): Promise<GithubFetchResult> {
   "use cache";
   const result = await fetchGithubActivity(username, token);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.github) });
+  return result;
+}
+
+async function readGithub(username: string, token: string | undefined) {
+  const result = await readGithubActivity(username, token);
   return result.ok ? result.status : null;
+}
+
+export async function readGithubCommitDays(
+  username: string,
+  token: string | undefined,
+): Promise<GithubDaysResult> {
+  "use cache";
+  const result = await fetchGithubCommitDays(username, token);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.activity) });
+  return result;
 }
 
 export async function readX(
@@ -369,10 +421,22 @@ async function readSchalke() {
   return { fixture, upcoming, standing, url };
 }
 
-async function readWakatime(apiKey: string) {
+export async function readWakatimeWeek(apiKey: string): Promise<WakatimeFetchResult> {
   "use cache";
   const result = await fetchWakatimeWeek(apiKey);
   cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.wakatime) });
+  return result;
+}
+
+export async function readWakatimeDays(apiKey: string): Promise<WakatimeDaysResult> {
+  "use cache";
+  const result = await fetchWakatimeDays(apiKey);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.activity) });
+  return result;
+}
+
+async function readWakatime(apiKey: string) {
+  const result = await readWakatimeWeek(apiKey);
   if (!result.ok) {
     return null;
   }

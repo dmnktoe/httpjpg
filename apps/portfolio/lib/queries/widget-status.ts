@@ -42,6 +42,7 @@ import {
   type SchalkeFetchResult,
   type SchalkeStatus,
 } from "../integrations/schalke";
+import { fetchSpotifyStatus, type SpotifyTrackStatus } from "../integrations/spotify-status";
 import {
   fetchSteamStatus,
   isSteamProfile,
@@ -65,6 +66,7 @@ export const WIDGET_MAX_AGE = {
   letterboxd: 300,
   discogs: 900,
   listenbrainz: 60,
+  spotify: 30,
   steam: 60,
   youtube: 3600,
   github: 900,
@@ -86,6 +88,7 @@ export interface WidgetStatus {
   letterboxd: { films: LetterboxdFilm[] } | null;
   discogs: { releases: DiscogsRelease[] } | null;
   listenbrainz: ListenbrainzListens | null;
+  spotify: SpotifyTrackStatus | null;
   steam: SteamStatus | null;
   youtube: YoutubeStatus | null;
   github: GithubStatus | null;
@@ -255,6 +258,13 @@ async function readListenbrainzActivity(
   return result;
 }
 
+async function readSpotify(clientId: string, clientSecret: string, refreshToken: string) {
+  "use cache";
+  const result = await fetchSpotifyStatus(clientId, clientSecret, refreshToken);
+  cacheLife({ revalidate: widgetLifetime(result, WIDGET_MAX_AGE.spotify) });
+  return result.ok ? result.track : null;
+}
+
 export async function readSteamStatus(steamId: string, apiKey: string): Promise<SteamFetchResult> {
   "use cache";
   const result = await fetchSteamStatus(steamId, apiKey);
@@ -408,6 +418,9 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     config?.listenbrainz_enabled && listenbrainzUser
       ? readListenbrainzListens(listenbrainzUser, env.LISTENBRAINZ_TOKEN)
       : null;
+  const spotifyLoad = config?.spotify_status_enabled
+    ? readSpotify(env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET, env.SPOTIFY_REFRESH_TOKEN)
+    : null;
   const steamLoad =
     config?.steam_enabled && steamId && steamApiKey ? readSteam(steamId, steamApiKey) : null;
   const youtubeLoad =
@@ -428,6 +441,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     letterboxd,
     discogs,
     listenbrainz,
+    spotify,
     steam,
     youtube,
     github,
@@ -439,6 +453,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     settle("letterboxd", letterboxdLoad),
     settle("discogs", discogsLoad),
     settle("listenbrainz", listenbrainzLoad),
+    settle("spotify", spotifyLoad),
     settle("steam", steamLoad),
     settle("youtube", youtubeLoad),
     settle("github", githubLoad),
@@ -456,6 +471,7 @@ export async function getWidgetStatus(): Promise<WidgetStatus> {
     letterboxd,
     discogs,
     listenbrainz,
+    spotify,
     steam,
     youtube,
     github,

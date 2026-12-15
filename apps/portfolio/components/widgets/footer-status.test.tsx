@@ -138,6 +138,37 @@ describe("FooterStatus", () => {
     expect(screen.queryByText("Stalker")).not.toBeInTheDocument();
   });
 
+  it("renders the Spotify line beside the ListenBrainz one, each from its own source", async () => {
+    mockFetch({
+      "/api/status": {
+        ...STATUS_PAYLOAD,
+        spotify: {
+          title: "Angel",
+          artist: "Massive Attack",
+          image: null,
+          url: "https://open.spotify.com/track/1",
+          isPlaying: true,
+        },
+      },
+    });
+
+    render(<FooterStatus listenbrainzEnabled spotifyEnabled />);
+
+    await waitFor(() => expect(screen.getByText("Angel")).toBeInTheDocument());
+    expect(screen.getByText("spotify:")).toBeInTheDocument();
+    expect(screen.getByText("Teardrop")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("now playing")).toHaveLength(2);
+  });
+
+  it("leaves the Spotify line out while nothing is on", async () => {
+    mockFetch({ "/api/status": { ...STATUS_PAYLOAD, spotify: null } });
+
+    render(<FooterStatus listenbrainzEnabled spotifyEnabled />);
+
+    await waitFor(() => expect(screen.getByText("Teardrop")).toBeInTheDocument());
+    expect(screen.queryByText("spotify:")).not.toBeInTheDocument();
+  });
+
   it("renders the Steam, YouTube and GitHub lines from the same envelope", async () => {
     const fetchMock = mockFetch({ "/api/status": STATUS_PAYLOAD });
 

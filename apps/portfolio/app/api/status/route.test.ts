@@ -33,6 +33,7 @@ const EMPTY = {
   letterboxd: null,
   discogs: null,
   listenbrainz: null,
+  spotify: null,
   steam: null,
   youtube: null,
   github: null,

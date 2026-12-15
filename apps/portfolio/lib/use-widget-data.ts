@@ -65,7 +65,6 @@ export function useWidgetData<T>(
     }
 
     const handleVisibilityChange = () => {
-      // A running request schedules the next one itself; a second run would start a second loop.
       if (
         document.visibilityState === "visible" &&
         !isRunning &&

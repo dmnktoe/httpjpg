@@ -1,20 +1,18 @@
 "use client";
 
 import { trackOutboundClick } from "@httpjpg/analytics";
-import { FooterStatusLine, FooterStatusLineSeparator, FooterStatusLineText } from "@httpjpg/ui";
+import {
+  FooterStatusLine,
+  FooterStatusLineSeparator,
+  FooterStatusLineText,
+  formatCompactNumber,
+} from "@httpjpg/ui";
 
 import type { RedditKarma } from "@/lib/integrations/reddit";
 
 export interface RedditStatusProps {
   reddit: RedditKarma | null;
   loaded: boolean;
-}
-
-function formatKarma(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }
 
 export function RedditStatus({ reddit, loaded }: RedditStatusProps) {
@@ -37,7 +35,7 @@ export function RedditStatus({ reddit, loaded }: RedditStatusProps) {
       <FooterStatusLineText>u/{reddit.username}</FooterStatusLineText>
       <FooterStatusLineSeparator />
       <FooterStatusLineText fixed dim aria-label={`${reddit.karma} karma`}>
-        {formatKarma(reddit.karma)} karma
+        {formatCompactNumber(reddit.karma)} karma
       </FooterStatusLineText>
     </FooterStatusLine>
   );

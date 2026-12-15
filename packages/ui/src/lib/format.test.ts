@@ -1,4 +1,4 @@
-import { formatGlyphDigits, formatTime, formatYear } from "./format";
+import { formatCompactNumber, formatGlyphDigits, formatTime, formatYear } from "./format";
 
 describe("formatYear", () => {
   it("returns null for a missing date", () => {
@@ -50,5 +50,13 @@ describe("formatTime", () => {
   it("falls back to zero for a length that is not a number yet", () => {
     expect(formatTime(Number.NaN)).toBe("0:00");
     expect(formatTime(-1)).toBe("0:00");
+  });
+});
+
+describe("formatCompactNumber", () => {
+  it("shortens large counts to one decimal", () => {
+    expect(formatCompactNumber(999)).toBe("999");
+    expect(formatCompactNumber(1234)).toBe("1.2K");
+    expect(formatCompactNumber(2_500_000)).toBe("2.5M");
   });
 });

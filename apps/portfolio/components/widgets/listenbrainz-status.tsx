@@ -7,6 +7,7 @@ import {
   FooterStatusLineSeparator,
   FooterStatusLineText,
   FooterStatusLineThumb,
+  formatCompactNumber,
 } from "@httpjpg/ui";
 
 import type { ListenbrainzTrack } from "@/lib/integrations/listenbrainz";
@@ -66,17 +67,10 @@ export function ListenbrainzStatus({
         <>
           <FooterStatusLineSeparator />
           <FooterStatusLineText fixed dim aria-label={`${total} listens`}>
-            {formatListenCount(total)}
+            {formatCompactNumber(total)}
           </FooterStatusLineText>
         </>
       )}
     </FooterStatusLine>
   );
-}
-
-function formatListenCount(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }

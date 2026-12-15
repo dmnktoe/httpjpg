@@ -8,6 +8,7 @@ import {
   FooterStatusLineText,
   FooterStatusLineThumb,
   Tooltip,
+  formatCompactNumber,
 } from "@httpjpg/ui";
 
 import type { XPost, XProfile } from "@/lib/integrations/x-posts";
@@ -16,13 +17,6 @@ export interface XStatusProps {
   profile: XProfile | null;
   post: XPost | null;
   loaded: boolean;
-}
-
-function formatFollowerCount(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }
 
 export function XStatus({ profile, post, loaded }: XStatusProps) {
@@ -49,7 +43,7 @@ export function XStatus({ profile, post, loaded }: XStatusProps) {
       )}
       {profile.followerCount !== null && (
         <FooterStatusLineText fixed dim aria-label={`${profile.followerCount} followers`}>
-          ({formatFollowerCount(profile.followerCount)})
+          ({formatCompactNumber(profile.followerCount)})
         </FooterStatusLineText>
       )}
       <FooterStatusLineSeparator />

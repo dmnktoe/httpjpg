@@ -20,9 +20,9 @@ export function ThemeSync({ theme, accent, scale }: ThemeSyncProps) {
     const root = document.documentElement;
     root.dataset.theme = theme;
     applyWorkAccent(root, accent, theme === "dark");
-    const scaled = Boolean(desktop && tablet && mobile);
-    applyPageScale(root, desktop && tablet && mobile ? { desktop, tablet, mobile } : null);
-    if (!scaled) {
+    const scale = desktop && tablet && mobile ? { desktop, tablet, mobile } : null;
+    applyPageScale(root, scale);
+    if (!scale) {
       return;
     }
     return () => applyPageScale(root, null);

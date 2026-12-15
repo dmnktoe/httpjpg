@@ -1,3 +1,5 @@
+import { formatCompactNumber } from "../../lib/format";
+
 export type TweetSegmentKind = "text" | "mention" | "hashtag" | "link";
 
 export interface TweetSegment {
@@ -55,11 +57,7 @@ export function tweetTime(iso: string | null | undefined, now: number): string |
 }
 
 export function formatFollowers(count: number): string {
-  const compact = new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(count);
-  return `${compact} ${count === 1 ? "follower" : "followers"}`;
+  return `${formatCompactNumber(count)} ${count === 1 ? "follower" : "followers"}`;
 }
 
 function tokenKind(value: string): TweetSegmentKind {

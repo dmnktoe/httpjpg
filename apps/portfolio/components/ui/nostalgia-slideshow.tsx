@@ -5,6 +5,7 @@ import { lazy } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
 import { MinimizeBadge } from "@/components/widgets/minimize-badge";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
 import { NOSTALGIA_ICONS } from "./nostalgia-icons";
@@ -15,7 +16,6 @@ const NostalgiaMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const minimizedFlag = createVisitFlag("httpjpg:nostalgia-minimized", true);
 
 export function NostalgiaSlideshow() {

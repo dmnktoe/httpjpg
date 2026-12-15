@@ -11,6 +11,7 @@ import {
 import { lazy, useEffect } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import type { XTimeline } from "@/lib/integrations/x-posts";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
@@ -22,7 +23,6 @@ const BirdMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const POLL_MS = 900_000;
 const READ_DELAY_MS = 2500;
 const minimizedFlag = createVisitFlag("httpjpg:x-client-minimized", true);

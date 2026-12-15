@@ -6,6 +6,7 @@ import {
   FooterStatusLine,
   FooterStatusLineSeparator,
   FooterStatusLineText,
+  formatCompactNumber,
 } from "@httpjpg/ui";
 
 import type { CloudflareStatusPayload } from "@/lib/integrations/cloudflare";
@@ -38,7 +39,7 @@ export function CloudflareStatus() {
       <CloudflareLogo />
       {data?.threats ? (
         <CloudflareStat hideOnMobile>
-          {`${formatCompactCount(data.threats)} blocked`}
+          {`${formatCompactNumber(data.threats)} blocked`}
         </CloudflareStat>
       ) : null}
       {data?.cachedRatio != null && (
@@ -67,11 +68,4 @@ function CloudflareStat({ children, hideOnMobile: hide, separator = true }: Clou
       </FooterStatusLineText>
     </>
   );
-}
-
-function formatCompactCount(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }

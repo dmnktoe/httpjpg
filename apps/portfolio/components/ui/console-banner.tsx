@@ -9,9 +9,6 @@ export interface ConsoleBannerProps {
 
 export function ConsoleBanner({ repositoryUrl }: ConsoleBannerProps) {
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
     const w = window as unknown as { __httpjpgBannerLogged?: boolean };
     if (w.__httpjpgBannerLogged) {
       return;

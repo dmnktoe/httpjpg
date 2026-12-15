@@ -16,6 +16,7 @@ import {
   codingPoints,
   commitPoints,
 } from "@/lib/activity/monitor";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
@@ -25,7 +26,6 @@ const ActivityMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const POLL_MS = 300_000;
 const minimizedFlag = createVisitFlag("httpjpg:activity-monitor-minimized", true);
 

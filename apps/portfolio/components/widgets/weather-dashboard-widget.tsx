@@ -10,6 +10,7 @@ import {
 import { lazy, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import type { WeatherForecastDay } from "@/lib/integrations/weather";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
@@ -33,7 +34,6 @@ const WeatherMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const POLL_MS = 15 * 60 * 1000;
 const minimizedFlag = createVisitFlag("httpjpg:weather-minimized", true);
 
@@ -101,9 +101,7 @@ export function WeatherDashboardWidget() {
         loading={!loaded}
         credit={CREDIT}
       />
-      {floating && dock.minimize && (
-        <MinimizeBadge label="Minimize the weather" onMinimize={dock.minimize} />
-      )}
+      {dock.minimize && <MinimizeBadge label="Minimize the weather" onMinimize={dock.minimize} />}
     </FloatingWidget>
   );
 }

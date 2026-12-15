@@ -4,6 +4,7 @@ import { type DvdFilm, DvdStack, FloatingWidget, useHasMounted, useMediaQuery } 
 import { lazy, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import type { LetterboxdFilm } from "@/lib/integrations/letterboxd";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
@@ -16,7 +17,6 @@ const DvdMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const minimizedFlag = createVisitFlag("httpjpg:video-store-minimized", true);
 
 export function VideoStoreWidget() {
@@ -69,7 +69,7 @@ export function VideoStoreWidget() {
         onIndexChange={setIndex}
         loading={!loaded}
       />
-      {floating && dock.minimize && (
+      {dock.minimize && (
         <MinimizeBadge label="Minimize the video store" onMinimize={dock.minimize} />
       )}
     </FloatingWidget>

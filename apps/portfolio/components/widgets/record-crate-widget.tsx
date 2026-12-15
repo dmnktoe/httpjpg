@@ -10,6 +10,7 @@ import {
 import { lazy, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { FLOATING_QUERY } from "@/lib/floating-query";
 import type { DiscogsRelease } from "@/lib/integrations/discogs";
 import { useWidgetData } from "@/lib/use-widget-data";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
@@ -22,7 +23,6 @@ const RecordCrateMiniature = lazy(() =>
   })),
 );
 
-const FLOATING_QUERY = "(min-width: 64rem)";
 const minimizedFlag = createVisitFlag("httpjpg:record-crate-minimized", true);
 
 export function RecordCrateWidget() {
@@ -75,7 +75,7 @@ export function RecordCrateWidget() {
         onIndexChange={setIndex}
         loading={!loaded}
       />
-      {floating && dock.minimize && (
+      {dock.minimize && (
         <MinimizeBadge label="Minimize the record crate" onMinimize={dock.minimize} />
       )}
     </FloatingWidget>

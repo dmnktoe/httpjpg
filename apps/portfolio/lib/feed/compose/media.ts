@@ -16,7 +16,6 @@ export interface ComposerMedia {
 }
 
 export type MediaAction =
-  | { type: "reset"; items: ComposerMedia[] }
   | { type: "add"; items: ComposerMedia[] }
   | { type: "remove"; key: string }
   | { type: "move"; from: number; to: number }
@@ -29,8 +28,6 @@ const MEDIA_FILE = /\.(jpe?g|png|webp|gif|avif|mp4|m4v|mov|webm)$/i;
 
 export function mediaReducer(state: ComposerMedia[], action: MediaAction): ComposerMedia[] {
   switch (action.type) {
-    case "reset":
-      return action.items;
     case "add":
       return [...state, ...action.items].slice(0, MAX_MEDIA);
     case "remove":

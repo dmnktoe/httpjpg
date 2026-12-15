@@ -7,6 +7,7 @@ import {
   FooterStatusLineText,
   FooterStatusLineThumb,
   Tooltip,
+  formatCompactNumber,
 } from "@httpjpg/ui";
 
 import type { YoutubeChannel, YoutubeVideo } from "@/lib/integrations/youtube";
@@ -15,13 +16,6 @@ export interface YoutubeStatusProps {
   channel: YoutubeChannel | null;
   video: YoutubeVideo | null;
   loaded: boolean;
-}
-
-function formatSubscriberCount(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }
 
 export function YoutubeStatus({ channel, video, loaded }: YoutubeStatusProps) {
@@ -44,7 +38,7 @@ export function YoutubeStatus({ channel, video, loaded }: YoutubeStatusProps) {
       )}
       {channel.subscriberCount !== null && (
         <FooterStatusLineText fixed dim aria-label={`${channel.subscriberCount} subscribers`}>
-          ({formatSubscriberCount(channel.subscriberCount)})
+          ({formatCompactNumber(channel.subscriberCount)})
         </FooterStatusLineText>
       )}
       <FooterStatusLineSeparator />

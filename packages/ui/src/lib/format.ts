@@ -24,3 +24,12 @@ export function formatTime(time: number): string {
   const seconds = Math.floor(safe % 60);
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
+
+const COMPACT_NUMBER = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+export function formatCompactNumber(value: number): string {
+  return COMPACT_NUMBER.format(value);
+}

@@ -49,7 +49,6 @@ export function buildCrt(): CrtModel {
   const floppyOutline = FLOPPY_OUTLINE.map(([u, v]) => [u, v] as const);
   const floppyFront = loop(floppyOutline, (u, v) => [u, v, 0]);
   const floppyBack = loop(floppyOutline, (u, v) => [u, v, -2.6]);
-  const floppy = placeFloppy;
 
   const shadowCenter = SCENE.screen([4, -47, -18]);
   const floppyBase = SCENE.screen([FLOPPY_AT[0], -47, FLOPPY_AT[2]]);
@@ -71,8 +70,15 @@ export function buildCrt(): CrtModel {
     seams: [SCENE.polygon(housingFront), SCENE.polygon(neckBottom)],
     bezel: SCENE.band(bezelFront, bezelBack, PLATINUM, [0, 0, -5.5], [1.04, 0.9]),
     front: SCENE.plane([0, 0, 0], [1, 0, 0], [0, -1, 0]),
-    floppy: SCENE.band(floppyFront, floppyBack, FLOPPY_EDGE, [0, 0, -1.3], [1.15, 0.8], floppy),
-    floppyFront: SCENE.plane([0, 0, 0], [1, 0, 0], [0, -1, 0], floppy),
+    floppy: SCENE.band(
+      floppyFront,
+      floppyBack,
+      FLOPPY_EDGE,
+      [0, 0, -1.3],
+      [1.15, 0.8],
+      placeFloppy,
+    ),
+    floppyFront: SCENE.plane([0, 0, 0], [1, 0, 0], [0, -1, 0], placeFloppy),
   };
 }
 

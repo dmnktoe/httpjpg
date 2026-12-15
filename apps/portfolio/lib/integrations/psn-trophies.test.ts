@@ -311,6 +311,23 @@ describe("fetchRecentTrophies auth handling", () => {
     expect(psn.getUserTitles).not.toHaveBeenCalled();
   });
 
+  it("reports an unreachable Sony as an upstream failure and tries again on the next read", async () => {
+    psn.exchangeNpssoForCode.mockRejectedValueOnce(new TypeError("fetch failed"));
+    psn.exchangeCodeForAccessToken.mockRejectedValueOnce(
+      new SyntaxError("Unexpected token '<', \"<html>\" is not valid JSON"),
+    );
+
+    const unreachable = await fetchRecentTrophies("npsso");
+    const outagePage = await fetchRecentTrophies("npsso");
+    const recovered = await fetchRecentTrophies("npsso");
+
+    expect(unreachable.ok === false && unreachable.reason).toBe("upstream");
+    expect(unreachable.ok === false && unreachable.status).toBe(502);
+    expect(outagePage.ok === false && outagePage.reason).toBe("upstream");
+    expect(recovered.ok).toBe(true);
+    expect(psn.exchangeNpssoForCode).toHaveBeenCalledTimes(3);
+  });
+
   it("stops replaying a rejected NPSSO at Sony until the cooldown lapses", async () => {
     psn.exchangeNpssoForCode.mockRejectedValue(new Error("bad npsso"));
 

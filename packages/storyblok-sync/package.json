@@ -26,7 +26,7 @@
     "@httpjpg/storyblok-utils": "workspace:*",
     "@httpjpg/terminal": "workspace:*",
     "@httpjpg/tokens": "workspace:*",
-    "@storyblok/schema": "^0.11.0",
+    "@storyblok/schema": "^1.0.0",
     "dotenv": "catalog:"
   },
   "devDependencies": {

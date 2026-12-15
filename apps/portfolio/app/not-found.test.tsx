@@ -35,4 +35,17 @@ describe("RootNotFound", () => {
   it("titles the tab", () => {
     expect(metadata.title).toBe("Not Found");
   });
+
+  it("drops the dark theme and accent a work page left on the document", () => {
+    const root = document.documentElement;
+    root.dataset.theme = "dark";
+    root.dataset.workAccent = "#ff0000";
+    root.style.setProperty("--work-accent", "#ff0000");
+
+    render(<RootNotFound />);
+
+    expect(root.dataset.theme).toBe("light");
+    expect(root.dataset.workAccent).toBeUndefined();
+    expect(root.style.getPropertyValue("--work-accent")).toBe("");
+  });
 });

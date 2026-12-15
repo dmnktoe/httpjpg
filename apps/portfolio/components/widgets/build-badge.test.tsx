@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@httpjpg/analytics", () => ({
@@ -42,6 +42,17 @@ describe("BuildBadge", () => {
     expect(screen.getByText("v2.4.0")).toBeInTheDocument();
     expect(screen.getByText("a1b2c3d")).toBeInTheDocument();
     expect(screen.getByText("deployed 3h ago")).toBeInTheDocument();
+  });
+
+  it("keeps the deploy age current while the page stays open", () => {
+    render(<BuildBadge version="v2.4.0" buildTime="2026-08-08T11:58:00Z" />);
+    expect(screen.getByText("deployed 2m ago")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(60 * 60_000);
+    });
+
+    expect(screen.getByText("deployed 1h ago")).toBeInTheDocument();
   });
 
   it("links to the commit when a sha is known", () => {

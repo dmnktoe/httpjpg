@@ -309,6 +309,39 @@ describe("FooterStatus", () => {
     expect(screen.getByText("Hello world")).not.toBeVisible();
   });
 
+  it("turns the favicon spinner in the tally until the folded lines have loaded", async () => {
+    let answer: (value: unknown) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      ),
+    );
+
+    render(
+      <FooterStatus
+        listenbrainzEnabled
+        letterboxdEnabled
+        discogsEnabled
+        xEnabled
+        trophiesEnabled
+        spotifyEnabled
+      />,
+    );
+
+    const toggle = await screen.findByRole("button", { name: "[ + more ]" });
+    expect(toggle).toHaveTextContent("[ + | more ]");
+
+    answer({ ok: true, json: async () => ({ ...STATUS_PAYLOAD, x: null, spotify: null }) });
+
+    await waitFor(() => expect(toggle).toHaveTextContent("[ + 1 more ]"));
+    fireEvent.click(toggle);
+    expect(screen.getByText("Power Couple")).toBeVisible();
+  });
+
   it("leaves empty sources out of the visible few and the tally", async () => {
     mockFetch({
       "/api/status": { ...STATUS_PAYLOAD, letterboxd: null, discogs: null },

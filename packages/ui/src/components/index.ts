@@ -3,6 +3,7 @@ export * from "./activity-monitor/activity-monitor";
 export * from "./animate-in-view/animate-in-view";
 export * from "./ascii-art/ascii-art";
 export * from "./ascii-art/banners";
+export * from "./ascii-spinner/ascii-spinner";
 export * from "./avatar/avatar";
 export * from "./badge/badge";
 export * from "./badge/badge-group";

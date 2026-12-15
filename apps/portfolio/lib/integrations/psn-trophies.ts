@@ -177,8 +177,6 @@ async function exchangeNpsso(npsso: string): Promise<PsnAuthTokens> {
       "code exchange",
     );
   } catch (error) {
-    // psn-api's fetch fails with a TypeError when Sony is unreachable and with a
-    // SyntaxError when an outage page is not JSON: an outage, not a rejected token.
     if (
       error instanceof PsnAuthError ||
       error instanceof TypeError ||

@@ -31,7 +31,7 @@ const meta = preview.meta({
     },
     onOpen: {
       action: "open",
-      description: "Opens the line's window on a plain click; a modified click keeps the link",
+      description: "Opens the line's window from its label; the rest of the line stays the link",
     },
     openLabel: { control: "text" },
   },
@@ -58,7 +58,7 @@ export const AsLink = meta.story({
   args: { href: "https://www.discogs.com/release/1", label: "discogs" },
 });
 
-/** With a window in the dock, a plain click opens it and the link is left to a modified click. */
+/** With a window in the dock, the label opens it and the rest of the line stays the link. */
 export const OpensWindow = meta.story({
   args: {
     href: "https://www.discogs.com/release/1",

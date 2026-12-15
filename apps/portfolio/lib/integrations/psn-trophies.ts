@@ -177,7 +177,11 @@ async function exchangeNpsso(npsso: string): Promise<PsnAuthTokens> {
       "code exchange",
     );
   } catch (error) {
-    if (error instanceof PsnAuthError) {
+    if (
+      error instanceof PsnAuthError ||
+      error instanceof TypeError ||
+      error instanceof SyntaxError
+    ) {
       throw error;
     }
     throw new PsnAuthError("PSN rejected the NPSSO token — it is expired or malformed", {

@@ -1,6 +1,9 @@
 import { clearConsent, type ConsentState, setConsent } from "@httpjpg/consent";
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { useEffect } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsentGate } from "./consent-gate";
 
@@ -80,5 +83,45 @@ describe("ConsentGate", () => {
     });
 
     expect(screen.getByText("tracker")).toBeInTheDocument();
+  });
+
+  it("mounts nothing while hydrating over a stored rejection", async () => {
+    const onMount = vi.fn();
+    function Tracker() {
+      useEffect(onMount, []);
+      return null;
+    }
+    const tree = (
+      <ConsentGate category="analytics">
+        <Tracker />
+      </ConsentGate>
+    );
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(tree);
+    document.body.append(container);
+    setConsent(WITHOUT_ANALYTICS);
+
+    const root = await act(async () => hydrateRoot(container, tree));
+
+    expect(onMount).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it("mounts its children after hydrating when the category is allowed", async () => {
+    const container = document.createElement("div");
+    const tree = (
+      <ConsentGate category="analytics">
+        <div>tracker</div>
+      </ConsentGate>
+    );
+    container.innerHTML = renderToString(tree);
+    document.body.append(container);
+
+    const root = await act(async () => hydrateRoot(container, tree));
+
+    expect(container.textContent).toBe("tracker");
+    act(() => root.unmount());
+    container.remove();
   });
 });

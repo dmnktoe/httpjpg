@@ -42,6 +42,7 @@ import {
   type SchalkeFetchResult,
   type SchalkeStatus,
 } from "../integrations/schalke";
+import { fetchSpotifyStatus, type SpotifyTrackStatus } from "../integrations/spotify-status";
 import {
   fetchSpotifyStatus,
   type SpotifyStatusResult,

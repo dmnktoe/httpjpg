@@ -12,11 +12,14 @@ import {
 } from "@httpjpg/ui";
 import type { Metadata } from "next";
 
+import { ThemeSync } from "@/components/ui/theme-sync";
+
 export const metadata: Metadata = { title: "Not Found" };
 
 export default function RootNotFound() {
   return (
     <Center minHeight="60vh">
+      <ThemeSync theme="light" />
       <Container size="sm">
         <VStack gap="6" align="center">
           <AsciiArt inline label="404 — page not found" css={{ opacity: 0.85, fontSize: "sm" }}>

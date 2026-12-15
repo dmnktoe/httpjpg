@@ -574,8 +574,8 @@ importers:
         specifier: workspace:*
         version: link:../tokens
       '@storyblok/schema':
-        specifier: ^0.11.0
-        version: 0.11.0
+        specifier: ^1.0.0
+        version: 1.0.0
       dotenv:
         specifier: 'catalog:'
         version: 18.0.10
@@ -2931,8 +2931,8 @@ packages:
   '@storyblok/richtext@5.5.2':
     resolution: {integrity: sha512-fEcsUW5cyv8O0ZeMe1cDRYNG79qthfwFV53wgYFoBMvAHb1iyDPGe1tg5o4vnIx392ssCbA+1IyaQyoSnBczGg==}
 
-  '@storyblok/schema@0.11.0':
-    resolution: {integrity: sha512-Br1VNwotbA9f9OOu2hdMpwP/SC93/5rn/A7wQJb3Ng05fdQB8npuN/An0jU81O3yXZ+uvy2AuBGAZGVZ0q5EAw==}
+  '@storyblok/schema@1.0.0':
+    resolution: {integrity: sha512-vVDYfqqHSQPBrP0HcDhhs9UBDy18eBzFJ3tfgqs2s5I1+tQFivu5be05+ePjgFHTJ3TigyqzEfYh1eyjfFXyaA==}
 
   '@storybook/addon-docs@11.0.3':
     resolution: {integrity: sha512-SNwD9k6jZG9muTUxxAF2NMNVfl20qPtpGkayHFsvUO0WBFpVMABuKebZNrlSFCYb1uweJSd2/uiSHqevFFxkQA==}
@@ -7091,7 +7091,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@storyblok/schema@0.11.0':
+  '@storyblok/schema@1.0.0':
     dependencies:
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7

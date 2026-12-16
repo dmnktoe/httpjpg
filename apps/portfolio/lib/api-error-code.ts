@@ -19,6 +19,10 @@ export const API_ERROR = {
   retrievalFailed: "retrieval_failed",
 } as const;
 
+// `reason` of an upstream failure while finishing an upload: the file never reached Storyblok,
+// so a retry has to upload it again.
+export const UPLOAD_UNFINISHED_REASON = "upload_unfinished";
+
 export type ApiErrorCode = (typeof API_ERROR)[keyof typeof API_ERROR];
 
 export interface ApiErrorBody {

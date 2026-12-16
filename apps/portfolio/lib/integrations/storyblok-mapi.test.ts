@@ -18,6 +18,7 @@ import {
   mapiConfig,
   signAssetUpload,
   StoryblokMapiError,
+  UnfinishedUploadError,
   updatePublishedStory,
 } from "./storyblok-mapi";
 
@@ -150,6 +151,24 @@ describe("finishAssetUpload", () => {
     fetchMock.mockImplementation(async () => json({}));
 
     await expect(finishAssetUpload(CONFIG, 7)).rejects.toThrow("asset 7 has no file");
+  });
+
+  it("names the asset when its file never arrived", async () => {
+    fetchMock.mockResolvedValue(json({ error: "not found" }, 404));
+
+    const error = await finishAssetUpload(CONFIG, 7).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(UnfinishedUploadError);
+    expect(error).toMatchObject({ assetId: 7, status: 404 });
+  });
+
+  it.each([401, 403, 429])("leaves a %i as a refusal, not a missing file", async (status) => {
+    fetchMock.mockResolvedValue(json({}, status));
+
+    const error = await finishAssetUpload(CONFIG, 7).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(StoryblokMapiError);
+    expect(error).not.toBeInstanceOf(UnfinishedUploadError);
   });
 });
 

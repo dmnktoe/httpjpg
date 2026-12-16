@@ -7,7 +7,7 @@ vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
 
 import { captureServerException } from "@httpjpg/observability/sentry/server.ts";
 
-import { StoryblokMapiError } from "../integrations/storyblok-mapi";
+import { StoryblokMapiError, UnfinishedUploadError } from "../integrations/storyblok-mapi";
 import { feedUpstreamFailure } from "./upstream";
 
 const OPTIONS = { route: "feed-post", message: "Storyblok did not delete the post" };
@@ -48,6 +48,19 @@ describe("feedUpstreamFailure", () => {
     expect(captureServerException).toHaveBeenCalledWith(error, {
       tags: { route: "feed-post", upstream_status: "429" },
       fingerprint: ["storyblok-mapi", "rate-limited"],
+    });
+  });
+
+  it("tells the client when an upload never reached Storyblok", async () => {
+    const error = new UnfinishedUploadError(7, 404, "GET /assets/7/finish_upload failed (404)");
+
+    const response = feedUpstreamFailure(error, OPTIONS);
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({
+      error: "upstream_unavailable",
+      message: OPTIONS.message,
+      reason: "upload_unfinished",
     });
   });
 

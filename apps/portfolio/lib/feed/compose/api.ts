@@ -42,12 +42,19 @@ export type SignedUpload = SignedStoryblokUpload | SignedBucketUpload;
 export class ComposerApiError extends Error {
   readonly status: number;
   readonly code: ApiErrorCode | null;
+  readonly reason: string | null;
 
-  constructor(status: number, message: string, code: ApiErrorCode | null = null) {
+  constructor(
+    status: number,
+    message: string,
+    code: ApiErrorCode | null = null,
+    reason: string | null = null,
+  ) {
     super(message);
     this.name = "ComposerApiError";
     this.status = status;
     this.code = code;
+    this.reason = reason;
   }
 }
 
@@ -156,6 +163,7 @@ async function send(url: string, method: string, body?: unknown): Promise<unknow
       response.status,
       failure?.message ?? `Request failed (${response.status})`,
       failure?.error ?? null,
+      failure?.reason ?? null,
     );
   }
   return payload;

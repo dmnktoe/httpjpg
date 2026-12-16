@@ -2,7 +2,8 @@ import { captureServerException } from "@httpjpg/observability/sentry/server.ts"
 import type { NextResponse } from "next/server";
 
 import { API_ERROR, type ApiErrorBody, jsonError } from "../api-error";
-import { StoryblokMapiError } from "../integrations/storyblok-mapi";
+import { UPLOAD_UNFINISHED_REASON } from "../api-error-code";
+import { StoryblokMapiError, UnfinishedUploadError } from "../integrations/storyblok-mapi";
 
 export interface FeedUpstreamFailureOptions {
   route: string;
@@ -41,5 +42,8 @@ export function feedUpstreamFailure(
     });
   }
   captureServerException(error, { tags });
-  return jsonError(API_ERROR.upstream, 502, { message });
+  return jsonError(API_ERROR.upstream, 502, {
+    message,
+    ...(error instanceof UnfinishedUploadError ? { reason: UPLOAD_UNFINISHED_REASON } : {}),
+  });
 }

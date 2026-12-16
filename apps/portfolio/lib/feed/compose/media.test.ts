@@ -59,6 +59,9 @@ describe("file kinds", () => {
     expect(isMediaFile(file("a.jpg", "image/jpeg"))).toBe(true);
     expect(isMediaFile(file("a.MOV", ""))).toBe(true);
     expect(isMediaFile(file("a.pdf", "application/pdf"))).toBe(false);
+    expect(isMediaFile(file("a.mkv", "video/x-matroska"))).toBe(false);
+    expect(isMediaFile(file("a.avi", "video/x-msvideo"))).toBe(false);
+    expect(isMediaFile(file("a.mov", "video/quicktime"))).toBe(true);
     expect(isVideoFile(file("a.mp4", "video/mp4"))).toBe(true);
     expect(isVideoFile(file("a.webm", ""))).toBe(true);
     expect(isVideoFile(file("a.jpg", "image/jpeg"))).toBe(false);

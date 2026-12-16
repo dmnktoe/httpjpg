@@ -1,16 +1,39 @@
 import {
-  type CalendarEntry,
+  type DatedEntry,
+  datedEntries,
   entriesOn,
+  entryDay,
   localIso,
   monthTitle,
   monthWeeks,
   shiftMonth,
 } from "./month";
 
-const ENTRIES: CalendarEntry[] = [
-  { date: "2026-12-02", title: "Post", href: "/feed/a", kind: "post", external: false },
-  { date: "2026-12-02", title: "Work", href: "/work/b", kind: "work", external: false },
-  { date: "2026-11-30", title: "Older", href: "/feed/c", kind: "post", external: false },
+const ENTRIES: DatedEntry[] = [
+  {
+    at: "2026-12-02T09:00:00Z",
+    date: "2026-12-02",
+    title: "Post",
+    href: "/feed/a",
+    kind: "post",
+    external: false,
+  },
+  {
+    at: "2026-12-02",
+    date: "2026-12-02",
+    title: "Work",
+    href: "/work/b",
+    kind: "work",
+    external: false,
+  },
+  {
+    at: "2026-11-30",
+    date: "2026-11-30",
+    title: "Older",
+    href: "/feed/c",
+    kind: "post",
+    external: false,
+  },
 ];
 
 describe("monthWeeks", () => {
@@ -53,5 +76,44 @@ describe("helpers", () => {
 
   it("writes a local date as an ISO day", () => {
     expect(localIso(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+});
+
+describe("datedEntries", () => {
+  const zone = process.env.TZ;
+
+  afterEach(() => {
+    process.env.TZ = zone;
+  });
+
+  it("puts an instant on the visitor's day", () => {
+    process.env.TZ = "Europe/Berlin";
+    const [late] = datedEntries([
+      { at: "2026-12-01T23:30:00Z", title: "Late", href: "/feed/a", kind: "post", external: false },
+    ]);
+
+    expect(late?.date).toBe("2026-12-02");
+    expect(entryDay(new Date(2026, 11, 2, 0, 30).toISOString())).toBe("2026-12-02");
+  });
+
+  it("keeps a day on its day in every zone", () => {
+    process.env.TZ = "America/Los_Angeles";
+
+    expect(entryDay("2025-04-12")).toBe("2025-04-12");
+  });
+
+  it("sorts by the visitor's day, newest first", () => {
+    process.env.TZ = "Pacific/Kiritimati";
+    const dated = datedEntries([
+      { at: "2026-12-01", title: "Work", href: "/work/a", kind: "work", external: false },
+      { at: "2026-11-30", title: "Older", href: "/work/b", kind: "work", external: false },
+      { at: "2026-11-30T12:00:00Z", title: "Post", href: "/feed/c", kind: "post", external: false },
+    ]);
+
+    expect(dated.map((entry) => [entry.title, entry.date])).toEqual([
+      ["Work", "2026-12-01"],
+      ["Post", "2026-12-01"],
+      ["Older", "2026-11-30"],
+    ]);
   });
 });

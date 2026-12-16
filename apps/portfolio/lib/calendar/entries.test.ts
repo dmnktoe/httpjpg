@@ -28,7 +28,7 @@ describe("calendarEntries", () => {
         work({ slug: "undated" }),
       ],
       [
-        post({ date: "2026-12-01 18:05", caption: "Dump\nmore" }),
+        post({ date: "2026-12-01 23:30", caption: "Dump\nmore" }),
         post(
           {
             date: "2026-11-01",
@@ -43,16 +43,22 @@ describe("calendarEntries", () => {
     );
 
     expect(entries).toEqual([
-      { date: "2026-12-01", title: "Dump", href: "/feed/a", kind: "post", external: false },
-      { date: "2026-11-01", title: "Song — Band", href: "/feed/b", kind: "post", external: false },
       {
-        date: "2026-01-02",
+        at: "2026-12-01T23:30:00Z",
+        title: "Dump",
+        href: "/feed/a",
+        kind: "post",
+        external: false,
+      },
+      { at: "2026-11-01", title: "Song — Band", href: "/feed/b", kind: "post", external: false },
+      {
+        at: "2026-01-02",
         title: "Healform",
         href: "https://healform.de",
         kind: "work",
         external: true,
       },
-      { date: "2025-04-12", title: "Sync", href: "/work/sync", kind: "work", external: false },
+      { at: "2025-04-12", title: "Sync", href: "/work/sync", kind: "work", external: false },
     ]);
   });
 });

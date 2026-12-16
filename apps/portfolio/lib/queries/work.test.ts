@@ -204,6 +204,20 @@ describe("getRecentWork", () => {
     expect(result.projectsWork[0]?.externalUrl).toBe("https://example.com/case");
   });
 
+  it("keeps an external_only work without a link on its own page", async () => {
+    setupRecentWork([
+      published({
+        uuid: "nolink",
+        slug: "external-2",
+        full_slug: "work/external-2",
+        content: { title: "No link", external_only: true },
+      }),
+    ]);
+    const result = await getRecentWork();
+    expect(result.projectsWork[0]?.slug).toBe("external-2");
+    expect(result.projectsWork[0]?.isExternal).toBe(false);
+  });
+
   it("exposes externalUrl when the story has a link but is not external_only", async () => {
     setupRecentWork([
       published({

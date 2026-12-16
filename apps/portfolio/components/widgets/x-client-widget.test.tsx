@@ -125,6 +125,19 @@ describe("XClientWidget", () => {
     expect(fetch).toHaveBeenCalledWith("/api/x", expect.anything());
   });
 
+  it("links to no profile while /api/x has none to give", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ error: "x_unavailable" }, { status: 502 })),
+    );
+    renderClient();
+
+    await waitFor(() => expect(screen.getByText("No posts to show.")).toBeInTheDocument());
+    expect(screen.queryByRole("link", { name: /follow/i })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href="https://x.com/x"]')).toBeNull();
+    expect(screen.queryByText("@x")).not.toBeInTheDocument();
+  });
+
   it("starts in the dock as a chirping bird whose badge counts the unread posts", async () => {
     window.sessionStorage.clear();
     window.localStorage.setItem(X_READ_KEY, "2026-07-19T19:34:09.000Z");

@@ -63,8 +63,9 @@ export function XClientWidget() {
   }
 
   const profile = timeline.data?.profile;
-  const handle = profile?.username ?? "x";
-  const profileHref = `https://x.com/${handle}`;
+  // While loading or on a refusal there is no profile: link nowhere rather than to x.com/x.
+  const handle = profile?.username;
+  const profileHref = handle ? `https://x.com/${handle}` : undefined;
   const items: TweetTimelinePost[] = posts.map((post) => ({
     id: post.id,
     text: post.text,
@@ -93,7 +94,7 @@ export function XClientWidget() {
       }}
     >
       <TweetTimeline
-        name={profile?.name ?? handle}
+        name={profile?.name ?? handle ?? "X"}
         handle={handle}
         profileHref={profileHref}
         avatarSrc={profile?.photo}
@@ -103,8 +104,10 @@ export function XClientWidget() {
         onPostOpen={(post) =>
           trackOutboundClick({ destination: "x", href: post.href, label: post.text })
         }
-        onProfileOpen={() =>
-          trackOutboundClick({ destination: "x", href: profileHref, label: `@${handle}` })
+        onProfileOpen={
+          profileHref
+            ? () => trackOutboundClick({ destination: "x", href: profileHref, label: `@${handle}` })
+            : undefined
         }
         onMinimize={dock.minimize}
         onClose={() => minimizedFlag.write(true)}

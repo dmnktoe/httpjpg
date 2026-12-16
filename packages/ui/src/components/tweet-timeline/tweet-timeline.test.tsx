@@ -43,6 +43,14 @@ describe("TweetTimeline", () => {
     expect(onProfileOpen).toHaveBeenCalledOnce();
   });
 
+  it("links to no profile and names no handle before it knows them", () => {
+    const { container } = render(<TweetTimeline name="X" posts={[]} loading />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^@/)).not.toBeInTheDocument();
+    expect(container.querySelector("[data-tweet-list]")).toHaveAttribute("aria-label", "Posts");
+  });
+
   it("lists the posts as links, marks the unread ones and counts them", () => {
     const onPostOpen = vi.fn();
     const { container } = render(
@@ -71,13 +79,11 @@ describe("TweetTimeline", () => {
   });
 
   it("says so while it loads and when there is nothing", () => {
-    const { rerender } = render(
-      <TweetTimeline name="x" handle="x" profileHref="https://x.com/x" posts={[]} loading />,
-    );
+    const { rerender } = render(<TweetTimeline name="X" posts={[]} loading />);
     expect(screen.getByText("Loading posts…")).toBeInTheDocument();
     expect(screen.getByText("Updating…")).toBeInTheDocument();
 
-    rerender(<TweetTimeline name="x" handle="x" profileHref="https://x.com/x" posts={[]} />);
+    rerender(<TweetTimeline name="X" posts={[]} />);
     expect(screen.getByText("No posts to show.")).toBeInTheDocument();
     expect(screen.getByText("Nothing new")).toBeInTheDocument();
   });

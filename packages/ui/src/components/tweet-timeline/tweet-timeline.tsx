@@ -21,8 +21,9 @@ export interface TweetTimelinePost {
 
 export interface TweetTimelineProps {
   name: string;
-  handle: string;
-  profileHref: string;
+  /** Left out while the profile is unknown: no `@handle` and no Follow link then. */
+  handle?: string;
+  profileHref?: string;
   avatarSrc?: string | null;
   followers?: number | null;
   posts: TweetTimelinePost[];
@@ -117,25 +118,31 @@ export function TweetTimeline({
           <Avatar src={avatarSrc} size="lg" />
           <span className={IDENTITY_CLASS}>
             <span className={NAME_CLASS}>{name}</span>
-            <span className={HANDLE_CLASS}>@{handle}</span>
+            {handle && <span className={HANDLE_CLASS}>@{handle}</span>}
             {typeof followers === "number" && (
               <span className={FOLLOWERS_CLASS}>{formatFollowers(followers)}</span>
             )}
           </span>
-          <a
-            href={profileHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Follow @${handle} on X`}
-            onClick={onProfileOpen}
-            className={FOLLOW_CLASS}
-          >
-            Follow
-          </a>
+          {profileHref && (
+            <a
+              href={profileHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={handle ? `Follow @${handle} on X` : "Follow on X"}
+              onClick={onProfileOpen}
+              className={FOLLOW_CLASS}
+            >
+              Follow
+            </a>
+          )}
         </header>
 
         <div className={PAPER_CLASS}>
-          <ol data-tweet-list="" aria-label={`Posts by @${handle}`} className={LIST_CLASS}>
+          <ol
+            data-tweet-list=""
+            aria-label={handle ? `Posts by @${handle}` : "Posts"}
+            className={LIST_CLASS}
+          >
             {posts.map((post) => {
               const time = tweetTime(post.createdAt, now);
               return (
@@ -154,9 +161,11 @@ export function TweetTimeline({
                     <span className={BODY_CLASS}>
                       <span className={META_CLASS}>
                         <b className={ROW_NAME_CLASS}>{name}</b>
-                        <span data-tone="" className={ROW_HANDLE_CLASS}>
-                          @{handle}
-                        </span>
+                        {handle && (
+                          <span data-tone="" className={ROW_HANDLE_CLASS}>
+                            @{handle}
+                          </span>
+                        )}
                         {time && post.createdAt && (
                           <time data-tone="" dateTime={post.createdAt} className={TIME_CLASS}>
                             {time}

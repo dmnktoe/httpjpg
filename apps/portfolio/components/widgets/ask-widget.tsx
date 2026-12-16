@@ -108,6 +108,15 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
     return () => window.removeEventListener(OPEN_SEARCH_EVENT, handleOpen);
   }, [openFrom]);
 
+  // However it closes (Escape, ⌘K, a route change, unmount), nothing keeps streaming behind it.
+  useEffect(() => {
+    if (isOpen) {
+      return;
+    }
+    searchAbort.current?.abort();
+    askAbort.current?.abort();
+  }, [isOpen]);
+
   useEffect(() => {
     return () => {
       searchAbort.current?.abort();

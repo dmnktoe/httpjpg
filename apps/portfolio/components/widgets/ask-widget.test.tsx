@@ -142,6 +142,36 @@ describe("AskWidget", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["the route changes", "route"],
+    ["the shortcut closes it", "shortcut"],
+  ])("stops a streaming answer when %s", async (_, how) => {
+    // A stream that never ends: only an abort can stop it.
+    const fetchMock = mockFetch({ askBody: new ReadableStream() });
+    const { rerender } = render(<AskWidget />);
+    openPalette();
+    await type("what is this?");
+    await waitFor(() => expect(screen.getByRole("button", { name: /ask/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /ask/i }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/api/ask", expect.objectContaining({})),
+    );
+    const askCall = fetchMock.mock.calls.find(([url]) => url === "/api/ask") as unknown as [
+      string,
+      RequestInit,
+    ];
+
+    if (how === "route") {
+      mockPathname.mockReturnValue("/work/brutalist");
+      rerender(<AskWidget />);
+    } else {
+      openPalette();
+    }
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(askCall[1].signal?.aborted).toBe(true);
+  });
+
   it("toggles closed on a second shortcut press", () => {
     render(<AskWidget />);
 

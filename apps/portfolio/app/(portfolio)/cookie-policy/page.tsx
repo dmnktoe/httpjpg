@@ -11,6 +11,7 @@ import {
 } from "@httpjpg/ui";
 import type { Metadata } from "next";
 
+import { SiteLocaleSync } from "@/components/ui/site-locale-sync";
 import { ThemeSync } from "@/components/ui/theme-sync";
 
 const LAST_UPDATED = "September 22, 2026";
@@ -25,6 +26,7 @@ export default function CookiePolicyPage() {
   return (
     <Section pt={{ base: "12", md: "20" }} pb={{ base: "16", md: "24" }}>
       <ThemeSync theme="light" />
+      <SiteLocaleSync />
       <Container size="md">
         <Headline level={1}>⇝🍪 ᴄᴏᴏᴋɪᴇ ᴘᴏʟɪᴄʏ 🍪⇝</Headline>
         <Paragraph size="sm" color="muted" css={{ mt: "2", fontFamily: "mono" }}>

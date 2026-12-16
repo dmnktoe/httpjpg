@@ -102,6 +102,7 @@ beforeEach(() => {
     repositoryUrl: "https://github.com/dmnktoe/httpjpg",
   });
   getAdjacentWork.mockResolvedValue({});
+  document.documentElement.lang = "";
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -564,6 +565,38 @@ describe("DynamicPage", () => {
     render(await DynamicPage({ params: params(["cv"]), searchParams: search() }));
 
     expect(schemaNode("ProfilePage")?.inLanguage).toBe("en-US");
+  });
+
+  it("syncs a page's own language onto <html lang>", async () => {
+    getSiteConfig.mockResolvedValue({ name: "site", locale: "en_US", htmlLang: "en" });
+    readPageStory.mockResolvedValueOnce({
+      slug: "legal-notice",
+      name: "Impressum",
+      content: { component: "page", language: "de_DE" },
+    });
+
+    render(await DynamicPage({ params: params(["legal-notice"]), searchParams: search() }));
+
+    expect(document.documentElement.lang).toBe("de");
+  });
+
+  it("syncs the site locale onto <html lang> when the page names none", async () => {
+    readPageStory.mockResolvedValueOnce(workStory);
+
+    render(await DynamicPage({ params: params(["work", "some-project"]), searchParams: search() }));
+
+    expect(document.documentElement.lang).toBe("de");
+  });
+
+  it("syncs the path locale onto <html lang> on the English CV", async () => {
+    readPageStory.mockResolvedValueOnce({
+      slug: "cv",
+      content: { component: "page", title: "CV", language: "de_DE" },
+    });
+
+    render(await DynamicPage({ params: params(["cv"]), searchParams: search() }));
+
+    expect(document.documentElement.lang).toBe("en");
   });
 
   it("stamps the schema language from the configured locale", async () => {

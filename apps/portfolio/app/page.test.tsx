@@ -89,6 +89,18 @@ describe("HomePage", () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
+  it("syncs the home's own language onto <html lang>, else the site locale", async () => {
+    document.documentElement.lang = "de";
+    readStory.mockResolvedValueOnce({ content: { component: "page" } });
+    const { unmount } = render(await HomePage({ searchParams: search() }));
+    expect(document.documentElement.lang).toBe("en");
+    unmount();
+
+    readStory.mockResolvedValueOnce({ content: { component: "page", language: "de_DE" } });
+    render(await HomePage({ searchParams: search() }));
+    expect(document.documentElement.lang).toBe("de");
+  });
+
   it("renders the live preview when draft mode is enabled", async () => {
     draftMode.mockResolvedValue({ isEnabled: true });
     readStory.mockResolvedValueOnce({ content: { component: "page" } });

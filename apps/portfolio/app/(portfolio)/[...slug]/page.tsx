@@ -25,13 +25,14 @@ import {
   localeAlternates,
   localizedPath,
   ogLocale,
+  pageHtmlLang,
   resolvePageLocale,
   schemaLanguage,
   storyblokLanguageParam,
   storyLocale,
 } from "@/lib/locale";
 import { isInternalSlug, workPageScale } from "@/lib/page-theme";
-import { getAuthor, getSiteConfig } from "@/lib/queries/config";
+import { getAuthor, getSiteConfig, type SiteConfig } from "@/lib/queries/config";
 import { getRelatedWork } from "@/lib/queries/related-work";
 import { getFeatureFlags } from "@/lib/queries/widgets";
 import { getAdjacentWork, PAGE_RELATIONS, readPageStory } from "@/lib/queries/work";
@@ -139,10 +140,13 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
     return notFound();
   }
 
+  const site = await getSiteConfig();
+  const htmlLang = pageHtmlLang(locale, slug, story.content, site.htmlLang);
+
   if (livePreview) {
     return (
       <>
-        <LocaleSync lang={locale} />
+        <LocaleSync lang={htmlLang} />
         <StoryblokLive story={story} search={search} relations={PAGE_RELATIONS} />
       </>
     );
@@ -154,7 +158,7 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
   let adjacent: Awaited<ReturnType<typeof getAdjacentWork>> = {};
   let related: Awaited<ReturnType<typeof getRelatedWork>> = { tags: [], related: [] };
 
-  const schemaMarkup = await buildPageSchema(story, locale, slug, isWorkPage);
+  const schemaMarkup = await buildPageSchema(story, locale, slug, isWorkPage, site);
 
   if (isWorkPage) {
     [adjacent, related] = await Promise.all([
@@ -171,7 +175,7 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
   return (
     <>
       <ThemeSync theme={pageTheme} accent={pageAccent} scale={workPageScale(story.content)} />
-      <LocaleSync lang={locale} />
+      <LocaleSync lang={htmlLang} />
       <JsonLd data={schemaMarkup} />
       {showLanguagePicker && (
         <Box
@@ -225,8 +229,9 @@ async function buildPageSchema(
   locale: AppLocale,
   slug: string,
   isWorkPage: boolean,
+  site: SiteConfig,
 ) {
-  const [site, siteAuthor] = await Promise.all([getSiteConfig(), getAuthor()]);
+  const siteAuthor = await getAuthor();
   const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const ids = schemaIds(base);
   const url = `${base}${canonicalPath(locale, slug)}`;

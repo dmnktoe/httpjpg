@@ -269,7 +269,7 @@ Controlled vocabulary, not free text.
 
 A few stories (currently CV) are bilingual. English stays at `/cv`; German is `/de/cv`. `LOCALIZED_SLUGS` in `lib/locale.ts` is the allowlist — don't prefix every route. Visual Editor uses `_storyblok_lang`; the public site uses the path prefix. `LanguagePicker` only renders on those slugs.
 
-A `page` that is written in another language than the site names it in `language` (`de_DE` / `en_US` / `en_GB`, the config's `site_locale` options; empty is the site locale). `storyLocale()` reads it for that page's `<html lang>` (`getPageLocale()` in the root layout), `og:locale` and schema.org `inLanguage`. On a localized slug the path still wins.
+A `page` that is written in another language than the site names it in `language` (`de_DE` / `en_US` / `en_GB`, the config's `site_locale` options; empty is the site locale). `storyLocale()` reads it for that page's `<html lang>` (`getPageLocale()` in the root layout), `og:locale` and schema.org `inLanguage`. On a localized slug the path still wins. The root layout stays put on client navigations, so every page restates its lang as it does its theme: the catch-all and the home through `LocaleSync` with `pageHtmlLang()` (the same order), the routes without a story (feed, cookie policy, 404) through `SiteLocaleSync`. `LocaleSync` restores nothing on unmount.
 
 ## SEO
 

@@ -59,6 +59,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
   const [action, setAction] = useState<AskNavigateAction>();
   const [status, setStatus] = useState<CommandPaletteStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [searchError, setSearchError] = useState<string>();
 
   const searchAbort = useRef<AbortController>(null);
   const askAbort = useRef<AbortController>(null);
@@ -158,6 +159,17 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
         const response = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
           signal: controller.signal,
         });
+        if (response.status === 429) {
+          if (controller.signal.aborted || searchAbort.current !== controller) {
+            return;
+          }
+          // Not "no matches": the search did not run. Ask shares the limit, so it waits too.
+          setResults([]);
+          setSuggestions([]);
+          setSearchError(rateLimitMessage(response.headers.get("Retry-After")));
+          setStatus("idle");
+          return;
+        }
         if (!response.ok) {
           throw new Error(`Search failed with ${response.status}`);
         }
@@ -169,6 +181,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
         setResults(data.results ?? []);
         setSuggestions(data.suggestions ?? []);
         setTerms(data.terms ?? []);
+        setSearchError(undefined);
         setStatus("idle");
       } catch (error) {
         if (controller.signal.aborted || searchAbort.current !== controller) {
@@ -177,6 +190,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
         console.error("Search request failed:", error);
         setResults([]);
         setSuggestions([]);
+        setSearchError(undefined);
         setStatus("idle");
       }
     }, SEARCH_DEBOUNCE_MS);
@@ -235,9 +249,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
 
       if (response.status === 429) {
         setStatus("error");
-        setErrorMessage(
-          `Too many requests from here. Try again ${waitHint(response.headers.get("Retry-After"), "in a minute")}.`,
-        );
+        setErrorMessage(rateLimitMessage(response.headers.get("Retry-After")));
         trackAskError({ reason: "rate_limited" });
         return;
       }
@@ -321,6 +333,7 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
       action={action}
       status={status}
       errorMessage={errorMessage}
+      searchError={searchError}
       askEnabled={askEnabled}
       onQueryChange={handleQueryChange}
       onClose={close}
@@ -330,6 +343,10 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
       onClearRecents={clearRecentSearches}
     />
   );
+}
+
+function rateLimitMessage(retryAfter: string | null): string {
+  return `Too many requests from here. Try again ${waitHint(retryAfter, "in a minute")}.`;
 }
 
 function waitHint(seconds: number | string | null | undefined, fallback: string): string {

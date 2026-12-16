@@ -88,6 +88,21 @@ describe("CommandPalette", () => {
     expect(props.onAsk).toHaveBeenCalledWith("kubernetes");
   });
 
+  it("says why a search could not answer instead of claiming no matches", () => {
+    setup({
+      query: "kubernetes",
+      results: [],
+      searchError: "Too many requests from here. Try again in 41 s.",
+    });
+
+    expect(screen.queryByText(/no matches/)).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Too many requests from here. Try again in 41 s.",
+    );
+    expect(screen.getByText("search failed")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /ask instead/ })).not.toBeInTheDocument();
+  });
+
   it("does not claim no matches while a search is in flight", () => {
     setup({ query: "kubernetes", results: [], status: "searching" });
 

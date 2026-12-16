@@ -50,6 +50,8 @@ export interface CommandPaletteProps {
   action?: CommandPaletteAction;
   status?: CommandPaletteStatus;
   errorMessage?: string;
+  /** Why the search itself could not answer (a rate limit): shown instead of “no matches”. */
+  searchError?: string;
   askEnabled?: boolean;
   placeholder?: string;
   onQueryChange: (query: string) => void;
@@ -72,6 +74,7 @@ export function CommandPalette({
   action,
   status = "idle",
   errorMessage,
+  searchError,
   askEnabled = true,
   placeholder = "search or ask a question…",
   onQueryChange,
@@ -281,13 +284,14 @@ export function CommandPalette({
             {hasNoMatches && (
               <CommandPaletteEmpty
                 query={trimmedQuery}
-                canAsk={canAsk}
+                message={searchError}
+                canAsk={canAsk && !searchError}
                 onAsk={() => onAsk(trimmedQuery)}
               />
             )}
 
             <CommandPaletteFooter
-              statusLabel={statusLabel(status, query, results.length)}
+              statusLabel={statusLabel(status, query, results.length, searchError)}
               busy={status === "searching" || status === "answering"}
               canAsk={canAsk}
               onAsk={() => onAsk(query.trim())}
@@ -305,7 +309,12 @@ function optionId(index: number): string {
   return `command-palette-option-${index}`;
 }
 
-function statusLabel(status: CommandPaletteStatus, query: string, resultCount: number): string {
+function statusLabel(
+  status: CommandPaletteStatus,
+  query: string,
+  resultCount: number,
+  searchError?: string,
+): string {
   if (status === "searching") {
     return "searching…";
   }
@@ -316,7 +325,7 @@ function statusLabel(status: CommandPaletteStatus, query: string, resultCount: n
     return "type to search";
   }
   if (resultCount === 0) {
-    return "no matches";
+    return searchError ? "search failed" : "no matches";
   }
   return `${resultCount} ${resultCount === 1 ? "match" : "matches"}`;
 }

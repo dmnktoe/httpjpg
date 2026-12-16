@@ -232,6 +232,29 @@ describe("AskWidget", () => {
     await waitFor(() => expect(screen.getByText("no matches")).toBeInTheDocument());
   });
 
+  it("explains a rate-limited search with the wait the server named", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 429,
+        headers: new Headers({ "Retry-After": "41" }),
+        json: async () => ({ error: "rate_limited" }),
+      })),
+    );
+    render(<AskWidget />);
+    openPalette();
+
+    await type("brutal");
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Too many requests from here. Try again in 41 s.",
+      ),
+    );
+    expect(screen.queryByText(/no matches/)).not.toBeInTheDocument();
+  });
+
   it("routes to an internal result and closes", async () => {
     render(<AskWidget />);
     openPalette();

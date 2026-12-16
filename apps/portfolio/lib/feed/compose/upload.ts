@@ -10,6 +10,9 @@ export interface PreparedFile {
 
 const MAX_SIDE = 4096;
 const JPEG_QUALITY = 0.92;
+// Formats that may carry transparency besides PNG, which always stays a PNG. A JPEG would turn
+// their clear pixels black, so they go up as PNG when they have any.
+const MAY_BE_TRANSPARENT = new Set(["image/webp", "image/avif"]);
 
 export async function prepareImage(
   file: File,
@@ -27,11 +30,12 @@ export async function prepareImage(
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas
-    .getContext("2d")
-    ?.drawImage(bitmap, source.x, source.y, source.width, source.height, 0, 0, width, height);
+  const context = canvas.getContext("2d");
+  context?.drawImage(bitmap, source.x, source.y, source.width, source.height, 0, 0, width, height);
   bitmap.close();
-  const isPng = file.type === "image/png";
+  const isPng =
+    file.type === "image/png" ||
+    (MAY_BE_TRANSPARENT.has(file.type) && hasTransparency(context, width, height));
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, isPng ? "image/png" : "image/jpeg", JPEG_QUALITY),
   );
@@ -39,6 +43,23 @@ export async function prepareImage(
     throw new Error("The browser could not encode the picture");
   }
   return { blob, filename: `${name}.${isPng ? "png" : "jpg"}`, width, height };
+}
+
+function hasTransparency(
+  context: CanvasRenderingContext2D | null,
+  width: number,
+  height: number,
+): boolean {
+  const pixels = context?.getImageData(0, 0, width, height).data;
+  if (!pixels) {
+    return false;
+  }
+  for (let alpha = 3; alpha < pixels.length; alpha += 4) {
+    if ((pixels[alpha] as number) < 255) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function prepareFile(file: File, name: string): PreparedFile {

@@ -6,6 +6,7 @@ import { signUpload } from "./api";
 import { prepareFile, prepareImage, uploadFile } from "./upload";
 
 const drawImage = vi.fn();
+const getImageData = vi.fn();
 const close = vi.fn();
 const fetchMock = vi.fn();
 let encoded: Blob | null;
@@ -16,6 +17,7 @@ function file(name: string, type: string): File {
 
 beforeEach(() => {
   drawImage.mockReset();
+  getImageData.mockReset().mockReturnValue({ data: new Uint8ClampedArray([0, 0, 0, 255]) });
   close.mockReset();
   fetchMock.mockReset().mockResolvedValue(new Response(null));
   encoded = new Blob(["out"]);
@@ -24,7 +26,10 @@ beforeEach(() => {
     "createImageBitmap",
     vi.fn(async () => ({ width: 8000, height: 4000, close })),
   );
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as never);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    drawImage,
+    getImageData,
+  } as never);
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function toBlob(callback) {
     callback(encoded);
   });
@@ -68,6 +73,25 @@ describe("prepareImage", () => {
     expect((await prepareImage(file("a.png", "image/png"), "post-1")).filename).toBe("post-1.png");
   });
 
+  it.each(["image/webp", "image/avif"])(
+    "keeps the clear pixels of a %s as a PNG, and makes an opaque one a JPEG",
+    async (type) => {
+      const picture = file("a", type);
+      getImageData.mockReturnValueOnce({ data: new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 0]) });
+
+      expect((await prepareImage(picture, "post-1")).filename).toBe("post-1.png");
+      expect(toBlobType()).toBe("image/png");
+      expect((await prepareImage(picture, "post-1")).filename).toBe("post-1.jpg");
+      expect(toBlobType()).toBe("image/jpeg");
+    },
+  );
+
+  it("does not look for clear pixels in a JPEG", async () => {
+    await prepareImage(file("a.jpg", "image/jpeg"), "post-1");
+
+    expect(getImageData).not.toHaveBeenCalled();
+  });
+
   it("leaves a GIF alone", async () => {
     const gif = file("a.gif", "image/gif");
 
@@ -81,6 +105,10 @@ describe("prepareImage", () => {
     await expect(prepareImage(file("a.jpg", "image/jpeg"), "post-1")).rejects.toThrow(/encode/);
   });
 });
+
+function toBlobType(): unknown {
+  return vi.mocked(HTMLCanvasElement.prototype.toBlob).mock.calls.at(-1)?.[1];
+}
 
 describe("prepareFile", () => {
   it("renames the file and keeps its extension", () => {

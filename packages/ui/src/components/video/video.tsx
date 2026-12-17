@@ -124,6 +124,10 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
         setIsLoading(false);
       };
       video.addEventListener("playing", handlePlaying);
+      // Autoplay can start before hydration, and its `playing` event is not heard again.
+      if (!video.paused && video.readyState > 2) {
+        handlePlaying();
+      }
 
       if (!shouldAutoPlay) {
         return () => {

@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  Box,
-  FeedPanel,
-  type FeedPanelImage,
-  type FeedPanelItem,
-  FeedPanelTab,
-  FloatingWidget,
-  useMediaQuery,
-} from "@httpjpg/ui";
+import { Box, FeedPanelTab, FloatingWidget, useMediaQuery } from "@httpjpg/ui";
+import { FeedPanel, type FeedPanelImage, type FeedPanelItem } from "@httpjpg/ui/feed-panel";
 import { usePathname } from "next/navigation";
 import { lazy, useRef, useState } from "react";
 

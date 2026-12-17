@@ -1,4 +1,4 @@
-import { FeedPanel } from "@httpjpg/ui";
+import { FeedPanel } from "@httpjpg/ui/feed-panel";
 
 import preview from "#.storybook/preview";
 

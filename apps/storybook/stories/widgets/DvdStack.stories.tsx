@@ -1,4 +1,4 @@
-import { type DvdFilm, DvdStack } from "@httpjpg/ui";
+import { type DvdFilm, DvdStack } from "@httpjpg/ui/dvd-stack";
 import { useState } from "react";
 
 import preview from "#.storybook/preview";

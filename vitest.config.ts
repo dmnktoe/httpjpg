@@ -26,15 +26,24 @@ function appAtAlias(): Plugin {
   };
 }
 
+const UI_SUBPATHS = [
+  "dock",
+  "buddy-list",
+  "dvd-stack",
+  "feed-panel",
+  "record-crate",
+  "tweet-timeline",
+];
+
 const alias: AliasOptions = [
   {
     find: "@httpjpg/ui/styles.css",
     replacement: r("./packages/ui/styles.css"),
   },
-  {
-    find: "@httpjpg/ui/dock",
-    replacement: r("./packages/ui/src/components/dock/dock.tsx"),
-  },
+  ...UI_SUBPATHS.map((name) => ({
+    find: `@httpjpg/ui/${name}`,
+    replacement: r(`./packages/ui/src/components/${name}/${name}.tsx`),
+  })),
   {
     find: "@httpjpg/ui/tokens",
     replacement: r("./packages/ui/styled-system/tokens"),

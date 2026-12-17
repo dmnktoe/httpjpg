@@ -1,5 +1,5 @@
 import { getResponsiveImage, isVideoAsset, type SbPostImageData } from "@httpjpg/storyblok-utils";
-import type { FeedPanelImage, FeedPanelItem } from "@httpjpg/ui";
+import type { FeedPanelImage, FeedPanelItem } from "@httpjpg/ui/feed-panel";
 
 import type { FeedPostEntry } from "../queries/feed";
 

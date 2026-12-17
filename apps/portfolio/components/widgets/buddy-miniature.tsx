@@ -1,4 +1,4 @@
-import type { BuddyStatus } from "@httpjpg/ui";
+import type { BuddyStatus } from "@httpjpg/ui/buddy-list";
 import { useId } from "react";
 import { css } from "styled-system/css";
 

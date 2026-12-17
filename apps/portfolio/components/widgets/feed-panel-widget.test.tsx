@@ -1,4 +1,5 @@
-import type { FeedPanelItem, GeniePlayback } from "@httpjpg/ui";
+import type { GeniePlayback } from "@httpjpg/ui";
+import type { FeedPanelItem } from "@httpjpg/ui/feed-panel";
 import { act, fireEvent, render as renderUi, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, beforeAll, beforeEach, vi } from "vitest";

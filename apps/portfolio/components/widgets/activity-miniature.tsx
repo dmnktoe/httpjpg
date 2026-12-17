@@ -13,6 +13,7 @@ export function ActivityMiniature({ values }: ActivityMiniatureProps) {
   );
   const max = Math.max(1, ...shown);
   const step = 360 / DAYS;
+  const todayMark = point(FACE - 4.2, -90);
 
   return (
     <span data-activity-miniature="" className={FRAME_CLASS}>
@@ -100,49 +101,50 @@ export function ActivityMiniature({ values }: ActivityMiniatureProps) {
         />
 
         <g stroke="#9cf5b8" strokeLinecap="round">
-          {Array.from({ length: 60 }, (_, tick) => {
-            const major = tick % 5 === 0;
-            const [x1, y1] = point(major ? FACE - 6.5 : FACE - 4.5, tick * 6 - 90);
-            const [x2, y2] = point(FACE - 2.5, tick * 6 - 90);
+          {shown.map((_, index) => {
+            const [x1, y1] = point(FACE - 5.5, angle(index) - step / 2);
+            const [x2, y2] = point(FACE - 2.5, angle(index) - step / 2);
             return (
               <line
-                key={tick}
+                key={index}
                 x1={x1}
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                strokeOpacity={major ? 0.75 : 0.3}
-                strokeWidth={major ? 1.1 : 0.55}
+                strokeOpacity="0.55"
+                strokeWidth="0.9"
               />
             );
           })}
         </g>
+        <circle cx={todayMark[0]} cy={todayMark[1]} r="1.5" fill="#c8ffd6" />
 
         {shown.map((value, index) => {
           const newest = index === shown.length - 1;
-          const center = (index - (DAYS - 1)) * step - 90;
-          const from = center - step / 2 + GAP / 2;
-          const to = center + step / 2 - GAP / 2;
-          const reach = RING.inner + 1.6 + (value / max) * (RING.outer - RING.inner - 1.6);
+          const from = angle(index) - step / 2 + GAP / 2;
+          const to = angle(index) + step / 2 - GAP / 2;
+          const reach = value > 0 ? barReach(value / max) : null;
           return (
             <g key={index} data-activity-bar="" data-newest={newest || undefined}>
-              <path d={sector(RING.inner, RING.outer, from, to)} fill="#ffffff" opacity="0.05" />
-              {newest && (
+              <path d={sector(RING.inner, RING.outer, from, to)} fill="#ffffff" opacity="0.07" />
+              {reach !== null && newest && (
                 <path
                   data-activity-glow=""
-                  d={sector(RING.inner - 1, reach + 2.5, from - 1.5, to + 1.5)}
+                  d={sector(RING.inner, reach + 1, from - 0.6, to + 0.6)}
                   fill="#9dffb4"
-                  opacity="0.28"
+                  opacity="0.15"
                 />
               )}
-              <path
-                d={sector(RING.inner, reach, from, to)}
-                fill={ref(newest ? "today" : "bar")}
-                stroke="#ffffff"
-                strokeOpacity="0.28"
-                strokeWidth="0.4"
-                strokeLinejoin="round"
-              />
+              {reach !== null && (
+                <path
+                  d={sector(RING.inner, reach, from, to)}
+                  fill={ref(newest ? "today" : "bar")}
+                  stroke="#ffffff"
+                  strokeOpacity="0.28"
+                  strokeWidth="0.4"
+                  strokeLinejoin="round"
+                />
+              )}
             </g>
           );
         })}
@@ -181,6 +183,15 @@ export function ActivityMiniature({ values }: ActivityMiniatureProps) {
   );
 }
 
+function angle(index: number): number {
+  return (index - (DAYS - 1)) * (360 / DAYS) - 90;
+}
+
+function barReach(share: number): number {
+  const room = RING.outer - RING.inner - MIN_BAR;
+  return RING.inner + MIN_BAR + Math.sqrt(share) * room;
+}
+
 function point(radius: number, degrees: number): [number, number] {
   const radians = (degrees * Math.PI) / 180;
   return [round(CX + radius * Math.cos(radians)), round(CY + radius * Math.sin(radians))];
@@ -211,11 +222,12 @@ const BEZEL = 56;
 const FACE = 47;
 const GAP = 4;
 const RING = { inner: 15, outer: 37.5 } as const;
+const MIN_BAR = 4;
 
 const GLOW_CSS = `
   @keyframes activity-glow {
-    0%, 100% { opacity: 0.12; }
-    50% { opacity: 0.42; }
+    0%, 100% { opacity: 0.08; }
+    50% { opacity: 0.24; }
   }
   [data-activity-glow] { animation: activity-glow 2.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {

@@ -173,6 +173,14 @@ describe("initSentryEdge", () => {
 });
 
 describe("client module", () => {
+  it("hands an exception and its context on to Sentry", () => {
+    const error = new Error("boom");
+
+    client.captureClientException(error, { tags: { area: "feed" } });
+
+    expect(Sentry.captureException).toHaveBeenCalledWith(error, { tags: { area: "feed" } });
+  });
+
   it("exports no Sentry namespace, so the bundler can drop replay and feedback", () => {
     expect(Object.keys(client).sort()).toEqual([
       "captureClientException",

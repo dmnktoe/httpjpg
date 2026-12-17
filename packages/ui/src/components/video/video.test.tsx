@@ -46,6 +46,28 @@ describe("Video", () => {
     expect(container.querySelector('img[src="/poster.png"]')).not.toBeInTheDocument();
   });
 
+  it("lazy-loads the poster overlay unless it is the priority frame", () => {
+    const { container, rerender } = render(
+      <Video src="/clip.mp4" poster="/poster.png" autoPlay={false} controls={false} />,
+    );
+    const lazy = container.querySelector('img[src="/poster.png"]');
+    expect(lazy).toHaveAttribute("loading", "lazy");
+    expect(lazy).toHaveAttribute("fetchpriority", "auto");
+
+    rerender(
+      <Video
+        src="/clip.mp4"
+        poster="/poster.png"
+        posterPriority
+        autoPlay={false}
+        controls={false}
+      />,
+    );
+    const eager = container.querySelector('img[src="/poster.png"]');
+    expect(eager).toHaveAttribute("loading", "eager");
+    expect(eager).toHaveAttribute("fetchpriority", "high");
+  });
+
   it("drops the poster overlay of a video that was already playing when it hydrated", () => {
     const paused = vi
       .spyOn(window.HTMLMediaElement.prototype, "paused", "get")

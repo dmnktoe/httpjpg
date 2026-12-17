@@ -77,6 +77,17 @@ describe("Image", () => {
     expect(screen.getByAltText("lcp")).toHaveAttribute("fetchpriority", "high");
   });
 
+  it("shows a high-priority image from the first paint instead of blurring it up", () => {
+    const { container } = render(
+      <Image src="/photo.jpg" alt="hero" blurOnLoad blurDataURL={BLUR} fetchPriority="high" />,
+    );
+
+    const img = screen.getByAltText("hero");
+    expect(img).toHaveAttribute("src", "/photo.jpg");
+    expect(img).toHaveStyle({ opacity: "1" });
+    expect(container.querySelector('img[aria-hidden="true"]')).not.toBeInTheDocument();
+  });
+
   it("keeps a caller-supplied className and style", () => {
     render(<Image src="/photo.jpg" alt="styled" className="custom" style={{ borderRadius: 4 }} />);
     const image = screen.getByAltText("styled");

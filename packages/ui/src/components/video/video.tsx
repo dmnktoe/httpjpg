@@ -22,6 +22,7 @@ export interface VideoProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, 
   src: string;
   source?: VideoSource;
   poster?: string;
+  posterPriority?: boolean;
   controls?: boolean;
   autoPlay?: boolean;
   loop?: boolean;
@@ -69,6 +70,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
       src,
       source = "native",
       poster,
+      posterPriority = false,
       controls = true,
       autoPlay = false,
       loop = false,
@@ -225,6 +227,8 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
               alt=""
               aria-hidden="true"
               draggable={false}
+              loading={posterPriority ? "eager" : "lazy"}
+              fetchPriority={posterPriority ? "high" : "auto"}
               className={mediaClass}
               style={{
                 opacity: 1,

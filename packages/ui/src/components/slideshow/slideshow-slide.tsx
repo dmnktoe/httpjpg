@@ -47,6 +47,7 @@ export function SlideshowSlide({
           <SlideshowVideoSlide
             videoUrl={image.videoUrl}
             videoPoster={image.videoPoster}
+            priority={fetchPriority === "high"}
             aspectRatio={aspectRatio}
             holdUntilEnded={holdUntilEnded}
             isActive={isActive}

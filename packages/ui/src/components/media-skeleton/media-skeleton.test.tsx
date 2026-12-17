@@ -39,4 +39,12 @@ describe("MediaSkeleton", () => {
     expect(className).toContain("colors.neutral.200");
     expect(className).toContain("colors.neutral.800");
   });
+
+  it("stops its shimmer once it has faded, so a loaded picture costs no repaint", () => {
+    const { container, rerender } = render(<MediaSkeleton visible />);
+    expect(skeletonOf(container)).not.toHaveAttribute("data-hidden");
+
+    rerender(<MediaSkeleton visible={false} />);
+    expect(skeletonOf(container)).toHaveAttribute("data-hidden");
+  });
 });

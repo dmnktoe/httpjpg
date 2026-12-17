@@ -13,6 +13,10 @@ const skeletonClass = css({
   transition: "opacity 0.4s ease-in-out",
   animation: "shimmer 1.5s ease-in-out infinite",
   pointerEvents: "none",
+  // A faded skeleton still runs its shimmer, and a background-position animation is not composited: every frame repaints.
+  "&[data-hidden]": {
+    animation: "none",
+  },
   _pageDark: {
     backgroundImage:
       "linear-gradient(90deg, {colors.neutral.800} 0%, {colors.neutral.700} 50%, {colors.neutral.800} 100%)",
@@ -27,5 +31,12 @@ export interface MediaSkeletonProps {
 }
 
 export function MediaSkeleton({ visible }: MediaSkeletonProps) {
-  return <div aria-hidden="true" className={skeletonClass} style={{ opacity: visible ? 1 : 0 }} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={skeletonClass}
+      data-hidden={visible ? undefined : ""}
+      style={{ opacity: visible ? 1 : 0 }}
+    />
+  );
 }

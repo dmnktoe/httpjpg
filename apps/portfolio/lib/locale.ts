@@ -105,3 +105,17 @@ export function htmlLangForPath(pathname: string, fallback?: string): string {
   }
   return fallback || DEFAULT_LOCALE;
 }
+
+// The same `<html lang>` the root layout picks: the path on localized stories, then the
+// story's own `language`, then the site locale.
+export function pageHtmlLang(
+  locale: AppLocale,
+  slug: string,
+  content: { language?: unknown } | null | undefined,
+  siteLang?: string,
+): string {
+  if (LOCALIZED_SLUGS.has(slug)) {
+    return locale;
+  }
+  return storyLocale(content)?.split("_")[0] || siteLang || DEFAULT_LOCALE;
+}

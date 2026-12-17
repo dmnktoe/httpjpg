@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 
+vi.mock("@/components/ui/site-locale-sync", () => ({
+  SiteLocaleSync: () => <span data-testid="site-locale-sync" />,
+}));
+
 vi.mock("@/components/feed/feed-composer", () => ({
   FeedComposer: ({ slug }: { slug?: string }) => <div data-testid="composer">{slug ?? "new"}</div>,
 }));

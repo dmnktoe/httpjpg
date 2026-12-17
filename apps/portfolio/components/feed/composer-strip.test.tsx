@@ -96,11 +96,11 @@ describe("ComposerStrip", () => {
 
   it("adds the files picked through its button", () => {
     const { onAddFiles } = renderStrip();
-    const input = screen.getByLabelText("Add pictures or videos") as HTMLInputElement;
+    const input = screen.getByLabelText("Pictures or videos") as HTMLInputElement;
     const click = vi.spyOn(input, "click");
     const picked = new File(["x"], "new.jpg", { type: "image/jpeg" });
 
-    fireEvent.click(screen.getByRole("button", { name: "[ + ]" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add pictures or videos" }));
     expect(click).toHaveBeenCalled();
 
     fireEvent.change(input, { target: { files: [picked] } });

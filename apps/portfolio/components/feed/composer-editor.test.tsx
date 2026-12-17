@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 
-vi.mock("@/lib/feed/compose/api", () => ({
+vi.mock("@/lib/feed/compose/api", async (importActual) => ({
+  ComposerApiError: (await importActual<typeof import("@/lib/feed/compose/api")>())
+    .ComposerApiError,
   publishPost: vi.fn(),
   updatePost: vi.fn(),
   deletePost: vi.fn(),
@@ -13,7 +15,13 @@ vi.mock("@/lib/feed/compose/upload", () => ({
   uploadFile: vi.fn(),
 }));
 
-import { type ComposerPost, deletePost, publishPost, updatePost } from "@/lib/feed/compose/api";
+import {
+  ComposerApiError,
+  type ComposerPost,
+  deletePost,
+  publishPost,
+  updatePost,
+} from "@/lib/feed/compose/api";
 import { prepareFile, prepareImage, uploadFile } from "@/lib/feed/compose/upload";
 
 import { ComposerEditor } from "./composer-editor";
@@ -39,7 +47,7 @@ function file(name: string, type: string): File {
 }
 
 function addFiles(...files: File[]) {
-  fireEvent.change(screen.getByLabelText("Add pictures or videos"), { target: { files } });
+  fireEvent.change(screen.getByLabelText("Pictures or videos"), { target: { files } });
 }
 
 function finishProbes() {
@@ -262,6 +270,70 @@ describe("ComposerEditor, a new post", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
     expect(await screen.findByText(/published/)).toBeInTheDocument();
+  });
+
+  it("sends the files it already uploaded again instead of uploading them twice", async () => {
+    vi.mocked(publishPost).mockRejectedValueOnce(new Error("Storyblok did not accept the post"));
+    render(<ComposerEditor />);
+    addFiles(file("a.jpg", "image/jpeg"), file("clip.mp4", "video/mp4"));
+    finishProbes();
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+
+    expect(await screen.findByText(/published/)).toBeInTheDocument();
+    expect(uploadFile).toHaveBeenCalledTimes(2);
+    expect(publishBody().images).toMatchObject([{ assetId: 101 }, { assetId: 102 }]);
+  });
+
+  it("uploads a picture again once its crop changed", async () => {
+    vi.mocked(publishPost).mockRejectedValueOnce(new Error("Storyblok did not accept the post"));
+    render(<ComposerEditor />);
+    addFiles(file("a.jpg", "image/jpeg"));
+    finishProbes();
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+    await screen.findByRole("alert");
+
+    fireEvent.change(screen.getByLabelText("zoom"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+
+    expect(await screen.findByText(/published/)).toBeInTheDocument();
+    expect(uploadFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("uploads everything again when a file never reached Storyblok", async () => {
+    vi.mocked(publishPost).mockRejectedValueOnce(
+      new ComposerApiError(
+        502,
+        "Storyblok did not accept the post",
+        "upstream_unavailable",
+        "upload_unfinished",
+      ),
+    );
+    render(<ComposerEditor />);
+    addFiles(file("a.jpg", "image/jpeg"));
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "[ publish ]" }));
+
+    expect(await screen.findByText(/published/)).toBeInTheDocument();
+    expect(uploadFile).toHaveBeenCalledTimes(2);
+    expect(publishBody().images).toMatchObject([{ assetId: 102 }]);
+  });
+
+  it("takes a double click as one save", async () => {
+    render(<ComposerEditor />);
+    addFiles(file("a.jpg", "image/jpeg"));
+    const publish = screen.getByRole("button", { name: "[ publish ]" });
+
+    fireEvent.click(publish);
+    fireEvent.click(publish);
+
+    expect(await screen.findByText(/published/)).toBeInTheDocument();
+    expect(uploadFile).toHaveBeenCalledTimes(1);
+    expect(publishPost).toHaveBeenCalledTimes(1);
   });
 
   it("has a word for a failure that brings none", async () => {

@@ -61,6 +61,17 @@ describe("session", () => {
     });
   });
 
+  it("passes on why a save failed", async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({ error: "upstream_unavailable", message: "no", reason: "upload_unfinished" }, 502),
+    );
+
+    await expect(publishPost({})).rejects.toMatchObject({
+      code: "upstream_unavailable",
+      reason: "upload_unfinished",
+    });
+  });
+
   it("names the status when the refusal has no body", async () => {
     fetchMock.mockResolvedValueOnce(new Response("gateway", { status: 502 }));
 

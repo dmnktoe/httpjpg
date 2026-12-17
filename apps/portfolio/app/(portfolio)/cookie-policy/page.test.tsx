@@ -1,3 +1,7 @@
+vi.mock("@/components/ui/site-locale-sync", () => ({
+  SiteLocaleSync: () => <span data-testid="site-locale-sync" />,
+}));
+
 vi.mock("@httpjpg/consent", async () => {
   const actual = await vi.importActual<typeof import("@httpjpg/consent")>("@httpjpg/consent");
   return {
@@ -42,5 +46,11 @@ describe("CookiePolicyPage", () => {
     expect(root.dataset.theme).toBe("light");
     expect(root.dataset.workAccent).toBeUndefined();
     expect(root.style.getPropertyValue("--work-accent")).toBe("");
+  });
+
+  it("restates the site locale, so a German page's lang does not stay", () => {
+    render(<CookiePolicyPage />);
+
+    expect(screen.getByTestId("site-locale-sync")).toBeInTheDocument();
   });
 });

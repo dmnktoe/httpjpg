@@ -8,8 +8,10 @@ import { draftMode } from "next/headers";
 import { notFound, unstable_rethrow } from "next/navigation";
 
 import { StoryblokLive } from "@/components/providers/storyblok-live";
+import { LocaleSync } from "@/components/ui/locale-sync";
 import { ThemeSync } from "@/components/ui/theme-sync";
-import { getSeoDefaults, getSiteConfig } from "@/lib/queries/config";
+import { DEFAULT_LOCALE, pageHtmlLang } from "@/lib/locale";
+import { getSeoDefaults, getSiteConfig, type SiteConfig } from "@/lib/queries/config";
 import { getSearchIndex } from "@/lib/queries/search-index";
 import { getFeatureFlags } from "@/lib/queries/widgets";
 import { generateCollectionPageSchema, JsonLd, schemaIds, toGraph } from "@/lib/schema-org";
@@ -67,24 +69,33 @@ export default async function HomePage({
     return notFound();
   }
 
+  const site = await getSiteConfig();
+  const htmlLang = pageHtmlLang(DEFAULT_LOCALE, STORYBLOK_SLUGS.HOME, story.content, site.htmlLang);
+
   if (isDraft) {
-    return <StoryblokLive story={story} search={search} relations={RELATIONS} />;
+    return (
+      <>
+        <LocaleSync lang={htmlLang} />
+        <StoryblokLive story={story} search={search} relations={RELATIONS} />
+      </>
+    );
   }
 
   const pageTheme = story.content?.isDark ? "dark" : "light";
-  const schema = await buildHomeSchema();
+  const schema = await buildHomeSchema(site);
 
   return (
     <>
       <ThemeSync theme={pageTheme} />
+      <LocaleSync lang={htmlLang} />
       {schema && <JsonLd data={schema} />}
       <StoryblokBlock block={story.content} />
     </>
   );
 }
 
-async function buildHomeSchema() {
-  const [site, seo] = await Promise.all([getSiteConfig(), getSeoDefaults()]);
+async function buildHomeSchema(site: SiteConfig) {
+  const seo = await getSeoDefaults();
   const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const name = seo.title || site.name;
   if (!name) {

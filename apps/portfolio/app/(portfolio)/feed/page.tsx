@@ -3,6 +3,7 @@ import { Box, Container, FeedAppBar, FeedProfile, Marquee, Section } from "@http
 import type { Metadata } from "next";
 
 import { FeedStream } from "@/components/ui/feed-stream";
+import { SiteLocaleSync } from "@/components/ui/site-locale-sync";
 import { ThemeSync } from "@/components/ui/theme-sync";
 import { generatePostSchema } from "@/lib/feed/schema";
 import { toTickerItems } from "@/lib/feed/ticker";
@@ -33,6 +34,7 @@ export default async function FeedPage() {
   return (
     <>
       <ThemeSync theme="light" />
+      <SiteLocaleSync />
       <JsonLd data={schema} />
       <Section pt={{ base: "8", md: "16", lg: "8" }} pb={{ base: "16", md: "24" }}>
         <Container size="md">

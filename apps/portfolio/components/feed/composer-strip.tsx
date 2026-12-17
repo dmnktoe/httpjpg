@@ -166,6 +166,7 @@ export function ComposerStrip({
       <Box as="li" css={{ display: "flex" }}>
         <button
           type="button"
+          aria-label="Add pictures or videos"
           className={buttonClass}
           style={{ width: "100%", textAlign: "center" }}
           onClick={() => inputRef.current?.click()}
@@ -178,7 +179,7 @@ export function ComposerStrip({
           accept="image/*,video/mp4,video/quicktime,video/webm"
           multiple
           hidden
-          aria-label="Add pictures or videos"
+          aria-label="Pictures or videos"
           onChange={handleFiles}
         />
       </Box>

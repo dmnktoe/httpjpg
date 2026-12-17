@@ -48,8 +48,9 @@ function isDirectWorkSlug(slug: string): boolean {
 }
 
 function toWorkItem(story: WorkStory, publishedUuids: Set<string>): WorkItem {
-  const externalOnly = story.content?.external_only === true;
   const externalUrl = story.content?.link?.url || story.content?.link?.cached_url || undefined;
+  // Without a link there is nowhere else to go, so the work keeps its own page.
+  const externalOnly = story.content?.external_only === true && Boolean(externalUrl);
   const rawImageUrl = firstImageFilename(story.content?.images);
   return {
     id: story.uuid,

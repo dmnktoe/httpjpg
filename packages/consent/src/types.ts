@@ -124,6 +124,14 @@ export const SITE_COOKIES: readonly SiteCookieInfo[] = [
     duration: "until cleared",
   },
   {
+    name: "umami.disabled",
+    provider: "Umami (self-hosted)",
+    purpose:
+      "Local storage, not a cookie: set when you reject analytics, so the Umami script stops counting at once, even on the page where you chose. Removed again when you allow analytics",
+    category: "preferences",
+    duration: "until you allow analytics",
+  },
+  {
     name: "httpjpg.x-read",
     provider: "httpjpg (first-party)",
     purpose:

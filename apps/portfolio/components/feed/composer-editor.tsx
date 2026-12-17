@@ -2,11 +2,26 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Link } from "@httpjpg/ui";
-import { type DragEvent, type MouseEvent, useEffect, useReducer, useRef, useState } from "react";
+import {
+  type DragEvent,
+  type FormEvent,
+  type MouseEvent,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { type ComposerPost, deletePost, publishPost, updatePost } from "@/lib/feed/compose/api";
+import { UPLOAD_UNFINISHED_REASON } from "@/lib/api-error-code";
+import {
+  ComposerApiError,
+  type ComposerPost,
+  deletePost,
+  publishPost,
+  updatePost,
+} from "@/lib/feed/compose/api";
 import { MAX_ZOOM, MIN_ZOOM } from "@/lib/feed/compose/crop";
 import { localInputToIso, storyblokToLocalInput } from "@/lib/feed/compose/date";
 import {
@@ -19,7 +34,13 @@ import {
   mediaReducer,
   newMedia,
 } from "@/lib/feed/compose/media";
-import { prepareFile, prepareImage, uploadFile } from "@/lib/feed/compose/upload";
+import {
+  type PreparedFile,
+  prepareFile,
+  prepareImage,
+  type UploadedFile,
+  uploadFile,
+} from "@/lib/feed/compose/upload";
 
 import { ComposerStage } from "./composer-stage";
 import { ComposerStrip } from "./composer-strip";
@@ -75,13 +96,16 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
     date: new Date().toISOString(),
   }));
   const urlsRef = useRef<Set<string>>(new Set());
+  // What each file became upstream, so a retry after a failed save does not upload it again
+  // and leave the first copy behind. Keyed by the file and how it was prepared (the crop).
+  const uploadsRef = useRef(new WeakMap<File, { signature: string; upload: UploadedFile }>());
   const counterRef = useRef(0);
 
   const {
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<EditorValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -105,7 +129,8 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
   }, []);
 
   const selected = media.find((item) => item.key === selectedKey) ?? media[0];
-  const isWorking = outcome.kind === "working";
+  // `isSubmitting` turns on with the click, before validation and the first upload are awaited.
+  const isWorking = outcome.kind === "working" || isSubmitting;
 
   const addFiles = (files: File[]) => {
     const items: ComposerMedia[] = [];
@@ -151,7 +176,21 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
     }
   };
 
-  const handleSave = handleSubmit(async (values) => {
+  const uploadOnce = async (
+    file: File,
+    signature: string,
+    prepare: () => PreparedFile | Promise<PreparedFile>,
+  ): Promise<UploadedFile> => {
+    const known = uploadsRef.current.get(file);
+    if (known?.signature === signature) {
+      return known.upload;
+    }
+    const upload = await uploadFile(await prepare());
+    uploadsRef.current.set(file, { signature, upload });
+    return upload;
+  };
+
+  const save = async (values: EditorValues) => {
     const music = await buildMusic(values).catch((error: unknown) => error as Error);
     if (music instanceof Error) {
       setOutcome({ kind: "failed", message: music.message });
@@ -170,12 +209,13 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
           continue;
         }
         setOutcome({ kind: "working", step: `uploading ${index + 1} / ${media.length}` });
+        const file = item.file;
         const name = `post-${index + 1}`;
-        const prepared =
-          item.kind === "image"
-            ? await prepareImage(item.file, name, bakedRect(item, format, media[0]))
-            : prepareFile(item.file, name);
-        images.push({ ...(await uploadFile(prepared)), fit: item.fit, alt: item.alt });
+        const rect = item.kind === "image" ? bakedRect(item, format, media[0]) : undefined;
+        const upload = await uploadOnce(file, `media:${JSON.stringify(rect ?? null)}`, () =>
+          item.kind === "image" ? prepareImage(file, name, rect) : prepareFile(file, name),
+        );
+        images.push({ ...upload, fit: item.fit, alt: item.alt });
       }
       setOutcome({ kind: "working", step: post ? "saving" : "publishing" });
       const date = localInputToIso(values.date);
@@ -194,9 +234,16 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
           });
       setOutcome({ kind: "done", url: result.url });
     } catch (error) {
+      if (error instanceof ComposerApiError && error.reason === UPLOAD_UNFINISHED_REASON) {
+        // A file never reached Storyblok: its signed upload cannot be finished, so start over.
+        uploadsRef.current = new WeakMap();
+      }
       setOutcome({ kind: "failed", message: messageOf(error) });
     }
-  });
+  };
+
+  // Called from the submit event, so the uploads remembered in a ref are only read there.
+  const handleSave = (event: FormEvent<HTMLFormElement>) => handleSubmit(save)(event);
 
   const buildMusic = async (
     values: EditorValues,
@@ -217,9 +264,11 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
     }
     setOutcome({ kind: "working", step: "uploading the track" });
     const track = musicFile
-      ? await uploadFile(prepareFile(musicFile, "track"))
+      ? await uploadOnce(musicFile, "track", () => prepareFile(musicFile, "track"))
       : { src: values.musicUrl };
-    const art = artworkFile ? await uploadFile(await prepareImage(artworkFile, "artwork")) : null;
+    const art = artworkFile
+      ? await uploadOnce(artworkFile, "artwork", () => prepareImage(artworkFile, "artwork"))
+      : null;
     const artwork = art && "assetId" in art ? { artworkAssetId: art.assetId } : {};
     return { value: { ...details, ...track, ...artwork } };
   };
@@ -446,7 +495,11 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
         )}
         <Box css={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3" }}>
           <button type="submit" className={buttonClass} disabled={isWorking}>
-            {isWorking ? `[ ${outcome.step} … ]` : post ? "[ save ]" : "[ publish ]"}
+            {outcome.kind === "working"
+              ? `[ ${outcome.step} … ]`
+              : post
+                ? "[ save ]"
+                : "[ publish ]"}
           </button>
           {post && (
             <button

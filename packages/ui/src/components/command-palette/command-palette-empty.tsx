@@ -7,11 +7,13 @@ import { Button } from "../button/button";
 
 interface CommandPaletteEmptyProps {
   query: string;
+  /** Said in place of “no matches” when the search could not answer at all. */
+  message?: string;
   canAsk: boolean;
   onAsk: () => void;
 }
 
-export function CommandPaletteEmpty({ query, canAsk, onAsk }: CommandPaletteEmptyProps) {
+export function CommandPaletteEmpty({ query, message, canAsk, onAsk }: CommandPaletteEmptyProps) {
   return (
     <Box
       css={{
@@ -30,7 +32,13 @@ export function CommandPaletteEmpty({ query, canAsk, onAsk }: CommandPaletteEmpt
       <Box as="span" aria-hidden="true">
         (·_·)
       </Box>
-      <Box as="span">no matches for “{query}”</Box>
+      {message ? (
+        <Box as="span" role="alert">
+          {message}
+        </Box>
+      ) : (
+        <Box as="span">no matches for “{query}”</Box>
+      )}
       {canAsk && (
         <Button
           size="sm"

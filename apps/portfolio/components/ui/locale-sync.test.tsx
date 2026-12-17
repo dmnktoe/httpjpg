@@ -19,12 +19,14 @@ describe("LocaleSync", () => {
     expect(document.documentElement.lang).toBe("de");
   });
 
-  it("restores the previous lang on unmount", () => {
+  it("leaves the lang to the next page instead of restoring the first one", () => {
     document.documentElement.lang = "en";
-    const { unmount } = render(<LocaleSync lang="de" />);
+    const first = render(<LocaleSync lang="de" />);
     expect(document.documentElement.lang).toBe("de");
-    unmount();
-    expect(document.documentElement.lang).toBe("en");
+    // A client navigation mounts the next page's sync before the old one is cleaned up.
+    render(<LocaleSync lang="fr" />);
+    first.unmount();
+    expect(document.documentElement.lang).toBe("fr");
   });
 
   it("updates the attribute when the lang prop changes", () => {

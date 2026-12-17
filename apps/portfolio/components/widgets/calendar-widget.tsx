@@ -4,16 +4,19 @@ import {
   CalendarMonth,
   FloatingWidget,
   SystemWindow,
+  useClientNow,
   useHasMounted,
   useMediaQuery,
 } from "@httpjpg/ui";
 import { useRouter } from "next/navigation";
-import { lazy, useState } from "react";
+import { lazy, useMemo, useState } from "react";
 import { css } from "styled-system/css";
 
 import { useDockItem } from "@/components/providers/dock-provider";
 import {
   type CalendarEntry,
+  type DatedEntry,
+  datedEntries,
   entriesOn,
   localIso,
   monthTitle,
@@ -54,26 +57,29 @@ export function CalendarWidget({ entries }: CalendarWidgetProps) {
     setMinimized: minimizedFlag.write,
   });
 
-  const [today] = useState(() => localIso(new Date()));
-  const [view, setView] = useState(() => ({
-    year: Number(today.slice(0, 4)),
-    month: Number(today.slice(5, 7)) - 1,
-  }));
-  const [selected, setSelected] = useState(today);
+  // Ticks by the minute, so a page left open past midnight moves on to the new day.
+  const now = useClientNow();
+  const today = now ? localIso(new Date(now)) : "";
+  const dated = useMemo(() => datedEntries(entries), [entries]);
+  // Both follow today until the visitor picks a day or steps to another month.
+  const [picked, setPicked] = useState<string | null>(null);
+  const [paged, setPaged] = useState<MonthView | null>(null);
+  const selected = picked ?? today;
+  const view = paged ?? monthOf(selected);
 
-  if (!mounted || !floating) {
+  if (!mounted || !floating || !today) {
     return null;
   }
 
-  const shown = entriesOn(entries, selected);
-  const latest = entries.find((entry) => entry.date <= today);
+  const shown = entriesOn(dated, selected);
+  const latest = dated.find((entry) => entry.date <= today);
 
   const goTo = (iso: string) => {
-    setSelected(iso);
-    setView({ year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)) - 1 });
+    setPicked(iso === today ? null : iso);
+    setPaged(null);
   };
 
-  const follow = (entry: CalendarEntry) => {
+  const follow = (entry: DatedEntry) => {
     if (entry.external) {
       window.open(entry.href, "_blank", "noopener,noreferrer");
     } else {
@@ -108,11 +114,11 @@ export function CalendarWidget({ entries }: CalendarWidgetProps) {
         <CalendarMonth
           title={monthTitle(view.year, view.month)}
           weekdays={WEEKDAYS}
-          weeks={monthWeeks(view.year, view.month, entries, today)}
+          weeks={monthWeeks(view.year, view.month, dated, today)}
           selected={selected}
           onSelect={goTo}
-          onPrevious={() => setView((current) => shiftMonth(current.year, current.month, -1))}
-          onNext={() => setView((current) => shiftMonth(current.year, current.month, 1))}
+          onPrevious={() => setPaged(shiftMonth(view.year, view.month, -1))}
+          onNext={() => setPaged(shiftMonth(view.year, view.month, 1))}
           onToday={() => goTo(today)}
         >
           <div data-calendar-agenda="" className={AGENDA_CLASS}>
@@ -152,6 +158,10 @@ export function CalendarWidget({ entries }: CalendarWidgetProps) {
       </SystemWindow>
     </FloatingWidget>
   );
+}
+
+function monthOf(iso: string): MonthView {
+  return { year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)) - 1 };
 }
 
 function longDate(iso: string): string {
@@ -230,3 +240,8 @@ const JUMP_CLASS = css({
   cursor: "pointer",
   font: "inherit",
 });
+
+interface MonthView {
+  year: number;
+  month: number;
+}

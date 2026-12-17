@@ -7,6 +7,7 @@ import {
   localeFromStoryblokLang,
   localizedPath,
   ogLocale,
+  pageHtmlLang,
   resolvePageLocale,
   schemaLanguage,
   splitLocaleSlug,
@@ -207,5 +208,21 @@ describe("htmlLangForPath", () => {
     expect(htmlLangForPath("/work/foo", "de")).toBe("de");
     expect(htmlLangForPath("/", "en")).toBe("en");
     expect(htmlLangForPath("/about")).toBe("en");
+  });
+});
+
+describe("pageHtmlLang", () => {
+  it("keeps the path locale on localized stories, whatever the story names", () => {
+    expect(pageHtmlLang("de", "cv", { language: "en_US" }, "en")).toBe("de");
+    expect(pageHtmlLang("en", "cv", { language: "de_DE" }, "de")).toBe("en");
+  });
+
+  it("uses a page's own language on other stories", () => {
+    expect(pageHtmlLang("en", "legal-notice", { language: "de_DE" }, "en")).toBe("de");
+  });
+
+  it("falls back to the site locale, then English", () => {
+    expect(pageHtmlLang("en", "about", {}, "de")).toBe("de");
+    expect(pageHtmlLang("en", "about", null)).toBe("en");
   });
 });

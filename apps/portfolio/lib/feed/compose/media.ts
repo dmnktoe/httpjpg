@@ -51,8 +51,13 @@ export function mediaReducer(state: ComposerMedia[], action: MediaAction): Compo
   }
 }
 
+// A picture is drawn again before it goes up, so any image the browser decodes will do. A video
+// goes up as it is, under its own extension, so only those the site's upload route takes.
 export function isMediaFile(file: Pick<File, "name" | "type">): boolean {
-  return /^(image|video)\//.test(file.type) || MEDIA_FILE.test(file.name);
+  if (isVideoFile(file)) {
+    return VIDEO_FILE.test(file.name);
+  }
+  return file.type.startsWith("image/") || MEDIA_FILE.test(file.name);
 }
 
 export function isVideoFile(file: Pick<File, "name" | "type">): boolean {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { playGenie, push } = vi.hoisted(() => ({ playGenie: vi.fn(), push: vi.fn() }));
@@ -17,9 +17,15 @@ import { CalendarWidget } from "./calendar-widget";
 const MINIMIZED_KEY = "httpjpg:calendar-minimized";
 
 const ENTRIES: CalendarEntry[] = [
-  { date: "2026-12-02", title: "Sunday dump", href: "/feed/dump", kind: "post", external: false },
   {
-    date: "2026-11-20",
+    at: "2026-12-02T10:00:00Z",
+    title: "Sunday dump",
+    href: "/feed/dump",
+    kind: "post",
+    external: false,
+  },
+  {
+    at: "2026-11-20",
     title: "Healform",
     href: "https://healform.de",
     kind: "work",
@@ -107,6 +113,36 @@ describe("CalendarWidget", () => {
     fireEvent.click(screen.getByRole("button", { name: "Today" }));
     expect(screen.getByRole("heading", { name: "December 2026" })).toBeInTheDocument();
     open.mockRestore();
+  });
+
+  it("moves on to the new day when the page stays open past midnight", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(new Date(2026, 11, 2, 23, 59, 30));
+    renderCalendar();
+    expect(screen.getByText("Wednesday, December 2, 2026")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByText("Thursday, December 3, 2026")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2026-12-03", pressed: true })).toBeInTheDocument();
+  });
+
+  it("keeps a day the visitor picked when midnight passes", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 30));
+    renderCalendar([ENTRIES[1] as CalendarEntry]);
+    fireEvent.click(screen.getByRole("button", { name: /Latest: Friday, November 20, 2026/ }));
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByRole("heading", { name: "November 2026" })).toBeInTheDocument();
+    expect(screen.getByText("Friday, November 20, 2026")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(screen.getByRole("heading", { name: "January 2027" })).toBeInTheDocument();
   });
 
   it("goes back into the dock with the red light", async () => {

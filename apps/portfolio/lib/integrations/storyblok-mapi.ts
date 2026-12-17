@@ -20,6 +20,18 @@ export class StoryblokMapiError extends Error {
   }
 }
 
+// The composer posts Storyblok uploads `no-cors` and cannot read the answer, so a failed one
+// shows only here; it tells the client to upload its files again instead of reusing them.
+export class UnfinishedUploadError extends StoryblokMapiError {
+  readonly assetId: number;
+
+  constructor(assetId: number, status: number, message: string, code: string | null = null) {
+    super(status, message, code);
+    this.name = "UnfinishedUploadError";
+    this.assetId = assetId;
+  }
+}
+
 export function mapiConfig(): MapiConfig | null {
   const token = env.STORYBLOK_MANAGEMENT_TOKEN;
   const spaceId = env.STORYBLOK_SPACE_ID;
@@ -60,19 +72,31 @@ interface MapiAsset {
 }
 
 export async function finishAssetUpload(config: MapiConfig, assetId: number): Promise<string> {
-  const finished = await mapiRequest<MapiAsset & { asset?: MapiAsset }>(
-    config,
-    `/assets/${assetId}/finish_upload`,
-  );
-  const filename =
-    assetFilename(finished) ??
-    assetFilename(
-      await mapiRequest<MapiAsset & { asset?: MapiAsset }>(config, `/assets/${assetId}`),
+  try {
+    const finished = await mapiRequest<MapiAsset & { asset?: MapiAsset }>(
+      config,
+      `/assets/${assetId}/finish_upload`,
     );
-  if (!filename) {
-    throw new StoryblokMapiError(502, `Storyblok asset ${assetId} has no file`);
+    const filename =
+      assetFilename(finished) ??
+      assetFilename(
+        await mapiRequest<MapiAsset & { asset?: MapiAsset }>(config, `/assets/${assetId}`),
+      );
+    if (!filename) {
+      throw new StoryblokMapiError(502, `Storyblok asset ${assetId} has no file`);
+    }
+    return filename;
+  } catch (error) {
+    if (!(error instanceof StoryblokMapiError) || isRefusal(error.status)) {
+      throw error;
+    }
+    throw new UnfinishedUploadError(assetId, error.status, error.message, error.code);
   }
-  return filename;
+}
+
+// A refused token or a rate limit says nothing about the file itself.
+function isRefusal(status: number): boolean {
+  return status === 401 || status === 403 || status === 429;
 }
 
 export async function ensureFolder(

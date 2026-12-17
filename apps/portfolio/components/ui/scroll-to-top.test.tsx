@@ -17,6 +17,7 @@ describe("ScrollToTop", () => {
 
   afterEach(() => {
     cleanup();
+    window.history.replaceState(null, "", "/");
     vi.restoreAllMocks();
   });
 
@@ -35,6 +36,28 @@ describe("ScrollToTop", () => {
     const { rerender } = render(<ScrollToTop />);
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
 
+    currentPathname = "/work/example";
+    rerender(<ScrollToTop />);
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves back and forward to the restored position", () => {
+    const { rerender } = render(<ScrollToTop />);
+
+    window.history.pushState(null, "", "/work/example");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    currentPathname = "/work/example";
+    rerender(<ScrollToTop />);
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("scrolls on the next link after a traversal that kept the path", () => {
+    const { rerender } = render(<ScrollToTop />);
+
+    window.history.pushState(null, "", "/#top");
+    window.dispatchEvent(new PopStateEvent("popstate"));
     currentPathname = "/work/example";
     rerender(<ScrollToTop />);
 

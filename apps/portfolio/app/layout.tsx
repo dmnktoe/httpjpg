@@ -29,6 +29,7 @@ import {
   TrackedLightboxProvider,
 } from "@/components/providers/tracked-media-providers";
 import { UmamiAnalytics } from "@/components/providers/umami-analytics";
+import { UmamiOptOut } from "@/components/providers/umami-opt-out";
 import { ConsoleBanner } from "@/components/ui/console-banner";
 import { CustomCursorWrapper } from "@/components/ui/custom-cursor-wrapper";
 import { NostalgiaSlideshow } from "@/components/ui/nostalgia-slideshow";
@@ -280,9 +281,15 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         </TrackedAudioPlayerProvider>
 
         {env.NEXT_PUBLIC_UMAMI_ID && (
-          <ConsentGate category="analytics">
-            <UmamiAnalytics websiteId={env.NEXT_PUBLIC_UMAMI_ID} src={env.NEXT_PUBLIC_UMAMI_SRC} />
-          </ConsentGate>
+          <>
+            <ConsentGate category="analytics">
+              <UmamiAnalytics
+                websiteId={env.NEXT_PUBLIC_UMAMI_ID}
+                src={env.NEXT_PUBLIC_UMAMI_SRC}
+              />
+            </ConsentGate>
+            <UmamiOptOut />
+          </>
         )}
       </body>
     </html>

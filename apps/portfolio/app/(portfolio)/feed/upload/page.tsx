@@ -2,6 +2,7 @@ import { Container, Headline, Section } from "@httpjpg/ui";
 import type { Metadata } from "next";
 
 import { FeedComposer } from "@/components/feed/feed-composer";
+import { SiteLocaleSync } from "@/components/ui/site-locale-sync";
 import { ThemeSync } from "@/components/ui/theme-sync";
 import { isPostSlug } from "@/lib/feed/publish";
 
@@ -23,6 +24,7 @@ export default async function UploadPage({ searchParams }: UploadPageProps) {
   return (
     <>
       <ThemeSync theme="light" />
+      <SiteLocaleSync />
       <Section pt={{ base: "8", md: "16" }} pb={{ base: "16", md: "24" }}>
         <Container size="lg">
           <Headline level={1} marginBottom="8">

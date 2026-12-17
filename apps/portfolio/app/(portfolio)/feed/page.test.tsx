@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 
+vi.mock("@/components/ui/site-locale-sync", () => ({
+  SiteLocaleSync: () => <span data-testid="site-locale-sync" />,
+}));
+
 vi.mock("@/lib/queries/feed", () => ({
   getFeedPage: vi.fn(),
 }));
@@ -99,6 +103,12 @@ describe("FeedPage", () => {
     render(await FeedPage());
 
     expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("restates the site locale", async () => {
+    render(await FeedPage());
+
+    expect(screen.getByTestId("site-locale-sync")).toBeInTheDocument();
   });
 
   it("describes the feed as the author's profile with the newest posts", async () => {

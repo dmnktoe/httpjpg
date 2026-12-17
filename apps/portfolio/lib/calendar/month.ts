@@ -1,19 +1,27 @@
 import type { CalendarDay, CalendarMark } from "@httpjpg/ui";
 
 export interface CalendarEntry {
-  date: string;
+  /** A day (`YYYY-MM-DD`) that stays put in every zone, or an instant (`…Z`) that lands on the visitor's day. */
+  at: string;
   title: string;
   href: string;
   kind: CalendarMark;
   external: boolean;
 }
 
+export interface DatedEntry extends CalendarEntry {
+  /** The visitor's day (`YYYY-MM-DD`) the entry falls on. */
+  date: string;
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
 export const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
 export function monthWeeks(
   year: number,
   month: number,
-  entries: CalendarEntry[],
+  entries: DatedEntry[],
   todayIso: string,
 ): CalendarDay[][] {
   const first = new Date(Date.UTC(year, month, 1));
@@ -44,8 +52,23 @@ export function monthWeeks(
   return weeks;
 }
 
-export function entriesOn(entries: CalendarEntry[], iso: string): CalendarEntry[] {
+export function entriesOn(entries: DatedEntry[], iso: string): DatedEntry[] {
   return entries.filter((entry) => entry.date === iso);
+}
+
+// Runs in the browser: an instant's day depends on the visitor's time zone.
+export function datedEntries(entries: CalendarEntry[]): DatedEntry[] {
+  return entries
+    .map((entry) => ({ ...entry, date: entryDay(entry.at) }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function entryDay(at: string): string {
+  if (ISO_DAY.test(at)) {
+    return at;
+  }
+  const date = new Date(at);
+  return Number.isNaN(date.getTime()) ? at.slice(0, 10) : localIso(date);
 }
 
 export function localIso(date: Date): string {

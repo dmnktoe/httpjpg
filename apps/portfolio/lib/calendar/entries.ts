@@ -6,11 +6,11 @@ import type { CalendarEntry } from "./month";
 
 export function calendarEntries(works: WorkItem[], posts: FeedPostEntry[]): CalendarEntry[] {
   const workEntries = works.flatMap((work) => {
-    const date = isoDay(work.date);
-    return date && !work.isDraft
+    const at = isoDay(work.date);
+    return at && !work.isDraft
       ? [
           {
-            date,
+            at,
             title: work.title,
             href: work.isExternal ? work.slug : `/work/${work.slug}`,
             kind: "work" as const,
@@ -20,11 +20,11 @@ export function calendarEntries(works: WorkItem[], posts: FeedPostEntry[]): Cale
       : [];
   });
   const postEntries = posts.flatMap((post) => {
-    const date = isoDay(post.content.date);
-    return date
+    const at = postInstant(post.content.date);
+    return at
       ? [
           {
-            date,
+            at,
             title: postHeadline(post.content.caption) ?? postTrackLabel(post.content) ?? "A post",
             href: post.href,
             kind: "post" as const,
@@ -33,10 +33,19 @@ export function calendarEntries(works: WorkItem[], posts: FeedPostEntry[]): Cale
         ]
       : [];
   });
-  return [...workEntries, ...postEntries].sort((a, b) => b.date.localeCompare(a.date));
+  return [...workEntries, ...postEntries].sort((a, b) => b.at.localeCompare(a.at));
 }
 
+// A work's date is a day; a post's is the moment it went up, which Storyblok keeps in UTC.
 function isoDay(date: string | undefined): string | null {
   const match = date?.match(/^(\d{4}-\d{2}-\d{2})/);
   return match?.[1] ?? null;
+}
+
+function postInstant(date: string | undefined): string | null {
+  const match = date?.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/);
+  if (!match?.[1]) {
+    return null;
+  }
+  return match[2] ? `${match[1]}T${match[2]}:00Z` : match[1];
 }

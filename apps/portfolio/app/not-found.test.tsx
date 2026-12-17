@@ -1,5 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/components/ui/site-locale-sync", () => ({
+  SiteLocaleSync: () => <span data-testid="site-locale-sync" />,
+}));
 
 import RootNotFound, { metadata } from "./not-found";
 
@@ -47,5 +51,11 @@ describe("RootNotFound", () => {
     expect(root.dataset.theme).toBe("light");
     expect(root.dataset.workAccent).toBeUndefined();
     expect(root.style.getPropertyValue("--work-accent")).toBe("");
+  });
+
+  it("restates the site locale, so a German page's lang does not stay", () => {
+    render(<RootNotFound />);
+
+    expect(screen.getByTestId("site-locale-sync")).toBeInTheDocument();
   });
 });

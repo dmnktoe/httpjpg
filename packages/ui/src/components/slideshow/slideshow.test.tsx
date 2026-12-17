@@ -2,8 +2,9 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react";
 
 import { Slideshow, type SlideshowImage, VIDEO_START_TIMEOUT_MS } from "./slideshow";
 
-const { mockReducedMotion } = vi.hoisted(() => ({
+const { mockReducedMotion, mockInView } = vi.hoisted(() => ({
   mockReducedMotion: vi.fn<() => boolean | null>(() => false),
+  mockInView: vi.fn<() => boolean>(() => true),
 }));
 
 vi.mock("motion/react", async (importOriginal) => {
@@ -11,6 +12,7 @@ vi.mock("motion/react", async (importOriginal) => {
   return {
     ...actual,
     useReducedMotion: () => mockReducedMotion(),
+    useInView: () => mockInView(),
   };
 });
 
@@ -62,6 +64,7 @@ async function expectStuckOn(container: HTMLElement, slide: string) {
 
 beforeEach(() => {
   mockReducedMotion.mockReturnValue(false);
+  mockInView.mockReturnValue(true);
   playedSources = [];
   pausedSources = [];
 
@@ -96,6 +99,24 @@ describe("Slideshow autoplay", () => {
     const { container, rerender } = renderSlideshow([IMAGE_A, IMAGE_B], { paused: true });
 
     await expectStuckOn(container, "01");
+    rerender(
+      <Slideshow
+        images={[IMAGE_A, IMAGE_B]}
+        showCounter
+        speed={0}
+        autoplayDelay={AUTOPLAY_DELAY}
+      />,
+    );
+
+    await expectSlide(container, "02");
+  });
+
+  it("holds still off screen and runs on once it scrolls back in", async () => {
+    mockInView.mockReturnValue(false);
+    const { container, rerender } = renderSlideshow([IMAGE_A, IMAGE_B]);
+
+    await expectStuckOn(container, "01");
+    mockInView.mockReturnValue(true);
     rerender(
       <Slideshow
         images={[IMAGE_A, IMAGE_B]}

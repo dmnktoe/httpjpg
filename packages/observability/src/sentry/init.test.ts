@@ -23,6 +23,7 @@ vi.mock("@sentry/nextjs", () => ({
 
 import * as Sentry from "@sentry/nextjs";
 
+import * as client from "./client";
 import { initSentryClient } from "./client";
 import { initSentryEdge } from "./edge";
 import { initSentryServer } from "./server";
@@ -168,5 +169,15 @@ describe("initSentryEdge", () => {
     const result = beforeSend?.({} as never, {} as never);
 
     expect(result).toMatchObject({ contexts: { runtime: { name: "Edge" } } });
+  });
+});
+
+describe("client module", () => {
+  it("exports no Sentry namespace, so the bundler can drop replay and feedback", () => {
+    expect(Object.keys(client).sort()).toEqual([
+      "captureClientException",
+      "initSentryClient",
+      "onRouterTransitionStart",
+    ]);
   });
 });

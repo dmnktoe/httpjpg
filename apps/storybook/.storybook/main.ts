@@ -10,6 +10,14 @@ const rootPath = path.resolve(process.cwd(), "../..");
 const uiPackagePath = path.resolve(rootPath, "packages/ui");
 const tokensPackagePath = path.resolve(rootPath, "packages/tokens");
 const consentPackagePath = path.resolve(rootPath, "packages/consent");
+const UI_SUBPATHS = [
+  "dock",
+  "buddy-list",
+  "dvd-stack",
+  "feed-panel",
+  "record-crate",
+  "tweet-timeline",
+];
 
 export default defineMain({
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(ts|tsx)"],
@@ -58,7 +66,12 @@ export default defineMain({
       resolve: {
         alias: {
           "@httpjpg/ui/styles.css": path.resolve(uiPackagePath, "styles.css"),
-          "@httpjpg/ui/dock": path.resolve(uiPackagePath, "src/components/dock/dock.tsx"),
+          ...Object.fromEntries(
+            UI_SUBPATHS.map((name) => [
+              `@httpjpg/ui/${name}`,
+              path.resolve(uiPackagePath, `src/components/${name}/${name}.tsx`),
+            ]),
+          ),
           "@httpjpg/ui": path.resolve(uiPackagePath, "src"),
           "@httpjpg/tokens/dist/tokens.css": path.resolve(tokensPackagePath, "dist/tokens.css"),
           "@httpjpg/tokens": path.resolve(tokensPackagePath, "src"),

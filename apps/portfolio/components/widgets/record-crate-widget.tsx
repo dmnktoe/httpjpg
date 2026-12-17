@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  type CrateRecord,
-  FloatingWidget,
-  RecordCrate,
-  useHasMounted,
-  useMediaQuery,
-} from "@httpjpg/ui";
+import { FloatingWidget, useHasMounted, useMediaQuery } from "@httpjpg/ui";
+import { type CrateRecord, RecordCrate } from "@httpjpg/ui/record-crate";
 import { lazy, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";

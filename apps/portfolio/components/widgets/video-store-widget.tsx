@@ -1,6 +1,7 @@
 "use client";
 
-import { type DvdFilm, DvdStack, FloatingWidget, useHasMounted, useMediaQuery } from "@httpjpg/ui";
+import { FloatingWidget, useHasMounted, useMediaQuery } from "@httpjpg/ui";
+import { type DvdFilm, DvdStack } from "@httpjpg/ui/dvd-stack";
 import { lazy, useState } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";

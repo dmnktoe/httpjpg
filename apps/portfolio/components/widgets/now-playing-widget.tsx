@@ -9,6 +9,7 @@ import { lazy, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { useDockItem } from "@/components/providers/dock-provider";
+import { NOW_PLAYING_QUERY } from "@/lib/floating-query";
 import { createVisitFlag, useVisitFlag } from "@/lib/visit-flag";
 
 const NowPlayingMiniature = lazy(() =>
@@ -28,7 +29,6 @@ const ERROR_ARTWORK =
 
 const DANGER_COLOR = "rgba(239, 68, 68, 0.9)";
 const DANGER_TEXT_COLOR = "#ef4444";
-const FLOATING_QUERY = "(min-width: 48rem)";
 const minimizedFlag = createVisitFlag("httpjpg:now-playing-minimized", true);
 
 function NowPlayingWidgetComponent() {
@@ -38,7 +38,7 @@ function NowPlayingWidgetComponent() {
     pollInterval: 10000,
   });
   const minimized = useVisitFlag(minimizedFlag);
-  const floating = useMediaQuery(FLOATING_QUERY) === true;
+  const floating = useMediaQuery(NOW_PLAYING_QUERY) === true;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const errorView =

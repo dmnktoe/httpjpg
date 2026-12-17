@@ -26,6 +26,26 @@
       "types": "./src/components/dock/dock.tsx",
       "import": "./src/components/dock/dock.tsx"
     },
+    "./buddy-list": {
+      "types": "./src/components/buddy-list/buddy-list.tsx",
+      "import": "./src/components/buddy-list/buddy-list.tsx"
+    },
+    "./dvd-stack": {
+      "types": "./src/components/dvd-stack/dvd-stack.tsx",
+      "import": "./src/components/dvd-stack/dvd-stack.tsx"
+    },
+    "./feed-panel": {
+      "types": "./src/components/feed-panel/feed-panel.tsx",
+      "import": "./src/components/feed-panel/feed-panel.tsx"
+    },
+    "./record-crate": {
+      "types": "./src/components/record-crate/record-crate.tsx",
+      "import": "./src/components/record-crate/record-crate.tsx"
+    },
+    "./tweet-timeline": {
+      "types": "./src/components/tweet-timeline/tweet-timeline.tsx",
+      "import": "./src/components/tweet-timeline/tweet-timeline.tsx"
+    },
     "./css": {
       "types": "./styled-system/css/index.d.ts",
       "import": "./styled-system/css/index.mjs"

@@ -1,13 +1,8 @@
 "use client";
 
 import { trackOutboundClick } from "@httpjpg/analytics";
-import {
-  FloatingWidget,
-  TweetTimeline,
-  type TweetTimelinePost,
-  useHasMounted,
-  useMediaQuery,
-} from "@httpjpg/ui";
+import { FloatingWidget, useHasMounted, useMediaQuery } from "@httpjpg/ui";
+import { TweetTimeline, type TweetTimelinePost } from "@httpjpg/ui/tweet-timeline";
 import { lazy, useEffect } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";

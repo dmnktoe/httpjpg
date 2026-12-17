@@ -32,26 +32,28 @@ import { UmamiAnalytics } from "@/components/providers/umami-analytics";
 import { UmamiOptOut } from "@/components/providers/umami-opt-out";
 import { ConsoleBanner } from "@/components/ui/console-banner";
 import { CustomCursorWrapper } from "@/components/ui/custom-cursor-wrapper";
-import { NostalgiaSlideshow } from "@/components/ui/nostalgia-slideshow";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
-import { ActivityMonitorWidget } from "@/components/widgets/activity-monitor-widget";
 import { AskWidget } from "@/components/widgets/ask-widget";
-import { BuddyListWidget } from "@/components/widgets/buddy-list-widget";
 import { BuildBadge } from "@/components/widgets/build-badge";
-import { CalendarWidget } from "@/components/widgets/calendar-widget";
 import { CloudflareStatus } from "@/components/widgets/cloudflare-status";
-import { FeedPanelWidget } from "@/components/widgets/feed-panel-widget";
+import {
+  LazyActivityMonitorWidget,
+  LazyBuddyListWidget,
+  LazyCalendarWidget,
+  LazyFeedPanelWidget,
+  LazyJukeboxWidget,
+  LazyNostalgiaSlideshow,
+  LazyNowPlayingWidget,
+  LazyPSNCard,
+  LazyRecordCrateWidget,
+  LazyVideoStoreWidget,
+  LazyWeatherDashboardWidget,
+  LazyXClientWidget,
+} from "@/components/widgets/floating-widgets";
 import { FooterStatus } from "@/components/widgets/footer-status";
-import { JukeboxWidget } from "@/components/widgets/jukebox-widget";
-import { NowPlayingWidget } from "@/components/widgets/now-playing-widget";
-import { PSNCard } from "@/components/widgets/psn-card";
-import { RecordCrateWidget } from "@/components/widgets/record-crate-widget";
-import { VideoStoreWidget } from "@/components/widgets/video-store-widget";
 import { VisitorsCounter } from "@/components/widgets/visitors-counter";
-import { WeatherDashboardWidget } from "@/components/widgets/weather-dashboard-widget";
 import { WeatherTime } from "@/components/widgets/weather-time-widget";
 import { WebVitalsBadge } from "@/components/widgets/web-vitals-badge";
-import { XClientWidget } from "@/components/widgets/x-client-widget";
 import { calendarEntries } from "@/lib/calendar/entries";
 import { toFeedPanelItems } from "@/lib/feed/panel";
 import { isStoryblokEditor } from "@/lib/is-storyblok-editor";
@@ -182,17 +184,17 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                 trailEnabled={interfaceConfig.mouseTrailEnabled}
               />
               <ImagePreview />
-              {widgetConfig.nostalgiaSlideshowEnabled && <NostalgiaSlideshow />}
-              {widgetConfig.spotifyEnabled && <NowPlayingWidget />}
-              {widgetConfig.psnEnabled && <PSNCard username={widgetConfig.psnUsername} />}
-              {widgetConfig.calendarEnabled && <CalendarWidget entries={calendar} />}
-              {widgetConfig.buddyListEnabled && <BuddyListWidget />}
-              {widgetConfig.recordCrateEnabled && <RecordCrateWidget />}
-              {widgetConfig.jukeboxEnabled && <JukeboxWidget />}
-              {widgetConfig.videoStoreEnabled && <VideoStoreWidget />}
-              {widgetConfig.weatherDashboardEnabled && <WeatherDashboardWidget />}
-              {widgetConfig.activityMonitorEnabled && <ActivityMonitorWidget />}
-              {widgetConfig.xClientEnabled && <XClientWidget />}
+              {widgetConfig.nostalgiaSlideshowEnabled && <LazyNostalgiaSlideshow />}
+              {widgetConfig.spotifyEnabled && <LazyNowPlayingWidget />}
+              {widgetConfig.psnEnabled && <LazyPSNCard username={widgetConfig.psnUsername} />}
+              {widgetConfig.calendarEnabled && <LazyCalendarWidget entries={calendar} />}
+              {widgetConfig.buddyListEnabled && <LazyBuddyListWidget />}
+              {widgetConfig.recordCrateEnabled && <LazyRecordCrateWidget />}
+              {widgetConfig.jukeboxEnabled && <LazyJukeboxWidget />}
+              {widgetConfig.videoStoreEnabled && <LazyVideoStoreWidget />}
+              {widgetConfig.weatherDashboardEnabled && <LazyWeatherDashboardWidget />}
+              {widgetConfig.activityMonitorEnabled && <LazyActivityMonitorWidget />}
+              {widgetConfig.xClientEnabled && <LazyXClientWidget />}
               {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
               <TrackedHeader
                 nav={navigation}
@@ -208,7 +210,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                   </Box>
                 </TrackedLightboxProvider>
               </DockedPageActionsProvider>
-              {feedPanelItems.length > 0 && <FeedPanelWidget items={feedPanelItems} />}
+              {feedPanelItems.length > 0 && <LazyFeedPanelWidget items={feedPanelItems} />}
               <Footer
                 backgroundImage={footerConfig.backgroundImage}
                 footerLinks={footerConfig.footerLinks}

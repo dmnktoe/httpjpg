@@ -1,4 +1,4 @@
-import { TweetTimeline } from "@httpjpg/ui";
+import { TweetTimeline } from "@httpjpg/ui/tweet-timeline";
 import { fn } from "storybook/test";
 
 import preview from "#.storybook/preview";

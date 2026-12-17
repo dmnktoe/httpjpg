@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  BuddyList,
-  type BuddyStatus,
-  FloatingWidget,
-  useFeedAuthor,
-  useHasMounted,
-  useMediaQuery,
-} from "@httpjpg/ui";
+import { FloatingWidget, useFeedAuthor, useHasMounted, useMediaQuery } from "@httpjpg/ui";
+import { BuddyList, type BuddyStatus } from "@httpjpg/ui/buddy-list";
 import { lazy } from "react";
 
 import { useDockItem } from "@/components/providers/dock-provider";

@@ -1,4 +1,4 @@
-import { type CrateRecord, RecordCrate } from "@httpjpg/ui";
+import { type CrateRecord, RecordCrate } from "@httpjpg/ui/record-crate";
 import { useState } from "react";
 
 import preview from "#.storybook/preview";

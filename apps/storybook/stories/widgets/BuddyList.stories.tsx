@@ -1,4 +1,4 @@
-import { BuddyList } from "@httpjpg/ui";
+import { BuddyList } from "@httpjpg/ui/buddy-list";
 
 import preview from "#.storybook/preview";
 

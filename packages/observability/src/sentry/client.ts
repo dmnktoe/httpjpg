@@ -1,5 +1,10 @@
 import { publicEnv } from "@httpjpg/env/public";
-import * as Sentry from "@sentry/nextjs";
+import {
+  captureException,
+  captureRouterTransitionStart,
+  getClient,
+  init,
+} from "@sentry/nextjs";
 
 import { getSentryConfig } from "./config";
 
@@ -10,11 +15,11 @@ export function initSentryClient() {
     environment: process.env.NODE_ENV,
     appVersion: publicEnv.NEXT_PUBLIC_APP_VERSION,
   });
-  if (!dsn || !isEnabled || Sentry.getClient()) {
+  if (!dsn || !isEnabled || getClient()) {
     return;
   }
 
-  Sentry.init({
+  init({
     dsn,
     environment,
     release,
@@ -54,12 +59,9 @@ export function initSentryClient() {
 
 export function captureClientException(
   error: unknown,
-  context?: Parameters<typeof Sentry.captureException>[1],
+  context?: Parameters<typeof captureException>[1],
 ) {
-  Sentry.captureException(error, context);
+  captureException(error, context);
 }
 
-// oxlint-disable-next-line import/namespace
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
-
-export { Sentry };
+export const onRouterTransitionStart = captureRouterTransitionStart;

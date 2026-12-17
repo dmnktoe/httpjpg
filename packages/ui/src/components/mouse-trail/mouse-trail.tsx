@@ -41,8 +41,17 @@ export function MouseTrail({
       return;
     }
 
-    let rafId: number;
+    // The loop runs only while sparkles fade: an idle page would otherwise render this every frame.
+    let rafId = 0;
     let lastTime = Date.now();
+
+    // The newest sparkle is the last to fade, so once it has the trail is empty.
+    const cleanupParticles = () => {
+      const t = Date.now();
+      setNow(t);
+      setParticles((prev) => prev.filter((p) => t - p.timestamp < lifetime));
+      rafId = t - lastTime < lifetime ? requestAnimationFrame(cleanupParticles) : 0;
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") {
@@ -72,17 +81,12 @@ export function MouseTrail({
         }
         return updated;
       });
-    };
-
-    const cleanupParticles = () => {
-      const t = Date.now();
-      setNow(t);
-      setParticles((prev) => prev.filter((p) => t - p.timestamp < lifetime));
-      rafId = requestAnimationFrame(cleanupParticles);
+      if (!rafId) {
+        rafId = requestAnimationFrame(cleanupParticles);
+      }
     };
 
     window.addEventListener("pointermove", handlePointerMove);
-    rafId = requestAnimationFrame(cleanupParticles);
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);

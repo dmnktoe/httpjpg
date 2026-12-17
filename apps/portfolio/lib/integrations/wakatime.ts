@@ -74,7 +74,6 @@ export async function fetchWakatimeWeek(apiKey: string): Promise<WakatimeFetchRe
     return body;
   }
 
-  // WakaTime answers 202 with no totals while it still adds the week up.
   const week = parseWakatimeStats(body.data ?? {});
   return week
     ? { ok: true, ...week }

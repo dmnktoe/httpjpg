@@ -81,7 +81,6 @@ export async function deleteR2Object(config: R2Config, key: string): Promise<voi
     method: "DELETE",
     signal: AbortSignal.timeout(R2_TIMEOUT_MS),
   });
-  // R2 answers 204 for a deleted key and for one that was never there.
   if (!response.ok) {
     throw new Error(`R2 DELETE ${key} failed (${response.status})`);
   }
@@ -110,7 +109,6 @@ function presignR2(
 export interface PresignInput {
   method: string;
   host: string;
-  // The path is already URI-encoded and starts with `/`.
   path: string;
   region: string;
   service: string;
@@ -159,7 +157,6 @@ function encodeKey(key: string): string {
   return key.split("/").map(encodeSegment).join("/");
 }
 
-// SigV4 wants RFC 3986 encoding, which keeps only unreserved characters.
 function encodeSegment(value: string): string {
   return encodeURIComponent(value).replace(
     /[!'()*]/g,

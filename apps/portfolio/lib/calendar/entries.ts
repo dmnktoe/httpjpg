@@ -36,7 +36,6 @@ export function calendarEntries(works: WorkItem[], posts: FeedPostEntry[]): Cale
   return [...workEntries, ...postEntries].sort((a, b) => b.at.localeCompare(a.at));
 }
 
-// A work's date is a day; a post's is the moment it went up, which Storyblok keeps in UTC.
 function isoDay(date: string | undefined): string | null {
   const match = date?.match(/^(\d{4}-\d{2}-\d{2})/);
   return match?.[1] ?? null;

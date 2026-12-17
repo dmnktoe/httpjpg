@@ -74,7 +74,6 @@ export const GridItem = forwardRef<HTMLDivElement, GridItemProps>(
 
 GridItem.displayName = "GridItem";
 
-// All six variables are always set, so a nested item never inherits its parent's placement.
 function placementVars(base: GridPlacement, md: GridPlacement = {}, lg: GridPlacement = {}) {
   const col = cascade(columnTrack(base), columnTrack(md), columnTrack(lg));
   const row = cascade(rowTrack(base), rowTrack(md), rowTrack(lg));

@@ -5,7 +5,6 @@ export function isExternalLink(href: string): boolean {
   return EXTERNAL_PROTOCOLS.some((prefix) => href.startsWith(prefix));
 }
 
-// `javascript:` can be smuggled in with ASCII control characters, so only web schemes pass.
 export function isSafeHref(href: string): boolean {
   const cleaned = Array.from(href)
     .filter((char) => {

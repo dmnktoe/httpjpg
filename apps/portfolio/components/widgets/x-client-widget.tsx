@@ -58,7 +58,6 @@ export function XClientWidget() {
   }
 
   const profile = timeline.data?.profile;
-  // While loading or on a refusal there is no profile: link nowhere rather than to x.com/x.
   const handle = profile?.username;
   const profileHref = handle ? `https://x.com/${handle}` : undefined;
   const items: TweetTimelinePost[] = posts.map((post) => ({

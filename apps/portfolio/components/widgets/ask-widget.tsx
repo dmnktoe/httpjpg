@@ -109,7 +109,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
     return () => window.removeEventListener(OPEN_SEARCH_EVENT, handleOpen);
   }, [openFrom]);
 
-  // However it closes (Escape, ⌘K, a route change, unmount), nothing keeps streaming behind it.
   useEffect(() => {
     if (isOpen) {
       return;
@@ -125,7 +124,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
     };
   }, []);
 
-  // Reopened over a remembered query: searching until the debounced search answers, not "no matches".
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
@@ -163,7 +161,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
           if (controller.signal.aborted || searchAbort.current !== controller) {
             return;
           }
-          // Not "no matches": the search did not run. Ask shares the limit, so it waits too.
           setResults([]);
           setSuggestions([]);
           setSearchError(rateLimitMessage(response.headers.get("Retry-After")));
@@ -174,7 +171,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
           throw new Error(`Search failed with ${response.status}`);
         }
         const data = (await response.json()) as SearchResponse;
-        // A superseded search must not write its results or report "idle" over a newer stream.
         if (controller.signal.aborted || searchAbort.current !== controller) {
           return;
         }
@@ -221,7 +217,6 @@ export function AskWidget({ askEnabled = true }: AskWidgetProps) {
   );
 
   const handleAsk = useCallback(async (question: string) => {
-    // A debounced search still in flight would report "idle" over the streaming answer.
     searchAbort.current?.abort();
 
     const controller = new AbortController();

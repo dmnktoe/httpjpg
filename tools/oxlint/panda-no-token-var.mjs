@@ -1,6 +1,3 @@
-// Whether `{token}` or `token.var()` fits depends on static extraction, so there is no autofix.
-
-// Only token categories are hashed; utility vars like `--blur` are not.
 const TOKEN_VAR_PATTERN =
   /var\(\s*--(colors|fonts|font-sizes|font-weights|letter-spacings|line-heights|spacing|radii|shadows|opacity|sizes|z-index|durations|easings)-/;
 

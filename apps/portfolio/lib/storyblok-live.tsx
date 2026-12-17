@@ -10,8 +10,6 @@ import { ThemeSync } from "@/components/ui/theme-sync";
 import { workPageScale } from "@/lib/page-theme";
 import { hasSignedStoryblokToken, type PreviewAccess } from "@/lib/storyblok-preview";
 
-// A Server Action is a public endpoint and its bound `access` comes back from the browser,
-// so render only for draft mode, `pnpm dev` or a request Storyblok signed.
 export async function renderLiveStory(
   access: PreviewAccess,
   story: LivePreviewStory,

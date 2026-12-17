@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 
 export function ScrollToTop() {
   const pathname = usePathname();
-  // Back and forward restore their own position; only a new navigation starts at the top.
   const traversedTo = useRef<string>(null);
 
   useEffect(() => {

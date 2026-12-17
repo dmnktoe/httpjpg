@@ -88,7 +88,6 @@ function formatLastUpdated(iso: string): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
-// `<html data-theme lang>` depends on the request path, so the layout blocks.
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {

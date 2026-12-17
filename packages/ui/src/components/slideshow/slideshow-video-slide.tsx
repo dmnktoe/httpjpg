@@ -9,9 +9,7 @@ export const VIDEO_START_TIMEOUT_MS = 8000;
 function rewind(video: HTMLVideoElement) {
   try {
     video.currentTime = 0;
-  } catch {
-    // `currentTime` throws before the metadata is ready and would abort `play()`.
-  }
+  } catch {}
 }
 
 export interface SlideshowVideoSlideProps {

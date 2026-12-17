@@ -20,7 +20,6 @@ import { plainTitle } from "@/lib/seo-text";
 import { isVisualEditorRequest } from "@/lib/storyblok-preview";
 import { STORYBLOK_SLUGS } from "@/lib/storyblok-slugs";
 
-// Draft reads have to wait for request time, so the page blocks like the root layout.
 export const instant = false;
 
 const MAX_LISTED_WORK = 30;
@@ -36,7 +35,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const alt = seo.title || site.name;
   return {
     alternates: { canonical: "/", ...feedAlternates(flags.rssFeedEnabled) },
-    // Next replaces `openGraph` per segment, so the layout's fields are restated here.
     openGraph: {
       type: "website",
       locale: site.locale,

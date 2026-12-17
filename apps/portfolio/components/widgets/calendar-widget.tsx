@@ -57,11 +57,9 @@ export function CalendarWidget({ entries }: CalendarWidgetProps) {
     setMinimized: minimizedFlag.write,
   });
 
-  // Ticks by the minute, so a page left open past midnight moves on to the new day.
   const now = useClientNow();
   const today = now ? localIso(new Date(now)) : "";
   const dated = useMemo(() => datedEntries(entries), [entries]);
-  // Both follow today until the visitor picks a day or steps to another month.
   const [picked, setPicked] = useState<string | null>(null);
   const [paged, setPaged] = useState<MonthView | null>(null);
   const selected = picked ?? today;

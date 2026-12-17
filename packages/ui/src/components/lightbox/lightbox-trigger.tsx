@@ -9,7 +9,6 @@ export interface LightboxTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButt
   css?: SystemStyleObject;
 }
 
-// A variant's own `_focusVisible` replaces a shared one wholesale, so the ring is spread per variant.
 const FOCUS_RING: SystemStyleObject = {
   outline: "2px solid",
   outlineColor: "primary.500",
@@ -39,7 +38,6 @@ const VARIANT_STYLES: Record<NonNullable<LightboxTriggerProps["variant"]>, Syste
   },
 };
 
-// A `<button>` cannot hold the image, overlay and credit, so `cover` is a sibling, not a wrapper.
 export function LightboxTrigger({
   variant = "cover",
   label = "Open at full size",

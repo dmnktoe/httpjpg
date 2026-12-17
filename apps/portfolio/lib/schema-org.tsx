@@ -176,7 +176,6 @@ export function generateCreativeWorkSchema({
     inLanguage,
     isPartOf,
     ...(keywords?.length ? { keywords: keywords.join(", ") } : {}),
-    // schema-dts cannot type mixed media lists.
     ...(video?.length ? { video: video as CreativeWork["video"] } : {}),
     ...(audio?.length ? { audio: audio as CreativeWork["audio"] } : {}),
     ...(associatedMedia?.length
@@ -222,7 +221,6 @@ export function generateSocialMediaPostingSchema({
     author,
     inLanguage,
     isPartOf,
-    // schema-dts cannot type mixed media lists.
     ...(image?.length ? { image: image as SocialMediaPosting["image"] } : {}),
     ...(video?.length ? { video: video as SocialMediaPosting["video"] } : {}),
     ...(audio?.length ? { audio: audio as SocialMediaPosting["audio"] } : {}),
@@ -296,7 +294,6 @@ export function generateProfilePageSchema({
     dateModified,
     inLanguage,
     isPartOf,
-    // schema-dts cannot type mixed part lists.
     ...(hasPart?.length ? { hasPart: hasPart as ProfilePage["hasPart"] } : {}),
   } as ProfilePage;
 }
@@ -348,7 +345,6 @@ export function JsonLd({ data }: { data: Graph }) {
   );
 }
 
-// `<` is escaped so CMS text cannot close the script tag.
 export function serializeJsonLd(data: Graph): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

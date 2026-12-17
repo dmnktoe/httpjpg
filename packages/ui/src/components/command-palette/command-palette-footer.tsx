@@ -57,7 +57,6 @@ export function CommandPaletteFooter({
       {canAsk && (
         <Button
           size="sm"
-          // `mousedown` only keeps the input's focus, because Enter and Space fire `click`.
           onMouseDown={(event: MouseEvent) => event.preventDefault()}
           onClick={onAsk}
           css={{ flexShrink: 0, fontFamily: "mono" }}

@@ -1,5 +1,3 @@
-// This follows the same contract as iOS's `Palette.named` and `onNamed`.
-
 export interface WorkAccent {
   hex: string;
   onHex: "#000000" | "#ffffff";
@@ -7,7 +5,6 @@ export interface WorkAccent {
 
 const HEX_PATTERN = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 
-// This matches iOS (`0.4`, not WCAG's 0.179).
 const LIGHT_FOREGROUND_LUMINANCE = 0.4;
 
 export function parseWorkAccent(value?: string | null): WorkAccent | null {

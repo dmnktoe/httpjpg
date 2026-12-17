@@ -21,7 +21,6 @@ export interface BoxSize {
   height: number;
 }
 
-// FNV-1a is stable across renders and SSR, unlike `Math.random()`.
 export function hashSeed(input: string): number {
   let hash = 2166136261;
   for (const char of input) {

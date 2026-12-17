@@ -50,7 +50,6 @@ export function MiniPlayer({
       tabIndex={-1}
       css={{
         ...RECORD_STYLES,
-        // Panda extracts statically and cannot follow a call, so this is written out.
         animationName: { base: "none", lg: "spin" },
         animationDuration: "3s",
         animationTimingFunction: "linear",
@@ -69,7 +68,6 @@ export function MiniPlayer({
   return (
     <Box
       as="span"
-      // The suggested tags are all block-level, but this sits inside a line of header copy.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="group"
       aria-label={`Now playing: ${label}`}

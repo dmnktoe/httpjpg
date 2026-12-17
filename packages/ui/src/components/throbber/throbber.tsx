@@ -8,7 +8,6 @@ export interface ThrobberProps {
   css?: SystemStyleObject;
 }
 
-// The sprite is 30 frames of 64×64 (2x, hard pixel edges) in one strip, white on clear.
 export const THROBBER_SRC = "/images/loader/battlelog.png";
 
 export function Throbber({ size = "md", label, css: cssProp }: ThrobberProps) {

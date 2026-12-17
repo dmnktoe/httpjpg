@@ -48,7 +48,6 @@ export function isCloudflareZoneId(value: string): boolean {
   return ZONE_ID.test(value.trim());
 }
 
-// A CF-Ray looks like `230b030023ae2822-SJC`, and its suffix is the IATA colo.
 export function coloFromCfRay(cfRay: string | null | undefined): string | null {
   if (!cfRay) {
     return null;

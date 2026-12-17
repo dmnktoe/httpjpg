@@ -22,13 +22,11 @@ export interface ShimmeringTextProps {
 }
 
 const shimmerStyles = css({
-  // `inline-block` breaks a surrounding underline and the baseline.
   display: "inline",
-  // The base gradient paints `currentColor`, the inherited text colour, so the fill is transparent, not `color`.
-  WebkitTextFillColor: "transparent",
   backgroundSize: "250% 100%, auto",
   backgroundRepeat: "no-repeat, padding-box",
   backgroundClip: "text",
+  WebkitTextFillColor: "transparent",
 });
 
 export function ShimmeringText({

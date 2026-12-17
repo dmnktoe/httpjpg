@@ -5,7 +5,6 @@ export type EventData = UmamiEventData;
 export type SearchOpenSource = "keyboard" | "trigger";
 export type WorkNavDirection = "prev" | "next";
 export type AudioSkipDirection = "next" | "previous";
-// This mirrors the Header's `NavClickPayload` and must stay in lockstep, because ui must not import analytics.
 export type NavClickSource = "desktop" | "mobile";
 export type NavClickKind = "menu" | "work" | "home" | "music";
 export type OutboundDestination =
@@ -217,7 +216,6 @@ function audioPayload(data?: AudioEventData): EventData {
   };
 }
 
-// Umami caps strings at 500 characters, so this leaves headroom for encoding.
 const MAX_STRING = 480;
 const MAX_LABEL = 160;
 

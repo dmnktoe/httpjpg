@@ -16,7 +16,6 @@ export function feedUpstreamFailure(
 ): NextResponse<ApiErrorBody> {
   const status = error instanceof StoryblokMapiError ? error.status : null;
 
-  // Storyblok's 429 here is a plan limit, not a rate limit, so no retry helps.
   if (error instanceof StoryblokMapiError && error.code === "credit_card_required") {
     console.warn("Feed upload refused: Storyblok wants a credit card for this file type");
     return jsonError(API_ERROR.uploadNotAllowed, 422, {

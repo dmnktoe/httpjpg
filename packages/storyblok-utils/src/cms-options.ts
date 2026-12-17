@@ -1,5 +1,3 @@
-// Anything Storyblok can emit and this file lacks gets no Panda class and fails silently.
-
 import { colors, spacing, typography } from "@httpjpg/tokens";
 
 type ColorGroup = Record<string | number, string>;
@@ -122,7 +120,6 @@ const justifyContentScale = [
 const gridFlowScale = ["row", "column", "row-dense", "column-dense"] as const;
 const textAlignScale = ["left", "center", "right", "justify"] as const;
 
-// Changing this map needs a Panda rebuild and a Storyblok sync.
 export const CMS_OPTIONS = {
   colors: colorTokens,
   colorEntries,

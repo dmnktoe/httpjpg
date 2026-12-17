@@ -1,5 +1,3 @@
-// This file must not import @storyblok/react, so the package stays a leaf in the workspace graph.
-
 export interface StoryblokBlokData {
   _uid: string;
   component: string;

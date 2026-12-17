@@ -28,7 +28,6 @@ interface AskActionEvent {
 
 export type AskEvent = AskSourcesEvent | AskDeltaEvent | AskActionEvent | AskErrorEvent;
 
-// The palette links the action as is, so it is checked again for a same-origin, site-relative path.
 function toNavigateAction(value: unknown): AskNavigateAction | null {
   if (!value || typeof value !== "object") {
     return null;

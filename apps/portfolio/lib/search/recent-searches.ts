@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-// The key is listed in `SITE_COOKIES`, so a rename has to change it there too.
 export const RECENT_SEARCHES_KEY = "httpjpg.recent-searches";
 const MAX_RECENT = 6;
 const NONE: string[] = [];
@@ -13,7 +12,6 @@ export function useRecentSearches(): string[] {
   return useSyncExternalStore(subscribe, readRecentSearches, () => NONE);
 }
 
-// The parse is cached by the stored string, so an unchanged store hands React the same array.
 export function readRecentSearches(): string[] {
   let raw: string | null = null;
   try {

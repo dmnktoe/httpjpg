@@ -1,6 +1,3 @@
-// The order is hardcoded rather than read from the Panda config, so the plugin has no runtime deps.
-
-// A shorthand must precede its longhands, and the first occurrence wins.
 const PROPERTY_ORDER = [
   "position",
   "inset",
@@ -296,7 +293,6 @@ for (let i = 0; i < PROPERTY_ORDER.length; i++) {
   if (!ORDER_INDEX.has(name)) ORDER_INDEX.set(name, i);
 }
 
-// `cva`, `sva` and pattern keys (`variants`, a variant named `color`) collide with props, so only `css()` is checked.
 const STYLE_FUNCTIONS = new Set(["css"]);
 
 const KNOWN_BASE = 0;
@@ -316,7 +312,6 @@ function levelReorderInfo(objNode) {
   if (props.length < 2) return { reorder: false };
 
   for (const prop of props) {
-    // Spreads and dynamic keys make reordering unsafe.
     if (prop.type !== "Property") return { reorder: false };
     if (staticKeyName(prop) === null) return { reorder: false };
   }
@@ -382,7 +377,6 @@ function rebuildValue(value, source) {
   return source.getText(value);
 }
 
-// Rebuilding an object would drop its comments, so any object with one is skipped.
 function processRoot(rootObj, context) {
   const source = context.sourceCode;
   if (source.getCommentsInside(rootObj).length > 0) return;

@@ -6,7 +6,6 @@ vi.mock("next/server", async (importOriginal) => ({
 vi.mock("next/headers", () => ({
   draftMode: vi.fn(async () => ({ isEnabled: false })),
 }));
-// `"use cache"` is inert under Vitest, so the read runs directly.
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
 vi.mock("@httpjpg/observability/sentry/server.ts", () => ({
   captureServerException: vi.fn(),

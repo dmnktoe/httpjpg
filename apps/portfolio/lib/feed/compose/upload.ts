@@ -10,8 +10,6 @@ export interface PreparedFile {
 
 const MAX_SIDE = 4096;
 const JPEG_QUALITY = 0.92;
-// Formats that may carry transparency besides PNG, which always stays a PNG. A JPEG would turn
-// their clear pixels black, so they go up as PNG when they have any.
 const MAY_BE_TRANSPARENT = new Set(["image/webp", "image/avif"]);
 
 export async function prepareImage(
@@ -77,7 +75,6 @@ export async function uploadFile(prepared: PreparedFile): Promise<UploadedFile> 
       : {}),
   });
   if ("method" in signed) {
-    // Unlike Storyblok's storage the bucket sends CORS headers, so a refusal can be read here.
     const response = await fetch(signed.uploadUrl, {
       method: signed.method,
       headers: signed.headers,

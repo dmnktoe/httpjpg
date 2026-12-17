@@ -27,11 +27,9 @@ export async function GET(request: NextRequest) {
   draft.enable();
 
   let redirectUrl = new URL(redirectPath, request.nextUrl.origin);
-  // A slug like `/\host` parses as `//host`, so the redirect must stay on this origin.
   if (redirectUrl.origin !== request.nextUrl.origin) {
     redirectUrl = new URL("/", request.nextUrl.origin);
   }
-  // The bridge reads the `_storyblok*` params from the page URL, so they are forwarded.
   for (const [key, value] of searchParams.entries()) {
     if (key === "secret" || key === "slug") {
       continue;

@@ -8,7 +8,6 @@ export const OG_ASCII_ROWS = 14;
 const STORYBLOK_HOST = "a.storyblok.com";
 const STORYBLOK_PROTOCOL_RELATIVE = `//${STORYBLOK_HOST}/`;
 
-// Only Storyblok origins pass, so CMS image fields cannot be used for SSRF.
 export function toAbsoluteStoryblokUrl(url: string): string | null {
   if (!url) {
     return null;

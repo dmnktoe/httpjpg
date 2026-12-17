@@ -6,7 +6,6 @@ export function isMarginSide(side: string): boolean {
   return (MARGIN_SIDES as readonly string[]).includes(side);
 }
 
-// Storyblok rejects a leading `-`, so the CMS stores `−4` and Panda gets `-4`.
 export function spacingToken(key?: string): string | undefined {
   return key?.startsWith(MINUS) ? `-${key.slice(1)}` : key;
 }
@@ -18,7 +17,6 @@ export function spacingValue(cmsKey?: string): string | undefined {
   }
   const isNegative = key.startsWith("-");
   const unsigned = isNegative ? key.slice(1) : key;
-  // The keys come from CMS content, so `"constructor"` must not reach the prototype.
   if (!Object.prototype.hasOwnProperty.call(spacing, unsigned)) {
     return undefined;
   }

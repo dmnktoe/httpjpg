@@ -72,7 +72,6 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus({ preventScroll: true });
     return () => {
-      // Without `preventScroll` the opener would scroll into view once the lock thaws and hide the greeting.
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open, isMounted]);
@@ -195,7 +194,6 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
             animate={frameEnter}
             exit={{ ...frameExit, transition: EXIT_TRANSITION }}
             transition={ENTER_TRANSITION}
-            // Without `minW` and `minH` of 0 the 2560px rendition stops the frame shrinking and paints over the chrome.
             className={css({
               display: "flex",
               flexDirection: "column",
@@ -290,7 +288,6 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
   );
 
   return createPortal(
-    // This is portalled outside the page's `[data-theme]`, so the theme is restated for `_pageDark`.
     <div data-theme={resolvedTheme} data-theme-mirror="">
       {lightbox}
     </div>,

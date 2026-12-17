@@ -67,7 +67,6 @@ interface ListenbrainzRecordingStatsResponse {
 
 export const LISTENBRAINZ_API_URL = "https://api.listenbrainz.org/1";
 const DEFAULT_LIMIT = 4;
-// The API allows no more, and the stats behind it are recomputed once a day.
 const STATS_LIMIT = 1000;
 const HINT = "Check listenbrainz_username in the Storyblok config story.";
 const JSON_HEADERS = { Accept: "application/json", "User-Agent": API_USER_AGENT };
@@ -168,7 +167,6 @@ export async function fetchListenbrainzPlayCounts(
     `${LISTENBRAINZ_API_URL}/stats/user/${encodeURIComponent(username)}/recordings?range=all_time&count=${STATS_LIMIT}`,
     { label: "ListenBrainz", headers: listenbrainzHeaders(token), timeoutMs: 10_000 },
   );
-  // ListenBrainz answers 204 until it has computed the stats for this user.
   if (!result.ok || result.response.status === 204) {
     return null;
   }

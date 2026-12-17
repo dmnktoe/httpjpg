@@ -75,7 +75,6 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
     }
   };
 
-  // Clicks on the chrome are skipped, or they would toggle twice via bubbling.
   const handleSurfaceClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     if (target.closest("button, input, a, label")) {

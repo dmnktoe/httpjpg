@@ -109,7 +109,6 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
           mediaRef={inlineRef}
         />
         {lightbox && (
-          // A cover trigger's full-size hit area would swallow the player's own controls.
           <LightboxTrigger
             variant="corner"
             label="Play the video at full size"

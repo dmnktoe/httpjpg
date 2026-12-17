@@ -35,7 +35,6 @@ export async function POST(request: NextRequest) {
     return jsonError(API_ERROR.invalidBody, 400, { message: parsed.message });
   }
 
-  // Storyblok stores videos only with a credit card on the space, so they go to R2.
   const r2 = r2Config();
   if (r2 && videoContentType(parsed.value.filename)) {
     return NextResponse.json(signR2Upload(r2, parsed.value.filename), {

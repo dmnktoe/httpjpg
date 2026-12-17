@@ -66,7 +66,6 @@ const components = {
   work_list: SbWorkList,
 };
 
-// Server only: in a client module this would ship every Sb* with every page.
 registerBloks({
   components,
   fallback: process.env.NODE_ENV === "development" ? SbMissing : undefined,

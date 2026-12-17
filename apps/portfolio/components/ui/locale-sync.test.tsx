@@ -23,7 +23,6 @@ describe("LocaleSync", () => {
     document.documentElement.lang = "en";
     const first = render(<LocaleSync lang="de" />);
     expect(document.documentElement.lang).toBe("de");
-    // A client navigation mounts the next page's sync before the old one is cleaned up.
     render(<LocaleSync lang="fr" />);
     first.unmount();
     expect(document.documentElement.lang).toBe("fr");

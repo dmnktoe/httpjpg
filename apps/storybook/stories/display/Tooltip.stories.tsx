@@ -110,7 +110,6 @@ interface DotProps extends ComponentPropsWithoutRef<"span"> {
   size: "avatar" | "tiny";
 }
 
-// The tooltip clones its handlers onto the trigger, so they must reach a real element.
 function Dot({ size, ...props }: DotProps) {
   return (
     <Box

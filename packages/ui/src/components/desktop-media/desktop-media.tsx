@@ -56,7 +56,6 @@ export function DesktopMedia({ items }: DesktopMediaProps) {
   }
 
   return createPortal(
-    // This is portalled outside the page's `[data-theme]`, so the theme is restated for `pageBg` and `pageFg`.
     <div data-theme={theme} data-theme-mirror="">
       <section
         ref={layerRef}

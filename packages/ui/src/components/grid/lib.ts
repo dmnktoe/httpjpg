@@ -1,6 +1,5 @@
 export type GridColumns = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | "auto";
 
-// A plain `1fr` lets a wide child stretch its track past the grid.
 export function gridTemplate(columns: GridColumns): string {
   return columns === "auto"
     ? "repeat(auto-fit, minmax(200px, 1fr))"

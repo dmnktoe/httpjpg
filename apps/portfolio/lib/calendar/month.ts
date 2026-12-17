@@ -1,7 +1,6 @@
 import type { CalendarDay, CalendarMark } from "@httpjpg/ui";
 
 export interface CalendarEntry {
-  /** A day (`YYYY-MM-DD`) that stays put in every zone, or an instant (`…Z`) that lands on the visitor's day. */
   at: string;
   title: string;
   href: string;
@@ -10,7 +9,6 @@ export interface CalendarEntry {
 }
 
 export interface DatedEntry extends CalendarEntry {
-  /** The visitor's day (`YYYY-MM-DD`) the entry falls on. */
   date: string;
 }
 
@@ -56,7 +54,6 @@ export function entriesOn(entries: DatedEntry[], iso: string): DatedEntry[] {
   return entries.filter((entry) => entry.date === iso);
 }
 
-// Runs in the browser: an instant's day depends on the visitor's time zone.
 export function datedEntries(entries: CalendarEntry[]): DatedEntry[] {
   return entries
     .map((entry) => ({ ...entry, date: entryDay(entry.at) }))

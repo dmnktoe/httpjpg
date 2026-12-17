@@ -32,7 +32,6 @@ async function readPublishedConfig(): Promise<SbConfigStory | null> {
   cacheTag(CMS_TAGS.config, CMS_TAGS.story(STORYBLOK_SLUGS.CONFIG));
   const config = await loadConfig(false);
   if (!config) {
-    // A null config is a failed fetch, so it is held for seconds instead of the hour (see `readStory`).
     cacheLife("seconds");
     return null;
   }

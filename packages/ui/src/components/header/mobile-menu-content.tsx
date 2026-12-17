@@ -33,7 +33,6 @@ export function MobileMenuContent({
     }
   }, [isOpen]);
 
-  // The panel only exists once the portal has mounted, so `mounted` is a dependency.
   useEffect(() => {
     if (!isOpen || !mounted) {
       return;
@@ -73,7 +72,6 @@ export function MobileMenuContent({
       const last = focusable[focusable.length - 1];
       const active = document.activeElement;
 
-      // The backdrop is not inert, so Tab could otherwise reach background content.
       if (!active || !panel.contains(active)) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus();
@@ -140,7 +138,6 @@ export function MobileMenuContent({
       >
         <Box
           ref={panelRef}
-          // A native `<dialog>` is hidden by the UA without `[open]`, while the ancestor owns visibility here.
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="dialog"
           aria-modal="true"

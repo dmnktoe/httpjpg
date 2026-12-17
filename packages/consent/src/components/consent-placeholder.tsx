@@ -25,7 +25,6 @@ export function ConsentPlaceholder({ vendor, height = "400px", message }: Consen
         fontSize: "sm",
         textAlign: "center",
         whiteSpace: "pre-line",
-        // No token sits between both `pageBg` values, and this must read as inert on either, so it is off-token.
         backgroundColor: "rgba(127,127,127,0.06)",
         border: "2px dashed",
         borderColor: "pageBorder",

@@ -49,7 +49,6 @@ function isDirectWorkSlug(slug: string): boolean {
 
 function toWorkItem(story: WorkStory, publishedUuids: Set<string>): WorkItem {
   const externalUrl = story.content?.link?.url || story.content?.link?.cached_url || undefined;
-  // Without a link there is nowhere else to go, so the work keeps its own page.
   const externalOnly = story.content?.external_only === true && Boolean(externalUrl);
   const rawImageUrl = firstImageFilename(story.content?.images);
   return {
@@ -64,7 +63,6 @@ function toWorkItem(story: WorkStory, publishedUuids: Set<string>): WorkItem {
   };
 }
 
-// The live preview must resolve the same relations, so a live update stays resolved.
 export const PAGE_RELATIONS = [STORYBLOK_RELATIONS.WORK_LIST];
 
 export const readPageStory = cache(
@@ -95,7 +93,6 @@ async function readRecentWork() {
   "use cache";
   cacheTag(CMS_TAGS.stories);
   const work = await loadRecentWork();
-  // Dev lists drafts and gets no webhook, and an empty list is a failed read, so either is held for seconds.
   const isEmpty = work.projectsWork.length === 0 && work.websitesWork.length === 0;
   if (IS_DEV || isEmpty) {
     cacheLife("seconds");
@@ -106,7 +103,6 @@ async function readRecentWork() {
 }
 
 async function loadRecentWork(): Promise<{ projectsWork: WorkItem[]; websitesWork: WorkItem[] }> {
-  // Production lists what is published, as published, so a draft edit stays out of the public header.
   const [draftResponse, publishedResponse] = await Promise.all([
     IS_DEV
       ? getStoryblokApi({ draftMode: true }).getStories({

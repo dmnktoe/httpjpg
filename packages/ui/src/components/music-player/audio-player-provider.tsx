@@ -20,7 +20,6 @@ export function AudioPlayerProvider({
 }: AudioPlayerProviderProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const registryRef = useRef<AudioTrack[]>([]);
-  // The queue is snapshotted from the registry on play, so navigating away cannot empty it under the track.
   const queueRef = useRef<AudioTrack[]>([]);
   const trackRef = useRef<AudioTrack | null>(null);
   const suppressPauseRef = useRef(false);
@@ -48,7 +47,6 @@ export function AudioPlayerProvider({
     };
   }, []);
 
-  // Swapping `src` keeps `play()` inside the click that asked for it, which autoplay policies check.
   const start = useCallback((next: AudioTrack) => {
     const audio = audioRef.current;
     if (!audio) {
@@ -64,9 +62,7 @@ export function AudioPlayerProvider({
       audio.src = next.src;
     }
 
-    void audio.play().catch(() => {
-      // Blocked playback fires no play event, so `isPlaying` already reads false.
-    });
+    void audio.play().catch(() => {});
   }, []);
 
   const play = useCallback(
@@ -292,7 +288,6 @@ function withPage(track: AudioTrack): AudioTrack {
   if (track.href || typeof window === "undefined") {
     return track;
   }
-  // This runs in an effect, so the router already shows this blok's page.
   return { ...track, href: window.location.pathname };
 }
 

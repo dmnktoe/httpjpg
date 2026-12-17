@@ -111,7 +111,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     useEffect(() => {
       const video = videoRef.current;
       if (!video) return;
-      // React sets `muted` unreliably, which can block autoplay.
       video.muted = muted;
       if (video.readyState >= 2) {
         handleReady();
@@ -119,7 +118,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
 
       const handlePlaying = () => {
         setHasPlayed(true);
-        // A stuck `preload=metadata` load (readyState < 2) would stay black, so the element is revealed too.
         setIsLoading(false);
       };
       video.addEventListener("playing", handlePlaying);
@@ -138,9 +136,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
         if (!media.paused) return;
         try {
           void media.play()?.catch(() => {});
-        } catch {
-          // jsdom and some browsers throw synchronously when play is blocked.
-        }
+        } catch {}
       }
 
       tryPlay();
@@ -223,7 +219,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
             {...props}
           />
           {showPosterOverlay && (
-            // `preload=metadata` often stays below readyState 2, so the poster is not gated on `isLoading`.
             // oxlint-disable-next-line next/no-img-element -- CMS poster URL, not next/image
             <img
               src={resolvedPoster}

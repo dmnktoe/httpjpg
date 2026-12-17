@@ -117,6 +117,41 @@ describe("Image", () => {
     expect(image).toHaveAttribute("sizes", "(min-width: 600px) 50vw, 100vw");
   });
 
+  it("lets the browser size a lazy image from its layout, keeping the hint as fallback", () => {
+    render(
+      <Image
+        src="/photo.jpg"
+        alt="lazy"
+        srcSet="/photo-640.jpg 640w, /photo-960.jpg 960w"
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        loading="lazy"
+      />,
+    );
+
+    expect(screen.getByAltText("lazy")).toHaveAttribute(
+      "sizes",
+      "auto, (min-width: 1024px) 50vw, 100vw",
+    );
+  });
+
+  it("keeps sizes as given for an eager image or one that already says auto", () => {
+    render(
+      <>
+        <Image src="/a.jpg" alt="eager" srcSet="/a-640.jpg 640w" sizes="100vw" loading="eager" />
+        <Image
+          src="/b.jpg"
+          alt="auto"
+          srcSet="/b-640.jpg 640w"
+          sizes="auto, 100vw"
+          loading="lazy"
+        />
+      </>,
+    );
+
+    expect(screen.getByAltText("eager")).toHaveAttribute("sizes", "100vw");
+    expect(screen.getByAltText("auto")).toHaveAttribute("sizes", "auto, 100vw");
+  });
+
   it("omits sizes when there is no srcSet", () => {
     render(<Image src="/photo.jpg" alt="no-srcset" sizes="100vw" />);
 

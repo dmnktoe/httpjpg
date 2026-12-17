@@ -1,6 +1,6 @@
 {
   "name": "httpjpg",
-  "version": "2.19.3",
+  "version": "2.20.0",
   "scripts": {
     "build": "PANDA_PRODUCTION=1 turbo run build",
     "dev": "turbo run dev",

@@ -4,6 +4,63 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.20.0](https://github.com/dmnktoe/httpjpg/compare/v2.19.3...v2.20.0) (2026-12-17)
+
+
+### Added
+
+* **portfolio:** add a listenbrainz jukebox to the dock ([#732](https://github.com/dmnktoe/httpjpg/issues/732)) ([2fbf910](https://github.com/dmnktoe/httpjpg/commit/2fbf910d42c4ae4f6322d7f0fee2ec3b07400be8))
+* **portfolio:** add a spotify line to the footer ([#734](https://github.com/dmnktoe/httpjpg/issues/734)) ([a81db9d](https://github.com/dmnktoe/httpjpg/commit/a81db9d8f40b6babd1146000c9499669ef3f5375))
+* **portfolio:** add minimize all to the dock and polish the dock widgets ([#731](https://github.com/dmnktoe/httpjpg/issues/731)) ([bbad3c3](https://github.com/dmnktoe/httpjpg/commit/bbad3c33ccab1e4fa35ea6486be9e4e7884d6dc4))
+* **portfolio:** open a source's dock window from its footer line ([#735](https://github.com/dmnktoe/httpjpg/issues/735)) ([7d1f86a](https://github.com/dmnktoe/httpjpg/commit/7d1f86a1f2fa353b283d4c5f4ff0bfa9cfe620c4))
+* **portfolio:** serve the spotify line as its own route ([#745](https://github.com/dmnktoe/httpjpg/issues/745)) ([e9285f0](https://github.com/dmnktoe/httpjpg/commit/e9285f0f788218f877f200aaa04e43adf2cc2d84))
+
+
+### Fixed
+
+* close the open items from the weekly cleanup ([#754](https://github.com/dmnktoe/httpjpg/issues/754)) ([6e399cb](https://github.com/dmnktoe/httpjpg/commit/6e399cb2bbe640a6348b9b128edc5593d627a09a))
+* make the activity dial in the dock readable ([#759](https://github.com/dmnktoe/httpjpg/issues/759)) ([533ddad](https://github.com/dmnktoe/httpjpg/commit/533ddad65dad637e34334b6b7267e89a609434a9))
+* **portfolio:** count the folded footer lines only once they have loaded ([#751](https://github.com/dmnktoe/httpjpg/issues/751)) ([bc543b6](https://github.com/dmnktoe/httpjpg/commit/bc543b6bea5e2ee5f3cd1a008d1f30a650409641))
+* **portfolio:** drop a work page's theme on the cookie policy and the 404 ([#741](https://github.com/dmnktoe/httpjpg/issues/741)) ([3659a4b](https://github.com/dmnktoe/httpjpg/commit/3659a4bcb2f39fd345dc02c83ca2f0915390832f))
+* **portfolio:** keep the build badge's deploy age current ([#742](https://github.com/dmnktoe/httpjpg/issues/742)) ([c4af7a5](https://github.com/dmnktoe/httpjpg/commit/c4af7a539710c7e8f3caf082514db84382848a4e))
+* **portfolio:** keep the listenbrainz line through its browser check ([#730](https://github.com/dmnktoe/httpjpg/issues/730)) ([12cc38d](https://github.com/dmnktoe/httpjpg/commit/12cc38d3e2e2cf1d3d7cca91dabf24a43da9c269))
+* **portfolio:** load a widget whose tab opens in the background ([#740](https://github.com/dmnktoe/httpjpg/issues/740)) ([093ad30](https://github.com/dmnktoe/httpjpg/commit/093ad30ccdfdfb3f2511a6d1d4b12ea307528529))
+* **portfolio:** load no umami script for a visitor who rejected analytics ([#739](https://github.com/dmnktoe/httpjpg/issues/739)) ([53120ec](https://github.com/dmnktoe/httpjpg/commit/53120ecec21bb31ee76bdd4d244eda1053c30146))
+* **portfolio:** tell an unreachable psn apart from a rejected npsso ([#743](https://github.com/dmnktoe/httpjpg/issues/743)) ([51b7eaf](https://github.com/dmnktoe/httpjpg/commit/51b7eaf51dbe13a8e4b082ff15cbcb8a50f0e0f6))
+
+
+### Changed
+
+* **portfolio:** give every widget route its switch and its cached reader ([#746](https://github.com/dmnktoe/httpjpg/issues/746)) ([8a827e6](https://github.com/dmnktoe/httpjpg/commit/8a827e6b98cf73ff3ad2f359beaf9751bc60c4c7))
+* **portfolio:** pair the footer and dock switches and read the weather once ([#733](https://github.com/dmnktoe/httpjpg/issues/733)) ([56a0ece](https://github.com/dmnktoe/httpjpg/commit/56a0ece66961da95cf1e217d6ae29559d7a3625b))
+* weekly cleanup for studio push panel, shared widget helpers, and component dead code ([#744](https://github.com/dmnktoe/httpjpg/issues/744)) ([f915057](https://github.com/dmnktoe/httpjpg/commit/f915057cd2148099f516c63f5c117663d14f24f8))
+
+
+### Performance
+
+* faster hero LCP, a lighter dock and a quiet idle page ([#755](https://github.com/dmnktoe/httpjpg/issues/755)) ([72dc753](https://github.com/dmnktoe/httpjpg/commit/72dc7530896ff706d03cee77f3da32e684ad8b50))
+* keep Sentry Replay and the floating widgets off phones ([#758](https://github.com/dmnktoe/httpjpg/issues/758)) ([1f30b5c](https://github.com/dmnktoe/httpjpg/commit/1f30b5c2e44d459b54c1df24219c15773c8a303f))
+* show the home hero from the first paint ([#760](https://github.com/dmnktoe/httpjpg/issues/760)) ([8a435ba](https://github.com/dmnktoe/httpjpg/commit/8a435ba1884e985a6b3805331df8c7d5adc1261c))
+
+
+### Tooling
+
+* stub pointer capture, which jsdom 31.2 refuses for a synthetic pointer ([#749](https://github.com/dmnktoe/httpjpg/issues/749)) ([cbf9a75](https://github.com/dmnktoe/httpjpg/commit/cbf9a7519c7c54749c32688c289afad067952ec4))
+
+
+### Dependencies
+
+* lock file maintenance ([#729](https://github.com/dmnktoe/httpjpg/issues/729)) ([91b27f4](https://github.com/dmnktoe/httpjpg/commit/91b27f4f5c99b2d8903e3125e40a51ee8afd7d5a))
+* update chromaui/action action to v19 ([#737](https://github.com/dmnktoe/httpjpg/issues/737)) ([c4d1f1c](https://github.com/dmnktoe/httpjpg/commit/c4d1f1c3dcc83a464825a3832d5643eefcc84c12))
+* update dependency @hookform/resolvers to ^7.0.15 ([#750](https://github.com/dmnktoe/httpjpg/issues/750)) ([dc40413](https://github.com/dmnktoe/httpjpg/commit/dc40413d4177673731c6a3f9ad5e9cfdd42216b8))
+* update dependency @hookform/resolvers to ^7.0.16 ([#753](https://github.com/dmnktoe/httpjpg/issues/753)) ([04efac7](https://github.com/dmnktoe/httpjpg/commit/04efac79a2f09fb84a755dfd2ba5dc0b3fd6fd97))
+* update dependency @storyblok/schema to v1 ([#738](https://github.com/dmnktoe/httpjpg/issues/738)) ([c48d778](https://github.com/dmnktoe/httpjpg/commit/c48d778ab935af238be97f9d74b342774cd771f6))
+* update dev dependencies ([#726](https://github.com/dmnktoe/httpjpg/issues/726)) ([82497bb](https://github.com/dmnktoe/httpjpg/commit/82497bba6d0e21b0f61e737e34b3f0665a938fe4))
+* update dev dependencies ([#752](https://github.com/dmnktoe/httpjpg/issues/752)) ([15aad9a](https://github.com/dmnktoe/httpjpg/commit/15aad9ae16caff9ea4b628264f3d3a29c27941e8))
+* update googleapis/release-please-action action to v5.0.3 ([#736](https://github.com/dmnktoe/httpjpg/issues/736)) ([97c3b25](https://github.com/dmnktoe/httpjpg/commit/97c3b25cb7bcba9011cead0ae88f1a589b160d81))
+* update pnpm to v11.29.1 ([#728](https://github.com/dmnktoe/httpjpg/issues/728)) ([5f9dce7](https://github.com/dmnktoe/httpjpg/commit/5f9dce746c2b0bbc6d6d0c6db45d6e62a9ab8e59))
+* update production dependencies ([#727](https://github.com/dmnktoe/httpjpg/issues/727)) ([cd784f2](https://github.com/dmnktoe/httpjpg/commit/cd784f214dca4cf5b6c192766736aec2554fe58b))
+
 ## [2.19.3](https://github.com/dmnktoe/httpjpg/compare/v2.19.2...v2.19.3) (2026-12-11)
 
 

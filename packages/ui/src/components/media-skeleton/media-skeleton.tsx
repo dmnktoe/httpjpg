@@ -13,7 +13,6 @@ const skeletonClass = css({
   transition: "opacity 0.4s ease-in-out",
   animation: "shimmer 1.5s ease-in-out infinite",
   pointerEvents: "none",
-  // A faded skeleton still runs its shimmer, and a background-position animation is not composited: every frame repaints.
   "&[data-hidden]": {
     animation: "none",
   },

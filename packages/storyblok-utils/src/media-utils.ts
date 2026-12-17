@@ -56,7 +56,6 @@ export function toSlideshowImage(
   };
 }
 
-// The posters go to the videos in order: the second picture is the second video's, whatever stands between.
 export function toSlideshowImages(
   assets: ImageLike[],
   fallbackAlt: string,

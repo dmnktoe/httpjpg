@@ -434,7 +434,6 @@ const REFLECTION_CLASS = css({
   pointerEvents: "none",
   overflow: "hidden",
   maskImage: "linear-gradient(to bottom, black, transparent)",
-  // Four faint pixels of the tile: its turning records and glowing lamps would repaint a second time for nothing.
   "& *": {
     animationPlayState: "paused",
   },

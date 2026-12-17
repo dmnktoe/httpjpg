@@ -102,7 +102,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     const useIntrinsicLayout = isNative && !containerAspectRatio;
     const resolvedPoster = poster?.trim() ? poster.trim() : undefined;
     const showPosterOverlay = Boolean(resolvedPoster) && isNative && !hasPlayed;
-    // An autoplaying video starts before hydration; hidden until then, a hero's first frame is not its largest paint.
     const isHiddenUntilReady = isLoading && !(isNative && autoPlay);
 
     const handleReady = useCallback(() => {
@@ -124,7 +123,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
         setIsLoading(false);
       };
       video.addEventListener("playing", handlePlaying);
-      // Autoplay can start before hydration, and its `playing` event is not heard again.
       if (!video.paused && video.readyState > 2) {
         handlePlaying();
       }

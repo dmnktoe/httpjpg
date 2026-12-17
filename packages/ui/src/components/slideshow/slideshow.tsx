@@ -72,7 +72,6 @@ export function Slideshow({
 }: SlideshowProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
-  // Swiper's autoplay counts down on every frame; off screen nobody sees the slide change.
   const isOnScreen = useInView(rootRef, { margin: "200px", initial: true });
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();

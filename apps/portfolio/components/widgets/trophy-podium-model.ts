@@ -172,7 +172,6 @@ function lathe(lower: Vec3[], upper: Vec3[], tint: Rgb): SceneFace[] {
     if (facing[2] <= 0.001) {
       return [];
     }
-    // A facet is a fraction of a pixel in the dock, so it is drawn in one colour.
     const color = metal(facing, tint, 1);
     return [
       {

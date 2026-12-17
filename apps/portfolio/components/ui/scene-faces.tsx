@@ -7,7 +7,6 @@ export interface SceneFacesProps {
 
 export function SceneFaces({ id, faces }: SceneFacesProps) {
   return faces.map((face, index) => {
-    // A face of one colour is one node instead of five: a lathe has hundreds of them.
     if (face.near === face.far) {
       return (
         <path

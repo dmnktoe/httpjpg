@@ -41,11 +41,9 @@ export function MouseTrail({
       return;
     }
 
-    // The loop runs only while sparkles fade: an idle page would otherwise render this every frame.
     let rafId = 0;
     let lastTime = Date.now();
 
-    // The newest sparkle is the last to fade, so once it has the trail is empty.
     const cleanupParticles = () => {
       const t = Date.now();
       setNow(t);

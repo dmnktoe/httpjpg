@@ -172,11 +172,12 @@ function lathe(lower: Vec3[], upper: Vec3[], tint: Rgb): SceneFace[] {
     if (facing[2] <= 0.001) {
       return [];
     }
+    const color = metal(facing, tint, 1);
     return [
       {
         d: SCENE.polygon(quad),
-        near: metal(facing, tint, 1.03),
-        far: metal(facing, tint, 0.97),
+        near: color,
+        far: color,
         from: SCENE.screen(scale(add(quad[0], quad[1]), 0.5)),
         to: SCENE.screen(scale(add(quad[2], quad[3]), 0.5)),
       },

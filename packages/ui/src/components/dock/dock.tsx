@@ -434,6 +434,9 @@ const REFLECTION_CLASS = css({
   pointerEvents: "none",
   overflow: "hidden",
   maskImage: "linear-gradient(to bottom, black, transparent)",
+  "& *": {
+    animationPlayState: "paused",
+  },
 });
 
 const MIRROR_CLASS = css({

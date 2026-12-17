@@ -46,6 +46,23 @@ describe("Video", () => {
     expect(container.querySelector('img[src="/poster.png"]')).not.toBeInTheDocument();
   });
 
+  it("drops the poster overlay of a video that was already playing when it hydrated", () => {
+    const paused = vi
+      .spyOn(window.HTMLMediaElement.prototype, "paused", "get")
+      .mockReturnValue(false);
+    const readyState = vi
+      .spyOn(window.HTMLMediaElement.prototype, "readyState", "get")
+      .mockReturnValue(4);
+
+    const { container } = render(
+      <Video src="/clip.mp4" poster="/poster.png" autoPlay muted controls={false} />,
+    );
+    expect(container.querySelector('img[src="/poster.png"]')).not.toBeInTheDocument();
+
+    paused.mockRestore();
+    readyState.mockRestore();
+  });
+
   it("shows the poster overlay immediately even while the video is still loading", () => {
     const { container } = render(
       <Video src="/clip.mp4" poster="/poster.png" autoPlay={false} controls={false} />,
@@ -73,6 +90,11 @@ describe("Video", () => {
   it("keeps the media hidden until it is ready", () => {
     const { container } = render(<Video src="/clip.mp4" controls={false} />);
     expect(container.querySelector("video")).toHaveStyle({ opacity: "0" });
+  });
+
+  it("shows an autoplaying video before it has loaded, so its first frame needs no hydration", () => {
+    const { container } = render(<Video src="/clip.mp4" autoPlay muted controls={false} />);
+    expect(container.querySelector("video")).toHaveStyle({ opacity: "1" });
   });
 
   it("reveals the media once it has loaded", () => {

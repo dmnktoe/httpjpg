@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SystemStyleObject } from "styled-system/types";
 import { Autoplay } from "swiper/modules";
@@ -70,7 +70,9 @@ export function Slideshow({
   css: cssProp,
   ...props
 }: SlideshowProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
+  const isOnScreen = useInView(rootRef, { margin: "200px", initial: true });
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const blurUp = !disableBlurOnLoad && !prefersReducedMotion;
@@ -100,13 +102,13 @@ export function Slideshow({
       if (!autoplay || !autoplayEnabled) {
         return;
       }
-      if (paused || (holdForVideo && isVideoSlide)) {
+      if (paused || !isOnScreen || (holdForVideo && isVideoSlide)) {
         autoplay.stop();
       } else if (!autoplay.running) {
         autoplay.start();
       }
     },
-    [autoplayEnabled, holdForVideo, paused],
+    [autoplayEnabled, holdForVideo, isOnScreen, paused],
   );
 
   const handleSwiperInit = useCallback(
@@ -127,7 +129,7 @@ export function Slideshow({
   }, [autoplayEnabled, effect]);
 
   return (
-    <Box css={{ position: "relative", overflow: "visible", ...cssProp }} {...props}>
+    <Box ref={rootRef} css={{ position: "relative", overflow: "visible", ...cssProp }} {...props}>
       <Swiper
         modules={modules}
         effect={effect}

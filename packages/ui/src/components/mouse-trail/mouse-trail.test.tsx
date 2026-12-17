@@ -119,4 +119,25 @@ describe("MouseTrail", () => {
     });
     expect(screen.queryByText("✧")).not.toBeInTheDocument();
   });
+
+  it("asks for no frames while the pointer rests", () => {
+    let rafCb: FrameRequestCallback | undefined;
+    const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      rafCb = cb;
+      return 1;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+
+    render(<MouseTrail character="✧" lifetime={100} />);
+    expect(requestFrame).not.toHaveBeenCalled();
+
+    moveMouse(10, 10);
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+
+    clock += 200;
+    act(() => {
+      rafCb?.(0);
+    });
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+  });
 });

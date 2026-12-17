@@ -102,6 +102,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     const useIntrinsicLayout = isNative && !containerAspectRatio;
     const resolvedPoster = poster?.trim() ? poster.trim() : undefined;
     const showPosterOverlay = Boolean(resolvedPoster) && isNative && !hasPlayed;
+    const isHiddenUntilReady = isLoading && !(isNative && autoPlay);
 
     const handleReady = useCallback(() => {
       setIsLoading(false);
@@ -122,6 +123,9 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
         setIsLoading(false);
       };
       video.addEventListener("playing", handlePlaying);
+      if (!video.paused && video.readyState > 2) {
+        handlePlaying();
+      }
 
       if (!shouldAutoPlay) {
         return () => {
@@ -212,7 +216,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
             onError={handleReady}
             className={cx(useIntrinsicLayout ? intrinsicMediaClass : mediaClass, className)}
             style={{
-              opacity: isLoading ? 0 : 1,
+              opacity: isHiddenUntilReady ? 0 : 1,
               ...(useIntrinsicLayout ? {} : { objectFit }),
               ...style,
             }}

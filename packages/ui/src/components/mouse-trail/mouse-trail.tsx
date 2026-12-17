@@ -41,8 +41,15 @@ export function MouseTrail({
       return;
     }
 
-    let rafId: number;
+    let rafId = 0;
     let lastTime = Date.now();
+
+    const cleanupParticles = () => {
+      const t = Date.now();
+      setNow(t);
+      setParticles((prev) => prev.filter((p) => t - p.timestamp < lifetime));
+      rafId = t - lastTime < lifetime ? requestAnimationFrame(cleanupParticles) : 0;
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") {
@@ -72,17 +79,12 @@ export function MouseTrail({
         }
         return updated;
       });
-    };
-
-    const cleanupParticles = () => {
-      const t = Date.now();
-      setNow(t);
-      setParticles((prev) => prev.filter((p) => t - p.timestamp < lifetime));
-      rafId = requestAnimationFrame(cleanupParticles);
+      if (!rafId) {
+        rafId = requestAnimationFrame(cleanupParticles);
+      }
     };
 
     window.addEventListener("pointermove", handlePointerMove);
-    rafId = requestAnimationFrame(cleanupParticles);
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);

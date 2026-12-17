@@ -72,6 +72,7 @@ describe("Dock", () => {
     expect(item.querySelector("[data-dock-slot]")).toHaveTextContent("record");
     expect(item.querySelector("[data-dock-reflection]")).toHaveTextContent("record");
     expect(item.querySelector("[data-dock-reflection]")).toHaveAttribute("aria-hidden", "true");
+    expect(item.querySelector("[data-dock-reflection]")?.className).toContain("paused");
     expect(item.querySelector("[data-dock-light]")).not.toBeNull();
     expect(item.querySelector("[data-dock-label]")).toHaveTextContent("Windowlicker");
     expect(item.style.width).toBe("2.5rem");

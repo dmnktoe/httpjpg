@@ -1,5 +1,5 @@
 import { renderStoryblokRichText } from "@httpjpg/storyblok-richtext";
-import { type StoryblokImage, toSlideshowImage, workTagLabels } from "@httpjpg/storyblok-utils";
+import { type StoryblokImage, toSlideshowImages, workTagLabels } from "@httpjpg/storyblok-utils";
 
 export interface WorkStory {
   uuid?: string;
@@ -10,6 +10,7 @@ export interface WorkStory {
     title?: string;
     description?: unknown;
     images?: StoryblokImage[];
+    video_posters?: StoryblokImage[];
     tags?: string[];
     date?: string;
     date_end?: string;
@@ -28,7 +29,7 @@ export function toWorkCardProps(story: WorkStory) {
     description: story.content?.description
       ? renderStoryblokRichText(story.content.description as never)
       : undefined,
-    images: (story.content?.images || []).map((img) => toSlideshowImage(img, title)),
+    images: toSlideshowImages(story.content?.images ?? [], title, story.content?.video_posters),
     date: story.content?.date,
     dateEnd: story.content?.date_end,
     baseUrl: BASE_URL,

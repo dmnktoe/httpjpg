@@ -1,3 +1,4 @@
+import { imagePreset } from "./image-presets";
 import { getResponsiveImage } from "./image-processing";
 
 interface ImageLike {
@@ -17,6 +18,7 @@ interface SlideshowImageLike {
   copyrightSource?: string;
   focus?: string;
   videoUrl?: string;
+  videoPoster?: string;
   srcSet?: string;
 }
 
@@ -26,7 +28,11 @@ export function isVideoAsset(asset: Pick<ImageLike, "filename" | "content_type">
   return Boolean(asset.content_type?.startsWith("video/") || VIDEO_EXT.test(asset.filename || ""));
 }
 
-export function toSlideshowImage(asset: ImageLike, fallbackAlt: string): SlideshowImageLike {
+export function toSlideshowImage(
+  asset: ImageLike,
+  fallbackAlt: string,
+  poster?: ImageLike,
+): SlideshowImageLike {
   const isVideo = isVideoAsset(asset);
   if (isVideo) {
     return {
@@ -36,6 +42,7 @@ export function toSlideshowImage(asset: ImageLike, fallbackAlt: string): Slidesh
       copyrightSource: asset.source,
       focus: asset.focus,
       videoUrl: asset.filename,
+      videoPoster: imagePreset.poster(poster?.filename, poster?.focus) || undefined,
     };
   }
   const { src, srcSet } = getResponsiveImage(asset.filename || "", { focus: asset.focus });
@@ -47,6 +54,17 @@ export function toSlideshowImage(asset: ImageLike, fallbackAlt: string): Slidesh
     focus: asset.focus,
     srcSet: srcSet || undefined,
   };
+}
+
+export function toSlideshowImages(
+  assets: ImageLike[],
+  fallbackAlt: string,
+  posters: ImageLike[] = [],
+): SlideshowImageLike[] {
+  let videos = 0;
+  return assets.map((asset) =>
+    toSlideshowImage(asset, fallbackAlt, isVideoAsset(asset) ? posters[videos++] : undefined),
+  );
 }
 
 const ASSET_DIMENSIONS = /\/f\/\d+\/(\d+)x(\d+)\//;

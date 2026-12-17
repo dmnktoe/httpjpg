@@ -37,6 +37,12 @@ describe("TrophyPodiumMiniature", () => {
     expect(container.querySelector("[data-dock-target]")).not.toBeNull();
   });
 
+  it("draws the cup's facets without a gradient each, so the dock stays light", () => {
+    const { container } = render(<TrophyPodiumMiniature grade="gold" />);
+
+    expect(container.querySelectorAll("*").length).toBeLessThan(1500);
+  });
+
   it("gives every gradient its own id", () => {
     const { container } = render(
       <>

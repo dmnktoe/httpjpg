@@ -7,7 +7,6 @@ const HEADLINE_FONT_SIZES = {
   4: "clamp(1.25rem, 2vw + 0.25rem, 1.5rem)",
 } as const;
 
-// Panda only pre-generates `cva` variants it sees as literals, so this is a config recipe.
 export const headlineRecipe = defineRecipe({
   className: "headline",
   staticCss: ["*"],

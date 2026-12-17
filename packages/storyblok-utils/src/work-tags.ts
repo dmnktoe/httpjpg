@@ -9,7 +9,6 @@ export const WORK_TAG_GROUPS = {
 export type WorkTagGroup = keyof typeof WORK_TAG_GROUPS;
 
 export interface WorkTag {
-  // Values are stored in Storyblok and compared by the ranker, so never rename one.
   value: string;
   label: string;
   group: WorkTagGroup;

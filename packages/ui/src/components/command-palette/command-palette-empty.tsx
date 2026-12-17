@@ -7,7 +7,6 @@ import { Button } from "../button/button";
 
 interface CommandPaletteEmptyProps {
   query: string;
-  /** Said in place of “no matches” when the search could not answer at all. */
   message?: string;
   canAsk: boolean;
   onAsk: () => void;

@@ -16,7 +16,6 @@ const mockEnv = vi.hoisted(() => ({
 
 vi.mock("@httpjpg/env", () => ({ env: mockEnv }));
 
-// `"use cache"` is inert under Vitest, so the loaders run directly.
 vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
 const {

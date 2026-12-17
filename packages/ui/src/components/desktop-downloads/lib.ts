@@ -167,7 +167,6 @@ async function downloadViaObjectUrl(href: string, filename: string): Promise<boo
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
   try {
-    // Object URLs are same-origin, so `download` is honoured without opening a tab.
     clickDownloadAnchor(objectUrl, filename, { openInNewTab: false });
   } finally {
     URL.revokeObjectURL(objectUrl);
@@ -175,7 +174,6 @@ async function downloadViaObjectUrl(href: string, filename: string): Promise<boo
   return true;
 }
 
-// A cross-origin file without Content-Disposition opens a new tab, so it goes through a blob.
 export function triggerDownload(url: string, name: string): boolean {
   const href = url.trim();
   if (!href || !isSafeHref(href)) {

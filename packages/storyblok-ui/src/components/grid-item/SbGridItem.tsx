@@ -48,7 +48,6 @@ export const SbGridItem = memo(function SbGridItem({ blok }: SbGridItemProps) {
       css={spacing.css}
       style={{ ...spacing.style, ...zIndexStyle(zIndex) }}
     >
-      {/* The animation sits inside the cell, because an outer wrapper would become the grid child and drop the placement. */}
       <EntranceMotion blok={blok}>
         {content?.map((child) => (
           <StoryblokBlock key={child._uid} block={child} />
@@ -82,7 +81,6 @@ function toLine(value?: string | number): number | undefined {
   return Number.isInteger(n) && n !== 0 ? n : undefined;
 }
 
-// Storyblok sends numbers as strings and empty as `""`, and `Number("")` is 0, which stacks as `z-index: 0`.
 function zIndexStyle(value: unknown): CSSProperties | undefined {
   if (typeof value === "number") {
     return Number.isInteger(value) ? { zIndex: value } : undefined;

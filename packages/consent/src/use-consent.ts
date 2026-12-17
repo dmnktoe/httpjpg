@@ -22,7 +22,6 @@ function subscribe(onStoreChange: () => void): () => void {
 let snapshotRaw: string | null = null;
 let snapshotValue: ConsentState | null = null;
 
-// `useSyncExternalStore` compares with `Object.is`, so re-parsing on each call would loop forever.
 function getConsentSnapshot(): ConsentState | null {
   const raw = readConsentCookie();
   if (raw !== snapshotRaw) {

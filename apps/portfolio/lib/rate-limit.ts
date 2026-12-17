@@ -14,11 +14,7 @@ function getClient() {
     client = arcjet({
       key: env.ARCJET_KEY,
       proxies: [cloudflare()],
-      rules: [
-        shield({ mode: "LIVE" }),
-        // One page load (favicons, widget polls, search) already passes 60 requests from one IP.
-        fixedWindow({ mode: "LIVE", window: "60s", max: 200 }),
-      ],
+      rules: [shield({ mode: "LIVE" }), fixedWindow({ mode: "LIVE", window: "60s", max: 200 })],
     });
   }
   return client;

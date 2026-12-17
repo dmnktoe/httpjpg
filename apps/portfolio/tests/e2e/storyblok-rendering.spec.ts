@@ -7,7 +7,6 @@ test.describe("storyblok rendering", () => {
 
     const main = page.locator("main");
     await expect(main).toBeVisible();
-    // A cold cache streams `loading.tsx` first.
     await expect
       .poll(async () => ((await main.textContent())?.trim() ?? "").length)
       .toBeGreaterThan(20);

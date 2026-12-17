@@ -373,6 +373,24 @@ describe("Slideshow loading", () => {
     expect(loadingFor(container, "Photo 0")).toBe("eager");
   });
 
+  it("gives the poster of a leading video slide the priority, and no other poster", () => {
+    const poster = (name: string) => `https://a.storyblok.com/f/1/${name}.jpg`;
+    const { container } = renderSlideshow(
+      [
+        { ...VIDEO_A, videoPoster: poster("poster-a") },
+        IMAGE_A,
+        { ...VIDEO_B, videoPoster: poster("poster-b") },
+      ],
+      { autoplayDelay: NO_AUTOPLAY, priority: true },
+    );
+
+    const first = container.querySelector(`img[src="${poster("poster-a")}"]`);
+    const later = container.querySelector(`img[src="${poster("poster-b")}"]`);
+    expect(first).toHaveAttribute("fetchpriority", "high");
+    expect(first).toHaveAttribute("loading", "eager");
+    expect(later).toHaveAttribute("loading", "lazy");
+  });
+
   it("eager-loads every slide under reduced motion", () => {
     mockReducedMotion.mockReturnValue(true);
 

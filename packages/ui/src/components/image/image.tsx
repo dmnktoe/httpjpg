@@ -52,7 +52,8 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
     },
     ref,
   ) => {
-    const usesPlaceholder = blurOnLoad && Boolean(blurDataURL);
+    const blurUp = blurOnLoad && fetchPriority !== "high";
+    const usesPlaceholder = blurUp && Boolean(blurDataURL);
     const [isInView, setIsInView] = useState(!usesPlaceholder);
     const [highResLoaded, setHighResLoaded] = useState(false);
     const imgRef = useRef<HTMLImageElement>(null);
@@ -103,8 +104,8 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
       onLoad?.(e);
     };
 
-    const showBlur = blurOnLoad && !highResLoaded && blurDataURL;
-    const showSkeleton = blurOnLoad && !blurDataURL;
+    const showBlur = blurUp && !highResLoaded && blurDataURL;
+    const showSkeleton = blurUp && !blurDataURL;
     const hasCredit = Boolean(copyright || copyrightSource);
     const inline = hasCredit && isInlineCopyright(copyrightPosition);
 
@@ -177,7 +178,7 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
             style={{
               objectFit,
               ...style,
-              opacity: blurOnLoad && !highResLoaded ? 0 : 1,
+              opacity: blurUp && !highResLoaded ? 0 : 1,
             }}
             onLoad={handleLoad}
             onError={() => setHighResLoaded(true)}

@@ -379,7 +379,6 @@ export type PsnTrophiesReadResult =
   | { ok: true; trophies: PsnTrophy[]; avatar: string | null }
   | { ok: false; status: number; reason: "auth" | "upstream"; message: string };
 
-// The failure is reported inside the cache scope, so a held failure is reported once and not per request.
 export async function readPsnTrophies(
   npsso: string,
   username?: string,

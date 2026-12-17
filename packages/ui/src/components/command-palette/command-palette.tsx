@@ -50,7 +50,6 @@ export interface CommandPaletteProps {
   action?: CommandPaletteAction;
   status?: CommandPaletteStatus;
   errorMessage?: string;
-  /** Why the search itself could not answer (a rate limit): shown instead of “no matches”. */
   searchError?: string;
   askEnabled?: boolean;
   placeholder?: string;

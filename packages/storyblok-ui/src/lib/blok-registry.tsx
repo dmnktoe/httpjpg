@@ -34,7 +34,6 @@ export function StoryblokBlock({ block }: StoryblokBlockProps): ReactNode {
   return Registered ? <Registered block={block} /> : null;
 }
 
-// Every `Sb*` spreads `editableAttrs(blok)` itself, so `editable` is dropped.
 function asBlock(component: SbBlokComponent): ComponentType<StoryblokBlockComponentProps> {
   const Renderer = component as ComponentType<{ blok: StoryblokBlockData }>;
   function SbBlock({ block }: StoryblokBlockComponentProps) {

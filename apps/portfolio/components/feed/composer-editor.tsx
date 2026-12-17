@@ -96,8 +96,6 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
     date: new Date().toISOString(),
   }));
   const urlsRef = useRef<Set<string>>(new Set());
-  // What each file became upstream, so a retry after a failed save does not upload it again
-  // and leave the first copy behind. Keyed by the file and how it was prepared (the crop).
   const uploadsRef = useRef(new WeakMap<File, { signature: string; upload: UploadedFile }>());
   const counterRef = useRef(0);
 
@@ -129,7 +127,6 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
   }, []);
 
   const selected = media.find((item) => item.key === selectedKey) ?? media[0];
-  // `isSubmitting` turns on with the click, before validation and the first upload are awaited.
   const isWorking = outcome.kind === "working" || isSubmitting;
 
   const addFiles = (files: File[]) => {
@@ -235,14 +232,12 @@ export function ComposerEditor({ post }: ComposerEditorProps) {
       setOutcome({ kind: "done", url: result.url });
     } catch (error) {
       if (error instanceof ComposerApiError && error.reason === UPLOAD_UNFINISHED_REASON) {
-        // A file never reached Storyblok: its signed upload cannot be finished, so start over.
         uploadsRef.current = new WeakMap();
       }
       setOutcome({ kind: "failed", message: messageOf(error) });
     }
   };
 
-  // Called from the submit event, so the uploads remembered in a ref are only read there.
   const handleSave = (event: FormEvent<HTMLFormElement>) => handleSubmit(save)(event);
 
   const buildMusic = async (

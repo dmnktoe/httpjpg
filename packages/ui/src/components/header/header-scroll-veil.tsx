@@ -47,7 +47,6 @@ export interface HeaderScrollVeilProps {
   height?: number;
 }
 
-// `backdrop-filter` jumps in a sticky parent or when toggled, so the blur is a fixed sibling that stays mounted.
 export function HeaderScrollVeil({ height = 0 }: HeaderScrollVeilProps) {
   const veilRef = useRef<HTMLDivElement>(null);
 

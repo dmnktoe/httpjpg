@@ -63,7 +63,6 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    // Node 25+ defines its own `localStorage` global, which shadows the one jsdom provides.
     execArgv: ["--no-experimental-webstorage"],
     setupFiles: ["./tools/vitest/setup.ts"],
     include: [
@@ -103,14 +102,12 @@ export default defineConfig({
         "**/*.recipe.ts",
         "**/index.ts",
         "**/types.ts",
-        // These CLI bins boot on import (dotenv + `await main` / `syncX().catch`).
         "packages/credentials/scripts/spotify.ts",
         "packages/credentials/scripts/psn.ts",
         "packages/storyblok-sync/scripts/sync-*.ts",
         "packages/storyblok-sync/scripts/validate-schema.ts",
         "packages/storyblok-sync/scripts/cleanup-duplicate-groups.ts",
         "packages/tokens/scripts/generate-css-vars.ts",
-        // Rolldown cannot parse this entry (`import type` after a value import), so v8 reports 0%.
         "apps/portfolio/app/layout.tsx",
       ],
     },

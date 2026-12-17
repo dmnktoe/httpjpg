@@ -189,7 +189,6 @@ export const SITE_COOKIES: readonly SiteCookieInfo[] = [
   },
 ];
 
-// This is an explicit Reject All with analytics and media off, not the implied defaults (`impliedConsent`).
 export const DEFAULT_CONSENT_STATE: ConsentState = {
   analytics: false,
   monitoring: true,
@@ -220,5 +219,4 @@ export function isCategoryAllowed(
 export const CONSENT_COOKIE_NAME = "httpjpg_consent";
 export const CONSENT_COOKIE_EXPIRY = 365;
 
-// Consent stored under another version is discarded, so bump this on schema changes.
 export const CONSENT_VERSION = 2;

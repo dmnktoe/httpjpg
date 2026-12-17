@@ -20,8 +20,6 @@ export class StoryblokMapiError extends Error {
   }
 }
 
-// The composer posts Storyblok uploads `no-cors` and cannot read the answer, so a failed one
-// shows only here; it tells the client to upload its files again instead of reusing them.
 export class UnfinishedUploadError extends StoryblokMapiError {
   readonly assetId: number;
 
@@ -94,7 +92,6 @@ export async function finishAssetUpload(config: MapiConfig, assetId: number): Pr
   }
 }
 
-// A refused token or a rate limit says nothing about the file itself.
 function isRefusal(status: number): boolean {
   return status === 401 || status === 403 || status === 429;
 }

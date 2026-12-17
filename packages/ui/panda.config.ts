@@ -234,7 +234,6 @@ export default defineConfig({
   },
 
   outdir: "styled-system",
-  // Production hashes the `jpg` vars, so never hand-write `var(--jpg-*)`.
   prefix: "jpg",
   jsxFramework: "react",
   minify: pandaCliProduction,

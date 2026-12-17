@@ -13,10 +13,8 @@ interface LockedStyles {
   bodyOverscrollBehavior: string;
 }
 
-// The menu and the palette can both be open, so the lock is ref-counted and only the last holder restores scroll.
 let lockCount = 0;
 let previous: LockedStyles | null = null;
-// A rotation can shorten the page below the captured offset and another undo it, so the offset is kept apart.
 let capturedScrollY = 0;
 let heldScrollY = 0;
 const lockListeners = new Set<() => void>();
@@ -32,7 +30,6 @@ function acquire() {
   if (lockCount !== 1) {
     return;
   }
-  // Freezing fires a synthetic scroll to 0 that the header veil must skip, so the count comes first.
   notifyLockListeners();
   freeze();
 }
@@ -71,7 +68,6 @@ function freeze() {
   body.style.width = "100%";
   body.style.overscrollBehavior = "none";
 
-  // The listener belongs to the lock, not to each holder, so per-holder cleanup would drop it.
   window.addEventListener("resize", reclamp);
   window.addEventListener("orientationchange", reclamp);
 }

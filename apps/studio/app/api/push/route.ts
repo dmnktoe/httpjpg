@@ -90,7 +90,6 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    // The entry keeps its `_uid`, so Storyblok updates the blok and the Visual Editor's `_editable` refs survive.
     const existing = body[idx] as { _uid?: string };
     body[idx] = existing?._uid ? { ...payload.grid, _uid: existing._uid } : payload.grid;
     appliedAt = idx;

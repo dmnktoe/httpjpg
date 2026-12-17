@@ -27,7 +27,6 @@ interface AskSource {
   kind: "work" | "page";
 }
 
-// The action comes from the answer's citation, not from the model, so it cannot invent a destination.
 function navigateAction(answer: string, sources: AskSource[]): AskNavigateAction | null {
   const cited = firstCitedSource(answer, sources.length);
   if (cited === null) {

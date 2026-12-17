@@ -9,14 +9,13 @@ export const VIDEO_START_TIMEOUT_MS = 8000;
 function rewind(video: HTMLVideoElement) {
   try {
     video.currentTime = 0;
-  } catch {
-    // `currentTime` throws before the metadata is ready and would abort `play()`.
-  }
+  } catch {}
 }
 
 export interface SlideshowVideoSlideProps {
   videoUrl: string;
   videoPoster?: string;
+  priority: boolean;
   aspectRatio: string;
   holdUntilEnded: boolean;
   isActive: boolean;
@@ -26,6 +25,7 @@ export interface SlideshowVideoSlideProps {
 export function SlideshowVideoSlide({
   videoUrl,
   videoPoster,
+  priority,
   aspectRatio,
   holdUntilEnded,
   isActive,
@@ -75,6 +75,7 @@ export function SlideshowVideoSlide({
     <Video
       src={videoUrl}
       poster={videoPoster}
+      posterPriority={priority}
       aspectRatio={aspectRatio}
       objectFit="cover"
       mediaRef={videoRef}

@@ -24,7 +24,6 @@ interface AssetDimensions {
   height: number;
 }
 
-// Storyblok asset URLs embed the natural size as `/f/<space>/<W>x<H>/`, but videos and SVGs have none.
 export function storyblokAssetDimensions(filename: string): AssetDimensions | undefined {
   const match = /\/f\/\d+\/(\d+)x(\d+)\//.exec(filename);
   if (!match) {

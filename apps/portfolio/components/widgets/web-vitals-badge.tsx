@@ -16,7 +16,6 @@ import {
 export function WebVitalsBadge() {
   const [vitals, setVitals] = useState<Partial<Record<VitalName, number>>>({});
 
-  // `useReportWebVitals` never unsubscribes, so a new callback per render would stack another observer.
   const reportVital = useCallback((metric: VitalMetricLike) => {
     const name = metric.name;
     if (!isVitalName(name) || !SHOWN_VITALS.includes(name)) {

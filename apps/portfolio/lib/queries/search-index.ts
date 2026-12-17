@@ -103,11 +103,9 @@ export async function getSearchIndex(): Promise<SearchDocument[]> {
     }
   }
 
-  // `getStories` swallows errors, so an empty answer is an outage and must not be cached.
   if (stories.length === 0) {
     throw new Error("Storyblok returned no published stories for the search index");
   }
-  // A later page that came back empty is one too, or the index would miss its stories for the hour.
   if (stories.length < expected) {
     throw new Error(
       `Storyblok returned ${stories.length} of ${expected} published stories for the search index`,

@@ -14,7 +14,6 @@ export interface VisitorCount {
 
 export type VisitorFetchResult = ({ ok: true } & VisitorCount) | HttpFailure;
 
-// Umami 2 sends `{ value, prev }`, Umami 3 a bare number.
 type UmamiMetric = number | { value?: number } | undefined;
 
 interface UmamiStatsResponse {
@@ -22,7 +21,6 @@ interface UmamiStatsResponse {
   pageviews?: UmamiMetric;
 }
 
-// Older Umami instances answer `{ x }` or `[{ x }]`, newer ones `{ visitors }`.
 type UmamiActiveResponse = { visitors?: number; x?: number } | Array<{ x?: number }>;
 
 const HINT = "Check UMAMI_API_KEY (an umami_… key) and that its user can see the website.";

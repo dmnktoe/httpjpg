@@ -12,10 +12,8 @@ export interface ReadStoryOptions {
 
 export async function readStory(slug: string, options: ReadStoryOptions = {}) {
   const { draft = false, relations, language } = options;
-  // The relations are sorted, so each relation set has one cache entry.
   const sortedRelations = relations ? [...relations].sort() : [];
   if (draft) {
-    // An uncached read waits for request time, or the prerender pass aborts the fetch.
     await connection();
     return loadStory(slug, sortedRelations, language, true);
   }
@@ -27,7 +25,6 @@ async function readPublishedStory(slug: string, relations: string[], language?: 
   cacheTag(CMS_TAGS.story(slug), CMS_TAGS.stories);
   const story = await loadStory(slug, relations, language, false);
   if (!story) {
-    // A miss or failed fetch is held for seconds, not the hour, because throwing would fail the prerender.
     cacheLife("seconds");
     return story;
   }
@@ -48,7 +45,6 @@ async function loadStory(
     resolve_relations: resolveRelations,
     ...(language ? { language } : {}),
   });
-  // Until the space has the locale, `language=de` answers 404, so this falls back to the default.
   if (!story && language) {
     return api.getStory({ slug, resolve_relations: resolveRelations });
   }

@@ -7,7 +7,6 @@ export async function flushClientCache(): Promise<void> {
   await getStoryblokApi().client.flushCache();
 }
 
-// `expire: 0` instead of stale-while-revalidate, so the next visitor gets the new content.
 export function expireStory(slug: string): string[] {
   return expireTags([CMS_TAGS.story(slug), CMS_TAGS.stories]);
 }

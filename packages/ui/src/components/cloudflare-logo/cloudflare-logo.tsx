@@ -3,7 +3,6 @@ import type { SystemStyleObject } from "styled-system/types";
 
 import { Box } from "../box/box";
 
-// This is the native width of `apps/portfolio/public/images/footer/cloudflare_logo.png`.
 const INTRINSIC_WIDTH = 596;
 const INTRINSIC_HEIGHT = 104;
 

@@ -13,7 +13,6 @@ export interface SentryRuntimeConfig {
   isEnabled: boolean;
 }
 
-// Client and edge pass `publicEnv`, so zod stays out of the browser.
 export function getSentryConfig({
   dsn,
   enableInDev,

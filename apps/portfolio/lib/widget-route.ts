@@ -95,7 +95,6 @@ export function widgetRoute(
   handler: (context: WidgetRouteContext) => Promise<NextResponse>,
 ): (request: NextRequest) => Promise<NextResponse> {
   return async function handleWidgetRequest(request: NextRequest): Promise<NextResponse> {
-    // Without it Cache Components prerenders the handler and skips both checks.
     await connection();
     const limited = await enforceRateLimit(request);
     if (limited) {

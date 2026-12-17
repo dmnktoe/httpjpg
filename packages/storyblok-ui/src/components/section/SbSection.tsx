@@ -12,7 +12,6 @@ export interface SbSectionProps {
 
 export const SbSection = memo(function SbSection({ blok }: SbSectionProps) {
   const { content, bgColor, useContainer, containerSize, containerAlign } = blok;
-  // Section's default 16 is restated, so a tablet-only value does not drop it on mobile.
   const spacing = spacingStyle(blok, { pt: "16", pb: "16" });
   if (!content?.length) {
     return null;

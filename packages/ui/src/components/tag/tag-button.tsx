@@ -45,7 +45,6 @@ export const TagButton = forwardRef<HTMLButtonElement, TagButtonProps>(function 
         className,
       )}
       {...props}
-      // This comes after the spread, so a caller's `aria-pressed` cannot contradict what is on screen.
       aria-pressed={isActive}
     >
       {showMarker && <TagMarker />}

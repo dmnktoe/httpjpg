@@ -5,7 +5,6 @@ export interface WorkTagCount {
   count: number;
 }
 
-// Ties sort alphabetically, so server and client agree.
 export function collectWorkTags(works: WorkCardProps[]): WorkTagCount[] {
   const counts = new Map<string, number>();
 

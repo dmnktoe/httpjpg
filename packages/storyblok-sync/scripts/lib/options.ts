@@ -40,7 +40,6 @@ const proseMaxWidthLabels: Record<string, string> = {
   "100ch": "Extra Wide (100ch)",
 };
 
-// This mirrors `OverlayPattern` in `@httpjpg/ui` by hand, because storyblok-sync does not depend on ui.
 export const OVERLAY_PATTERN_OPTIONS = [
   { name: "None (off)", value: "none" },
   { name: "Random (per image)", value: "random" },
@@ -63,7 +62,6 @@ export const SITE_LOCALE_OPTIONS = [
   { name: "English · UK (en_GB)", value: "en_GB" },
 ];
 
-// The free plan caps datasources at 10 and tokens never change, so these are inline options.
 export const inlineOptions = {
   width: CMS_OPTIONS.width.map((value) => ({ name: widthLabels[value], value })),
   imageWidth: CMS_OPTIONS.imageWidth.map((value) => ({ name: value, value })),

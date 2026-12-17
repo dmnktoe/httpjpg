@@ -21,7 +21,6 @@ export interface TweetTimelinePost {
 
 export interface TweetTimelineProps {
   name: string;
-  /** Left out while the profile is unknown: no `@handle` and no Follow link then. */
   handle?: string;
   profileHref?: string;
   avatarSrc?: string | null;

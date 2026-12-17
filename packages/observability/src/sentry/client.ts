@@ -1,10 +1,5 @@
 import { publicEnv } from "@httpjpg/env/public";
-import {
-  captureException,
-  captureRouterTransitionStart,
-  getClient,
-  init,
-} from "@sentry/nextjs";
+import { captureException, captureRouterTransitionStart, getClient, init } from "@sentry/nextjs";
 
 import { getSentryConfig } from "./config";
 

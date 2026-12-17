@@ -11,7 +11,6 @@ export function hasStoryblokEditorParams(searchParams: URLSearchParams): boolean
   return false;
 }
 
-// Only Storyblok may frame the site and it drops `_storyblok*`, so iframe navigations count too.
 export function isStoryblokEditorRequest(request: NextRequest): boolean {
   if (hasStoryblokEditorParams(request.nextUrl.searchParams)) {
     return true;

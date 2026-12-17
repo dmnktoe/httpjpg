@@ -7,7 +7,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import GlobalError from "./global-error";
 
-// React refuses to mount `<html>` and `<body>` in a detached container, so this renders into the document.
 function renderGlobalError(error: Error & { digest?: string }, reset = vi.fn()) {
   return { reset, ...render(<GlobalError error={error} reset={reset} />, { container: document }) };
 }

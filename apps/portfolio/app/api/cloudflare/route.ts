@@ -13,7 +13,6 @@ import {
 import { WIDGET_FAILURE_MAX_AGE, WIDGET_MAX_AGE } from "@/lib/queries/widget-status";
 import { widgetRoute } from "@/lib/widget-route";
 
-// The colo is per visitor, so only the browser may cache this.
 const EDGE_MAX_AGE = 60;
 
 export const GET = widgetRoute(

@@ -45,7 +45,6 @@ export const SbGrid = memo(function SbGrid({ blok }: SbGridProps) {
         justify={justify || undefined}
         justifyContent={justifyContent || undefined}
         flow={flow || undefined}
-        // Without isolation a negative item z-index paints behind ancestor backgrounds.
         css={{ isolation: "isolate", ...spacing.css }}
         style={spacing.style}
       >

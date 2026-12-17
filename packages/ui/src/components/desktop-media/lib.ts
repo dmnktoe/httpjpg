@@ -102,7 +102,6 @@ export function desktopMediaLayoutRatio(item: DesktopMediaItem, kind: DesktopMed
   return knownMediaRatio(item) ?? (kind === "video" ? 16 / 9 : 4 / 3);
 }
 
-// Capping the height directly would crop a video's controls, so the window narrows instead.
 export function desktopMediaWindowWidth(frameWidth: number, ratio: number): string {
   return `min(${frameWidth}px, calc(100vw - ${2 * DESKTOP_MEDIA_VIEWPORT_MARGIN_PX}px), calc(${DESKTOP_MEDIA_BODY_MAX_HEIGHT} * ${roundRatio(ratio)} + ${CHROME_X}))`;
 }
@@ -118,12 +117,10 @@ function roundRatio(ratio: number): number {
   return Math.round(ratio * 10000) / 10000;
 }
 
-// This matches the drag clamp.
 export const DESKTOP_MEDIA_VIEWPORT_MARGIN_PX = 8;
 
 export const DESKTOP_MEDIA_MAX_HEIGHT = "min(72vh, 800px)";
 
-// This must match the window's styles: a title bar of `h: "8"` (2rem) and a 1px border all round.
 const CHROME_X = "2px";
 const CHROME_Y = "(2rem + 2px)";
 

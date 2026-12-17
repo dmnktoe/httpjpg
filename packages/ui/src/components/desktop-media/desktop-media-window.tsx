@@ -92,10 +92,9 @@ export function DesktopMediaWindow({
         data-desktop-titlebar=""
         className={css({
           display: "flex",
-          alignItems: "center",
           flexShrink: "0",
+          alignItems: "center",
           gap: "2",
-          // `lib.ts` subtracts this height to size the window, so it is fixed, not a minimum.
           h: "8",
           px: "2",
           fontFamily: "mono",

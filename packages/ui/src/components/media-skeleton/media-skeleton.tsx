@@ -1,6 +1,5 @@
 import { css } from "styled-system/css";
 
-// Production hashes hand-written vars, so colours use `{colors.*}`; `background` would reset the size, so this sets `backgroundImage`.
 const skeletonClass = css({
   position: "absolute",
   inset: 0,

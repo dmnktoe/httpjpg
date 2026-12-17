@@ -14,7 +14,6 @@ export function isAppLocale(value: string): value is AppLocale {
   return (APP_LOCALES as readonly string[]).includes(value);
 }
 
-// Storyblok answers 404 when the space's default locale is sent as `language`.
 export function storyblokLanguageParam(locale: AppLocale): string | undefined {
   return locale === DEFAULT_LOCALE ? undefined : locale;
 }
@@ -41,7 +40,6 @@ export function firstSearchParam(value: string | string[] | undefined): string |
   return value;
 }
 
-// Storyblok sends `_storyblok_lang=default` for the space's default language (English).
 export function localeFromStoryblokLang(raw: string | string[] | undefined): AppLocale {
   const value = firstSearchParam(raw);
   if (!value || value === "default") {
@@ -106,8 +104,6 @@ export function htmlLangForPath(pathname: string, fallback?: string): string {
   return fallback || DEFAULT_LOCALE;
 }
 
-// The same `<html lang>` the root layout picks: the path on localized stories, then the
-// story's own `language`, then the site locale.
 export function pageHtmlLang(
   locale: AppLocale,
   slug: string,

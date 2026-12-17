@@ -1,6 +1,5 @@
 import { defineRecipe } from "@pandacss/dev";
 
-// Panda only pre-generates `cva` variants it sees as literals, so this is a config recipe.
 export const paragraphRecipe = defineRecipe({
   className: "paragraph",
   staticCss: ["*"],

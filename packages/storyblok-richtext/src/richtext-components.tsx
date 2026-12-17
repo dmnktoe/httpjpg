@@ -137,7 +137,6 @@ function ImageRenderer({ attrs }: StoryblokReactRichTextProps<"image">) {
   );
 }
 
-// Storyblok asset URLs embed the natural size as `/f/<space>/<W>x<H>/`.
 function dimensionsFromSrc(src: string): { width: number; height: number } | undefined {
   const match = /\/(\d+)x(\d+)\//.exec(src);
   if (!match) {

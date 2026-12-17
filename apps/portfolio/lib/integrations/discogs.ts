@@ -50,7 +50,6 @@ const CRATE_SIZE = 12;
 const CRATE_COVER_PX = 192;
 
 const TOKEN_HINT = "Check DISCOGS_TOKEN, the Discogs username, and that the collection is public.";
-// Discogs answers 401 to anonymous requests, even for a public collection.
 const NO_TOKEN_HINT =
   "Set DISCOGS_TOKEN (a personal access token from discogs.com/settings/developers): Discogs refuses requests without one.";
 

@@ -101,7 +101,6 @@ export function CopyrightLabel({
   );
 }
 
-// Under `mixed` the © stays upright (VO=U), so the 180° flip would stand it on its head.
 const INLINE_CREDIT_STYLES = {
   display: "block",
   position: "absolute",

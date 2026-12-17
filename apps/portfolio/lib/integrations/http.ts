@@ -15,7 +15,6 @@ export interface FetchWithTimeoutOptions extends Omit<RequestInit, "signal"> {
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
-// Discogs refuses requests without a user agent, and GitHub asks for one.
 export const API_USER_AGENT = "httpjpg.com/1.0 (+https://www.httpjpg.com)";
 
 export async function fetchWithTimeout(

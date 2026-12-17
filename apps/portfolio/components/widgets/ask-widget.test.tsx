@@ -146,7 +146,6 @@ describe("AskWidget", () => {
     ["the route changes", "route"],
     ["the shortcut closes it", "shortcut"],
   ])("stops a streaming answer when %s", async (_, how) => {
-    // A stream that never ends: only an abort can stop it.
     const fetchMock = mockFetch({ askBody: new ReadableStream() });
     const { rerender } = render(<AskWidget />);
     openPalette();

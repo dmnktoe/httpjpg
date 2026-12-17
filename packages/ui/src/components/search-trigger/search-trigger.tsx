@@ -22,7 +22,6 @@ export interface SearchTriggerProps {
 }
 
 export function SearchTrigger({ onTrigger, label = "search", css: cssProp }: SearchTriggerProps) {
-  // A guess would swap the text under the reader, so this stays undefined until the platform is known.
   const isCoarse = useSyncExternalStore(subscribePointer, getCoarseSnapshot, getServerUnknown);
   const isApple = useSyncExternalStore(subscribeNever, getAppleSnapshot, getServerUnknown);
 

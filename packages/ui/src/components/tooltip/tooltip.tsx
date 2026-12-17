@@ -63,7 +63,6 @@ export function Tooltip({
     middleware: [
       flip(),
       shift({ padding: VIEWPORT_PADDING }),
-      // floating-ui's arrow middleware takes the ref object, not `.current`.
       // oxlint-disable-next-line react/refs
       arrow({ element: tailRef, padding: TAIL_PADDING }),
     ],

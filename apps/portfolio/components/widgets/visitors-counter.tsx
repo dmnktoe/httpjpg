@@ -32,7 +32,6 @@ export function VisitorsCounter() {
       >
         {digits.map((digit, index) => (
           <Box
-            // The positions never move, so the index is the digit's identity.
             key={index}
             as="span"
             css={{

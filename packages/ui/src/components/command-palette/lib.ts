@@ -1,4 +1,3 @@
-// Shorter terms only mark whole words, the same rule the server ranks by.
 const MIN_PREFIX_LENGTH = 4;
 
 const MAX_SNIPPET_LENGTH = 240;

@@ -8,7 +8,6 @@ import { useDockOpener } from "@/components/providers/dock-provider";
 
 const HOME_TIMEZONE = "Europe/Berlin";
 
-// Intl throws on an unknown zone and an unset one means the visitor's, so this always names the home zone.
 function resolveTimezone(timezone: string | undefined): string {
   if (!timezone) {
     return HOME_TIMEZONE;

@@ -8,7 +8,6 @@ import { type GridColumns, gridTemplate } from "./lib";
 
 export type { GridColumns };
 
-// The CMS sends `row-dense`, but CSS `grid-auto-flow` needs a space (`row dense`).
 const GRID_AUTO_FLOW = {
   row: "row",
   column: "column",
@@ -91,7 +90,6 @@ export const Grid = forwardRef<HTMLDivElement, GridProps>(
 
 Grid.displayName = "Grid";
 
-// Every breakpoint is always set, so nested grids never inherit.
 function columnVars(base: GridColumns, md = base, lg = md): CSSProperties {
   return {
     "--grid-cols": gridTemplate(base),

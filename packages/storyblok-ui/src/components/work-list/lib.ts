@@ -19,7 +19,6 @@ export interface WorkStory {
 
 const BASE_URL = "/work";
 
-// Chips come from `content.tags`, never from `tag_list`, which is the header nav's Projects/Websites axis.
 export function toWorkCardProps(story: WorkStory) {
   const title = story.content?.title || story.name;
   const tags = workTagLabels(story.content?.tags);
@@ -45,7 +44,6 @@ export function parseCols(value: string | undefined): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-// Unresolved relations (UUIDs, e.g. an unpublished work) are skipped.
 export function resolveStories(items: Array<string | WorkStory> | undefined): WorkStory[] {
   return (items ?? []).filter(isStory);
 }

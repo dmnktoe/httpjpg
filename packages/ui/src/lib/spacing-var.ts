@@ -1,13 +1,11 @@
 import { type Token, token } from "styled-system/tokens";
 
-// Spacing keys go through the token map, which survives hashing.
 export function spacingVar(value: string | number | null | undefined): string | undefined {
   if (value === undefined || value === null || value === "") {
     return undefined;
   }
   const key = String(value);
   const path = `spacing.${key}` as Token;
-  // Negative tokens point their `variable` at the positive one, so the value carries the `calc()`.
   const resolved = key.startsWith("-") ? token(path) : token.var(path);
   if (resolved) {
     return resolved;

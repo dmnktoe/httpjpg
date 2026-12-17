@@ -213,6 +213,15 @@ describe("Dock", () => {
     await waitFor(() => expect(button.style.width).toBe("2.5rem"));
   });
 
+  it("measures no slot while the pointer is away, so loading forces no layout", () => {
+    const measure = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
+
+    render(<Dock items={ITEMS} onOpen={() => {}} />);
+
+    expect(measure).not.toHaveBeenCalled();
+    measure.mockRestore();
+  });
+
   it("stays still for visitors who asked for less motion", async () => {
     mockReducedMotion.mockReturnValue(true);
     render(<Dock items={ITEMS} onOpen={() => {}} />);

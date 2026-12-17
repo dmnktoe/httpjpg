@@ -57,6 +57,7 @@ export {
   firstImageFilename,
   isVideoAsset,
   toSlideshowImage,
+  toSlideshowImages,
 } from "./media-utils";
 export { storyblokEditHref } from "./editable";
 export { validateStoryblokPreviewToken } from "./preview";

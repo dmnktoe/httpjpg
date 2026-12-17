@@ -9,6 +9,11 @@ describe("imagePreset", () => {
     expect(imagePreset.blur(undefined)).toBe("");
     expect(imagePreset.full(undefined)).toBe("");
     expect(imagePreset.avatar(undefined)).toBe("");
+    expect(imagePreset.poster(undefined)).toBe("");
+  });
+
+  it("builds a 1280px wide video poster, a step of the slideshow's srcset", () => {
+    expect(imagePreset.poster(filename)).toContain("/m/1280x0");
   });
 
   it("builds a 192px square smart crop for an avatar", () => {

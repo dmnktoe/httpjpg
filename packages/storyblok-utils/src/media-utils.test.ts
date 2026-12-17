@@ -4,6 +4,7 @@ import {
   firstImageFilename,
   isVideoAsset,
   toSlideshowImage,
+  toSlideshowImages,
 } from "./media-utils";
 
 describe("isVideoAsset", () => {
@@ -49,6 +50,31 @@ describe("toSlideshowImage", () => {
       "default alt",
     );
     expect(result.alt).toBe("default alt");
+  });
+});
+
+describe("toSlideshowImages", () => {
+  const video = (name: string) => ({ filename: `https://a.storyblok.com/f/1/${name}.mp4` });
+  const picture = (name: string) => ({ filename: `https://a.storyblok.com/f/1/${name}.jpg` });
+
+  it("gives each video the poster of its place among the videos", () => {
+    const slides = toSlideshowImages(
+      [video("first"), picture("between"), video("second")],
+      "fallback",
+      [picture("poster-1"), picture("poster-2")],
+    );
+
+    expect(slides[0].videoPoster).toContain("/poster-1.jpg/m/1280x0");
+    expect(slides[1].videoPoster).toBeUndefined();
+    expect(slides[2].videoPoster).toContain("/poster-2.jpg/m/1280x0");
+  });
+
+  it("leaves a video without a poster when there are fewer posters than videos", () => {
+    const slides = toSlideshowImages([video("first"), video("second")], "fallback", [
+      picture("poster-1"),
+    ]);
+
+    expect(slides[1].videoPoster).toBeUndefined();
   });
 });
 

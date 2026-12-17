@@ -75,6 +75,11 @@ describe("Video", () => {
     expect(container.querySelector("video")).toHaveStyle({ opacity: "0" });
   });
 
+  it("shows an autoplaying video before it has loaded, so its first frame needs no hydration", () => {
+    const { container } = render(<Video src="/clip.mp4" autoPlay muted controls={false} />);
+    expect(container.querySelector("video")).toHaveStyle({ opacity: "1" });
+  });
+
   it("reveals the media once it has loaded", () => {
     const { container } = render(<Video src="/clip.mp4" controls={false} />);
     const video = container.querySelector("video") as HTMLVideoElement;

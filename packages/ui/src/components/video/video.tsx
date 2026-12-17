@@ -102,6 +102,8 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     const useIntrinsicLayout = isNative && !containerAspectRatio;
     const resolvedPoster = poster?.trim() ? poster.trim() : undefined;
     const showPosterOverlay = Boolean(resolvedPoster) && isNative && !hasPlayed;
+    // An autoplaying video starts before hydration; hidden until then, a hero's first frame is not its largest paint.
+    const isHiddenUntilReady = isLoading && !(isNative && autoPlay);
 
     const handleReady = useCallback(() => {
       setIsLoading(false);
@@ -212,7 +214,7 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
             onError={handleReady}
             className={cx(useIntrinsicLayout ? intrinsicMediaClass : mediaClass, className)}
             style={{
-              opacity: isLoading ? 0 : 1,
+              opacity: isHiddenUntilReady ? 0 : 1,
               ...(useIntrinsicLayout ? {} : { objectFit }),
               ...style,
             }}

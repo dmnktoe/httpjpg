@@ -40,7 +40,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "chromatic": "^18.19.1",
+    "chromatic": "^19.0.0",
     "motion": "catalog:",
     "storybook": "^11.0.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",

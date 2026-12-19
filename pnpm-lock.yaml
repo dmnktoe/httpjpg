@@ -132,8 +132,8 @@ importers:
         specifier: ^1.17.0
         version: 1.17.0(next@16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@hookform/resolvers':
-        specifier: ^7.0.16
-        version: 7.0.20(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+        specifier: ^7.0.21
+        version: 7.0.22(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
       '@httpjpg/ai':
         specifier: workspace:*
         version: link:../../packages/ai
@@ -517,8 +517,8 @@ importers:
         specifier: workspace:*
         version: link:../env
       storyblok-js-client:
-        specifier: ^7.9.1
-        version: 7.9.1
+        specifier: ^7.9.2
+        version: 7.9.2
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -574,8 +574,8 @@ importers:
         specifier: workspace:*
         version: link:../tokens
       '@storyblok/schema':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.1.0
+        version: 1.2.0
       dotenv:
         specifier: 'catalog:'
         version: 18.0.10
@@ -1335,8 +1335,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@hookform/resolvers@7.0.20':
-    resolution: {integrity: sha512-G2Kq9VE5prf/d+Djo3Y+bHboieQtGYXRM+hKveegG3y5ZaOi54zvFxoNl+qKlLM/ikjU9x+oTgg09s7ydURwCg==}
+  '@hookform/resolvers@7.0.22':
+    resolution: {integrity: sha512-Wmto+c1F6cpP1NUfGImUqFczpZDvUgpoE7HHXTNDfWVLheLFcoEiXfqC3OQ5YCXyYrBY9I1Sv/N/RXNNTfjCHg==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -2876,8 +2876,8 @@ packages:
   '@storyblok/richtext@5.5.2':
     resolution: {integrity: sha512-fEcsUW5cyv8O0ZeMe1cDRYNG79qthfwFV53wgYFoBMvAHb1iyDPGe1tg5o4vnIx392ssCbA+1IyaQyoSnBczGg==}
 
-  '@storyblok/schema@1.0.0':
-    resolution: {integrity: sha512-vVDYfqqHSQPBrP0HcDhhs9UBDy18eBzFJ3tfgqs2s5I1+tQFivu5be05+ePjgFHTJ3TigyqzEfYh1eyjfFXyaA==}
+  '@storyblok/schema@1.2.0':
+    resolution: {integrity: sha512-S7euxIqXoll54zsWQaroSL0kMHJsexuxjAZNV+j8u3hgKO9iqNR+US64ESUWBPc1u6HvgFm66VzSEi1Rf2Lz+g==}
 
   '@storybook/addon-docs@11.0.6':
     resolution: {integrity: sha512-DI/7vbks1KTszLGNlaBzrNDBSX9//vcdkupFmCsXpSqfFj0HsUWLjceuMa5oWCwAGDIITF9tb0qJILTVOERGfA==}
@@ -4794,8 +4794,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storyblok-js-client@7.9.1:
-    resolution: {integrity: sha512-SZebYdrPdLohetEvmEbHmNniJJeGI0od/MQ1zHGJ6USceGBDIILQF6OVOf15FbbZQTQoSMCiCUGH1+teNjp4EQ==}
+  storyblok-js-client@7.9.2:
+    resolution: {integrity: sha512-ZFK5lX4W+sv+9qW/iMNPQb2blYwc1ELjKG1UMRvAejvb12JlSASkPB+UsYzxUJNeWnRhevUrVgQWWu71ZlUc7Q==}
 
   storybook@11.0.6:
     resolution: {integrity: sha512-aJkDVeXiFmxhNFdlR7XpMg4wHycbTM8Pjn3DFK+s/e3Hh1Y6gj6XjYCNVSQj0SRsTabGAzJKFdrswvxe9uBMqA==}
@@ -5694,7 +5694,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@hookform/resolvers@7.0.20(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@7.0.22(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.93.0(@types/react@19.3.4)(react@19.3.1)
@@ -6832,7 +6832,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@storyblok/schema@1.0.0':
+  '@storyblok/schema@1.2.0':
     dependencies:
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7
@@ -8676,7 +8676,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storyblok-js-client@7.9.1: {}
+  storyblok-js-client@7.9.2: {}
 
   storybook@11.0.6(@types/react@19.3.4)(prettier@3.2.5)(react@19.3.1):
     dependencies:

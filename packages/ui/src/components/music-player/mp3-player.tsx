@@ -6,6 +6,8 @@ import { css } from "styled-system/css";
 import { Box } from "../box/box";
 import { VStack } from "../stack/stack";
 import { formatTime } from "./lib";
+import { TrackArtwork } from "./track-artwork";
+import { TrackInfo } from "./track-info";
 
 export interface MP3PlayerProps {
   src: string;
@@ -95,59 +97,10 @@ export const MP3Player = forwardRef<HTMLDivElement, MP3PlayerProps>(
         <VStack gap="3">
           {(showArtwork || showInfo) && (
             <Box css={{ display: "flex", alignItems: "center", gap: 3 }}>
-              {showArtwork && artwork && (
-                <Box
-                  css={{
-                    display: "flex",
-                    flexShrink: 0,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    w: 16,
-                    h: 16,
-                    background: "neutral.100",
-                    borderRadius: "sm",
-                    overflow: "hidden",
-                  }}
-                >
-                  <img
-                    src={artwork}
-                    alt={title || "Album artwork"}
-                    className={css({
-                      w: "full",
-                      h: "full",
-                      objectFit: "cover",
-                    })}
-                  />
-                </Box>
-              )}
+              {showArtwork && artwork && <TrackArtwork src={artwork} title={title} />}
               {showInfo && (title || artist) && (
                 <Box css={{ flex: 1, minW: 0 }}>
-                  {title && (
-                    <Box
-                      css={{
-                        fontFamily: "mono",
-                        fontSize: "sm",
-                        fontWeight: "semibold",
-                        letterSpacing: "wide",
-                        truncate: true,
-                      }}
-                    >
-                      {title}
-                    </Box>
-                  )}
-                  {artist && (
-                    <Box
-                      css={{
-                        mt: 0.5,
-                        opacity: 60,
-                        fontFamily: "mono",
-                        fontSize: "xs",
-                        truncate: true,
-                      }}
-                    >
-                      {artist}
-                    </Box>
-                  )}
+                  <TrackInfo title={title} artist={artist} />
                 </Box>
               )}
             </Box>

@@ -13,7 +13,13 @@ import {
   isInlineCopyright,
 } from "../copyright-label/copyright-label";
 import { MediaSkeleton } from "../media-skeleton/media-skeleton";
-import { getVimeoId, getYouTubeId, resolveAspectRatio, resolveMediaAspectRatio } from "./lib";
+import {
+  getVimeoHash,
+  getVimeoId,
+  getYouTubeId,
+  resolveAspectRatio,
+  resolveMediaAspectRatio,
+} from "./lib";
 import { VideoControls } from "./video-controls";
 
 export type VideoSource = "native" | "youtube" | "vimeo";
@@ -182,7 +188,8 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
         />
       );
     } else if (source === "vimeo") {
-      const params = `autoplay=${shouldAutoPlay ? 1 : 0}&loop=${loop ? 1 : 0}&muted=${muted ? 1 : 0}&controls=${controls ? 1 : 0}`;
+      const hash = getVimeoHash(src);
+      const params = `${hash ? `h=${hash}&` : ""}autoplay=${shouldAutoPlay ? 1 : 0}&loop=${loop ? 1 : 0}&muted=${muted ? 1 : 0}&controls=${controls ? 1 : 0}`;
       media = (
         <iframe
           src={`https://player.vimeo.com/video/${getVimeoId(src)}?${params}`}

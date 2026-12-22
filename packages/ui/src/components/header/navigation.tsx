@@ -7,6 +7,8 @@ import { SearchTrigger } from "../search-trigger/search-trigger";
 import { ExpandableLinks } from "./expandable-links";
 import { Favicon } from "./favicon";
 import type { HeaderProps, NavClickPayload, NavItem } from "./header";
+import { workClickPayload } from "./work-nav";
+import { WorkNavEmpty } from "./work-nav-empty";
 import { WorkNavLink } from "./work-nav-link";
 
 export function Navigation({
@@ -123,27 +125,12 @@ export function Navigation({
                   key={work.id}
                   work={work}
                   variant="projects"
-                  onClick={() =>
-                    emit({
-                      label: work.title,
-                      href: work.isExternal ? work.slug : `/work/${work.slug}`,
-                      source: "desktop",
-                      kind: "work",
-                      variant: "projects",
-                      slug: work.slug,
-                      ...(work.isExternal ? { external: true } : {}),
-                    })
-                  }
+                  onClick={() => emit(workClickPayload(work, "projects", "desktop"))}
                 />
               )}
             />
           ) : (
-            <Box as="span" css={{ opacity: 0.5, fontSize: "xs" }}>
-              ╭─────────────────╮
-              <br />│ ∅ coming soon ∅ │
-              <br />
-              ╰─────────────────╯
-            </Box>
+            <WorkNavEmpty variant="projects" />
           )}
         </Box>
 
@@ -167,27 +154,12 @@ export function Navigation({
                   key={work.id}
                   work={work}
                   variant="websites"
-                  onClick={() =>
-                    emit({
-                      label: work.title,
-                      href: work.isExternal ? work.slug : `/work/${work.slug}`,
-                      source: "desktop",
-                      kind: "work",
-                      variant: "websites",
-                      slug: work.slug,
-                      ...(work.isExternal ? { external: true } : {}),
-                    })
-                  }
+                  onClick={() => emit(workClickPayload(work, "websites", "desktop"))}
                 />
               )}
             />
           ) : (
-            <Box as="span" css={{ opacity: 0.5, fontSize: "xs" }}>
-              ╭───────────────────╮
-              <br />│ ⊹ taking clients ⊹ │
-              <br />
-              ╰───────────────────╯
-            </Box>
+            <WorkNavEmpty variant="websites" />
           )}
         </Box>
       </Box>

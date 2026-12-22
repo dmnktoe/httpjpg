@@ -5,10 +5,11 @@ import { Box } from "../box/box";
 import { NavLink } from "../nav-link/nav-link";
 import { Favicon } from "./favicon";
 import type { WorkItem } from "./header";
+import { workHref, type WorkNavVariant } from "./work-nav";
 
 interface WorkNavLinkProps {
   work: WorkItem;
-  variant: "projects" | "websites";
+  variant: WorkNavVariant;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
@@ -23,7 +24,7 @@ export function WorkNavLink({ work, variant, onClick }: WorkNavLinkProps) {
   return (
     <NavLink
       variant={variant}
-      href={work.isExternal ? work.slug : `/work/${work.slug}`}
+      href={workHref(work)}
       isExternal={work.isExternal}
       showExternalIcon={work.isExternal}
       data-preview-image={work.imageUrl}

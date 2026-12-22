@@ -14,6 +14,8 @@ const ITEMS: LightboxItem[] = [
   { src: "/three.jpg", alt: "Three" },
 ];
 
+const WITH_VIDEO: LightboxItem[] = [{ src: "/clip.mp4", alt: "Clip", video: {} }, ITEMS[1]!];
+
 function setup(overrides: Partial<LightboxProps> = {}) {
   const props: LightboxProps = {
     open: true,
@@ -231,6 +233,39 @@ describe("Lightbox", () => {
     first.focus();
     fireEvent.keyDown(dialog(), { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(last);
+  });
+
+  it("leaves the arrow keys to a video's own sliders", () => {
+    const props = setup({ items: WITH_VIDEO, index: 0 });
+    const seek = screen.getByRole("slider", { name: "Seek" });
+
+    expect(fireEvent.keyDown(seek, { key: "ArrowRight" })).toBe(true);
+    expect(props.onIndexChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "Play" }), { key: "ArrowRight" });
+    expect(props.onIndexChange).toHaveBeenCalledWith(1);
+  });
+
+  it("does not take a drag on a video's slider for a swipe", () => {
+    const props = setup({ items: WITH_VIDEO, index: 0 });
+    const seek = screen.getByRole("slider", { name: "Seek" });
+
+    fireEvent.pointerDown(seek, { clientX: 100 });
+    fireEvent.pointerUp(seek, { clientX: 300 });
+
+    expect(props.onIndexChange).not.toHaveBeenCalled();
+  });
+
+  it("reaches a video's last slider before focus wraps", () => {
+    setup({ items: WITH_VIDEO, index: 0 });
+    const volume = screen.getByRole("slider", { name: "Volume" });
+
+    screen.getByRole("button", { name: "Mute" }).focus();
+    expect(fireEvent.keyDown(dialog(), { key: "Tab" })).toBe(true);
+
+    volume.focus();
+    fireEvent.keyDown(dialog(), { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getAllByRole("button")[0]);
   });
 
   it("warms the neighbouring images so a move lands on a decoded one", () => {

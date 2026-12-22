@@ -63,6 +63,7 @@ const meta = preview.meta({
 });
 
 export const Basic = meta.story({
+  globals: { theme: "light" },
   args: {
     columns: 3,
     gap: 6,
@@ -172,6 +173,7 @@ export const Basic = meta.story({
 
 /** Colored boxes for trying the layout controls. */
 export const BasicWithBoxes = meta.story({
+  globals: { theme: "light" },
   args: {
     columns: 3,
     gap: 6,
@@ -317,13 +319,14 @@ export const BasicWithBoxes = meta.story({
 
 /** Magazine-style 12-column editorial layout. */
 export const MagazineLayout = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
     columns: 12,
     gap: 0,
   },
   render: (args) => (
-    <Grid {...args} css={{ p: "32 16", bg: "white" }}>
+    <Grid {...args} css={{ px: "16", py: "32", bg: "white" }}>
       <GridItem colSpan={8} colStart={3}>
         <Image
           src="https://a.storyblok.com/f/281211/5000x2400/609e58d1fb/outlet-store_slideshow-1.jpg/m/2000x1125/smart/filters:quality(75)"
@@ -474,13 +477,14 @@ export const MagazineLayout = meta.story({
 
 /** Brutalist overlapping layers, magazine-inspired. */
 export const OverlappingLayout = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
     columns: 12,
     gap: 6,
   },
   render: (args) => (
-    <Grid {...args} css={{ p: "16 8", bg: "white" }}>
+    <Grid {...args} css={{ px: "8", py: "16", bg: "white" }}>
       <GridItem colSpan={11} colStart={1}>
         <Box css={{ position: "relative" }}>
           <Image
@@ -494,7 +498,8 @@ export const OverlappingLayout = meta.story({
               right: "8",
               bottom: "-12",
               maxW: "500px",
-              p: "8 12",
+              px: "12",
+              py: "8",
               bg: "white",
               backdropFilter: "blur(8px)",
             }}
@@ -609,6 +614,7 @@ export const AutoFit = meta.story({
 
 /** Minimalist editorial grid with various spans. */
 export const ComplexGrid = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
     columns: 12,

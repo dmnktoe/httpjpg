@@ -66,6 +66,7 @@ export const Basic = meta.story({
 });
 
 export const HorizontalOnly = meta.story({
+  globals: { theme: "light" },
   args: {
     horizontal: true,
     vertical: false,
@@ -84,6 +85,7 @@ export const HorizontalOnly = meta.story({
 });
 
 export const VerticalOnly = meta.story({
+  globals: { theme: "light" },
   args: {
     horizontal: false,
     vertical: true,
@@ -104,6 +106,7 @@ export const VerticalOnly = meta.story({
 
 /** Using flexbox instead of grid. */
 export const WithFlex = meta.story({
+  globals: { theme: "light" },
   args: {
     horizontal: true,
     vertical: true,
@@ -177,6 +180,7 @@ export const HeroSection = meta.story({
 });
 
 export const ModalContent = meta.story({
+  globals: { theme: "light" },
   args: { children: null },
   render: () => (
     <Box

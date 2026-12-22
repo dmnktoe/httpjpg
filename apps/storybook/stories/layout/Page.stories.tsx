@@ -66,6 +66,7 @@ export const Default = meta.story({
 });
 
 export const WithSections = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
     header: {
@@ -95,7 +96,11 @@ export const WithSections = meta.story({
         <Box
           css={{
             display: "grid",
-            gridTemplateColumns: { base: "1", md: "2", lg: "3" },
+            gridTemplateColumns: {
+              base: "minmax(0, 1fr)",
+              md: "repeat(2, minmax(0, 1fr))",
+              lg: "repeat(3, minmax(0, 1fr))",
+            },
             gap: "8",
           }}
         >

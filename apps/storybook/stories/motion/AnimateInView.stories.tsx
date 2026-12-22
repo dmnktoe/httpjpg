@@ -54,6 +54,7 @@ const meta = preview.meta({
 
 /** Default fade-in animation. */
 export const Default = meta.story({
+  globals: { theme: "light" },
   args: {
     animation: "fadeIn",
     duration: 0.6,
@@ -183,6 +184,7 @@ export const WithDelay = meta.story({
 
 /** Multiple animated elements (scroll down to see). */
 export const Multiple = meta.story({
+  globals: { theme: "light" },
   args: { children: null },
   render: () => (
     <Box
@@ -228,6 +230,7 @@ export const Multiple = meta.story({
 
 /** No animation (instant). */
 export const None = meta.story({
+  globals: { theme: "light" },
   args: {
     animation: "none",
     children: (

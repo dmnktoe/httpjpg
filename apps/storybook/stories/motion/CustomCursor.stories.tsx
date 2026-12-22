@@ -8,6 +8,7 @@ import { OPTIMIZED_IMAGES } from "../shared/storybook-fixtures";
 const meta = preview.meta({
   title: "Motion/CustomCursor",
   component: CustomCursor,
+  globals: { theme: "light" },
   parameters: {
     layout: "fullscreen",
   },

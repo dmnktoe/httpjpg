@@ -131,6 +131,7 @@ export const WithHorizontalPadding = meta.story({
 
 /** Multiple sections with different backgrounds. */
 export const MultipleSections = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -178,6 +179,7 @@ export const MultipleSections = meta.story({
 });
 
 export const BrutalistPortfolio = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -313,6 +315,7 @@ export const BrutalistPortfolio = meta.story({
 
 /** Fluid container: full-width content. */
 export const FluidContainer = meta.story({
+  globals: { theme: "light" },
   args: {
     pt: 16,
     pb: 16,

@@ -203,6 +203,7 @@ New blok checklist:
 
 - One-offs: `css({})` from `styled-system/css`. Composition: `<Box css={…}>`.
 - Tokens over hex (`bg: "primary.500"`, `color: "pageFg"`). Hex only for genuinely off-palette decoration.
+- Style maps with a type annotation (`Record<Tone, SystemStyleObject>`) need `css.raw({…})` around each entry: Panda does not follow a lookup in them, so the class lands in the markup without a rule. `packages/ui/src/lib/generated-css.test.tsx` renders the components that have one.
 - Semantic `pageBg` / `pageFg` / `pageBorder` for themed surfaces.
 - Dynamic inline styles: `token.var("colors.success.500")`.
 - Everything Panda emits is namespaced `jpg` (`prefix` in `packages/ui/panda.config.ts`): classes `jpg-d_flex`, vars `--jpg-colors-black`, hashed in production. Assert classes with the prefix in tests; never hand-write `var(--jpg-*)` — use `{colors.*}` / `token.var()`.

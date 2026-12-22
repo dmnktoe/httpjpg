@@ -17,13 +17,14 @@ export interface CalloutProps {
 
 const STAR_BORDER = "*ੈ✩‧₊˚༺☆༻*ੈ✩‧₊˚";
 
-const toneColors: Record<CalloutTone, SystemStyleObject> = {
-  neutral: { color: "pageFg" },
-  info: { color: "primary.900" },
-  success: { color: "success.900" },
-  warning: { color: "warning.900" },
-  danger: { color: "danger.900" },
-  brutalist: { color: "pageFg", fontFamily: "mono" },
+/** `css.raw` lets Panda see each tone: it does not follow a lookup in a typed map. */
+const TONE_STYLES: Record<CalloutTone, SystemStyleObject> = {
+  neutral: css.raw({ color: "pageFg" }),
+  info: css.raw({ color: "primary.900", _pageDark: { color: "primary.200" } }),
+  success: css.raw({ color: "success.900", _pageDark: { color: "success.200" } }),
+  warning: css.raw({ color: "warning.900", _pageDark: { color: "warning.200" } }),
+  danger: css.raw({ color: "danger.900", _pageDark: { color: "danger.200" } }),
+  brutalist: css.raw({ color: "pageFg", fontFamily: "mono" }),
 };
 
 const starBorderClass = css({
@@ -53,7 +54,7 @@ export const Callout = forwardRef<HTMLDivElement, CalloutProps>(function Callout
           gap: "3",
           textAlign: align === "center" ? "center" : "left",
           alignItems: align === "center" ? "center" : "flex-start",
-          ...toneColors[tone],
+          ...TONE_STYLES[tone],
         }),
         cssProp && css(cssProp),
         className,

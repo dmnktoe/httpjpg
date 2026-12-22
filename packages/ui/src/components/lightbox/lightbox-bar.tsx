@@ -1,5 +1,6 @@
 "use client";
 
+import { padCount } from "../../lib/format";
 import { Box } from "../box/box";
 import { LightboxButton } from "./lightbox-button";
 
@@ -45,9 +46,7 @@ export function LightboxBar({
           userSelect: "none",
         }}
       >
-        {hasNavigation
-          ? `[ ${String(current).padStart(2, "0")} / ${String(total).padStart(2, "0")} ]`
-          : "[ 01 ]"}
+        {hasNavigation ? `[ ${padCount(current)} / ${padCount(total)} ]` : "[ 01 ]"}
       </Box>
 
       <Box css={{ display: "flex", alignItems: "center" }}>

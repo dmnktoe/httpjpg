@@ -1,10 +1,12 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import { css, cx } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
+import { padCount } from "../../lib/format";
+import { useMediaQuery } from "../../lib/use-media-query";
 import { Box } from "../box/box";
 import {
   CopyrightLabel,
@@ -69,15 +71,7 @@ export const ScrollClipImage = forwardRef<HTMLDivElement, ScrollClipImageProps>(
     const trackerRef = useRef<HTMLDivElement>(null);
     const maskRef = useRef<HTMLDivElement>(null);
     const progressLabelRef = useRef<HTMLSpanElement>(null);
-    const [reduceMotion, setReduceMotion] = useState(false);
-
-    useEffect(() => {
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const apply = () => setReduceMotion(mq.matches);
-      apply();
-      mq.addEventListener("change", apply);
-      return () => mq.removeEventListener("change", apply);
-    }, []);
+    const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
     useEffect(() => {
       const tracker = pin ? trackerRef.current : maskRef.current;
@@ -107,7 +101,7 @@ export const ScrollClipImage = forwardRef<HTMLDivElement, ScrollClipImageProps>(
         mask.style.setProperty("--clip-ratio", `${clip}%`);
         mask.style.setProperty("--scale-ratio", `${scale}`);
         if (pin && progressLabelRef.current) {
-          progressLabelRef.current.textContent = String(Math.round(progress * 99)).padStart(2, "0");
+          progressLabelRef.current.textContent = padCount(Math.round(progress * 99));
         }
       };
 

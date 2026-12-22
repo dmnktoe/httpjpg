@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ScrollClipImage } from "./scroll-clip-image";
@@ -30,6 +31,14 @@ vi.hoisted(() => {
   );
 });
 
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: ComponentProps<"a">) => (
+    <a href={href} data-client-link="" {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 describe("ScrollClipImage", () => {
   it("renders an image with src and alt", () => {
     render(<ScrollClipImage src="/test.jpg" alt="Test image" />);
@@ -53,6 +62,18 @@ describe("ScrollClipImage", () => {
     render(<ScrollClipImage src="/test.jpg" alt="Test" href="/project" />);
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/project");
+  });
+
+  it("follows an internal link without reloading the document", () => {
+    render(<ScrollClipImage src="/test.jpg" alt="Test" href="/work/project" />);
+    expect(screen.getByRole("link")).toHaveAttribute("data-client-link");
+  });
+
+  it("opens an external link in a new tab", () => {
+    render(<ScrollClipImage src="/test.jpg" alt="Test" href="https://example.com" />);
+    const link = screen.getByRole("link", { name: "Test" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("does not render a link by default", () => {

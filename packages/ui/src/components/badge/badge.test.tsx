@@ -1,10 +1,19 @@
 import { render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 
 import { Badge } from "./badge";
 import { BadgeGroup } from "./badge-group";
 import { Badges } from "./badges";
 
 const SHIELD = "https://img.shields.io/badge/version-1.0.0-blue";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: ComponentProps<"a">) => (
+    <a href={href} data-client-link="" {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 describe("Badge", () => {
   it("renders an image with src and alt", () => {
@@ -39,10 +48,11 @@ describe("Badge", () => {
     expect(link).toContainElement(screen.getByAltText("Version"));
   });
 
-  it("wraps an internal href without opening a new tab", () => {
+  it("follows an internal href in the page, without a new tab or a reload", () => {
     render(<Badge src={SHIELD} alt="Version" href="/downloads" />);
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/downloads");
+    expect(link).toHaveAttribute("data-client-link");
     expect(link).not.toHaveAttribute("target");
   });
 

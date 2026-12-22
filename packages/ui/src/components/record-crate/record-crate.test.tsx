@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 
 import { type CrateRecord, RecordCrate } from "./record-crate";
 
@@ -16,6 +17,11 @@ function record(title: string, overrides: Partial<CrateRecord> = {}): CrateRecor
 const RECORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight"].map((title) =>
   record(title),
 );
+
+function Crate() {
+  const [index, setIndex] = useState(0);
+  return <RecordCrate records={RECORDS} index={index} onIndexChange={setIndex} />;
+}
 
 describe("RecordCrate", () => {
   it("stands the current record in front and lets the next few peek out behind it", () => {
@@ -74,6 +80,31 @@ describe("RecordCrate", () => {
     expect(onIndexChange).toHaveBeenLastCalledWith(1);
     fireEvent.keyDown(screen.getByRole("group", { name: "New additions" }), { key: "ArrowLeft" });
     expect(onIndexChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the focus on the front sleeve, so the arrow keys go on flipping", () => {
+    render(<Crate />);
+
+    screen.getByRole("link", { name: "one by DJ Shadow on Discogs" }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(screen.getByRole("link", { name: "two by DJ Shadow on Discogs" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(screen.getByRole("link", { name: "three by DJ Shadow on Discogs" })).toHaveFocus();
+
+    const behind = screen.getByRole("button", { name: "Flip to five by DJ Shadow" });
+    behind.focus();
+    fireEvent.click(behind);
+    expect(screen.getByRole("link", { name: "five by DJ Shadow on Discogs" })).toHaveFocus();
+  });
+
+  it("leaves the focus on the card's arrows", () => {
+    render(<Crate />);
+    const next = screen.getByRole("button", { name: "Next record" });
+
+    next.focus();
+    fireEvent.click(next);
+
+    expect(next).toHaveFocus();
   });
 
   it("steps once per scroll gesture", () => {

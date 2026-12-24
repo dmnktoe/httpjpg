@@ -44,16 +44,16 @@ export const buttonRecipe = defineRecipe({
       primary: {
         color: "white",
         _before: {
-          background: hexToRgba(colors.primary[600], 0.95),
+          background: hexToRgba(colors.primary[500], 0.9),
           filter: "blur(5px)",
           inset: "-3px",
-          boxShadow: `0 0 20px 0 ${hexToRgba(colors.primary[600], 0.3)}, 0 0 40px 0 ${hexToRgba(colors.primary[600], 0.15)}`,
+          boxShadow: `0 0 20px 0 ${hexToRgba(colors.primary[500], 0.3)}, 0 0 40px 0 ${hexToRgba(colors.primary[500], 0.15)}`,
         },
         "&:not(:disabled):hover": {
           _before: {
-            background: hexToRgba(colors.primary[700], 0.95),
+            background: hexToRgba(colors.primary[600], 0.95),
             filter: "blur(5px)",
-            boxShadow: `0 0 25px 0 ${hexToRgba(colors.primary[700], 0.4)}, 0 0 45px 0 ${hexToRgba(colors.primary[700], 0.2)}`,
+            boxShadow: `0 0 25px 0 ${hexToRgba(colors.primary[600], 0.4)}, 0 0 45px 0 ${hexToRgba(colors.primary[600], 0.2)}`,
           },
         },
       },
@@ -92,16 +92,16 @@ export const buttonRecipe = defineRecipe({
       danger: {
         color: "white",
         _before: {
-          background: hexToRgba(colors.danger[600], 0.95),
+          background: hexToRgba(colors.danger[500], 0.9),
           filter: "blur(5px)",
           inset: "-3px",
-          boxShadow: `0 0 20px 0 ${hexToRgba(colors.danger[600], 0.3)}, 0 0 40px 0 ${hexToRgba(colors.danger[600], 0.15)}`,
+          boxShadow: `0 0 20px 0 ${hexToRgba(colors.danger[500], 0.3)}, 0 0 40px 0 ${hexToRgba(colors.danger[500], 0.15)}`,
         },
         "&:not(:disabled):hover": {
           _before: {
-            background: hexToRgba(colors.danger[700], 0.95),
+            background: hexToRgba(colors.danger[600], 0.95),
             filter: "blur(5px)",
-            boxShadow: `0 0 25px 0 ${hexToRgba(colors.danger[700], 0.4)}, 0 0 45px 0 ${hexToRgba(colors.danger[700], 0.2)}`,
+            boxShadow: `0 0 25px 0 ${hexToRgba(colors.danger[600], 0.4)}, 0 0 45px 0 ${hexToRgba(colors.danger[600], 0.2)}`,
           },
         },
       },

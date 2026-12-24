@@ -4,6 +4,8 @@ import { css } from "styled-system/css";
 
 import { Box } from "../box/box";
 import { formatTime } from "./lib";
+import { TrackArtwork } from "./track-artwork";
+import { TrackInfo } from "./track-info";
 
 export interface AudioTrackRowProps {
   title?: string;
@@ -36,53 +38,10 @@ export function AudioTrackRow({
 
   return (
     <Box css={{ display: "flex", alignItems: "center", gap: 3 }}>
-      {showArtwork && artwork && (
-        <Box
-          css={{
-            display: "flex",
-            flexShrink: 0,
-            justifyContent: "center",
-            alignItems: "center",
-            w: 16,
-            h: 16,
-            background: "neutral.100",
-            borderRadius: "sm",
-            overflow: "hidden",
-          }}
-        >
-          <img
-            src={artwork}
-            alt={title || "Album artwork"}
-            className={css({ w: "full", h: "full", objectFit: "cover" })}
-          />
-        </Box>
-      )}
+      {showArtwork && artwork && <TrackArtwork src={artwork} title={title} />}
 
       <Box css={{ flex: 1, minW: 0 }}>
-        {showInfo && (title || artist) && (
-          <>
-            {title && (
-              <Box
-                css={{
-                  fontFamily: "mono",
-                  fontSize: "sm",
-                  fontWeight: "semibold",
-                  letterSpacing: "wide",
-                  truncate: true,
-                }}
-              >
-                {title}
-              </Box>
-            )}
-            {artist && (
-              <Box
-                css={{ mt: 0.5, opacity: 60, fontFamily: "mono", fontSize: "xs", truncate: true }}
-              >
-                {artist}
-              </Box>
-            )}
-          </>
-        )}
+        {showInfo && <TrackInfo title={title} artist={artist} />}
 
         {isActive && (
           <Box css={{ display: "flex", alignItems: "center", gap: 2, mt: 2 }}>

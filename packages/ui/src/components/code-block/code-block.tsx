@@ -30,7 +30,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
   }, []);
 
   const handleCopy = useCallback(async () => {
-    if (typeof navigator === "undefined" || !navigator.clipboard) {
+    if (!navigator.clipboard) {
       return;
     }
     try {

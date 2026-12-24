@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeEvent, CSSProperties, PointerEvent } from "react";
-import { useCallback, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
@@ -83,29 +83,26 @@ export function ImageComparisonSlider({
   const [lastInitial, setLastInitial] = useState(initialPosition);
   const inputId = useId();
 
-  const notifyInteract = useCallback(() => {
-    if (interactedRef.current) {
-      return;
-    }
-    interactedRef.current = true;
-    onInteract?.();
-  }, [onInteract]);
-
   if (lastInitial !== initialPosition) {
     setLastInitial(initialPosition);
     setPosition(clampPosition(initialPosition));
   }
 
-  const updateFromClient = useCallback(
-    (clientX: number, clientY: number) => {
-      const frame = frameRef.current;
-      if (!frame) {
-        return;
-      }
-      setPosition(positionFromClient(clientX, clientY, frame.getBoundingClientRect(), orientation));
-    },
-    [orientation],
-  );
+  function notifyInteract() {
+    if (interactedRef.current) {
+      return;
+    }
+    interactedRef.current = true;
+    onInteract?.();
+  }
+
+  function updateFromClient(clientX: number, clientY: number) {
+    const frame = frameRef.current;
+    if (!frame) {
+      return;
+    }
+    setPosition(positionFromClient(clientX, clientY, frame.getBoundingClientRect(), orientation));
+  }
 
   function handlePointerDown(event: PointerEvent<HTMLInputElement>) {
     if (event.button !== 0) {

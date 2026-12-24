@@ -191,14 +191,6 @@ export function MobileMenuContent({
               variant="projects"
               onItemClick={handleMenuItemClick}
               onNavClick={onNavClick}
-              emptyState={
-                <Box as="span" css={{ opacity: 0.5, fontSize: "xs" }}>
-                  ╭─────────────────╮
-                  <br />│ ∅ coming soon ∅ │
-                  <br />
-                  ╰─────────────────╯
-                </Box>
-              }
             />
 
             <MobileMenuWorkSection
@@ -207,14 +199,6 @@ export function MobileMenuContent({
               variant="websites"
               onItemClick={handleMenuItemClick}
               onNavClick={onNavClick}
-              emptyState={
-                <Box as="span" css={{ opacity: 0.5, fontSize: "xs" }}>
-                  ╭───────────────────╮
-                  <br />│ ⊹ taking clients ⊹ │
-                  <br />
-                  ╰───────────────────╯
-                </Box>
-              }
             />
           </Box>
         </Box>

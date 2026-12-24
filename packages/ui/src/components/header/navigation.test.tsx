@@ -218,4 +218,34 @@ describe("Navigation", () => {
     expect(screen.queryByText(/c title 5/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /▾ more \(2\)/ })).toBeInTheDocument();
   });
+
+  it("reports every kind of link with where it leads", () => {
+    const onNavClick = vi.fn();
+    const external = { id: "x", slug: "https://example.com", title: "shop", isExternal: true };
+    render(
+      <Navigation
+        nav={[{ name: "about", href: "/about" }]}
+        projectsWork={makeWork(1, "p")}
+        websitesWork={[external]}
+        onNavClick={onNavClick}
+      />,
+    );
+
+    for (const name of ["www.httpjpg.com", /ABOUT/, /music/, /p title 0/, /shop/]) {
+      fireEvent.click(screen.getByRole("link", { name }));
+    }
+
+    expect(onNavClick.mock.calls.map(([payload]) => payload)).toEqual([
+      expect.objectContaining({ kind: "home", href: "/" }),
+      expect.objectContaining({ kind: "menu", href: "/about" }),
+      expect.objectContaining({ kind: "music", href: "/feed" }),
+      expect.objectContaining({ kind: "work", href: "/work/p-0", variant: "projects" }),
+      expect.objectContaining({
+        kind: "work",
+        href: "https://example.com",
+        variant: "websites",
+        external: true,
+      }),
+    ]);
+  });
 });

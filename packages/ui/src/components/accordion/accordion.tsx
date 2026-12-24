@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { css, cx } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
@@ -69,20 +69,17 @@ export function Accordion({
     () => new Set(items.filter((i) => i.defaultOpen).map((i) => i.id)),
   );
 
-  const toggle = useCallback(
-    (id: string) => {
-      setOpenIds((prev) => {
-        const next = new Set(allowMultiple ? prev : []);
-        if (prev.has(id)) {
-          next.delete(id);
-        } else {
-          next.add(id);
-        }
-        return next;
-      });
-    },
-    [allowMultiple],
-  );
+  const toggle = (id: string) => {
+    setOpenIds((prev) => {
+      const next = new Set(allowMultiple ? prev : []);
+      if (prev.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
 
   return (
     <div

@@ -267,7 +267,8 @@ export default function MyPage() {
                 },
                 {
                   cat: "Inputs",
-                  items: "Button · ButtonGroup · IconButton · Loading · Throbber · Checkbox",
+                  items:
+                    "Button · ButtonGroup · IconButton · Loading · Throbber · AsciiSpinner · Checkbox",
                 },
                 {
                   cat: "Navigation",

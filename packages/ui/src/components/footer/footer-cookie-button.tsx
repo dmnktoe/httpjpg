@@ -18,6 +18,7 @@ export function FooterCookieButton({ onClick }: FooterCookieButtonProps) {
   return (
     <Box
       as="button"
+      type="button"
       onClick={handleClick}
       css={{
         p: 0,

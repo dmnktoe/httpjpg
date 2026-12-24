@@ -11,6 +11,7 @@ import {
   type CopyrightPosition,
   isInlineCopyright,
 } from "../copyright-label/copyright-label";
+import { Link } from "../link/link";
 import { DEFAULT_MAX_CLIP_RATIO, DEFAULT_MAX_SCALE, getEntryProgress, getPinProgress } from "./lib";
 import { ScrollClipImageBrackets } from "./scroll-clip-image-brackets";
 import { ScrollClipImageProgress } from "./scroll-clip-image-progress";
@@ -207,13 +208,14 @@ export const ScrollClipImage = forwardRef<HTMLDivElement, ScrollClipImageProps>(
     );
 
     const wrapped = href ? (
-      <a
+      <Link
         href={href}
         title={title}
-        className={css({ display: "block", color: "inherit", textDecoration: "none" })}
+        showExternalIcon={false}
+        css={{ display: "block", textDecoration: "none" }}
       >
         {maskNode}
-      </a>
+      </Link>
     ) : (
       maskNode
     );

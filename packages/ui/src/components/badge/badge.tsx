@@ -1,3 +1,4 @@
+import NextLink from "next/link";
 import type { ImgHTMLAttributes } from "react";
 import { forwardRef } from "react";
 import { css, cx } from "styled-system/css";
@@ -42,13 +43,16 @@ export const Badge = forwardRef<HTMLImageElement, BadgeProps>(function Badge(
     return image;
   }
 
-  const external = isExternalLink(href);
+  const linkClass = css({ display: "inline-flex", lineHeight: "0", verticalAlign: "middle" });
+  if (!isExternalLink(href)) {
+    return (
+      <NextLink href={href} className={linkClass}>
+        {image}
+      </NextLink>
+    );
+  }
   return (
-    <a
-      href={href}
-      className={css({ display: "inline-flex", lineHeight: "0", verticalAlign: "middle" })}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
+    <a href={href} className={linkClass} target="_blank" rel="noopener noreferrer">
       {image}
     </a>
   );

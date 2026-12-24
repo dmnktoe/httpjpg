@@ -79,14 +79,14 @@ jobs:
       - run: pnpm run test:ci
       - name: Upload coverage
         if: always()
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/coverage-final.json
           fail_ci_if_error: false
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./junit.xml
@@ -251,7 +251,7 @@ jobs:
         if: steps.changes.outputs.relevant == 'true'
       - name: Publish to Chromatic
         if: steps.changes.outputs.relevant == 'true'
-        uses: chromaui/action@0d3e4f43ea1ef503ce91c195428961bf55e57300 # v19
+        uses: chromaui/action@b89b03bdfe16d94ac5117dde8d322d02d278d9ff # v19
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           workingDir: apps/storybook

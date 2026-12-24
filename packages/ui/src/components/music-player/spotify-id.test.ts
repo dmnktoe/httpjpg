@@ -19,6 +19,14 @@ describe("getSpotifyId", () => {
     });
   });
 
+  it.each([
+    "https://open.spotify.com/intl-de/track/456def?si=x",
+    "https://open.spotify.com/intl-pt-BR/track/456def",
+    "https://open.spotify.com/embed/track/456def",
+  ])("parses the share link %s", (src) => {
+    expect(getSpotifyId(src)).toEqual({ type: "track", id: "456def" });
+  });
+
   it("falls back to a raw id treated as a track", () => {
     expect(getSpotifyId("plainid")).toEqual({ type: "track", id: "plainid" });
   });

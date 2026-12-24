@@ -331,6 +331,17 @@ describe("Video", () => {
       );
     });
 
+    it("hands an unlisted vimeo video its key", () => {
+      const { container } = render(
+        <Video src="https://vimeo.com/123456789/ab12cd34ef" source="vimeo" />,
+      );
+
+      expect(container.querySelector("iframe")).toHaveAttribute(
+        "src",
+        expect.stringContaining("/video/123456789?h=ab12cd34ef&"),
+      );
+    });
+
     it("encodes the playback flags in the embed params", () => {
       const { container } = render(
         <Video src="123456789" source="vimeo" autoPlay loop muted controls={false} />,

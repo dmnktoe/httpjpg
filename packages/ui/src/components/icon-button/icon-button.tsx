@@ -14,7 +14,6 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   css?: SystemStyleObject;
 }
 
-/** `css.raw` lets Panda see each entry: it does not follow a lookup in a typed map. */
 const VARIANT_STYLES: Record<NonNullable<IconButtonProps["variant"]>, SystemStyleObject> = {
   default: css.raw({
     color: "currentColor",

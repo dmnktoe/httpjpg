@@ -17,7 +17,6 @@ export interface CalloutProps {
 
 const STAR_BORDER = "*ੈ✩‧₊˚༺☆༻*ੈ✩‧₊˚";
 
-/** `css.raw` lets Panda see each tone: it does not follow a lookup in a typed map. */
 const TONE_STYLES: Record<CalloutTone, SystemStyleObject> = {
   neutral: css.raw({ color: "pageFg" }),
   info: css.raw({ color: "primary.900", _pageDark: { color: "primary.200" } }),

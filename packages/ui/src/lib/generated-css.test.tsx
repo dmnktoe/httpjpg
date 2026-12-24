@@ -9,7 +9,6 @@ import { Callout } from "../components/callout/callout";
 import { IconButton } from "../components/icon-button/icon-button";
 import { ImageComparisonSlider } from "../components/image-comparison-slider/image-comparison-slider";
 
-/** Written by `panda cssgen` next to `styled-system/`; escapes dropped so class names match as they are. */
 const STYLES = readFileSync(resolve(__dirname, "../../styles.css"), "utf8").replaceAll("\\", "");
 
 function classesWithoutRule(element: ReactElement): string[] {

@@ -10,7 +10,6 @@ interface ImageComparisonSliderHandleProps {
   dragging: boolean;
 }
 
-/** `css.raw` lets Panda see each entry: it does not follow a lookup in a typed map. */
 const LINE_STYLES: Record<ComparisonOrientation, SystemStyleObject> = {
   horizontal: css.raw({
     top: 0,

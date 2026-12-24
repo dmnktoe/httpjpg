@@ -79,6 +79,34 @@ describe("VideoControls", () => {
     expect(controlsBar()).toHaveStyle({ opacity: "0" });
   });
 
+  it("shows the controls while the keyboard is in them", () => {
+    const { video } = setup({ paused: true });
+    act(() => {
+      Object.defineProperty(video, "paused", { value: false, configurable: true });
+      video.dispatchEvent(new Event("play"));
+    });
+    const mute = screen.getByLabelText("Mute");
+
+    act(() => mute.focus());
+    expect(controlsBar()).toHaveStyle({ opacity: "1" });
+
+    act(() => mute.blur());
+    expect(controlsBar()).toHaveStyle({ opacity: "0" });
+  });
+
+  it("does not hold the controls open after a click", () => {
+    const { video } = setup({ paused: true });
+    const mute = screen.getByLabelText("Mute");
+    vi.spyOn(mute, "matches").mockReturnValue(false);
+    act(() => mute.focus());
+    act(() => {
+      Object.defineProperty(video, "paused", { value: false, configurable: true });
+      video.dispatchEvent(new Event("play"));
+    });
+
+    expect(controlsBar()).toHaveStyle({ opacity: "0" });
+  });
+
   it("toggles playback when the video surface is clicked", () => {
     const { video } = setup({ paused: false });
 

@@ -117,11 +117,12 @@ describe("Image", () => {
     expect(image).toHaveAttribute("sizes", "(min-width: 600px) 50vw, 100vw");
   });
 
-  it("lets the browser size a lazy image from its layout, keeping the hint as fallback", () => {
+  it("lets the browser size a lazy image in a fixed frame, keeping the hint as fallback", () => {
     render(
       <Image
         src="/photo.jpg"
         alt="lazy"
+        aspectRatio="16/9"
         srcSet="/photo-640.jpg 640w, /photo-960.jpg 960w"
         sizes="(min-width: 1024px) 50vw, 100vw"
         loading="lazy"
@@ -134,10 +135,35 @@ describe("Image", () => {
     );
   });
 
+  it.each([undefined, "auto"])(
+    "keeps sizes as given when the picture sets its own height (aspectRatio %s)",
+    (aspectRatio) => {
+      render(
+        <Image
+          src="/photo.jpg"
+          alt="natural"
+          aspectRatio={aspectRatio}
+          srcSet="/photo-640.jpg 640w, /photo-960.jpg 960w"
+          sizes="100vw"
+          loading="lazy"
+        />,
+      );
+
+      expect(screen.getByAltText("natural")).toHaveAttribute("sizes", "100vw");
+    },
+  );
+
   it("keeps sizes as given for an eager image or one that already says auto", () => {
     render(
       <>
-        <Image src="/a.jpg" alt="eager" srcSet="/a-640.jpg 640w" sizes="100vw" loading="eager" />
+        <Image
+          src="/a.jpg"
+          alt="eager"
+          aspectRatio="1/1"
+          srcSet="/a-640.jpg 640w"
+          sizes="100vw"
+          loading="eager"
+        />
         <Image
           src="/b.jpg"
           alt="auto"

@@ -59,6 +59,7 @@ const meta = preview.meta({
 
 /** Default marquee with ASCII text. */
 export const Default = meta.story({
+  globals: { theme: "light" },
   args: {
     children: "⋆.˚ ᡣ𐭩 .𖥔˚ WELCOME TO HTTPJPG ⋆.˚✮🎧✮˚.⋆ — hׁׅ֮υׁׅhׁׅ֮υׁׅυׁׅυׁׅ hׁׅ֮tׁׅtׁׅ℘ &&& ——— յׁׅ℘ᧁׁ! :))))) —",
     speed: 20,
@@ -87,6 +88,7 @@ export const FastAnnouncement = meta.story({
 });
 
 export const SlowASCII = meta.story({
+  globals: { theme: "light" },
   args: {
     children:
       "꒰ა ♡ ໒꒱ ⋈ꮺ⋈ꮺꮺꮺ ⋈ᯅᯅꔛ &&& ———— ୨୧ꔛꗃ! :))))) ꃅꀎꃅꀎꀎꀎ ꃅ꓄꓄ꉣ &&& ——— ꀭꉣꁅ! ･ﾟ⋆ 🎀",
@@ -133,6 +135,7 @@ export const PauseOnHover = meta.story({
 
 /** Navigation style, like the header. */
 export const NavigationStyle = meta.story({
+  globals: { theme: "light" },
   args: {
     children: "",
   },
@@ -151,6 +154,7 @@ export const NavigationStyle = meta.story({
 });
 
 export const StackedMarquees = meta.story({
+  globals: { theme: "light" },
   args: {
     children: "",
   },
@@ -197,6 +201,7 @@ export const LargeText = meta.story({
 
 /** Glitch style with mono font. */
 export const GlitchStyle = meta.story({
+  globals: { theme: "light" },
   args: {
     children: "P̵̨̢͇L̴͙̝͎Ë̴́̔̈Ä̴́S̶̡̰̪̭E̴̢̢̛ ̸̡̛̣Y̴͎̘̙Ơ̴̼̻Ü̷̟̤͙S̸̩͔E̵̡̺̘ ̷̪͔T̷̯̹H̷͎̣̦E̷͈͕̗ ̵͖̥̥N̸̼̪̘A̵̧̪̱W̴̙͑I̷̥͓̱G̶͔̠̣A̷͚̋T̴̨̰̭I̵̡͓̖O̴͖͇͈N̷̝̺̺",
     speed: 18,
@@ -240,6 +245,7 @@ export const IOSStyle = meta.story({
 
 /** iOS music player style. */
 export const MusicPlayer = meta.story({
+  globals: { theme: "light" },
   args: {
     children: "🎵 Arctic Monkeys — Do I Wanna Know? — AM (2013)",
     speed: 10,

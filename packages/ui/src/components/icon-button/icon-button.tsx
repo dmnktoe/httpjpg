@@ -15,30 +15,30 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 const VARIANT_STYLES: Record<NonNullable<IconButtonProps["variant"]>, SystemStyleObject> = {
-  default: {
+  default: css.raw({
     color: "currentColor",
     transition: "all 0.2s",
     _hover: { opacity: 0.8 },
     _active: { transform: "scale(0.95)" },
-  },
-  slideshow: {
+  }),
+  slideshow: css.raw({
     color: "white",
     filter: "opacity(0.35)",
     transition: "filter 0.2s",
     _hover: { filter: "opacity(1)" },
-  },
-  ghost: {
+  }),
+  ghost: css.raw({
     color: "currentColor",
     transition: "opacity 0.2s, transform 0.2s",
     _hover: { opacity: 0.7, transform: "scale(1.05)" },
     _active: { transform: "scale(0.95)" },
-  },
+  }),
 };
 
 const SIZE_STYLES: Record<NonNullable<IconButtonProps["size"]>, SystemStyleObject> = {
-  sm: { p: "1", minW: "8", minH: "8" },
-  md: { p: "2", minW: "10", minH: "10" },
-  lg: { p: "3", minW: "12", minH: "12" },
+  sm: css.raw({ p: "1", minW: "8", minH: "8" }),
+  md: css.raw({ p: "2", minW: "10", minH: "10" }),
+  lg: css.raw({ p: "3", minW: "12", minH: "12" }),
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(

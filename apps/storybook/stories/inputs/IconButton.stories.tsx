@@ -44,13 +44,13 @@ export const Variants = meta.story({
   args: { icon: "play", "aria-label": "Play" },
   render: () => (
     <Stack direction="horizontal" gap="6" align="center">
-      <Box css={{ p: "3", bg: "neutral.50", borderRadius: "md" }}>
+      <Box css={{ p: "3", bg: "pageBorder", borderRadius: "md" }}>
         <IconButton icon="play" aria-label="Play (default)" variant="default" />
       </Box>
       <Box css={{ p: "3", bg: "black", borderRadius: "md" }}>
         <IconButton icon="play" aria-label="Play (slideshow)" variant="slideshow" />
       </Box>
-      <Box css={{ p: "3", bg: "neutral.50", borderRadius: "md" }}>
+      <Box css={{ p: "3", bg: "pageBorder", borderRadius: "md" }}>
         <IconButton icon="play" aria-label="Play (ghost)" variant="ghost" />
       </Box>
     </Stack>

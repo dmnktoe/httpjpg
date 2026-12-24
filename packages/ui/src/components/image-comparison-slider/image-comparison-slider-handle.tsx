@@ -1,3 +1,4 @@
+import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
 import { Box } from "../box/box";
@@ -10,18 +11,18 @@ interface ImageComparisonSliderHandleProps {
 }
 
 const LINE_STYLES: Record<ComparisonOrientation, SystemStyleObject> = {
-  horizontal: {
+  horizontal: css.raw({
     top: 0,
     bottom: 0,
     width: "2px",
     transform: "translateX(-50%)",
-  },
-  vertical: {
+  }),
+  vertical: css.raw({
     left: 0,
     right: 0,
     height: "2px",
     transform: "translateY(-50%)",
-  },
+  }),
 };
 
 const HANDLE_GLYPH: Record<ComparisonOrientation, string> = {

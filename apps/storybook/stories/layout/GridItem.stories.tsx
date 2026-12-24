@@ -41,6 +41,7 @@ const meta = preview.meta({
 
 /** Column spanning. */
 export const Basic = meta.story({
+  globals: { theme: "light" },
   args: {
     colSpan: 6,
     rowSpan: 1,
@@ -72,6 +73,7 @@ export const Basic = meta.story({
 });
 
 export const FullWidth = meta.story({
+  globals: { theme: "light" },
   args: {
     colSpan: "full",
     children: (
@@ -101,6 +103,7 @@ export const FullWidth = meta.story({
 
 /** Precise positioning with `colStart` and `colEnd`. */
 export const PrecisePositioning = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -128,6 +131,7 @@ export const PrecisePositioning = meta.story({
 
 /** Overlapping items with z-index. */
 export const Overlapping = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -171,11 +175,12 @@ export const Overlapping = meta.story({
 
 /** Magazine-style asymmetric layout. */
 export const MagazineLayout = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
   render: () => (
-    <Grid columns={12} gap={6} css={{ p: "16 8", bg: "white" }}>
+    <Grid columns={12} gap={6} css={{ px: "8", py: "16", bg: "white" }}>
       <GridItem colSpan={10} colStart={2}>
         <Grid columns={7} gap={6}>
           <GridItem colSpan={4} rowSpan={3}>
@@ -221,6 +226,7 @@ export const MagazineLayout = meta.story({
 
 /** Dashboard-style grid with varying sizes. */
 export const Dashboard = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },

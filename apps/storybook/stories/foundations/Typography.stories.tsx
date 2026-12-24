@@ -36,6 +36,7 @@ function FontSizeRow({ size, rem, px, desc, children }: FontSizeRowProps) {
 }
 
 export const TypographyGuide = meta.story({
+  globals: { theme: "light" },
   render: () => (
     <Box css={{ maxW: "6xl", mx: "auto", p: "12", bg: "white" }}>
       <Headline level={1} css={{ mb: "6" }}>
@@ -148,16 +149,16 @@ export const TypographyGuide = meta.story({
         <FontSizeRow size="xs" rem="0.75rem" px="12px" desc="Small text, captions">
           <Box css={{ fontSize: "xs" }}>The quick brown fox</Box>
         </FontSizeRow>
-        <FontSizeRow size="sm" rem="0.875rem" px="14px" desc="Secondary text">
+        <FontSizeRow size="sm" rem="0.75rem" px="12px" desc="Secondary text">
           <Box css={{ fontSize: "sm" }}>The quick brown fox</Box>
         </FontSizeRow>
         <FontSizeRow size="base" rem="1rem" px="16px" desc="Body text (default)">
           <Box css={{ fontSize: "base" }}>The quick brown fox</Box>
         </FontSizeRow>
-        <FontSizeRow size="lg" rem="1.125rem" px="18px" desc="Emphasized body text">
+        <FontSizeRow size="lg" rem="1rem" px="16px" desc="Emphasized body text">
           <Box css={{ fontSize: "lg" }}>The quick brown fox</Box>
         </FontSizeRow>
-        <FontSizeRow size="xl" rem="1.25rem" px="20px" desc="Small headings">
+        <FontSizeRow size="xl" rem="1.125rem" px="18px" desc="Small headings">
           <Box css={{ fontSize: "xl" }}>The quick brown fox</Box>
         </FontSizeRow>
         <FontSizeRow size="2xl" rem="1.5rem" px="24px" desc="Section headings">
@@ -193,7 +194,7 @@ export const TypographyGuide = meta.story({
           { weight: 800, name: "Extrabold" },
           { weight: 900, name: "Black" },
         ].map(({ weight, name }) => (
-          <Box key={weight} css={{ fontSize: "lg", fontWeight: weight }}>
+          <Box key={weight} css={{ fontSize: "lg" }} style={{ fontWeight: weight }}>
             {name} ({weight}) - The quick brown fox
           </Box>
         ))}
@@ -212,7 +213,7 @@ export const TypographyGuide = meta.story({
           { spacing: "0.05em", name: "Wider" },
           { spacing: "0.1em", name: "Widest" },
         ].map(({ spacing, name }) => (
-          <Box key={spacing} css={{ fontSize: "lg", letterSpacing: spacing }}>
+          <Box key={spacing} css={{ fontSize: "lg" }} style={{ letterSpacing: spacing }}>
             {name} ({spacing}) - The quick brown fox
           </Box>
         ))}
@@ -236,9 +237,9 @@ export const TypographyGuide = meta.story({
               {name} ({height})
             </Paragraph>
             <Box
+              style={{ lineHeight: height }}
               css={{
                 p: "4",
-                lineHeight: height,
                 bg: "neutral.50",
                 borderRadius: "md",
               }}

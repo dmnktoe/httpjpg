@@ -36,6 +36,7 @@ const meta = preview.meta({
 
 /** Default mouse trail with sparkle effect. */
 export const Default = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "✦",
     count: 20,
@@ -66,6 +67,7 @@ export const Default = meta.story({
 });
 
 export const Diamond = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "◆",
     count: 25,
@@ -93,6 +95,7 @@ export const Diamond = meta.story({
 });
 
 export const Star = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "✧",
     count: 30,
@@ -120,6 +123,7 @@ export const Star = meta.story({
 });
 
 export const LongTrail = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "⬥",
     count: 40,
@@ -147,6 +151,7 @@ export const LongTrail = meta.story({
 });
 
 export const QuickTrail = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "•",
     count: 15,
@@ -174,6 +179,7 @@ export const QuickTrail = meta.story({
 });
 
 export const LargeParticles = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "✦",
     count: 15,
@@ -201,6 +207,7 @@ export const LargeParticles = meta.story({
 });
 
 export const Dense = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "✧",
     count: 50,
@@ -228,6 +235,7 @@ export const Dense = meta.story({
 });
 
 export const PortfolioExample = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "✦",
     count: 25,
@@ -307,6 +315,7 @@ export const PortfolioExample = meta.story({
 });
 
 export const Playground = meta.story({
+  globals: { theme: "light" },
   args: {
     character: "✦",
     count: 20,

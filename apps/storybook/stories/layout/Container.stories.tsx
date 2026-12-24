@@ -34,6 +34,7 @@ const meta = preview.meta({
 });
 
 export const Basic = meta.story({
+  globals: { theme: "light" },
   args: {
     size: "lg",
     px: 4,
@@ -56,6 +57,7 @@ export const Basic = meta.story({
 });
 
 export const Sizes = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },

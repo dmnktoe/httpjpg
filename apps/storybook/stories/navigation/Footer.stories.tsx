@@ -161,6 +161,7 @@ export const WithWidgets = meta.story({
 
 /** Footer without background image. */
 export const NoBackground = meta.story({
+  globals: { theme: "light" },
   args: {
     footerLinks: [
       { name: "Legal", href: "/legal", isExternal: false },
@@ -291,6 +292,7 @@ export const MultiSection = meta.story({
 });
 
 export const Minimal = meta.story({
+  globals: { theme: "light" },
   args: {},
   render: (args) => (
     <Footer {...args} css={{ py: "12", bg: "neutral.50" }}>

@@ -11,7 +11,7 @@ export interface ExtractedColor {
 export async function extractVibrantColor(imageUrl: string): Promise<ExtractedColor | null> {
   return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = "Anonymous";
+    img.crossOrigin = "anonymous";
 
     img.onload = () => {
       try {

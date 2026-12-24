@@ -30,7 +30,6 @@ export function DvdStack({ films, index, onIndexChange, loading = false }: DvdSt
   const current = films[index];
   const last = films.length - 1;
 
-  // Each film mounts a case of its own, which would drop the focus with the old one.
   useEffect(() => {
     if (caseHadFocus.current) {
       caseHadFocus.current = false;

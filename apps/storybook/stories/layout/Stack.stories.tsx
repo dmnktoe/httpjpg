@@ -15,6 +15,7 @@ const meta = preview.meta({
 });
 
 export const Basic = meta.story({
+  globals: { theme: "light" },
   args: {
     gap: "4",
     align: "stretch",
@@ -37,6 +38,7 @@ export const Basic = meta.story({
 
 /** Try different gap, align and justify values. */
 export const Playground = meta.story({
+  globals: { theme: "light" },
   args: {
     gap: "4",
     align: "stretch",
@@ -58,6 +60,7 @@ export const Playground = meta.story({
 
 /** Vertical stack (`VStack`). */
 export const Vertical = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -72,6 +75,7 @@ export const Vertical = meta.story({
 
 /** Horizontal stack (`HStack`). */
 export const Horizontal = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -86,6 +90,7 @@ export const Horizontal = meta.story({
 
 /** Card layout with `VStack`. */
 export const CardLayout = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -154,6 +159,7 @@ export const Centered = meta.story({
 });
 
 export const SpaceBetween = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },
@@ -173,6 +179,7 @@ export const SpaceBetween = meta.story({
 });
 
 export const GapSizes = meta.story({
+  globals: { theme: "light" },
   args: {
     children: null,
   },

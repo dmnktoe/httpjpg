@@ -250,6 +250,7 @@ export const WithContent = meta.story({
 
 /** Hover work items to see featured images; needs `ImagePreview` in the root layout. */
 export const WithImagePreview = meta.story({
+  globals: { theme: "light" },
   args: {
     nav: mockNav,
     projectsWork: MOCK_HEADER_PROJECTS_WORK,

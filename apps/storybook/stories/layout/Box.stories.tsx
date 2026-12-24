@@ -23,6 +23,7 @@ const meta = preview.meta({
 });
 
 export const Basic = meta.story({
+  globals: { theme: "light" },
   args: {
     as: "div",
     children: (
@@ -45,6 +46,7 @@ export const Basic = meta.story({
 
 /** Static variant of Basic. */
 export const OldBasic = meta.story({
+  globals: { theme: "light" },
   render: () => (
     <Box
       style={{
@@ -60,6 +62,7 @@ export const OldBasic = meta.story({
 });
 
 export const SemanticElements = meta.story({
+  globals: { theme: "light" },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <Box
@@ -117,6 +120,7 @@ export const SemanticElements = meta.story({
 });
 
 export const NestedBoxes = meta.story({
+  globals: { theme: "light" },
   render: () => (
     <Box
       style={{

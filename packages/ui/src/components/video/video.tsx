@@ -176,7 +176,6 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
     let media: React.ReactNode;
     if (source === "youtube") {
       const id = getYouTubeId(src);
-      // YouTube loops a single video only when it is its own playlist.
       const looping = loop ? `loop=1&playlist=${id}` : "loop=0";
       const params = `autoplay=${shouldAutoPlay ? 1 : 0}&${looping}&mute=${muted ? 1 : 0}&controls=${controls ? 1 : 0}`;
       media = (

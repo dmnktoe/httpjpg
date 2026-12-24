@@ -27,7 +27,6 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
   const current = records[index];
   const last = records.length - 1;
 
-  // The front sleeve is a link and the others are buttons, so a flip replaces the focused element.
   useEffect(() => {
     if (sleeveHadFocus.current) {
       sleeveHadFocus.current = false;

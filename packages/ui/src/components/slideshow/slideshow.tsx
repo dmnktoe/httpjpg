@@ -80,9 +80,9 @@ export function Slideshow({
   const holdForVideo = waitForVideo && autoplayEnabled;
   const isVideoSlideActive = Boolean(images[activeIndex]?.videoUrl);
 
-  const handlePrev = useCallback(() => {
+  const handlePrev = () => {
     swiperRef.current?.slidePrev();
-  }, []);
+  };
 
   const handleNext = useCallback(() => {
     swiperRef.current?.slideNext();
@@ -90,10 +90,6 @@ export function Slideshow({
 
   const handleSlideChange = useCallback((swiper: SwiperType) => {
     setActiveIndex(swiper.realIndex ?? 0);
-  }, []);
-
-  const handleVideoDone = useCallback(() => {
-    swiperRef.current?.slideNext();
   }, []);
 
   const syncAutoplay = useCallback(
@@ -165,7 +161,7 @@ export function Slideshow({
               overlay={overlay}
               overlayInset={overlayInset}
               holdUntilEnded={holdForVideo && Boolean(image.videoUrl)}
-              onVideoDone={handleVideoDone}
+              onVideoDone={handleNext}
             />
           </SwiperSlide>
         ))}

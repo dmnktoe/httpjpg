@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { css } from "styled-system/css";
 
+import { padCount } from "../../lib/format";
 import { useHasMounted } from "../../lib/use-has-mounted";
 
 export function PageActionsGrid() {
@@ -91,7 +92,7 @@ function GridColumns() {
               textAlign: "center",
             })}
           >
-            {`[ ${String(index + 1).padStart(2, "0")} ]`}
+            {`[ ${padCount(index + 1)} ]`}
           </span>
         </div>
       ))}

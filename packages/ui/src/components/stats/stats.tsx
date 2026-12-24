@@ -3,6 +3,7 @@ import { forwardRef } from "react";
 import { css, cx } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
+import { padCount } from "../../lib/format";
 import { gridTemplate } from "../grid/lib";
 
 export interface StatItem {
@@ -82,7 +83,7 @@ export const Stats = forwardRef<HTMLDivElement, StatsProps>(function Stats(
                 letterSpacing: "wider",
               })}
             >
-              ┌ {String(idx + 1).padStart(2, "0")}
+              ┌ {padCount(idx + 1)}
             </div>
           )}
           <div

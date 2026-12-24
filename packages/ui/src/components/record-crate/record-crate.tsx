@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type KeyboardEvent, useRef, type WheelEvent } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, type WheelEvent } from "react";
 import { css } from "styled-system/css";
 
 import { Box } from "../box/box";
@@ -22,13 +22,30 @@ export interface RecordCrateProps {
 
 export function RecordCrate({ records, index, onIndexChange, loading = false }: RecordCrateProps) {
   const wheel = useRef({ delta: 0, until: 0 });
+  const stage = useRef<HTMLFieldSetElement>(null);
+  const sleeveHadFocus = useRef(false);
   const current = records[index];
   const last = records.length - 1;
+
+  // The front sleeve is a link and the others are buttons, so a flip replaces the focused element.
+  useEffect(() => {
+    if (sleeveHadFocus.current) {
+      sleeveHadFocus.current = false;
+      stage.current
+        ?.querySelector<HTMLElement>("[data-place=front]")
+        ?.focus({ preventScroll: true });
+    }
+  }, [index]);
+
+  const flipTo = (next: number) => {
+    sleeveHadFocus.current = Boolean(document.activeElement?.matches("[data-record-crate-sleeve]"));
+    onIndexChange(next);
+  };
 
   const step = (by: number) => {
     const next = Math.min(Math.max(index + by, 0), last);
     if (next !== index) {
-      onIndexChange(next);
+      flipTo(next);
     }
   };
 
@@ -61,7 +78,12 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
       onKeyDown={handleKeyDown}
       css={{ position: "relative", w: "15rem", pt: "1.25rem" }}
     >
-      <fieldset data-record-crate-stage="" aria-label="New additions" className={STAGE_CLASS}>
+      <fieldset
+        ref={stage}
+        data-record-crate-stage=""
+        aria-label="New additions"
+        className={STAGE_CLASS}
+      >
         <span aria-hidden="true" data-record-crate-back="" className={BACK_CLASS} />
         {records.map((record, position) => {
           const depth = position - index;
@@ -103,7 +125,7 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
               data-record-crate-sleeve=""
               data-place={place}
               style={style}
-              onClick={() => onIndexChange(position)}
+              onClick={() => flipTo(position)}
               className={SLEEVE_CLASS}
             >
               <Sleeve record={record} />

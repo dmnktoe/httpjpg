@@ -11,6 +11,8 @@ import {
 } from "react";
 import { css } from "styled-system/css";
 
+import { FIT_CLASS } from "../../lib/fit-class";
+import { padCount } from "../../lib/format";
 import { Box } from "../box/box";
 import { Link } from "../link/link";
 import { FeedPostVideo } from "./feed-post-video";
@@ -43,11 +45,6 @@ interface DragState {
 const SLIDE_GAP_PX = 1;
 const DRAG_THRESHOLD_PX = 5;
 const DRAG_STEP_RATIO = 0.15;
-
-const FIT_CLASS = {
-  cover: css({ display: "block", w: "full", h: "full", objectFit: "cover" }),
-  contain: css({ display: "block", w: "full", h: "full", objectFit: "contain" }),
-} as const;
 
 const SLIDE_CSS = {
   all: "unset",
@@ -352,7 +349,7 @@ export function FeedPostFrame({
                 userSelect: "none",
               }}
             >
-              {`[ ${pad(activeIndex + 1)} / ${pad(total)} ]`}
+              {`[ ${padCount(activeIndex + 1)} / ${padCount(total)} ]`}
             </Box>
           </>
         )}
@@ -394,8 +391,4 @@ function nearestIndex(track: HTMLElement, total: number): number {
 
 function clampIndex(index: number, total: number): number {
   return Math.min(Math.max(index, 0), total - 1);
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
 }

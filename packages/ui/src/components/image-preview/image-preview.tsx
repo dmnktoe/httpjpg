@@ -49,9 +49,7 @@ export function ImagePreview({ width = 100, offset = { x: 5, y: 5 } }: ImagePrev
         return;
       }
 
-      const imageElement =
-        target.closest("[data-preview-image]") ||
-        (target.hasAttribute("data-preview-image") ? target : null);
+      const imageElement = target.closest("[data-preview-image]");
 
       if (imageElement) {
         const imageUrl = imageElement.getAttribute("data-preview-image") || "";
@@ -71,9 +69,7 @@ export function ImagePreview({ width = 100, offset = { x: 5, y: 5 } }: ImagePrev
         return;
       }
 
-      const imageElement =
-        target.closest("[data-preview-image]") ||
-        (target.hasAttribute("data-preview-image") ? target : null);
+      const imageElement = target.closest("[data-preview-image]");
 
       if (imageElement) {
         setIsVisible(false);
@@ -90,7 +86,7 @@ export function ImagePreview({ width = 100, offset = { x: 5, y: 5 } }: ImagePrev
       document.removeEventListener("mouseover", handleMouseOver, true);
       document.removeEventListener("mouseout", handleMouseOut, true);
     };
-  }, [offset.x, offset.y]);
+  }, [offset.x, offset.y, width]);
 
   const height = Math.round(previewWidth / ratio);
 

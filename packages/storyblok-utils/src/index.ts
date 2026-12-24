@@ -56,6 +56,7 @@ export {
   firstImage,
   firstImageFilename,
   isVideoAsset,
+  toDimension,
   toSlideshowImage,
   toSlideshowImages,
 } from "./media-utils";

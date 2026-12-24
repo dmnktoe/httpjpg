@@ -15,7 +15,7 @@ export function useParallax<T extends HTMLElement = HTMLDivElement>({
   const [offset, setOffset] = useState(0);
 
   useEffect(() => {
-    if (disabled || typeof window === "undefined") {
+    if (disabled) {
       return;
     }
 

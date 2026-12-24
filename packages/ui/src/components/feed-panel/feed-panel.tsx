@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
+import { FIT_CLASS } from "../../lib/fit-class";
+import { padCount } from "../../lib/format";
 import { Box } from "../box/box";
 import { Link } from "../link/link";
 import { FeedPanelBar } from "./feed-panel-bar";
@@ -52,11 +54,6 @@ interface PanelState extends PanelPosition {
 }
 
 const TRANSITION_MS = 600;
-
-const FIT_CLASS = {
-  cover: css({ display: "block", w: "full", h: "full", objectFit: "cover" }),
-  contain: css({ display: "block", w: "full", h: "full", objectFit: "contain" }),
-} as const;
 
 const SLIDING_CLASS = css({ transition: "transform 0.6s ease-in-out" });
 
@@ -334,7 +331,7 @@ export function FeedPanel({
             textShadow: "0 1px 0 rgba(255, 255, 255, 0.65)",
           }}
         >
-          {total > 1 && <span>{`${pad(post + 1)} / ${pad(total)}`}</span>}
+          {total > 1 && <span>{`${padCount(post + 1)} / ${padCount(total)}`}</span>}
           {caption && (
             <Box
               as="span"
@@ -404,8 +401,4 @@ function targetOf(animation: Animation): Element | null {
 
 function prefersReducedMotion(): boolean {
   return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
 }

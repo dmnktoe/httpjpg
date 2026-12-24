@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { token } from "styled-system/tokens";
 import type { SystemStyleObject } from "styled-system/types";
 
@@ -25,13 +25,13 @@ export function SearchTrigger({ onTrigger, label = "search", css: cssProp }: Sea
   const isCoarse = useSyncExternalStore(subscribePointer, getCoarseSnapshot, getServerUnknown);
   const isApple = useSyncExternalStore(subscribeNever, getAppleSnapshot, getServerUnknown);
 
-  const handleClick = useCallback(() => {
+  function handleClick() {
     if (onTrigger) {
       onTrigger();
       return;
     }
     window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT));
-  }, [onTrigger]);
+  }
 
   if (isCoarse === null || isApple === null) {
     return null;

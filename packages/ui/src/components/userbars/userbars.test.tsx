@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 
 import { USERBAR_HEIGHT, USERBAR_WIDTH, Userbars } from "./userbars";
 
@@ -10,6 +11,14 @@ const ITEMS = [
     href: "https://example.com/mac",
   },
 ];
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: ComponentProps<"a">) => (
+    <a href={href} data-client-link="" {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 describe("Userbars", () => {
   it("renders nothing without items", () => {
@@ -44,11 +53,12 @@ describe("Userbars", () => {
     expect(link).toContainElement(screen.getByAltText(ITEMS[1].alt));
   });
 
-  it("wraps an internal href without opening a new tab", () => {
+  it("follows an internal href in the page, without a new tab or a reload", () => {
     render(<Userbars items={[{ src: ITEMS[0].src, alt: ITEMS[0].alt, href: "/about" }]} />);
 
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/about");
+    expect(link).toHaveAttribute("data-client-link");
     expect(link).not.toHaveAttribute("target");
   });
 

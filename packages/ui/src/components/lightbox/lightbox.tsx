@@ -45,7 +45,7 @@ export interface LightboxProps {
   theme?: PageTheme;
 }
 
-const FOCUSABLE_SELECTOR = 'a[href], button, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_SELECTOR = 'a[href], button, input, [tabindex]:not([tabindex="-1"])';
 
 const ENTER_TRANSITION = { duration: 0.18, ease: [0.16, 1, 0.3, 1] } as const;
 const EXIT_TRANSITION = { duration: 0.12, ease: "easeIn" } as const;
@@ -108,12 +108,12 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
       onClose();
       return;
     }
-    if (event.key === "ArrowLeft") {
+    if (event.key === "ArrowLeft" && !isSlider(event.target)) {
       event.preventDefault();
       step(-1);
       return;
     }
-    if (event.key === "ArrowRight") {
+    if (event.key === "ArrowRight" && !isSlider(event.target)) {
       event.preventDefault();
       step(1);
       return;
@@ -139,7 +139,7 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    swipeOriginRef.current = event.clientX;
+    swipeOriginRef.current = isSlider(event.target) ? null : event.clientX;
   };
 
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
@@ -293,6 +293,10 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     </div>,
     document.body,
   );
+}
+
+function isSlider(target: EventTarget): boolean {
+  return target instanceof HTMLInputElement && target.type === "range";
 }
 
 function imageRatio(item: LightboxItem): number | null {

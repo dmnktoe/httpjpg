@@ -165,6 +165,25 @@ describe("Spotify API", () => {
     });
   });
 
+  it("gives up on a request that hangs instead of holding every caller", async () => {
+    const timeout = new AbortController();
+    const spy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+    (global.fetch as MockedFunction<typeof fetch>).mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        }),
+    );
+
+    const token = getAccessToken("client_id", "client_secret", "refresh_token");
+    const playing = getCurrentlyPlaying("mock_access_token");
+    timeout.abort(new Error("timed out"));
+
+    await expect(token).rejects.toThrow("timed out");
+    await expect(playing).rejects.toThrow("timed out");
+    spy.mockRestore();
+  });
+
   describe("getCurrentlyPlaying", () => {
     it("should return track data when playing", async () => {
       const mockSpotifyResponse = {

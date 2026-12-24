@@ -1,19 +1,23 @@
+const YOUTUBE_ID = /^[\w-]{11}$/;
+const YOUTUBE_QUERY = /[?&]v=([\w-]{11})(?![\w-])/;
+const YOUTUBE_PATH = /(?:youtu\.be|\/(?:embed|shorts|live|v|u\/\w))\/([\w-]{11})(?![\w-])/;
+const VIMEO_LINK =
+  /vimeo\.com\/(?:(?:video|channels\/[^/]+|groups\/[^/]+\/videos|(?:showcase|album)\/\d+\/video)\/)?(\d+)(?:\/([\da-z]+))?/i;
+
 export function getYouTubeId(url: string): string {
-  if (url.length === 11 && !url.includes("/") && !url.includes("?")) {
+  if (YOUTUBE_ID.test(url)) {
     return url;
   }
-  const match = url.match(
-    /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/,
-  );
-  return match && match[7].length === 11 ? match[7] : url;
+  const match = url.match(YOUTUBE_QUERY) ?? url.match(YOUTUBE_PATH);
+  return match ? match[1] : url;
 }
 
 export function getVimeoId(url: string): string {
-  if (/^\d+$/.test(url)) {
-    return url;
-  }
-  const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  return match ? match[1] : url;
+  return url.match(VIMEO_LINK)?.[1] ?? url;
+}
+
+export function getVimeoHash(url: string): string | undefined {
+  return url.match(VIMEO_LINK)?.[2] ?? url.match(/[?&]h=([\da-z]+)/i)?.[1];
 }
 
 export function resolveAspectRatio(value?: string): string | undefined {

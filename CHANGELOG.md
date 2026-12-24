@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.20.1](https://github.com/dmnktoe/httpjpg/compare/v2.20.0...v2.20.1) (2026-12-24)
+
+
+### Fixed
+
+* **ui:** keep the natural height of lazy images without a fixed ratio ([#776](https://github.com/dmnktoe/httpjpg/issues/776)) ([e2cc71d](https://github.com/dmnktoe/httpjpg/commit/e2cc71dc91dc65b9ac15bae5ea90cc80b9f4141b))
+
 ## [2.20.0](https://github.com/dmnktoe/httpjpg/compare/v2.19.3...v2.20.0) (2026-12-24)
 
 

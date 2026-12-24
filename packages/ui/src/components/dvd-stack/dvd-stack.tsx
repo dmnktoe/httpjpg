@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type KeyboardEvent, useRef, type WheelEvent } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, type WheelEvent } from "react";
 import { css } from "styled-system/css";
 
 import { Box } from "../box/box";
@@ -25,12 +25,23 @@ export interface DvdStackProps {
 
 export function DvdStack({ films, index, onIndexChange, loading = false }: DvdStackProps) {
   const wheel = useRef({ delta: 0, until: 0 });
+  const dvdCase = useRef<HTMLAnchorElement>(null);
+  const caseHadFocus = useRef(false);
   const current = films[index];
   const last = films.length - 1;
+
+  // Each film mounts a case of its own, which would drop the focus with the old one.
+  useEffect(() => {
+    if (caseHadFocus.current) {
+      caseHadFocus.current = false;
+      dvdCase.current?.focus({ preventScroll: true });
+    }
+  }, [index]);
 
   const step = (by: number) => {
     const next = Math.min(Math.max(index + by, 0), last);
     if (next !== index) {
+      caseHadFocus.current = document.activeElement === dvdCase.current;
       onIndexChange(next);
     }
   };
@@ -68,6 +79,7 @@ export function DvdStack({ films, index, onIndexChange, loading = false }: DvdSt
         {current && (
           <a
             key={`${index}:${current.href}`}
+            ref={dvdCase}
             href={current.href}
             target="_blank"
             rel="noopener noreferrer"

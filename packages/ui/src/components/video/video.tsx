@@ -169,10 +169,13 @@ export const Video = forwardRef<HTMLDivElement, VideoProps>(
 
     let media: React.ReactNode;
     if (source === "youtube") {
-      const params = `autoplay=${shouldAutoPlay ? 1 : 0}&loop=${loop ? 1 : 0}&mute=${muted ? 1 : 0}&controls=${controls ? 1 : 0}`;
+      const id = getYouTubeId(src);
+      // YouTube loops a single video only when it is its own playlist.
+      const looping = loop ? `loop=1&playlist=${id}` : "loop=0";
+      const params = `autoplay=${shouldAutoPlay ? 1 : 0}&${looping}&mute=${muted ? 1 : 0}&controls=${controls ? 1 : 0}`;
       media = (
         <iframe
-          src={`https://www.youtube.com/embed/${getYouTubeId(src)}?${params}`}
+          src={`https://www.youtube.com/embed/${id}?${params}`}
           title="YouTube video player"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen

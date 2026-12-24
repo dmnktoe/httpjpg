@@ -23,6 +23,8 @@ vi.hoisted(() => {
   );
 });
 
+const YOUTUBE_LINK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
 describe("Video", () => {
   it("renders a native video with the given src and poster", () => {
     const { container } = render(<Video src="/clip.mp4" poster="/poster.png" controls={false} />);
@@ -264,6 +266,16 @@ describe("Video", () => {
       );
     });
 
+    it("loops a single video by naming it as its own playlist", () => {
+      const { container, rerender } = render(<Video src={YOUTUBE_LINK} source="youtube" loop />);
+      expect(container.querySelector("iframe")?.getAttribute("src")).toContain(
+        "loop=1&playlist=dQw4w9WgXcQ",
+      );
+
+      rerender(<Video src={YOUTUBE_LINK} source="youtube" />);
+      expect(container.querySelector("iframe")?.getAttribute("src")).not.toContain("playlist");
+    });
+
     it("encodes the playback flags in the embed params", () => {
       const { container } = render(
         <Video src="dQw4w9WgXcQ" source="youtube" autoPlay loop muted controls={false} />,
@@ -316,6 +328,17 @@ describe("Video", () => {
       expect(container.querySelector("iframe")).toHaveAttribute(
         "src",
         expect.stringContaining("/video/not-a-vimeo-url"),
+      );
+    });
+
+    it("hands an unlisted vimeo video its key", () => {
+      const { container } = render(
+        <Video src="https://vimeo.com/123456789/ab12cd34ef" source="vimeo" />,
+      );
+
+      expect(container.querySelector("iframe")).toHaveAttribute(
+        "src",
+        expect.stringContaining("/video/123456789?h=ab12cd34ef&"),
       );
     });
 

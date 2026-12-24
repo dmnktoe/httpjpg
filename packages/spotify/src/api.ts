@@ -1,5 +1,6 @@
 const SPOTIFY_TOKEN_URL = "https://accounts.spotify.com/api/token";
 const SPOTIFY_NOW_PLAYING_URL = "https://api.spotify.com/v1/me/player/currently-playing";
+const REQUEST_TIMEOUT_MS = 5_000;
 
 export class SpotifyForbiddenError extends Error {
   readonly status = 403;
@@ -101,6 +102,7 @@ async function requestAccessToken(
       grant_type: "refresh_token",
       refresh_token: refreshToken,
     }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -115,6 +117,7 @@ export async function getCurrentlyPlaying(accessToken: string): Promise<SpotifyT
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (response.status === 204 || response.status === 404) {

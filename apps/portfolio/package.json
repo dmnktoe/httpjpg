@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@arcjet/next": "^1.17.0",
-    "@hookform/resolvers": "^7.0.16",
+    "@hookform/resolvers": "^7.0.24",
     "@httpjpg/ai": "workspace:*",
     "@httpjpg/analytics": "workspace:*",
     "@httpjpg/consent": "workspace:*",
@@ -37,7 +37,7 @@
     "psn-api": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "sharp": "^0.35.6",
     "zod": "catalog:"
   },

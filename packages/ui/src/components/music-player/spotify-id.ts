@@ -12,7 +12,9 @@ export function getSpotifyId(src: string): { type: SpotifyEmbedType; id: string 
     }
   }
 
-  const urlMatch = src.match(/spotify\.com\/(track|album|playlist)\/([a-zA-Z0-9]+)/);
+  const urlMatch = src.match(
+    /spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?(track|album|playlist)\/([a-zA-Z0-9]+)/,
+  );
   if (urlMatch) {
     return {
       type: urlMatch[1] as SpotifyEmbedType,

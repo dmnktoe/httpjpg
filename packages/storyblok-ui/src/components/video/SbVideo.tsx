@@ -2,7 +2,7 @@
 
 import { ConsentPlaceholder, useVendorConsent } from "@httpjpg/consent";
 import type { SbVideoData } from "@httpjpg/storyblok-utils";
-import { extractPlainText } from "@httpjpg/storyblok-utils";
+import { extractPlainText, toDimension } from "@httpjpg/storyblok-utils";
 import {
   Box,
   Lightbox,
@@ -32,19 +32,6 @@ function resolveSrc(blok: SbVideoProps["blok"]): string {
 function resolveOptionalString(value?: string): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
-}
-
-function toDimension(value: unknown): number | undefined {
-  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
-    return value;
-  }
-  if (typeof value === "string") {
-    const parsed = Number.parseInt(value, 10);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      return parsed;
-    }
-  }
-  return undefined;
 }
 
 export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {

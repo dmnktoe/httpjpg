@@ -1,3 +1,5 @@
+import NextLink from "next/link";
+import { css } from "styled-system/css";
 import type { SystemStyleObject } from "styled-system/types";
 
 import { isExternalLink, isSafeHref } from "../../lib/is-external-link";
@@ -72,15 +74,17 @@ function UserbarImage({ src, alt, href }: UserbarItem) {
     return image;
   }
 
-  const external = isExternalLink(href);
+  const linkClass = css({ display: "block", lineHeight: 0 });
+  if (!isExternalLink(href)) {
+    return (
+      <NextLink href={href} className={linkClass}>
+        {image}
+      </NextLink>
+    );
+  }
   return (
-    <Box
-      as="a"
-      href={href}
-      css={{ display: "block", lineHeight: 0 }}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
+    <a href={href} className={linkClass} target="_blank" rel="noopener noreferrer">
       {image}
-    </Box>
+    </a>
   );
 }

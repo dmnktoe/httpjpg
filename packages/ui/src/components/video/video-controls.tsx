@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useState } from "react";
+import { type FocusEvent, type RefObject, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 
 import { formatTime } from "../../lib/format";
@@ -14,6 +14,7 @@ export interface VideoControlsProps {
 export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -61,7 +62,7 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
     return null;
   }
 
-  const isVisible = !isPlaying || isHovered;
+  const isVisible = !isPlaying || isHovered || hasKeyboardFocus;
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -128,6 +129,10 @@ export function VideoControls({ videoRef, show = true }: VideoControlsProps) {
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onFocus={(event: FocusEvent<HTMLElement>) =>
+        setHasKeyboardFocus(event.target.matches(":focus-visible"))
+      }
+      onBlur={() => setHasKeyboardFocus(false)}
       onClick={handleSurfaceClick}
     >
       <Box

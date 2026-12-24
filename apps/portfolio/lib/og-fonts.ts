@@ -44,6 +44,8 @@ export interface SatoriFont {
   style: "normal";
 }
 
+const FETCH_TIMEOUT_MS = 5_000;
+
 let fontsPromise: Promise<SatoriFont[]> | null = null;
 
 export function loadFonts(): Promise<SatoriFont[]> {
@@ -52,7 +54,7 @@ export function loadFonts(): Promise<SatoriFont[]> {
   }
   const promise = Promise.all(
     FONT_SPECS.map(async ({ family, cssUrl, satoriName }): Promise<SatoriFont> => {
-      const cssRes = await fetch(cssUrl);
+      const cssRes = await fetch(cssUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!cssRes.ok) {
         throw new Error(`og/work: ${family} CSS fetch failed (${cssRes.status})`);
       }
@@ -61,7 +63,9 @@ export function loadFonts(): Promise<SatoriFont[]> {
       if (!match) {
         throw new Error(`og/work: ${family} TTF URL not found in CSS`);
       }
-      const fontRes = await fetch(match[1]!);
+      const fontRes = await fetch(match[1]!, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
       if (!fontRes.ok) {
         throw new Error(`og/work: ${family} binary fetch failed (${fontRes.status})`);
       }

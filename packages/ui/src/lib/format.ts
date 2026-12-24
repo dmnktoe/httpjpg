@@ -18,11 +18,15 @@ export function formatYear(date?: string): string | null {
   return wallClock ? wallClock[1] : parsed.getUTCFullYear().toString();
 }
 
+export function padCount(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 export function formatTime(time: number): string {
   const safe = Number.isFinite(time) && time > 0 ? time : 0;
   const minutes = Math.floor(safe / 60);
   const seconds = Math.floor(safe % 60);
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  return `${minutes}:${padCount(seconds)}`;
 }
 
 const COMPACT_NUMBER = new Intl.NumberFormat("en-US", {

@@ -198,7 +198,7 @@ export function AudioPlayerProvider({
   }, [hasNext, next]);
 
   useEffect(() => {
-    const session = typeof navigator === "undefined" ? undefined : navigator.mediaSession;
+    const session = navigator.mediaSession;
     if (!session?.setActionHandler) {
       return;
     }
@@ -222,7 +222,7 @@ export function AudioPlayerProvider({
   }, [next, previous, toggle]);
 
   useEffect(() => {
-    const session = typeof navigator === "undefined" ? undefined : navigator.mediaSession;
+    const session = navigator.mediaSession;
     if (!session) {
       return;
     }
@@ -285,7 +285,7 @@ export function AudioPlayerProvider({
 }
 
 function withPage(track: AudioTrack): AudioTrack {
-  if (track.href || typeof window === "undefined") {
+  if (track.href) {
     return track;
   }
   return { ...track, href: window.location.pathname };

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 
 import { type DvdFilm, DvdStack } from "./dvd-stack";
 
@@ -16,7 +17,32 @@ function film(title: string, overrides: Partial<DvdFilm> = {}): DvdFilm {
 
 const FILMS = ["one", "two", "three", "four"].map((title) => film(title));
 
+function Store() {
+  const [index, setIndex] = useState(0);
+  return <DvdStack films={FILMS} index={index} onIndexChange={setIndex} />;
+}
+
 describe("DvdStack", () => {
+  it("keeps the focus on the case in hand, so the arrow keys go on stepping", () => {
+    render(<Store />);
+
+    screen.getByRole("link", { name: "one (2023) on Letterboxd" }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(screen.getByRole("link", { name: "two (2023) on Letterboxd" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(screen.getByRole("link", { name: "three (2023) on Letterboxd" })).toHaveFocus();
+  });
+
+  it("leaves the focus on a spine that takes its film out", () => {
+    render(<Store />);
+    const spine = screen.getByRole("button", { name: "Take out three (2023)" });
+
+    spine.focus();
+    fireEvent.click(spine);
+
+    expect(spine).toHaveFocus();
+  });
+
   it("stands the film in hand on the shelf as a case that opens Letterboxd", () => {
     const { container } = render(<DvdStack films={FILMS} index={1} onIndexChange={() => {}} />);
 

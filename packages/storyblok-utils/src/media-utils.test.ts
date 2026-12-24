@@ -1,8 +1,10 @@
 import {
   assetAspectRatio,
+  assetDimensions,
   firstImage,
   firstImageFilename,
   isVideoAsset,
+  toDimension,
   toSlideshowImage,
   toSlideshowImages,
 } from "./media-utils";
@@ -136,5 +138,41 @@ describe("assetAspectRatio", () => {
     ).toBeUndefined();
     expect(assetAspectRatio({})).toBeUndefined();
     expect(assetAspectRatio(undefined)).toBeUndefined();
+  });
+});
+
+describe("assetDimensions", () => {
+  it("reads the natural size from the CDN path", () => {
+    expect(
+      assetDimensions({ filename: "https://a.storyblok.com/f/1/800x600/abc/still.jpg" }),
+    ).toEqual({ width: 800, height: 600 });
+    expect(assetDimensions({ filename: "//a.storyblok.com/f/42/1080x1920/h/tall.png" })).toEqual({
+      width: 1080,
+      height: 1920,
+    });
+  });
+
+  it("answers nothing for videos, zero sizes and foreign URLs", () => {
+    expect(
+      assetDimensions({ filename: "https://a.storyblok.com/f/1/x/abc/clip.mp4" }),
+    ).toBeUndefined();
+    expect(
+      assetDimensions({ filename: "https://a.storyblok.com/f/1/0x0/abc/zero.svg" }),
+    ).toBeUndefined();
+    expect(assetDimensions({ filename: "https://cdn.example/640x480/poster.png" })).toBeUndefined();
+    expect(assetDimensions({ filename: "" })).toBeUndefined();
+  });
+});
+
+describe("toDimension", () => {
+  it("accepts positive numbers and numeric strings", () => {
+    expect(toDimension(1920)).toBe(1920);
+    expect(toDimension("200")).toBe(200);
+  });
+
+  it("rejects invalid values", () => {
+    expect(toDimension(0)).toBeUndefined();
+    expect(toDimension("")).toBeUndefined();
+    expect(toDimension("abc")).toBeUndefined();
   });
 });

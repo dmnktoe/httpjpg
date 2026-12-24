@@ -1,3 +1,4 @@
+import { padCount } from "../../lib/format";
 import { ASCII_TAPE } from "../ascii-art/banners";
 import { Box } from "../box/box";
 
@@ -28,12 +29,12 @@ export function SlideshowCounter({ activeIndex, total }: SlideshowCounterProps) 
       aria-hidden="true"
     >
       <Box as="span">
-        {String(activeIndex + 1).padStart(2, "0")}
+        {padCount(activeIndex + 1)}
         <Box as="span" css={{ mx: "1", opacity: 0.5 }}>
           /
         </Box>
         <Box as="span" css={{ opacity: 0.7 }}>
-          {String(total).padStart(2, "0")}
+          {padCount(total)}
         </Box>
       </Box>
       <Box as="span" css={{ opacity: 0.5, fontSize: "2xs" }}>

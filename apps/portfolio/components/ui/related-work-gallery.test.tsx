@@ -52,7 +52,7 @@ describe("RelatedWorkGallery", () => {
     expect(screen.getByRole("button", { name: /list/i })).toHaveAttribute("aria-pressed", "true");
     const image = document.querySelector("img");
     expect(image).toHaveAttribute("src", ITEMS[0]?.square);
-    expect(image).toHaveAttribute("sizes", "40px");
+    expect(image).toHaveAttribute("sizes", "auto, 40px");
   });
 
   it("puts the view it opens on first", () => {
@@ -81,7 +81,7 @@ describe("RelatedWorkGallery", () => {
     const image = document.querySelector("img");
 
     expect(image).toHaveAttribute("srcset", expect.stringContaining("1280w"));
-    expect(image).toHaveAttribute("sizes", "(min-width: 768px) 33vw, 100vw");
+    expect(image).toHaveAttribute("sizes", "auto, (min-width: 768px) 33vw, 100vw");
   });
 
   it("keeps every neighbour reachable in both views", () => {

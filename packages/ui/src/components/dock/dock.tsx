@@ -194,8 +194,11 @@ function DockSlot({ item, pointerX, unitRef, onOpen }: DockSlotProps) {
   const echoRef = useRef<HTMLSpanElement>(null);
   const bouncingRef = useRef(false);
   const target = useTransform(pointerX, (x) => {
+    if (reduced || !Number.isFinite(x)) {
+      return 1;
+    }
     const box = buttonRef.current?.getBoundingClientRect();
-    if (reduced || !box || !Number.isFinite(x)) {
+    if (!box) {
       return 1;
     }
     return dockMagnification((x - (box.left + box.width / 2)) / unitRef.current);

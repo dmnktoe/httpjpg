@@ -162,7 +162,7 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
             }}
             src={isInView ? src : blurDataURL || src}
             srcSet={isInView ? srcSet : undefined}
-            sizes={isInView && srcSet ? autoSizes(sizes, props.loading) : undefined}
+            sizes={isInView && srcSet ? autoSizes(sizes, props.loading, aspectRatio) : undefined}
             alt={alt}
             decoding="async"
             fetchPriority={fetchPriority}
@@ -204,8 +204,13 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
 
 Image.displayName = "Image";
 
-function autoSizes(sizes: string | undefined, loading: ImageProps["loading"]): string | undefined {
-  if (!sizes || loading !== "lazy" || /^auto\b/.test(sizes)) {
+function autoSizes(
+  sizes: string | undefined,
+  loading: ImageProps["loading"],
+  aspectRatio: string | undefined,
+): string | undefined {
+  const hasFixedFrame = Boolean(aspectRatio) && aspectRatio !== "auto";
+  if (!sizes || !hasFixedFrame || loading !== "lazy" || /^auto\b/.test(sizes)) {
     return sizes;
   }
   return `auto, ${sizes}`;

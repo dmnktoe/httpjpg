@@ -44,8 +44,6 @@ export function getStoryblokApi(config: StoryblokConfig = {}) {
 
   const client = new StoryblokClient({
     accessToken,
-    // Next bundles pages and route handlers apart, so each would keep a memory
-    // the revalidate webhook cannot reach. Caching belongs to `"use cache"`.
     cache: { type: "none", cv: "manual" },
     ...(env.STORYBLOK_API_ENDPOINT ? { endpoint: env.STORYBLOK_API_ENDPOINT } : {}),
   });

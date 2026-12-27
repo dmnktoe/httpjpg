@@ -199,6 +199,7 @@ function sendJson(res, status, body, headers = {}) {
 }
 
 let isWorkListDown = false;
+let headerWorkTitle = "Header work";
 
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
@@ -213,6 +214,12 @@ const server = createServer((req, res) => {
   if (pathname === "/__mock/work-list") {
     isWorkListDown = searchParams.get("state") === "down";
     sendJson(res, 200, { down: isWorkListDown });
+    return;
+  }
+
+  if (pathname === "/__mock/header-work") {
+    headerWorkTitle = searchParams.get("title") ?? headerWorkTitle;
+    sendJson(res, 200, { title: headerWorkTitle });
     return;
   }
 
@@ -250,6 +257,16 @@ const server = createServer((req, res) => {
     if (searchParams.get("starts_with") === "work/" && searchParams.get("per_page") === "50") {
       const stories = isWorkListDown ? [] : [WORK_EXAMPLE];
       sendJson(res, 200, { stories }, { total: String(stories.length), "per-page": "50" });
+      return;
+    }
+    if (searchParams.get("starts_with") === "work/" && searchParams.get("per_page") === "100") {
+      const work = baseStory("work/header-work", {
+        _uid: "header-work",
+        component: "work",
+        title: headerWorkTitle,
+        date: TS,
+      });
+      sendJson(res, 200, { stories: [work] }, { total: "1", "per-page": "100" });
       return;
     }
     if (searchParams.get("starts_with") === "feed/") {

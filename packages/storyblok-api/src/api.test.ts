@@ -39,6 +39,13 @@ describe("getStoryblokApi · client construction", () => {
     );
   });
 
+  it("keeps no answers and no content version of its own", () => {
+    getStoryblokApi();
+    expect(ClientCtor).toHaveBeenCalledWith(
+      expect.objectContaining({ cache: { type: "none", cv: "manual" } }),
+    );
+  });
+
   it("exposes the underlying client", () => {
     const api = getStoryblokApi();
     expect(api.client).toBeDefined();

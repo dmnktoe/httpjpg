@@ -197,7 +197,7 @@ New blok checklist:
 - Negative margins are stored as `−4` (U+2212): Storyblok rejects datasource names and values starting with `-`, `=` or `@`. `spacingToken()` turns them back into Panda's `-4`.
 - Draft: `getStoryblokApi({ draftMode: true })` uses preview token + `version: "draft"`; `proxy.ts` validates the preview-token hash.
 - `?_storyblok` / `?_draft` are markers anyone can type, never permission. A page reads drafts for them only through `isVisualEditorRequest` (`lib/storyblok-preview.ts`): draft mode is on, Storyblok signed the request (`_storyblok_tk`), or it is `pnpm dev`.
-- Revalidate webhook: `app/api/revalidate/route.ts` → `flushClientCache()`, then `expireStory(slug)` / `expireConfig()` + paths. The flush comes first: the Storyblok client keeps published answers in memory and would hand an expired scope the old content without asking the network.
+- Revalidate webhook: `app/api/revalidate/route.ts` → `expireStory(slug)` / `expireConfig()` + paths. The Storyblok client itself caches nothing (`cache: { type: "none", cv: "manual" }`): pages and route handlers are bundled apart, so the webhook could only empty its own copy of a client memory, and the header kept an old work list until the next deploy.
 - New CMS option: edit `storyblok-utils/src/cms-options.ts` → `sync:datasources` → rebuild `ui`.
 
 ## Panda CSS

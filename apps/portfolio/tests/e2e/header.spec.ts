@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+const MOCK_ORIGIN = "http://127.0.0.1:4000";
+const REVALIDATE_SECRET = process.env.STORYBLOK_REVALIDATE_SECRET;
+
 test.describe("header work list expand toggle", () => {
   test("music link lives inside the header intro block", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -41,4 +44,20 @@ test.describe("header work list expand toggle", () => {
     const mainCollapsed = await page.locator("main").boundingBox();
     expect(mainCollapsed?.y).toBe(mainBefore?.y);
   });
+});
+
+test("the header follows a work renamed after the build", async ({ request }) => {
+  test.skip(!REVALIDATE_SECRET, "needs STORYBLOK_REVALIDATE_SECRET to expire the cache");
+
+  const title = `Renamed work ${Date.now()}`;
+  await request.get(`${MOCK_ORIGIN}/__mock/header-work?title=${encodeURIComponent(title)}`);
+  await request.post("/api/revalidate", {
+    headers: { "webhook-secret": REVALIDATE_SECRET ?? "" },
+    data: { action: "published", full_slug: "work/header-work" },
+  });
+
+  for (const path of ["/", "/work/example"]) {
+    const res = await request.get(path);
+    expect(await res.text()).toContain(title);
+  }
 });

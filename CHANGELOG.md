@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.0](https://github.com/dmnktoe/httpjpg/compare/v2.21.0...v2.22.0) (2026-12-29)
+
+
+### Added
+
+* **ui:** link whole work cards and add an index view to work lists ([#790](https://github.com/dmnktoe/httpjpg/issues/790)) ([547c2f4](https://github.com/dmnktoe/httpjpg/commit/547c2f4e1a1d05ce972ac0ab7a105ee47b072cbf))
+
 ## [2.21.0](https://github.com/dmnktoe/httpjpg/compare/v2.20.0...v2.21.0) (2026-12-29)
 
 

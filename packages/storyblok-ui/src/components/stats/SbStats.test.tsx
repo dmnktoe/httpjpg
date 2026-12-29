@@ -40,4 +40,20 @@ describe("SbStats", () => {
     );
     expect(screen.getByText("One")).toBeInTheDocument();
   });
+
+  it("falls back to three columns without a column count", () => {
+    const { container } = render(
+      <SbStats
+        blok={
+          {
+            _uid: "4",
+            component: "stats",
+            items: [{ _uid: "s1", value: "1", label: "One" }],
+          } as never
+        }
+      />,
+    );
+    const grid = container.querySelector<HTMLElement>('[style*="--stats-cols"]');
+    expect(grid?.style.getPropertyValue("--stats-cols")).toContain("repeat(3");
+  });
 });

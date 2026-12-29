@@ -1,5 +1,5 @@
 import { FeedAuthorProvider, LightboxProvider } from "@httpjpg/ui";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { SbPost } from "./SbPost";
 
@@ -255,5 +255,14 @@ describe("SbPost", () => {
       1,
       2,
     );
+  });
+
+  it("closes its own lightbox", async () => {
+    render(<SbPost blok={post()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Ferry at full size" }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });

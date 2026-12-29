@@ -190,6 +190,29 @@ describe("richTextComponents · links", () => {
   });
 });
 
+describe("richTextComponents · Storyblok link types", () => {
+  function hrefOf(attrs: Record<string, unknown>) {
+    const { unmount } = renderDoc([
+      { type: "paragraph", content: [text("linked", [{ type: "link", attrs }])] },
+    ]);
+    const href = screen.getByRole("link", { name: "linked" }).getAttribute("href");
+    unmount();
+    return href;
+  }
+
+  it("turns an email link into a mailto link", () => {
+    expect(hrefOf({ href: "hi@example.com", linktype: "email" })).toBe("mailto:hi@example.com");
+    expect(hrefOf({ href: "mailto:hi@example.com", linktype: "email" })).toBe(
+      "mailto:hi@example.com",
+    );
+  });
+
+  it("keeps the anchor of a story link", () => {
+    expect(hrefOf({ href: "/cv", linktype: "story", anchor: "education" })).toBe("/cv#education");
+    expect(hrefOf({ href: "/cv", linktype: "story", anchor: null })).toBe("/cv");
+  });
+});
+
 describe("richTextComponents · code", () => {
   it("styles inline code without leaking marker attributes", () => {
     const { container } = renderDoc([

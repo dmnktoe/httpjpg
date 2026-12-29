@@ -1,52 +1,18 @@
-import {
-  extractPlainText,
-  imagePreset,
-  isRichTextDoc,
-  isVideoAsset,
-} from "@httpjpg/storyblok-utils";
+import { imagePreset, isVideoAsset } from "@httpjpg/storyblok-utils";
 
+import {
+  type AssetLike,
+  type BlokLike,
+  captionText,
+  isAsset,
+  isBlok,
+  text,
+} from "../story-content";
 import type { SearchMedia } from "./ranking";
 
 const MAX_DEPTH = 8;
 
 const MAX_MEDIA_PER_STORY = 6;
-
-interface AssetLike {
-  filename?: string;
-  alt?: string;
-  title?: string;
-  focus?: string;
-  content_type?: string;
-}
-
-interface BlokLike extends Record<string, unknown> {
-  component: string;
-  _uid?: string;
-}
-
-function isBlok(value: unknown): value is BlokLike {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { component?: unknown }).component === "string"
-  );
-}
-
-function isAsset(value: unknown): value is AssetLike {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { filename?: unknown }).filename === "string"
-  );
-}
-
-function captionText(value: unknown): string {
-  return isRichTextDoc(value) ? extractPlainText(value) : "";
-}
-
-function text(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
-}
 
 function trackLabel(blok: BlokLike): string {
   return [text(blok.title), text(blok.artist)].filter(Boolean).join(" — ");

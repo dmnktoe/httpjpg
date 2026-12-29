@@ -1,6 +1,8 @@
 import { useId } from "react";
 import { css } from "styled-system/css";
 
+import { round } from "@/lib/dock-scene";
+
 export interface ActivityMiniatureProps {
   values: number[];
 }
@@ -209,10 +211,6 @@ function arc(radius: number, from: number, to: number): string {
   const [ax, ay] = point(radius, from);
   const [bx, by] = point(radius, to);
   return `M${ax} ${ay}A${radius} ${radius} 0 0 1 ${bx} ${by}`;
-}
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 const DAYS = 14;

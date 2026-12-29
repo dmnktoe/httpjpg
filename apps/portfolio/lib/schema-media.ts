@@ -1,5 +1,7 @@
-import { extractPlainText, isRichTextDoc, isVideoAsset } from "@httpjpg/storyblok-utils";
+import { isVideoAsset } from "@httpjpg/storyblok-utils";
 import type { ImageObject, MusicRecording, VideoObject } from "schema-dts";
+
+import { type AssetLike, type BlokLike, captionText, isAsset, isBlok, text } from "./story-content";
 
 const MAX_DEPTH = 8;
 
@@ -21,18 +23,6 @@ const AUDIO_FORMATS: Record<string, string> = {
   weba: "audio/webm",
   webm: "audio/webm",
 };
-
-interface AssetLike {
-  filename?: string;
-  alt?: string;
-  title?: string;
-  copyright?: string;
-  content_type?: string;
-}
-
-interface BlokLike extends Record<string, unknown> {
-  component: string;
-}
 
 interface SchemaMediaContext {
   name: string;
@@ -203,28 +193,4 @@ function toMusicRecording(blok: BlokLike): MusicRecording | null {
 export function audioFormat(src: string): string | undefined {
   const extension = src.match(/\.([a-z0-9]+)(?:[?#]|$)/i)?.[1]?.toLowerCase();
   return extension ? AUDIO_FORMATS[extension] : undefined;
-}
-
-function isBlok(value: unknown): value is BlokLike {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { component?: unknown }).component === "string"
-  );
-}
-
-function isAsset(value: unknown): value is AssetLike {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { filename?: unknown }).filename === "string"
-  );
-}
-
-function captionText(value: unknown): string {
-  return isRichTextDoc(value) ? extractPlainText(value).trim() : "";
-}
-
-function text(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
 }

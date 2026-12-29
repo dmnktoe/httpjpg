@@ -175,7 +175,7 @@ function EmojiRenderer({ attrs }: StoryblokReactRichTextProps<"emoji">) {
 }
 
 function LinkRenderer({ attrs, children }: StoryblokReactRichTextProps<"link">) {
-  const href = attrs?.href;
+  const href = resolveLinkHref(attrs);
   if (!href || !isSafeHref(href)) {
     return <>{children}</>;
   }
@@ -191,6 +191,17 @@ function LinkRenderer({ attrs, children }: StoryblokReactRichTextProps<"link">) 
       {children}
     </Link>
   );
+}
+
+function resolveLinkHref(attrs: StoryblokReactRichTextProps<"link">["attrs"]): string | undefined {
+  const href = attrs?.href ?? undefined;
+  if (href && attrs?.linktype === "email") {
+    return `mailto:${href.replace(/^mailto:/, "")}`;
+  }
+  if (attrs?.linktype === "story" && attrs.anchor) {
+    return `${href ?? ""}#${attrs.anchor}`;
+  }
+  return href;
 }
 
 function InlineCodeRenderer({ children }: StoryblokReactRichTextProps<"code">) {

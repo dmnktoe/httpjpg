@@ -2,6 +2,7 @@ import { Box } from "../box/box";
 import { CopyrightLabel } from "../copyright-label/copyright-label";
 import { ImageOverlay, type OverlayPattern } from "../image-overlay/image-overlay";
 import { Image } from "../image/image";
+import { Link } from "../link/link";
 import type { SlideshowImage } from "./lib";
 import { SlideshowVideoSlide } from "./slideshow-video-slide";
 
@@ -18,6 +19,7 @@ export interface SlideshowSlideProps {
   overlayInset: number;
   holdUntilEnded: boolean;
   onVideoDone: () => void;
+  href?: string;
 }
 
 export function SlideshowSlide({
@@ -33,6 +35,7 @@ export function SlideshowSlide({
   overlayInset,
   holdUntilEnded,
   onVideoDone,
+  href,
 }: SlideshowSlideProps) {
   return (
     <Box
@@ -85,6 +88,17 @@ export function SlideshowSlide({
           opacity={0.85}
           inset={overlayInset}
         />
+      )}
+      {href && (
+        // Mouse and touch only: the caller names the same target in a text link beside the slides.
+        <Link
+          href={href}
+          aria-hidden="true"
+          tabIndex={-1}
+          css={{ position: "absolute", inset: 0, zIndex: "docked" }}
+        >
+          {null}
+        </Link>
       )}
     </Box>
   );

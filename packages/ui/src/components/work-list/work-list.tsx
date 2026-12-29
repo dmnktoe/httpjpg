@@ -13,7 +13,10 @@ import type { GridColumns } from "../grid/lib";
 import { VStack } from "../stack/stack";
 import { WorkCard, type WorkCardProps, type WorkCardVariant } from "../work-card/work-card";
 import { collectWorkTags, filterWorksByTag } from "./lib";
+import { WorkIndex } from "./work-index";
 import { WorkTagFilter } from "./work-tag-filter";
+
+export type WorkListVariant = WorkCardVariant | "index";
 
 export interface WorkListProps {
   works: WorkCardProps[];
@@ -21,7 +24,7 @@ export interface WorkListProps {
   columns?: number;
   columnsMd?: number;
   columnsLg?: number;
-  variant?: WorkCardVariant;
+  variant?: WorkListVariant;
   showDividers?: boolean;
   dividerProps?: Omit<DividerProps, "orientation">;
   showTagFilter?: boolean;
@@ -83,6 +86,26 @@ export const WorkList = forwardRef<HTMLDivElement, WorkListProps>(
       );
     }
 
+    const filterBar = showTagFilter ? (
+      <WorkTagFilter
+        tags={availableTags}
+        active={activeTag}
+        totalCount={works.length}
+        onChange={setSelectedTag}
+      />
+    ) : null;
+
+    if (variant === "index") {
+      return (
+        <Box ref={ref} css={cssProp} {...props}>
+          {header}
+          {filterBar}
+          <WorkIndex works={visibleWorks} />
+          {footer}
+        </Box>
+      );
+    }
+
     const isStacked = columns === 1 && !columnsMd && !columnsLg;
     const sizes = sizesFromColumns(columns, columnsMd, columnsLg);
 
@@ -106,15 +129,6 @@ export const WorkList = forwardRef<HTMLDivElement, WorkListProps>(
       }
       return <WorkCard key={work.slug || index} {...cardProps} />;
     });
-
-    const filterBar = showTagFilter ? (
-      <WorkTagFilter
-        tags={availableTags}
-        active={activeTag}
-        totalCount={works.length}
-        onChange={setSelectedTag}
-      />
-    ) : null;
 
     if (isStacked) {
       return (

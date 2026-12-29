@@ -48,6 +48,7 @@ export const WorkCard = forwardRef<HTMLDivElement, WorkCardProps>(
     },
     ref,
   ) => {
+    const href = `${baseUrl}/${slug}`;
     const showDescription = variant !== "compact";
     return (
       <Box
@@ -70,6 +71,7 @@ export const WorkCard = forwardRef<HTMLDivElement, WorkCardProps>(
             sizes={sizes}
             overlay={overlay}
             overlayInset={overlayInset}
+            href={href}
           />
         </Box>
 
@@ -81,13 +83,13 @@ export const WorkCard = forwardRef<HTMLDivElement, WorkCardProps>(
               gap: variant === "featured" ? "4" : "2",
             }}
           >
-            <WorkCardTitle title={title} variant={variant} tags={tags} />
+            <WorkCardTitle title={title} href={href} variant={variant} tags={tags} />
             <WorkCardContent
               description={showDescription ? description : undefined}
               date={date}
               dateEnd={dateEnd}
               slug={slug}
-              baseUrl={baseUrl}
+              href={href}
             />
           </Box>
         </Box>

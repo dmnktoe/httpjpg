@@ -7,19 +7,19 @@ export function WorkCardMeta({
   date,
   dateEnd,
   slug,
-  baseUrl,
+  href,
 }: {
   date?: string | Date;
   dateEnd?: string | Date;
   slug: string;
-  baseUrl: string;
+  href: string;
 }) {
   return (
     <Box>
       {date && <WorkCardDate date={date} dateEnd={dateEnd} />}
       <Box>
         <Link
-          href={`${baseUrl}/${slug}`}
+          href={href}
           aria-label={slug}
           css={{
             display: "block",

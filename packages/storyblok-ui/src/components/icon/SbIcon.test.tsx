@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 
 import { SbIcon } from "./SbIcon";
 
@@ -9,11 +9,16 @@ describe("SbIcon", () => {
   });
 
   it("renders an accessible label when provided", () => {
-    const { container } = render(
+    render(
       <SbIcon
         blok={{ _uid: "2", component: "icon", name: "arrow-right", label: "Next" } as never}
       />,
     );
-    expect(container.querySelector('[aria-label="Next"]')).not.toBeNull();
+    expect(screen.getByRole("img", { name: "Next" })).toBeInTheDocument();
+  });
+
+  it("hides an icon without a label from screen readers", () => {
+    render(<SbIcon blok={{ _uid: "3", component: "icon", name: "arrow-right" } as never} />);
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });

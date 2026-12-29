@@ -21,9 +21,12 @@ export const SbIcon = memo(function SbIcon({ blok }: SbIconProps) {
       {...editableAttrs(blok)}
       css={{ display: "inline-flex", color, ...spacing.css }}
       style={spacing.style}
-      aria-label={label || undefined}
     >
-      <Icon name={name} size={size || undefined} />
+      <Icon
+        name={name}
+        size={size || undefined}
+        {...(label && { "aria-label": label, "aria-hidden": undefined })}
+      />
     </Box>
   );
 });

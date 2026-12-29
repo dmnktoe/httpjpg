@@ -1,6 +1,7 @@
 import { FeedAuthorProvider, LightboxProvider } from "@httpjpg/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+import { takeFeedOrigin } from "./lib";
 import { SbPost } from "./SbPost";
 
 const IMAGE = "https://a.storyblok.com/f/1/2592x1944/abc/dsc0001.jpg";
@@ -264,5 +265,16 @@ describe("SbPost", () => {
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("remembers the feed when a plain click opens the post", () => {
+    render(<SbPost blok={post()} href="/feed/a" />);
+    const link = screen.getByRole("link", { name: "Open the post: Ferry" });
+
+    fireEvent.click(link, { metaKey: true });
+    expect(takeFeedOrigin("/feed/a", window.history.length + 1)).toBe(false);
+
+    fireEvent.click(link);
+    expect(takeFeedOrigin("/feed/a", window.history.length + 1)).toBe(true);
   });
 });

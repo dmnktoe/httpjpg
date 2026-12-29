@@ -2,6 +2,7 @@ import type { SbAccordionData } from "@httpjpg/storyblok-utils";
 import { Accordion, Box } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbAccordionProps {
@@ -9,7 +10,7 @@ export interface SbAccordionProps {
 }
 
 export const SbAccordion = memo(function SbAccordion({ blok }: SbAccordionProps) {
-  const { items, allowMultiple, variant, size } = blok;
+  const { items, allowMultiple, variant, size } = filledFields(blok);
 
   if (!items?.length) {
     return null;

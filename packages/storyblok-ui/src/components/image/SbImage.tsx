@@ -16,6 +16,7 @@ import {
 } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields, toNumber } from "../../lib/blok-fields";
 import {
   editableAttrs,
   mergeBlokStyles,
@@ -43,14 +44,14 @@ export const SbImage = memo(function SbImage({ blok }: SbImageProps) {
     blurOnLoad,
     copyrightPosition = "inline-white",
     overlay = "random",
-    parallax = 0,
+    parallax,
     lightbox = false,
-  } = blok;
+  } = filledFields(blok);
   const editable = editableAttrs(blok);
   const gallery = useLightboxGallery();
   const viewer = useLightbox();
 
-  const parallaxSpeed = Math.min(Math.max(parallax, 0), 0.4);
+  const parallaxSpeed = Math.min(Math.max(toNumber(parallax) ?? 0, 0), 0.4);
   const isParallax = parallaxSpeed > 0;
   const { ref: parallaxRef, offset } = useParallax<HTMLDivElement>({
     speed: parallaxSpeed,

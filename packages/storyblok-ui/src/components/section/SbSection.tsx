@@ -2,6 +2,7 @@ import type { SbSectionData } from "@httpjpg/storyblok-utils";
 import { Section } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { StoryblokBlock } from "../../lib/blok-registry";
 import { EntranceMotion } from "../../lib/entrance-motion";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
@@ -11,7 +12,7 @@ export interface SbSectionProps {
 }
 
 export const SbSection = memo(function SbSection({ blok }: SbSectionProps) {
-  const { content, bgColor, useContainer, containerSize, containerAlign } = blok;
+  const { content, bgColor, useContainer, containerSize, containerAlign } = filledFields(blok);
   const spacing = spacingStyle(blok, { pt: "16", pb: "16" });
   if (!content?.length) {
     return null;

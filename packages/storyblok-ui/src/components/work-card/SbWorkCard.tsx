@@ -2,6 +2,7 @@ import { type SbWorkCardData, toSlideshowImage } from "@httpjpg/storyblok-utils"
 import { WorkCard } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields, toNumber } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbWorkCardProps {
@@ -10,19 +11,18 @@ export interface SbWorkCardProps {
 
 export const SbWorkCard = memo(function SbWorkCard({ blok }: SbWorkCardProps) {
   const {
-    title,
     description,
     date,
     date_end,
     slug,
     images,
-    baseUrl = "/work",
     variant,
     priority,
     tags,
     overlay = "random",
     overlayInset,
-  } = blok;
+  } = filledFields(blok);
+  const { title, baseUrl = "/work" } = blok;
   const tagList = tags
     ?.split(",")
     .map((t) => t.trim())
@@ -46,7 +46,7 @@ export const SbWorkCard = memo(function SbWorkCard({ blok }: SbWorkCardProps) {
       tags={tagList}
       images={images.map((img) => toSlideshowImage(img, title))}
       overlay={overlay}
-      overlayInset={overlayInset}
+      overlayInset={toNumber(overlayInset)}
       {...spacingStyle(blok)}
     />
   );

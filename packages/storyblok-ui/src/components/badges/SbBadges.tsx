@@ -2,6 +2,7 @@ import type { SbBadgesData } from "@httpjpg/storyblok-utils";
 import { Badges, Box } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbBadgesProps {
@@ -9,7 +10,7 @@ export interface SbBadgesProps {
 }
 
 export const SbBadges = memo(function SbBadges({ blok }: SbBadgesProps) {
-  const { items, align, justify, height } = blok;
+  const { items, align, justify, height } = filledFields(blok);
 
   if (!items?.length) {
     return null;

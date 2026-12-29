@@ -65,8 +65,8 @@ describe("fieldToTsType", () => {
     expect(fieldToTsType("x", field({ type }))).toBe(expected);
   });
 
-  it("maps number → number", () => {
-    expect(fieldToTsType("speed", field({ type: "number" }))).toBe("number");
+  it("maps number → number | string, which is how Storyblok delivers it", () => {
+    expect(fieldToTsType("speed", field({ type: "number" }))).toBe("number | string");
   });
 
   it("maps boolean → boolean", () => {
@@ -160,7 +160,7 @@ describe("renderInterface", () => {
     );
     expect(result).toContain('component: "test_block"');
     expect(result).toContain("title: string;");
-    expect(result).toContain("count?: number;");
+    expect(result).toContain("count?: number | string;");
     expect(result).not.toContain("mt");
   });
 

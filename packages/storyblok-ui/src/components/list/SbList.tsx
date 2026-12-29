@@ -2,6 +2,7 @@ import type { SbListData } from "@httpjpg/storyblok-utils";
 import { Box, ListItem, OrderedList, UnorderedList } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbListProps {
@@ -9,7 +10,8 @@ export interface SbListProps {
 }
 
 export const SbList = memo(function SbList({ blok }: SbListProps) {
-  const { items, ordered, size, itemSpacing, unorderedStyle, orderedStyle, color } = blok;
+  const { items, ordered, size, itemSpacing, unorderedStyle, orderedStyle, color } =
+    filledFields(blok);
   const spacing = spacingStyle(blok);
 
   if (!items?.length) {

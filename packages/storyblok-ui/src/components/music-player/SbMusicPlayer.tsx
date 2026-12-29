@@ -5,6 +5,7 @@ import type { SbMusicPlayerData } from "@httpjpg/storyblok-utils";
 import { ASCII_DIVIDER_MUSIC, Box, MusicPlayer } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbMusicPlayerProps {
@@ -22,10 +23,9 @@ export const SbMusicPlayer = memo(function SbMusicPlayer({ blok }: SbMusicPlayer
     showArtwork = true,
     showInfo = true,
     autoPlay,
-    decoration = ASCII_DIVIDER_MUSIC,
     headerText,
     footerText,
-  } = blok;
+  } = filledFields(blok);
   const editable = editableAttrs(blok);
   const consent = useVendorConsent(source === "spotify" || source === "soundcloud" ? source : null);
 
@@ -56,7 +56,7 @@ export const SbMusicPlayer = memo(function SbMusicPlayer({ blok }: SbMusicPlayer
         showArtwork={showArtwork}
         showInfo={showInfo}
         autoPlay={autoPlay}
-        decoration={decoration}
+        decoration={blok.decoration ?? ASCII_DIVIDER_MUSIC}
         headerContent={headerText ? <Box as="span">{headerText}</Box> : undefined}
         footerContent={footerText ? <Box as="span">{footerText}</Box> : undefined}
         {...spacingStyle(blok)}

@@ -2,6 +2,7 @@ import type { SbCalloutData } from "@httpjpg/storyblok-utils";
 import { Box, Button, Callout } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { storyblokHref } from "../../lib/href";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
@@ -10,7 +11,7 @@ export interface SbCalloutProps {
 }
 
 export const SbCallout = memo(function SbCallout({ blok }: SbCalloutProps) {
-  const { title, body, tone, align, ctaText, ctaLink, ctaVariant = "primary" } = blok;
+  const { title, body, tone, align, ctaText, ctaLink, ctaVariant = "primary" } = filledFields(blok);
   const href = ctaText && ctaLink ? storyblokHref(ctaLink) : "";
 
   return (

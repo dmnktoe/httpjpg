@@ -72,4 +72,21 @@ describe("SbImageComparison", () => {
     );
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("starts in the middle when the start position is left empty", () => {
+    render(
+      <SbImageComparison
+        blok={
+          {
+            _uid: "5",
+            component: "image_comparison",
+            before: { filename: before },
+            after: { filename: after },
+            initialPosition: "",
+          } as never
+        }
+      />,
+    );
+    expect(screen.getByRole("slider")).toHaveValue("50");
+  });
 });

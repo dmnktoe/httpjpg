@@ -15,6 +15,7 @@ import {
 } from "@httpjpg/ui";
 import { memo, useRef } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 import { SbCaption, type SbCaptionProps } from "../caption/SbCaption";
 
@@ -47,7 +48,7 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
     muted,
     copyrightPosition = "inline-white",
     lightbox = false,
-  } = blok;
+  } = filledFields(blok);
   const copyright = video?.copyright;
   const copyrightSource = video?.source;
   const editable = editableAttrs(blok);

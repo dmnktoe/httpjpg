@@ -3,6 +3,7 @@ import { getResponsiveImage } from "@httpjpg/storyblok-utils";
 import { Box, ScrollClipImage } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields, toNumber } from "../../lib/blok-fields";
 import { storyblokHref } from "../../lib/href";
 import {
   editableAttrs,
@@ -35,7 +36,7 @@ export const SbScrollClipImage = memo(function SbScrollClipImage({ blok }: SbScr
     copyrightPosition = "inline-white",
     fetchPriority,
     link,
-  } = blok;
+  } = filledFields(blok);
   const editable = editableAttrs(blok);
 
   if (!image?.filename) {
@@ -67,8 +68,8 @@ export const SbScrollClipImage = memo(function SbScrollClipImage({ blok }: SbScr
         title={image.title}
         pin={pin}
         pinDistance={pinDistance || "100vh"}
-        maxClipRatio={maxClipRatio ?? 10}
-        maxScale={maxScale ?? 1.1}
+        maxClipRatio={toNumber(maxClipRatio)}
+        maxScale={toNumber(maxScale)}
         brackets={brackets}
         showProgress={showProgress}
         copyright={image.copyright || ""}

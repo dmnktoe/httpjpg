@@ -426,6 +426,12 @@ pnpm test:coverage       # v8, 85% floor; include set is packages + portfolio + 
 - Lint/format clean before commit (Husky + lint-staged). Conventional Commits (commitlint).
 - No `console.log` in shipped paths; `console.error` / `console.warn` OK alongside Sentry.
 
+### Merging
+
+Pull requests merge without asking (squash, title plus `(#n)`) once `All checks passed` is green on the head commit and nothing conflicts: features, fixes, the weekly cleanup and its fix PRs, Renovate's minor and patch updates. Whoever opened the PR merges it.
+
+Not automatic: the `chore(release):` PR (a human curates it, see below), major updates, drafts, and a PR whose text asks for a decision.
+
 ### Releases
 
 Automated by release-please. One repo version (root `package.json`); workspace packages stay `private` at `0.0.0`.

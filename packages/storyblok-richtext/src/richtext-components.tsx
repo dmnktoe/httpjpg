@@ -53,8 +53,8 @@ function BulletListRenderer({ children }: StoryblokReactRichTextProps<"bullet_li
   return <UnorderedList>{children}</UnorderedList>;
 }
 
-function OrderedListRenderer({ children }: StoryblokReactRichTextProps<"ordered_list">) {
-  return <OrderedList>{children}</OrderedList>;
+function OrderedListRenderer({ attrs, children }: StoryblokReactRichTextProps<"ordered_list">) {
+  return <OrderedList start={attrs?.order ?? undefined}>{children}</OrderedList>;
 }
 
 function ListItemRenderer({ children }: StoryblokReactRichTextProps<"list_item">) {

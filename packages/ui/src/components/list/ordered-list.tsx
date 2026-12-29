@@ -72,6 +72,8 @@ export const OrderedList = forwardRef<HTMLOListElement, OrderedListProps>(
       children,
       className,
       css: cssProp,
+      start,
+      style,
       ...props
     },
     ref,
@@ -86,6 +88,8 @@ export const OrderedList = forwardRef<HTMLOListElement, OrderedListProps>(
         css(cssProp),
         className,
       )}
+      start={start}
+      style={start ? { counterReset: `ordered-list ${start - 1}`, ...style } : style}
       {...props}
     >
       {children}

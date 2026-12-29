@@ -124,6 +124,21 @@ describe("richTextComponents · text blocks", () => {
     expect(container.querySelectorAll("li")).toHaveLength(2);
   });
 
+  it("starts an ordered list at the number the editor gave it", () => {
+    const { container } = renderDoc([
+      {
+        type: "ordered_list",
+        attrs: { order: 3 },
+        content: [
+          { type: "list_item", content: [{ type: "paragraph", content: [text("third")] }] },
+        ],
+      },
+    ]);
+    const list = container.querySelector("ol");
+    expect(list).toHaveAttribute("start", "3");
+    expect(list?.style.counterReset).toBe("ordered-list 2");
+  });
+
   it("renders a blockquote", () => {
     const { container } = renderDoc([
       { type: "blockquote", content: [{ type: "paragraph", content: [text("quoted")] }] },

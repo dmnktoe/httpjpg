@@ -35,6 +35,8 @@ export function WorkCardTitle({
           textAlign: "left",
           textWrap: "balance",
           mt: "-0.78em",
+          // The first line reaches into the picture, where dark motifs would swallow it.
+          _firstLine: { bg: "pageBg" },
           ...(variant === "compact"
             ? { fontSize: "clamp(1.75rem, 8cqi, 5rem)" }
             : isFeatured

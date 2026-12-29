@@ -2,6 +2,7 @@ import type { SbContainerData } from "@httpjpg/storyblok-utils";
 import { Container } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { StoryblokBlock } from "../../lib/blok-registry";
 import { EntranceMotion } from "../../lib/entrance-motion";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
@@ -11,7 +12,7 @@ export interface SbContainerProps {
 }
 
 export const SbContainer = memo(function SbContainer({ blok }: SbContainerProps) {
-  const { body, width = "lg", center = true, bgColor } = blok;
+  const { body, width = "lg", center = true, bgColor } = filledFields(blok);
   const spacing = spacingStyle(blok);
   if (!body?.length) {
     return null;

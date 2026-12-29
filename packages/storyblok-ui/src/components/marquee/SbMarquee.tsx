@@ -2,6 +2,7 @@ import type { SbMarqueeData } from "@httpjpg/storyblok-utils";
 import { Box, Marquee } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields, toNumber } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbMarqueeProps {
@@ -11,15 +12,15 @@ export interface SbMarqueeProps {
 export const SbMarquee = memo(function SbMarquee({ blok }: SbMarqueeProps) {
   const {
     text,
-    speed = 20,
+    speed,
     direction = "left",
     pauseOnHover,
-    repeat = 3,
+    repeat,
     iosStyle,
-    pauseDuration = 2,
+    pauseDuration,
     bgColor,
     textColor,
-  } = blok;
+  } = filledFields(blok);
   const spacing = spacingStyle(blok);
   const editable = editableAttrs(blok);
 
@@ -30,12 +31,12 @@ export const SbMarquee = memo(function SbMarquee({ blok }: SbMarqueeProps) {
   return (
     <Box {...editable}>
       <Marquee
-        speed={speed}
+        speed={toNumber(speed)}
         direction={direction}
         pauseOnHover={pauseOnHover}
-        repeat={repeat}
+        repeat={toNumber(repeat)}
         iosStyle={iosStyle}
-        pauseDuration={pauseDuration}
+        pauseDuration={toNumber(pauseDuration)}
         css={{ backgroundColor: bgColor, color: textColor, ...spacing.css }}
         style={spacing.style}
       >

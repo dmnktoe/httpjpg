@@ -2,6 +2,7 @@ import type { SbStatsData } from "@httpjpg/storyblok-utils";
 import { Box, Stats, type StatsProps } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
 export interface SbStatsProps {
@@ -17,7 +18,7 @@ function parseColumns(value?: string): StatsProps["columns"] {
 }
 
 export const SbStats = memo(function SbStats({ blok }: SbStatsProps) {
-  const { items, columns, variant, align } = blok;
+  const { items, columns, variant, align } = filledFields(blok);
 
   if (!items?.length) {
     return null;

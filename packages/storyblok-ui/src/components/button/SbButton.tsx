@@ -2,6 +2,7 @@ import type { SbButtonData } from "@httpjpg/storyblok-utils";
 import { Box, Button } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields } from "../../lib/blok-fields";
 import { storyblokHref } from "../../lib/href";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
@@ -11,7 +12,14 @@ export interface SbButtonProps {
 }
 
 export const SbButton = memo(function SbButton({ blok, onClick }: SbButtonProps) {
-  const { text, variant = "primary", size = "md", type = "button", disabled, link } = blok;
+  const {
+    text,
+    variant = "primary",
+    size = "md",
+    type = "button",
+    disabled,
+    link,
+  } = filledFields(blok);
   const href = storyblokHref(link);
   const editable = editableAttrs(blok);
   const spacing = spacingStyle(blok);

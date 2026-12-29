@@ -4,8 +4,9 @@ import { trackComparisonInteract } from "@httpjpg/analytics";
 import type { SbImageComparisonData } from "@httpjpg/storyblok-utils";
 import { getResponsiveImage } from "@httpjpg/storyblok-utils";
 import { Box, ImageComparisonSlider } from "@httpjpg/ui";
-import { memo, useCallback } from "react";
+import { memo } from "react";
 
+import { filledFields, toNumber } from "../../lib/blok-fields";
 import {
   editableAttrs,
   mergeBlokStyles,
@@ -36,12 +37,12 @@ export const SbImageComparison = memo(function SbImageComparison({ blok }: SbIma
     afterLabel,
     showLabels = true,
     showPosition = true,
-  } = blok;
+  } = filledFields(blok);
   const editable = editableAttrs(blok);
 
-  const handleInteract = useCallback(() => {
+  const handleInteract = () => {
     trackComparisonInteract({ orientation });
-  }, [orientation]);
+  };
 
   if (!before?.filename || !after?.filename) {
     return null;
@@ -75,7 +76,7 @@ export const SbImageComparison = memo(function SbImageComparison({ blok }: SbIma
         beforeLabel={beforeLabel || "BEFORE"}
         afterLabel={afterLabel || "AFTER"}
         orientation={orientation}
-        initialPosition={toPosition(initialPosition)}
+        initialPosition={toNumber(initialPosition)}
         showLabels={showLabels}
         showPosition={showPosition}
         aspectRatio={aspectRatio}
@@ -87,8 +88,3 @@ export const SbImageComparison = memo(function SbImageComparison({ blok }: SbIma
 });
 
 SbImageComparison.displayName = "SbImageComparison";
-
-function toPosition(value: unknown, fallback = 50): number {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
-}

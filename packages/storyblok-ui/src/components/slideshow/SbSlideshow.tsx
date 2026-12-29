@@ -2,6 +2,7 @@ import { type SbSlideshowData, toSlideshowImage } from "@httpjpg/storyblok-utils
 import { Box, Slideshow } from "@httpjpg/ui";
 import { memo } from "react";
 
+import { filledFields, toNumber } from "../../lib/blok-fields";
 import { EntranceMotion } from "../../lib/entrance-motion";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
 
@@ -14,12 +15,13 @@ export const SbSlideshow = memo(function SbSlideshow({ blok }: SbSlideshowProps)
     images,
     aspectRatio = "16/9",
     effect = "slide",
-    autoplayDelay = 7000,
-    speed = 300,
+    autoplayDelay,
+    speed,
     showNavigation = true,
     overlay = "random",
+    overlayInset,
     showCounter = true,
-  } = blok;
+  } = filledFields(blok);
   const editable = editableAttrs(blok);
 
   if (!images?.length) {
@@ -33,10 +35,11 @@ export const SbSlideshow = memo(function SbSlideshow({ blok }: SbSlideshowProps)
           images={images.map((img) => toSlideshowImage(img, ""))}
           aspectRatio={aspectRatio}
           effect={effect}
-          autoplayDelay={autoplayDelay}
-          speed={speed}
+          autoplayDelay={toNumber(autoplayDelay)}
+          speed={toNumber(speed)}
           showNavigation={showNavigation}
           overlay={overlay}
+          overlayInset={toNumber(overlayInset)}
           showCounter={showCounter}
         />
       </Box>

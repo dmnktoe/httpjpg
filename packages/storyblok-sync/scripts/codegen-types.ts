@@ -41,7 +41,7 @@ export function fieldToTsType(name: string, field: StoryblokField): string | nul
     case "datetime":
       return "string";
     case "number":
-      return "number";
+      return "number | string";
     case "boolean":
       return "boolean";
     case "asset":

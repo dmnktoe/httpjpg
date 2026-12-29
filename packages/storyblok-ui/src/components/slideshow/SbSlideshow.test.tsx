@@ -28,4 +28,20 @@ describe("SbSlideshow", () => {
     expect(container.querySelector('img[alt="A"]')).not.toBeNull();
     expect(container.querySelector('img[alt="B"]')).not.toBeNull();
   });
+
+  it("insets the overlay as far as the editor set it", () => {
+    const { container } = render(
+      <SbSlideshow
+        blok={
+          {
+            _uid: "3",
+            component: "slideshow",
+            images: [{ filename: "https://a.storyblok.com/f/1/a.jpg", alt: "A" }],
+            overlayInset: "12",
+          } as never
+        }
+      />,
+    );
+    expect(container.querySelector("[data-overlay-pattern]")).toHaveStyle({ top: "12%" });
+  });
 });

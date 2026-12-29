@@ -25,4 +25,13 @@ describe("SbHeadline", () => {
     );
     expect(screen.getByRole("heading", { level: 4 })).toHaveTextContent("Minor");
   });
+
+  it("renders the default level when the level is left empty", () => {
+    render(
+      <SbHeadline
+        blok={{ _uid: "3", component: "headline", text: "Untitled", level: "" } as never}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Untitled" })).toBeInTheDocument();
+  });
 });

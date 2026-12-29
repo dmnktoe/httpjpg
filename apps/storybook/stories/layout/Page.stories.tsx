@@ -19,13 +19,10 @@ const sampleNav = [
   { name: "Contact", href: "/contact" },
 ];
 
-const sampleProjectsWork = [
+const sampleWork = [
   { id: "1", slug: "project-alpha", title: "Project Alpha" },
   { id: "2", slug: "project-beta", title: "Project Beta" },
   { id: "3", slug: "creative-experiment", title: "Creative Experiment" },
-];
-
-const sampleWebsitesWork = [
   { id: "4", slug: "brand-identity", title: "Brand Identity" },
   { id: "5", slug: "web-redesign", title: "Web Redesign" },
 ];
@@ -36,8 +33,7 @@ export const Default = meta.story({
     children: null,
     header: {
       nav: sampleNav,
-      projectsWork: sampleProjectsWork,
-      websitesWork: sampleWebsitesWork,
+      work: sampleWork,
     },
     footer: {
       backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",
@@ -71,7 +67,7 @@ export const WithSections = meta.story({
     children: null,
     header: {
       nav: sampleNav,
-      projectsWork: sampleProjectsWork,
+      work: sampleWork,
     },
     footer: {
       backgroundImage: "https://www.httpjpg.com/images/footer_bg.png",

@@ -13,8 +13,7 @@ import { WorkNavLink } from "./work-nav-link";
 
 export function Navigation({
   nav,
-  projectsWork = [],
-  websitesWork = [],
+  work = [],
   showSearch = false,
   variant = "full",
   onNavClick,
@@ -114,52 +113,22 @@ export function Navigation({
           }}
         >
           <Box as="span" css={{ fontWeight: "bold" }}>
-            ⇝ᵣₑcꫀₙₜ TH1𝓃𝑔S
+            ⇝ᵣₑcꫀₙₜ W0𝓇𝓀
           </Box>
           <br />
-          {projectsWork.length > 0 ? (
+          {work.length > 0 ? (
             <ExpandableLinks
-              items={projectsWork}
-              renderItem={(work) => (
+              items={work}
+              renderItem={(item) => (
                 <WorkNavLink
-                  key={work.id}
-                  work={work}
-                  variant="projects"
-                  onClick={() => emit(workClickPayload(work, "projects", "desktop"))}
+                  key={item.id}
+                  work={item}
+                  onClick={() => emit(workClickPayload(item, "desktop"))}
                 />
               )}
             />
           ) : (
-            <WorkNavEmpty variant="projects" />
-          )}
-        </Box>
-
-        <Box
-          css={{
-            display: { base: "none", lg: "block" },
-            flex: { lg: "1 1 0" },
-            minW: { lg: 0 },
-            lineHeight: "snug",
-          }}
-        >
-          <Box as="span" css={{ fontWeight: "bold" }}>
-            ⇝ᵣₑcꫀₙₜ ℘ɑׁׅ֮ᧁׁꫀׁׅܻ꯱ׁׅ֒
-          </Box>
-          <br />
-          {websitesWork.length > 0 ? (
-            <ExpandableLinks
-              items={websitesWork}
-              renderItem={(work) => (
-                <WorkNavLink
-                  key={work.id}
-                  work={work}
-                  variant="websites"
-                  onClick={() => emit(workClickPayload(work, "websites", "desktop"))}
-                />
-              )}
-            />
-          ) : (
-            <WorkNavEmpty variant="websites" />
+            <WorkNavEmpty />
           )}
         </Box>
       </Box>

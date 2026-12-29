@@ -101,7 +101,6 @@ describe("analytics event fan-out", () => {
       href: "/work/outlet",
       source: "mobile",
       kind: "work",
-      variant: "projects",
       slug: "outlet",
     });
     trackWorkNavClick({ direction: "next", slug: "outlet", title: "Outlet" });
@@ -123,7 +122,6 @@ describe("analytics event fan-out", () => {
       href: "/work/outlet",
       source: "mobile",
       kind: "work",
-      variant: "projects",
       slug: "outlet",
     });
     expect(umamiSpy).toHaveBeenCalledWith("work_nav_click", {

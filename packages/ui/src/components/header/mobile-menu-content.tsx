@@ -19,8 +19,7 @@ export function MobileMenuContent({
   isOpen,
   setIsOpen,
   nav,
-  projectsWork = [],
-  websitesWork = [],
+  work = [],
   onNavClick,
 }: MobileMenuContentProps) {
   const mounted = useHasMounted();
@@ -186,17 +185,8 @@ export function MobileMenuContent({
             />
 
             <MobileMenuWorkSection
-              heading="⇝ᵣₑcꫀₙₜ TH1𝓃𝑔S"
-              works={projectsWork}
-              variant="projects"
-              onItemClick={handleMenuItemClick}
-              onNavClick={onNavClick}
-            />
-
-            <MobileMenuWorkSection
-              heading="⇝ᵣₑcꫀₙₜ ℘ɑׁׅ֮ᧁׁꫀׁׅܻ꯱ׁׅ֒"
-              works={websitesWork}
-              variant="websites"
+              heading="⇝ᵣₑcꫀₙₜ W0𝓇𝓀"
+              work={work}
               onItemClick={handleMenuItemClick}
               onNavClick={onNavClick}
             />

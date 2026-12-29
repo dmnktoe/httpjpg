@@ -21,8 +21,9 @@ export function ExpandableLinks<T>({
     setLinksPathname(pathname);
     setIsExpanded(false);
   }
-  const initial = items.slice(0, INITIAL_WORK_COUNT);
-  const extras = items.slice(INITIAL_WORK_COUNT);
+  const visibleCount = items.length === INITIAL_WORK_COUNT + 1 ? items.length : INITIAL_WORK_COUNT;
+  const initial = items.slice(0, visibleCount);
+  const extras = items.slice(visibleCount);
   const remaining = extras.length;
 
   return (

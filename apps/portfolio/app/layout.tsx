@@ -148,12 +148,12 @@ export default async function RootLayout({ children }: PropsWithChildren) {
       ? { name: author.name, url: author.url, image: author.avatar, sameAs: socialProfiles }
       : null,
   });
-  const { projectsWork, websitesWork } = await getRecentWork();
+  const recentWork = await getRecentWork();
   const feedPanelItems = widgetConfig.feedPanelEnabled
     ? toFeedPanelItems((await getFeedPage(1)).posts)
     : [];
   const calendar = widgetConfig.calendarEnabled
-    ? calendarEntries([...projectsWork, ...websitesWork], await getRecentPosts())
+    ? calendarEntries(recentWork, await getRecentPosts())
     : [];
   const lastUpdated = flags.lastUpdatedBadgeEnabled ? await getLastUpdated() : undefined;
 
@@ -197,8 +197,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
               {widgetConfig.askEnabled && <AskWidget askEnabled={Boolean(env.GROQ_API_KEY)} />}
               <TrackedHeader
                 nav={navigation}
-                projectsWork={projectsWork}
-                websitesWork={websitesWork}
+                work={recentWork}
                 showSearch={widgetConfig.askEnabled}
                 showScrollVeil={interfaceConfig.headerScrollVeilEnabled}
               />

@@ -11,19 +11,18 @@ describe("workHref", () => {
 });
 
 describe("workClickPayload", () => {
-  it("names the work, its list and where it was clicked", () => {
-    expect(workClickPayload(WORK, "projects", "mobile")).toEqual({
+  it("names the work and where it was clicked", () => {
+    expect(workClickPayload(WORK, "mobile")).toEqual({
       label: "Outlet",
       href: "/work/outlet",
       source: "mobile",
       kind: "work",
-      variant: "projects",
       slug: "outlet",
     });
   });
 
   it("marks an external work", () => {
-    expect(workClickPayload(EXTERNAL, "websites", "desktop")).toMatchObject({
+    expect(workClickPayload(EXTERNAL, "desktop")).toMatchObject({
       href: "https://example.com",
       external: true,
     });

@@ -41,14 +41,12 @@ export interface NavClickPayload {
   source: NavClickSource;
   kind: NavClickKind;
   external?: boolean;
-  variant?: "projects" | "websites";
   slug?: string;
 }
 
 export interface HeaderProps {
   nav: NavItem[];
-  projectsWork?: WorkItem[];
-  websitesWork?: WorkItem[];
+  work?: WorkItem[];
   showSearch?: boolean;
   showScrollVeil?: boolean;
   variant?: "full" | "slim";
@@ -58,8 +56,7 @@ export interface HeaderProps {
 
 export function Header({
   nav,
-  projectsWork = [],
-  websitesWork = [],
+  work = [],
   showSearch = false,
   showScrollVeil = true,
   variant = "full",
@@ -167,8 +164,7 @@ export function Header({
 
             <Navigation
               nav={nav}
-              projectsWork={projectsWork}
-              websitesWork={websitesWork}
+              work={work}
               showSearch={showSearch}
               variant={variant}
               onNavClick={onNavClick}
@@ -181,8 +177,7 @@ export function Header({
           isOpen={mobileMenuIsOpen}
           setIsOpen={setMobileMenuIsOpen}
           nav={nav}
-          projectsWork={projectsWork}
-          websitesWork={websitesWork}
+          work={work}
           onNavClick={onNavClick}
         />
 

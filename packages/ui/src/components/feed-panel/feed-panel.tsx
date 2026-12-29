@@ -6,6 +6,7 @@ import type { SystemStyleObject } from "styled-system/types";
 
 import { FIT_CLASS } from "../../lib/fit-class";
 import { padCount } from "../../lib/format";
+import { prefersReducedMotion } from "../../lib/prefers-reduced-motion";
 import { Box } from "../box/box";
 import { Link } from "../link/link";
 import { FeedPanelBar } from "./feed-panel-bar";
@@ -397,8 +398,4 @@ function previousState(current: PanelState, items: FeedPanelItem[]): PanelState 
 
 function targetOf(animation: Animation): Element | null {
   return (animation.effect as KeyframeEffect | null)?.target ?? null;
-}
-
-function prefersReducedMotion(): boolean {
-  return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }

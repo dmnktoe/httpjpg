@@ -1,6 +1,8 @@
 import { css } from "styled-system/css";
 import { token } from "styled-system/tokens";
 
+import { prefersReducedMotion } from "./prefers-reduced-motion";
+
 export interface GenieRect {
   left: number;
   top: number;
@@ -637,10 +639,6 @@ function addLayer(
 
 function toRect({ left, top, width, height }: GenieRect): GenieRect {
   return { left, top, width, height };
-}
-
-function prefersReducedMotion(): boolean {
-  return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }
 
 function smoothstep(value: number): number {

@@ -18,13 +18,18 @@ export function ScrollToTop() {
   useEffect(() => {
     const traversed = traversedTo.current === decodePath(pathname);
     traversedTo.current = null;
-    if (traversed) {
+    if (traversed || hashTarget()) {
       return;
     }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
 
   return null;
+}
+
+function hashTarget(): HTMLElement | null {
+  const id = decodePath(window.location.hash.slice(1));
+  return id ? document.getElementById(id) : null;
 }
 
 function decodePath(path: string): string {

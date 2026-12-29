@@ -63,4 +63,25 @@ describe("ScrollToTop", () => {
 
     expect(window.scrollTo).toHaveBeenCalledTimes(2);
   });
+
+  it("stays at the anchor a link points to", () => {
+    window.history.replaceState(null, "", "/cv#education");
+    currentPathname = "/cv";
+    render(
+      <>
+        <span id="education" />
+        <ScrollToTop />
+      </>,
+    );
+
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("scrolls to the top when the page has no such anchor", () => {
+    window.history.replaceState(null, "", "/cv#gone");
+    currentPathname = "/cv";
+    render(<ScrollToTop />);
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
 });

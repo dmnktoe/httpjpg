@@ -31,6 +31,18 @@ describe("WorkCard", () => {
     expect(screen.getByRole("link", { name: "outlet" })).toHaveAttribute("href", "/work/outlet");
   });
 
+  it("links the title and the pictures to the work", () => {
+    const { container } = render(<WorkCard title="Outlet Label" slug="outlet" images={images} />);
+
+    expect(screen.getByRole("link", { name: "Outlet Label" })).toHaveAttribute(
+      "href",
+      "/work/outlet",
+    );
+    const cover = container.querySelector('a[aria-hidden="true"]');
+    expect(cover).toHaveAttribute("href", "/work/outlet");
+    expect(cover).toHaveAttribute("tabindex", "-1");
+  });
+
   it("hides the description in compact variant", () => {
     render(
       <WorkCard

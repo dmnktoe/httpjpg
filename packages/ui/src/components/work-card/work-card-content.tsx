@@ -10,13 +10,13 @@ export function WorkCardContent({
   date,
   dateEnd,
   slug,
-  baseUrl,
+  href,
 }: {
   description?: ReactNode;
   date?: string | Date;
   dateEnd?: string | Date;
   slug: string;
-  baseUrl: string;
+  href: string;
 }) {
   return (
     <Box css={{ w: { base: "full", xl: "1/2" } }}>
@@ -36,7 +36,7 @@ export function WorkCardContent({
           </Paragraph>
         )}
         <Box>
-          <WorkCardMeta date={date} dateEnd={dateEnd} slug={slug} baseUrl={baseUrl} />
+          <WorkCardMeta date={date} dateEnd={dateEnd} slug={slug} href={href} />
         </Box>
       </VStack>
     </Box>

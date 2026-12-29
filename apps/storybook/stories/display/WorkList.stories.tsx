@@ -270,6 +270,14 @@ export const TagFilterWithoutTags = meta.story({
   },
 });
 
+/** Text rows instead of cards: year, title, tags. The picture follows the pointer on the site. */
+export const Index = meta.story({
+  args: {
+    works: MOCK_TAGGED_WORKS,
+    variant: "index",
+  },
+});
+
 export const WithCustomPattern = meta.story({
   args: {
     works: sampleWorks.slice(0, 3),

@@ -327,6 +327,7 @@ export const contentBlocks: BlockDef[] = [
             { name: "Default", value: "default" },
             { name: "Compact", value: "compact" },
             { name: "Featured", value: "featured" },
+            { name: "Index (text rows)", value: "index" },
           ],
           { default_value: "default" },
         ),

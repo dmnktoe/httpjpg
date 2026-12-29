@@ -1,14 +1,17 @@
 import { Box } from "../box/box";
 import { Icon } from "../icon/icon";
+import { Link } from "../link/link";
 import type { WorkCardVariant } from "./work-card";
 import { WorkCardTags } from "./work-card-tags";
 
 export function WorkCardTitle({
   title,
+  href,
   variant,
   tags,
 }: {
   title: string;
+  href: string;
   variant: WorkCardVariant;
   tags?: string[];
 }) {
@@ -29,7 +32,7 @@ export function WorkCardTitle({
           lineHeight: 0.9,
           fontFamily: "headline",
           letterSpacing: "tighter",
-          textAlign: isFeatured ? "left" : { base: "left", md: "justify" },
+          textAlign: "left",
           textWrap: "balance",
           mt: "-0.78em",
           ...(variant === "compact"
@@ -46,18 +49,26 @@ export function WorkCardTitle({
                 }),
         }}
       >
-        <Icon
-          name="arrow-up"
-          size="1.25em"
+        <Link
+          href={href}
           css={{
-            display: "inline-block",
-            my: "-0.625em",
-            mr: "2",
-            verticalAlign: "middle",
-            transform: "rotate(90deg)",
+            textDecoration: "none",
+            _hover: { textDecoration: "underline", textDecorationThickness: "0.05em" },
           }}
-        />
-        {title}
+        >
+          <Icon
+            name="arrow-up"
+            size="1.25em"
+            css={{
+              display: "inline-block",
+              my: "-0.625em",
+              mr: "2",
+              verticalAlign: "middle",
+              transform: "rotate(90deg)",
+            }}
+          />
+          {title}
+        </Link>
       </Box>
       {tags && tags.length > 0 && <WorkCardTags tags={tags} />}
     </Box>

@@ -49,6 +49,7 @@ export interface SlideshowProps {
   showCounter?: boolean;
   waitForVideo?: boolean;
   paused?: boolean;
+  href?: string;
   css?: SystemStyleObject;
 }
 
@@ -67,6 +68,7 @@ export function Slideshow({
   showCounter = false,
   waitForVideo = true,
   paused = false,
+  href,
   css: cssProp,
   ...props
 }: SlideshowProps) {
@@ -162,6 +164,7 @@ export function Slideshow({
               overlayInset={overlayInset}
               holdUntilEnded={holdForVideo && Boolean(image.videoUrl)}
               onVideoDone={handleNext}
+              href={href}
             />
           </SwiperSlide>
         ))}

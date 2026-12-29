@@ -127,12 +127,13 @@ export function Lightbox({ open, items, index, onClose, onIndexChange, theme }: 
     if (!first || !last) {
       return;
     }
-    if (event.shiftKey && document.activeElement === first) {
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === dialogRef.current)) {
       event.preventDefault();
       last.focus();
       return;
     }
-    if (!event.shiftKey && document.activeElement === last) {
+    if (!event.shiftKey && active === last) {
       event.preventDefault();
       first.focus();
     }

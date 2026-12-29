@@ -235,6 +235,14 @@ describe("Lightbox", () => {
     expect(document.activeElement).toBe(last);
   });
 
+  it("keeps Shift+Tab inside right after opening, while the dialog has the focus", () => {
+    setup();
+    expect(document.activeElement).toBe(dialog());
+
+    fireEvent.keyDown(dialog(), { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(screen.getAllByRole("button").at(-1));
+  });
+
   it("leaves the arrow keys to a video's own sliders", () => {
     const props = setup({ items: WITH_VIDEO, index: 0 });
     const seek = screen.getByRole("slider", { name: "Seek" });

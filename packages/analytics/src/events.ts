@@ -144,7 +144,6 @@ export function trackNavClick(data: {
   source: NavClickSource;
   kind: NavClickKind;
   external?: boolean;
-  variant?: "projects" | "websites";
   slug?: string;
 }): void {
   trackEvent("nav_click", {
@@ -153,7 +152,6 @@ export function trackNavClick(data: {
     source: data.source,
     kind: data.kind,
     external: data.external,
-    variant: data.variant,
     slug: data.slug ? clipString(data.slug, 120) : undefined,
   });
 }

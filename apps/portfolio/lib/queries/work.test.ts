@@ -93,29 +93,22 @@ describe("getRecentWork", () => {
     return { ...workStory(overrides), first_published_at: "2026-01-01" };
   }
 
-  it("partitions stories into projects vs websites by tag", async () => {
+  it("lists all work once, in the order it comes, whatever its story tags", async () => {
     setupRecentWork([
+      published({ uuid: "w1", slug: "w1", full_slug: "work/w1", tag_list: ["Websites"] }),
+      published({ uuid: "p1", slug: "p1", full_slug: "work/p1", tag_list: ["Projects"] }),
       published({
-        uuid: "p1",
-        slug: "projects-1",
-        full_slug: "work/projects-1",
-        tag_list: ["Projects"],
+        uuid: "b1",
+        slug: "b1",
+        full_slug: "work/b1",
+        tag_list: ["Projects", "Websites"],
       }),
-      published({
-        uuid: "c1",
-        slug: "websites-1",
-        full_slug: "work/websites-1",
-        tag_list: ["Websites"],
-      }),
-      published({ uuid: "u1", slug: "untagged", full_slug: "work/untagged", tag_list: [] }),
+      published({ uuid: "o1", slug: "o1", full_slug: "work/o1", tag_list: ["Other"] }),
+      published({ uuid: "u1", slug: "u1", full_slug: "work/u1", tag_list: [] }),
     ]);
 
     const result = await getRecentWork();
-    const projectsIds = result.projectsWork.map((w) => w.id);
-    const websitesIds = result.websitesWork.map((w) => w.id);
-    expect(projectsIds).toEqual(expect.arrayContaining(["p1", "u1"]));
-    expect(projectsIds).not.toContain("c1");
-    expect(websitesIds).toEqual(["c1"]);
+    expect(result.map((w) => w.id)).toEqual(["w1", "p1", "b1", "o1", "u1"]);
   });
 
   it("filters out stories nested deeper than work/<slug>", async () => {
@@ -124,7 +117,7 @@ describe("getRecentWork", () => {
       published({ uuid: "nested", slug: "nested", full_slug: "work/nested/child" }),
     ]);
     const result = await getRecentWork();
-    const ids = [...result.projectsWork, ...result.websitesWork].map((w) => w.id);
+    const ids = result.map((w) => w.id);
     expect(ids).toContain("ok");
     expect(ids).not.toContain("nested");
   });
@@ -135,8 +128,7 @@ describe("getRecentWork", () => {
       [workStory({ uuid: "draft", slug: "draft-one", full_slug: "work/draft-one" })],
     );
     const result = await getRecentWork();
-    expect(result.projectsWork).toEqual([]);
-    expect(result.websitesWork).toEqual([]);
+    expect(result).toEqual([]);
   });
 
   it("lists drafts, flagged as such, under pnpm dev", async () => {
@@ -152,7 +144,7 @@ describe("getRecentWork", () => {
         ],
       );
       const result = await getDevRecentWork();
-      expect(result.projectsWork.map((w) => [w.id, w.isDraft])).toEqual([
+      expect(result.map((w) => [w.id, w.isDraft])).toEqual([
         ["live", false],
         ["wip", true],
       ]);
@@ -175,8 +167,8 @@ describe("getRecentWork", () => {
       ],
     );
     const result = await getRecentWork();
-    expect(result.projectsWork[0]?.title).toBe("Demo");
-    expect(result.projectsWork[0]?.imageUrl).toBeUndefined();
+    expect(result[0]?.title).toBe("Demo");
+    expect(result[0]?.imageUrl).toBeUndefined();
     expect(getStories).toHaveBeenCalledTimes(1);
     expect(getStories).toHaveBeenCalledWith(
       expect.objectContaining({ version: "published", sort_by: "content.date:desc" }),
@@ -186,7 +178,7 @@ describe("getRecentWork", () => {
   it("marks stories with first_published_at as not draft", async () => {
     setupRecentWork([published({ uuid: "live", slug: "live-one", full_slug: "work/live-one" })]);
     const result = await getRecentWork();
-    expect(result.projectsWork[0]?.isDraft).toBe(false);
+    expect(result[0]?.isDraft).toBe(false);
   });
 
   it("uses the external link as the slug when external_only is true", async () => {
@@ -199,9 +191,9 @@ describe("getRecentWork", () => {
       }),
     ]);
     const result = await getRecentWork();
-    expect(result.projectsWork[0]?.slug).toBe("https://example.com/case");
-    expect(result.projectsWork[0]?.isExternal).toBe(true);
-    expect(result.projectsWork[0]?.externalUrl).toBe("https://example.com/case");
+    expect(result[0]?.slug).toBe("https://example.com/case");
+    expect(result[0]?.isExternal).toBe(true);
+    expect(result[0]?.externalUrl).toBe("https://example.com/case");
   });
 
   it("keeps an external_only work without a link on its own page", async () => {
@@ -214,8 +206,8 @@ describe("getRecentWork", () => {
       }),
     ]);
     const result = await getRecentWork();
-    expect(result.projectsWork[0]?.slug).toBe("external-2");
-    expect(result.projectsWork[0]?.isExternal).toBe(false);
+    expect(result[0]?.slug).toBe("external-2");
+    expect(result[0]?.isExternal).toBe(false);
   });
 
   it("exposes externalUrl when the story has a link but is not external_only", async () => {
@@ -229,9 +221,9 @@ describe("getRecentWork", () => {
       }),
     ]);
     const result = await getRecentWork();
-    expect(result.websitesWork[0]?.slug).toBe("internal-1");
-    expect(result.websitesWork[0]?.isExternal).toBe(false);
-    expect(result.websitesWork[0]?.externalUrl).toBe("https://client.example/preview");
+    expect(result[0]?.slug).toBe("internal-1");
+    expect(result[0]?.isExternal).toBe(false);
+    expect(result[0]?.externalUrl).toBe("https://client.example/preview");
   });
 
   it("falls back to story.name when content.title is missing", async () => {
@@ -245,12 +237,12 @@ describe("getRecentWork", () => {
       }),
     ]);
     const result = await getRecentWork();
-    expect(result.projectsWork[0]?.title).toBe("Fallback Name");
+    expect(result[0]?.title).toBe("Fallback Name");
   });
 
   it("holds an empty list for seconds instead of the cms hour", async () => {
     setupRecentWork([], []);
-    await expect(getRecentWork()).resolves.toEqual({ projectsWork: [], websitesWork: [] });
+    await expect(getRecentWork()).resolves.toEqual([]);
     expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("seconds");
   });
 
@@ -264,13 +256,13 @@ describe("getRecentWork", () => {
     expect(vi.mocked(cacheLife)).toHaveBeenLastCalledWith("cms");
   });
 
-  it("returns empty arrays and logs when the API throws", async () => {
+  it("returns an empty list and logs when the API throws", async () => {
     mockGetStoryblokApi.mockReturnValue({
       getStories: vi.fn(async () => {
         throw new Error("boom");
       }),
     } as never);
-    await expect(getRecentWork()).resolves.toEqual({ projectsWork: [], websitesWork: [] });
+    await expect(getRecentWork()).resolves.toEqual([]);
     expect(console.error).toHaveBeenCalledWith("Error fetching work items:", expect.any(Error));
   });
 });

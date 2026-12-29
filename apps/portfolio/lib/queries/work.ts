@@ -29,7 +29,6 @@ interface WorkStory {
   slug: string;
   full_slug?: string;
   name: string;
-  tag_list?: string[];
   content?: {
     title?: string;
     date?: string;
@@ -40,8 +39,6 @@ interface WorkStory {
 }
 
 const IS_DEV = process.env.NODE_ENV === "development";
-const PROJECTS_TAG = "Projects";
-const WEBSITES_TAG = "Websites";
 
 function isDirectWorkSlug(slug: string): boolean {
   return slug.startsWith(STORYBLOK_SLUGS.WORK_PREFIX) && slug.split("/").length === 2;
@@ -75,17 +72,14 @@ export const readPageStory = cache(
   },
 );
 
-export async function getRecentWork(): Promise<{
-  projectsWork: WorkItem[];
-  websitesWork: WorkItem[];
-}> {
+export async function getRecentWork(): Promise<WorkItem[]> {
   try {
     return await readRecentWork();
   } catch (error) {
     unstable_rethrow(error);
     console.error("Error fetching work items:", error);
     captureServerException(error, { tags: { query: "recent-work" } });
-    return { projectsWork: [], websitesWork: [] };
+    return [];
   }
 }
 
@@ -93,8 +87,7 @@ async function readRecentWork() {
   "use cache";
   cacheTag(CMS_TAGS.stories);
   const work = await loadRecentWork();
-  const isEmpty = work.projectsWork.length === 0 && work.websitesWork.length === 0;
-  if (IS_DEV || isEmpty) {
+  if (IS_DEV || work.length === 0) {
     cacheLife("seconds");
   } else {
     cacheLife("cms");
@@ -102,7 +95,7 @@ async function readRecentWork() {
   return work;
 }
 
-async function loadRecentWork(): Promise<{ projectsWork: WorkItem[]; websitesWork: WorkItem[] }> {
+async function loadRecentWork(): Promise<WorkItem[]> {
   const [draftResponse, publishedResponse] = await Promise.all([
     IS_DEV
       ? getStoryblokApi({ draftMode: true }).getStories({
@@ -130,21 +123,9 @@ async function loadRecentWork(): Promise<{ projectsWork: WorkItem[]; websitesWor
   const listed = draftResponse
     ? ((draftResponse.stories ?? []) as WorkStory[])
     : publishedStories.filter((s) => publishedUuids.has(s.uuid));
-  const visible = listed.filter((s) => isDirectWorkSlug(s.full_slug || s.slug));
-
-  const isProjects = (story: WorkStory) => {
-    const tags = story.tag_list ?? [];
-    return tags.length === 0 || tags.includes(PROJECTS_TAG);
-  };
-  const isWebsites = (story: WorkStory) => (story.tag_list ?? []).includes(WEBSITES_TAG);
-
-  const take = (predicate: (s: WorkStory) => boolean): WorkItem[] =>
-    visible.filter(predicate).map((s) => toWorkItem(s, publishedUuids));
-
-  return {
-    projectsWork: take(isProjects),
-    websitesWork: take(isWebsites),
-  };
+  return listed
+    .filter((s) => isDirectWorkSlug(s.full_slug || s.slug))
+    .map((s) => toWorkItem(s, publishedUuids));
 }
 
 export async function getAdjacentWork(

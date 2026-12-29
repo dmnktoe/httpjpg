@@ -207,12 +207,14 @@ describe("Header", () => {
     expect(document.body.style.position).toBe("");
   });
 
-  it("passes the work lists down to the navigation", () => {
+  it("passes the work list down to the navigation", () => {
     render(
       <Header
         nav={NAV}
-        projectsWork={[{ id: "1", slug: "alpha", title: "Alpha" }]}
-        websitesWork={[{ id: "2", slug: "beta", title: "Beta" }]}
+        work={[
+          { id: "1", slug: "alpha", title: "Alpha" },
+          { id: "2", slug: "beta", title: "Beta" },
+        ]}
       />,
     );
 
@@ -220,14 +222,16 @@ describe("Header", () => {
     expect(screen.getAllByText("Beta").length).toBeGreaterThan(0);
   });
 
-  it("keeps the desktop nav to one line in its slim variant, without the lists of recent work", () => {
+  it("keeps the desktop nav to one line in its slim variant, without the list of recent work", () => {
     render(
       <Header
         nav={NAV}
         variant="slim"
         showSearch
-        projectsWork={[{ id: "1", slug: "alpha", title: "Alpha" }]}
-        websitesWork={[{ id: "2", slug: "beta", title: "Beta" }]}
+        work={[
+          { id: "1", slug: "alpha", title: "Alpha" },
+          { id: "2", slug: "beta", title: "Beta" },
+        ]}
       />,
     );
 

@@ -266,7 +266,7 @@ Controlled vocabulary, not free text.
 - `SearchDocument.tagValues` = canonical · `tags` = display labels. Search matches both. `resolveWorkTags()` drops unknown values.
 - Readers still tolerate missing `tagValues` (the type stays optional; `"use cache"` entries no longer outlive a deploy).
 - Related work: rarity-weighted shared tags (`relatedDocuments`). Untagged → no neighbours; padding with unrelated work would duplicate prev/next. Empty state shows a one-line diagnostic only in draft / `pnpm dev`.
-- Separate axes: `tag_list` (Projects / Websites nav in `lib/queries/work.ts`) vs `content.tags` (topic vocabulary). Don't mix.
+- Separate axes: `tag_list` (Projects / Websites, Storyblok's own story tags; the header ignores them and lists all work newest first, only the native app's count widget still tells the two apart) vs `content.tags` (topic vocabulary). Don't mix.
 
 ## Locales
 

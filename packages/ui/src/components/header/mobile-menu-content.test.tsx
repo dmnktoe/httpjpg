@@ -27,14 +27,7 @@ function makeWork(count: number, prefix: string): WorkItem[] {
 function renderMenu(props: Partial<React.ComponentProps<typeof MobileMenuContent>> = {}) {
   const setIsOpen = vi.fn();
   const utils = render(
-    <MobileMenuContent
-      isOpen
-      setIsOpen={setIsOpen}
-      nav={nav}
-      projectsWork={[]}
-      websitesWork={[]}
-      {...props}
-    />,
+    <MobileMenuContent isOpen setIsOpen={setIsOpen} nav={nav} work={[]} {...props} />,
   );
   return { ...utils, setIsOpen };
 }
@@ -56,27 +49,22 @@ describe("MobileMenuContent", () => {
     expect(screen.getByRole("link", { name: /^ABOUT$/ })).toHaveAttribute("href", "/about");
   });
 
-  it("renders both recent-work section headers", () => {
+  it("renders one recent-work section header", () => {
     renderMenu();
-    expect(screen.getByText(/⇝ᵣₑcꫀₙₜ TH1𝓃𝑔S/)).toBeInTheDocument();
-    expect(screen.getByText(/⇝ᵣₑcꫀₙₜ ℘ɑׁׅ֮ᧁׁꫀׁׅܻ꯱ׁׅ֒/)).toBeInTheDocument();
+    expect(screen.getAllByText(/⇝ᵣₑcꫀₙₜ/)).toHaveLength(1);
+    expect(screen.getByText(/⇝ᵣₑcꫀₙₜ W0𝓇𝓀/)).toBeInTheDocument();
   });
 
   it("renders every work item without applying a cap", () => {
-    const projectsWork = makeWork(25, "p");
-    const websitesWork = makeWork(15, "c");
-    renderMenu({ projectsWork, websitesWork });
+    renderMenu({ work: makeWork(25, "p") });
 
     expect(screen.getByText(/p title 0/)).toBeInTheDocument();
     expect(screen.getByText(/p title 24/)).toBeInTheDocument();
-    expect(screen.getByText(/c title 0/)).toBeInTheDocument();
-    expect(screen.getByText(/c title 14/)).toBeInTheDocument();
   });
 
-  it("shows empty-state placeholders when a section has no items", () => {
+  it("shows an empty-state placeholder when there is no work", () => {
     renderMenu();
     expect(screen.getByText(/coming soon/)).toBeInTheDocument();
-    expect(screen.getByText(/taking clients/)).toBeInTheDocument();
   });
 
   it("closes the menu when a nav link is clicked", () => {
@@ -86,7 +74,7 @@ describe("MobileMenuContent", () => {
   });
 
   it("closes the menu when a work item is clicked", () => {
-    const { setIsOpen } = renderMenu({ projectsWork: makeWork(1, "p") });
+    const { setIsOpen } = renderMenu({ work: makeWork(1, "p") });
     fireEvent.click(screen.getByRole("link", { name: /p title 0/ }));
     expect(setIsOpen).toHaveBeenCalledWith(false);
   });
@@ -176,7 +164,7 @@ describe("MobileMenuContent", () => {
   });
 
   it("renders draft work items with a [DRAFT] prefix and year", () => {
-    const projectsWork: WorkItem[] = [
+    const work: WorkItem[] = [
       {
         id: "draft-1",
         slug: "draft-1",
@@ -186,7 +174,7 @@ describe("MobileMenuContent", () => {
         date: "2024-03-01",
       },
     ];
-    renderMenu({ projectsWork });
+    renderMenu({ work });
     const draftLink = screen.getByRole("link", { name: /draft.*2024.*wip piece/i });
     expect(draftLink).toBeInTheDocument();
     expect(within(draftLink).getByText(/2024/)).toBeInTheDocument();

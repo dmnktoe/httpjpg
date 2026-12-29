@@ -5,25 +5,18 @@ import { Box } from "../box/box";
 import { NavLink } from "../nav-link/nav-link";
 import { Favicon } from "./favicon";
 import type { WorkItem } from "./header";
-import { workHref, type WorkNavVariant } from "./work-nav";
+import { workHref } from "./work-nav";
 
 interface WorkNavLinkProps {
   work: WorkItem;
-  variant: WorkNavVariant;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
-const DRAFT_PADDING = {
-  projects: "2px 4px",
-  websites: "0 4px",
-} as const;
-
-export function WorkNavLink({ work, variant, onClick }: WorkNavLinkProps) {
+export function WorkNavLink({ work, onClick }: WorkNavLinkProps) {
   const year = formatYear(work.date);
 
   return (
     <NavLink
-      variant={variant}
       href={workHref(work)}
       isExternal={work.isExternal}
       showExternalIcon={work.isExternal}
@@ -33,7 +26,7 @@ export function WorkNavLink({ work, variant, onClick }: WorkNavLinkProps) {
         ...WORK_LINK_FLEX,
         backgroundColor: work.isDraft ? "warning.200" : "transparent",
         color: work.isDraft ? "black" : "inherit",
-        ...(work.isDraft && { padding: DRAFT_PADDING[variant] }),
+        ...(work.isDraft && { padding: "2px 4px" }),
       }}
     >
       <Box as="span" css={WORK_LABEL_STYLES}>

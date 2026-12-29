@@ -107,20 +107,13 @@ const MOCK_WORK_ITEMS = [
   },
 ] as const;
 
-function toHeaderWork(items: typeof MOCK_WORK_ITEMS, tag: string) {
-  return items
-    .filter((w) => (w.tags as readonly string[]).includes(tag))
-    .map((w) => ({
-      id: w.id,
-      slug: w.slug,
-      title: w.title,
-      date: w.date,
-      imageUrl: w.previewImage,
-    }));
-}
-
-export const MOCK_HEADER_PROJECTS_WORK = toHeaderWork(MOCK_WORK_ITEMS, "Projects");
-export const MOCK_HEADER_WEBSITES_WORK = toHeaderWork(MOCK_WORK_ITEMS, "Websites");
+export const MOCK_HEADER_WORK = MOCK_WORK_ITEMS.map((w) => ({
+  id: w.id,
+  slug: w.slug,
+  title: w.title,
+  date: w.date,
+  imageUrl: w.previewImage,
+}));
 
 /** CMS-shaped: labels resolve through the site's catalog, so no story shows an unknown tag. */
 const TAGGED_WORK_SOURCE = [

@@ -3,9 +3,9 @@ import { fn } from "storybook/test";
 
 import preview from "#.storybook/preview";
 
-import { MOCK_HEADER_PROJECTS_WORK, MOCK_HEADER_WEBSITES_WORK } from "../shared/storybook-fixtures";
+import { MOCK_HEADER_WORK } from "../shared/storybook-fixtures";
 
-/** Site nav. Work flyouts take `projects` / `websites`; the mobile menu traps focus. */
+/** Site nav. `work` is one list, newest first; the mobile menu traps focus. */
 const meta = preview.meta({
   title: "Navigation/Header",
   component: Header,
@@ -18,13 +18,9 @@ const meta = preview.meta({
       control: "object",
       description: "Navigation items for the main menu",
     },
-    projectsWork: {
+    work: {
       control: "object",
-      description: "Projects flyout items",
-    },
-    websitesWork: {
-      control: "object",
-      description: "Websites flyout items",
+      description: "Recent work, newest first",
     },
     showScrollVeil: {
       control: "boolean",
@@ -59,19 +55,19 @@ const mockNav = [
   { name: "Contact", href: "/contact" },
 ];
 
-const mockExternalWebsitesWork = [
+const mockExternalWork = [
   {
-    id: "1",
+    id: "4",
     slug: "https://www.behance.net/gallery/example1",
     title: "Client Alpha - Branding",
   },
   {
-    id: "2",
+    id: "5",
     slug: "https://dribbble.com/shots/example2",
     title: "Client Beta - Web Design",
   },
   {
-    id: "3",
+    id: "6",
     slug: "https://www.awwwards.com/example3",
     title: "Client Gamma - App Dev",
   },
@@ -80,16 +76,14 @@ const mockExternalWebsitesWork = [
 export const Basic = meta.story({
   args: {
     nav: mockNav,
-    projectsWork: MOCK_HEADER_PROJECTS_WORK,
-    websitesWork: MOCK_HEADER_WEBSITES_WORK,
+    work: MOCK_HEADER_WORK,
   },
 });
 
 export const Slim = meta.story({
   args: {
     nav: mockNav,
-    projectsWork: MOCK_HEADER_PROJECTS_WORK,
-    websitesWork: MOCK_HEADER_WEBSITES_WORK,
+    work: MOCK_HEADER_WORK,
     showSearch: true,
     variant: "slim",
   },
@@ -101,8 +95,7 @@ export const MinimalNav = meta.story({
       { name: "Home", href: "/" },
       { name: "Work", href: "/work" },
     ],
-    projectsWork: MOCK_HEADER_PROJECTS_WORK.slice(0, 2),
-    websitesWork: MOCK_HEADER_WEBSITES_WORK.slice(0, 2),
+    work: MOCK_HEADER_WORK.slice(0, 2),
   },
 });
 
@@ -113,7 +106,7 @@ export const WithExternalLinks = meta.story({
       { name: "Behance", href: "https://www.behance.net", isExternal: true },
       { name: "Instagram", href: "https://instagram.com", isExternal: true },
     ],
-    projectsWork: [
+    work: [
       {
         id: "1",
         slug: "https://codepen.io/example1",
@@ -125,24 +118,22 @@ export const WithExternalLinks = meta.story({
         title: "Open Source Projects",
       },
       { id: "3", slug: "https://dribbble.com/example3", title: "Design Shots" },
+      ...mockExternalWork,
     ],
-    websitesWork: mockExternalWebsitesWork,
   },
 });
 
 export const NoWorkItems = meta.story({
   args: {
     nav: mockNav,
-    projectsWork: [],
-    websitesWork: [],
+    work: [],
   },
 });
 
 export const WithSearch = meta.story({
   args: {
     nav: mockNav,
-    projectsWork: MOCK_HEADER_PROJECTS_WORK,
-    websitesWork: MOCK_HEADER_WEBSITES_WORK,
+    work: MOCK_HEADER_WORK,
     showSearch: true,
   },
 });
@@ -151,8 +142,7 @@ export const WithSearch = meta.story({
 export const WithContent = meta.story({
   args: {
     nav: mockNav,
-    projectsWork: MOCK_HEADER_PROJECTS_WORK,
-    websitesWork: MOCK_HEADER_WEBSITES_WORK,
+    work: MOCK_HEADER_WORK,
   },
   render: (args) => (
     <div>
@@ -176,9 +166,9 @@ export const WithContent = meta.story({
             <h2 style={{ fontSize: "2rem", marginBottom: "1rem" }}>About the Design</h2>
             <p style={{ lineHeight: 1.75, opacity: 0.8, marginBottom: "1rem" }}>
               The header embraces a brutalist aesthetic with decorative ASCII characters, creating a
-              unique and memorable navigation experience. On desktop, it displays three columns
-              showing navigation links, recent personal work, and client projects. On mobile, it
-              transforms into a sleek overlay menu.
+              unique and memorable navigation experience. On desktop, it displays two columns
+              showing navigation links and recent work. On mobile, it transforms into a sleek
+              overlay menu.
             </p>
             <p style={{ lineHeight: 1.75, opacity: 0.8, marginBottom: "1rem" }}>
               The fixed header stays at the top while you scroll, ensuring easy access to navigation
@@ -193,7 +183,7 @@ export const WithContent = meta.story({
               <li>Fixed position header that stays visible while scrolling</li>
               <li>Responsive design with mobile overlay menu</li>
               <li>ASCII art decorations for a brutalist aesthetic</li>
-              <li>Three-column layout on desktop for navigation and recent work</li>
+              <li>Two-column layout on desktop for navigation and recent work</li>
               <li>External link detection with custom cursor</li>
               <li>Smooth transitions and hover effects</li>
             </ul>
@@ -253,8 +243,7 @@ export const WithImagePreview = meta.story({
   globals: { theme: "light" },
   args: {
     nav: mockNav,
-    projectsWork: MOCK_HEADER_PROJECTS_WORK,
-    websitesWork: MOCK_HEADER_WEBSITES_WORK,
+    work: MOCK_HEADER_WORK,
   },
   render: (args) => (
     <div>

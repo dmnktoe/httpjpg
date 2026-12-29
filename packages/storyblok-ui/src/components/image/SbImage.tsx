@@ -6,12 +6,8 @@ import {
   Box,
   Image,
   ImageOverlay,
-  Lightbox,
   type LightboxEntry,
   LightboxTrigger,
-  useLightbox,
-  useLightboxEntry,
-  useLightboxGallery,
   useParallax,
 } from "@httpjpg/ui";
 import { memo } from "react";
@@ -23,7 +19,8 @@ import {
   spacingStyle,
   widthStyle,
 } from "../../lib/use-blok";
-import { SbCaption, type SbCaptionProps } from "../caption/SbCaption";
+import { useBlokLightbox } from "../../lib/use-blok-lightbox";
+import { SbCaption } from "../caption/SbCaption";
 
 export interface SbImageProps {
   blok: SbImageData;
@@ -47,8 +44,6 @@ export const SbImage = memo(function SbImage({ blok }: SbImageProps) {
     lightbox = false,
   } = blok;
   const editable = editableAttrs(blok);
-  const gallery = useLightboxGallery();
-  const viewer = useLightbox();
 
   const parallaxSpeed = Math.min(Math.max(parallax, 0), 0.4);
   const isParallax = parallaxSpeed > 0;
@@ -58,10 +53,9 @@ export const SbImage = memo(function SbImage({ blok }: SbImageProps) {
   });
   const parallaxScale = 1 + parallaxSpeed * 2.4;
   const altText = alt || image?.alt || image?.title || "";
-  const lightboxItem =
-    lightbox && image?.filename ? lightboxItemFromImage(blok._uid, image, altText, caption) : null;
-
-  useLightboxEntry(lightboxItem);
+  const { openEntry, lightbox: viewer } = useBlokLightbox(
+    lightbox && image?.filename ? [lightboxItemFromImage(blok._uid, image, altText, caption)] : [],
+  );
 
   if (!image?.filename) {
     return null;
@@ -118,26 +112,12 @@ export const SbImage = memo(function SbImage({ blok }: SbImageProps) {
         {lightbox && (
           <LightboxTrigger
             label={altText ? `Open ${altText} at full size` : undefined}
-            onClick={() => {
-              if (gallery && lightboxItem) {
-                gallery.openAt(lightboxItem.id);
-                return;
-              }
-              viewer.openAt(0);
-            }}
+            onClick={() => openEntry(blok._uid)}
           />
         )}
       </Box>
-      {!!caption?.content?.length && <SbCaption data={caption as SbCaptionProps["data"]} />}
-      {lightbox && !gallery && lightboxItem && (
-        <Lightbox
-          open={viewer.open}
-          items={[lightboxItem]}
-          index={0}
-          onClose={viewer.close}
-          onIndexChange={viewer.setIndex}
-        />
-      )}
+      <SbCaption data={caption} />
+      {viewer}
     </Box>
   );
 });

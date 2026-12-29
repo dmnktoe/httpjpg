@@ -13,17 +13,14 @@ import {
   Box,
   FeedPost,
   type FeedPostImage,
-  Lightbox,
   type LightboxEntry,
   useClientNow,
   useFeedAuthor,
-  useLightbox,
-  useLightboxEntry,
-  useLightboxGallery,
 } from "@httpjpg/ui";
 import { memo, type MouseEvent } from "react";
 
 import { editableAttrs } from "../../lib/use-blok";
+import { useBlokLightbox } from "../../lib/use-blok-lightbox";
 import { SbMusicPlayer } from "../music-player/SbMusicPlayer";
 import {
   captionHeadline,
@@ -41,14 +38,13 @@ export interface SbPostProps {
 }
 
 export const SbPost = memo(function SbPost({ blok, href, sizes }: SbPostProps) {
-  const gallery = useLightboxGallery();
-  const viewer = useLightbox();
   const images = (blok.images ?? []).filter((item) => Boolean(item.image?.filename));
   const entries = href
     ? []
     : images
         .filter((item) => !isVideoAsset(item.image))
         .map((item) => toLightboxEntry(item, blok.caption));
+  const { openEntry, lightbox } = useBlokLightbox(entries);
   const music = blok.music?.[0];
   const author = useFeedAuthor();
   const relativeDate = useRelativeDate(blok.date);
@@ -58,16 +54,10 @@ export const SbPost = memo(function SbPost({ blok, href, sizes }: SbPostProps) {
   }
 
   const handleImageClick = (index: number) => {
-    const position = entries.findIndex((entry) => entry.id === images[index]?._uid);
-    const entry = entries[position];
-    if (!entry) {
-      return;
+    const image = images[index];
+    if (image) {
+      openEntry(image._uid);
     }
-    if (gallery) {
-      gallery.openAt(entry.id);
-      return;
-    }
-    viewer.openAt(position);
   };
 
   const handleClickCapture = (event: MouseEvent<HTMLElement>) => {
@@ -93,28 +83,12 @@ export const SbPost = memo(function SbPost({ blok, href, sizes }: SbPostProps) {
       >
         {music?.src ? <SbMusicPlayer blok={music} /> : null}
       </FeedPost>
-      {entries.map((entry) => (
-        <PostLightboxEntry key={entry.id} entry={entry} />
-      ))}
-      {!gallery && entries.length > 0 && (
-        <Lightbox
-          open={viewer.open}
-          items={entries}
-          index={viewer.index}
-          onClose={viewer.close}
-          onIndexChange={viewer.setIndex}
-        />
-      )}
+      {lightbox}
     </Box>
   );
 });
 
 SbPost.displayName = "SbPost";
-
-function PostLightboxEntry({ entry }: { entry: LightboxEntry }) {
-  useLightboxEntry(entry);
-  return null;
-}
 
 const TILE_WIDTHS = [640, 960, 1280, 1920];
 const PLACEHOLDER_WIDTH = TILE_WIDTHS[0];

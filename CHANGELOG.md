@@ -4,6 +4,36 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.0](https://github.com/dmnktoe/httpjpg/compare/v2.20.0...v2.21.0) (2026-12-29)
+
+
+### Added
+
+* **portfolio:** show recent work as one list in the header ([#788](https://github.com/dmnktoe/httpjpg/issues/788)) ([81df9c3](https://github.com/dmnktoe/httpjpg/commit/81df9c32ced14f0ed37f1d4f121a627e38610e73))
+
+
+### Fixed
+
+* **portfolio:** show published works in the header without a deploy ([#780](https://github.com/dmnktoe/httpjpg/issues/780)) ([41af5a5](https://github.com/dmnktoe/httpjpg/commit/41af5a5a3c2d21703ca118c2c4c48e42039adcfe))
+* **portfolio:** stay at the anchor a link points to ([#783](https://github.com/dmnktoe/httpjpg/issues/783)) ([652d0e7](https://github.com/dmnktoe/httpjpg/commit/652d0e7d66616a7971d267331b6ae0ebf9d867e1))
+* **storyblok-ui:** announce an icon's label to screen readers ([#786](https://github.com/dmnktoe/httpjpg/issues/786)) ([1fc9ed0](https://github.com/dmnktoe/httpjpg/commit/1fc9ed022407a7cab09ae61be265957033cabd0b))
+* **storyblok-ui:** read number and unset fields the way storyblok sends them ([#781](https://github.com/dmnktoe/httpjpg/issues/781)) ([f9f4741](https://github.com/dmnktoe/httpjpg/commit/f9f4741c0dc596aa469e6ecd031646d661f791c0))
+* **storyblok:** keep mailto and the anchor of rich text links ([#782](https://github.com/dmnktoe/httpjpg/issues/782)) ([59743eb](https://github.com/dmnktoe/httpjpg/commit/59743eb308f0d2847b2a08cafba8f3140a0e0780))
+* **storyblok:** start a rich text list at the number the editor gave it ([#785](https://github.com/dmnktoe/httpjpg/issues/785)) ([b261552](https://github.com/dmnktoe/httpjpg/commit/b2615527d5030729bb2fa2086bc9c451e5183ecf))
+* **ui:** keep shift+tab inside the lightbox right after it opens ([#784](https://github.com/dmnktoe/httpjpg/issues/784)) ([5487650](https://github.com/dmnktoe/httpjpg/commit/5487650b581f5afd1c395422555312435b66743c))
+* **ui:** keep the natural height of lazy images without a fixed ratio ([#776](https://github.com/dmnktoe/httpjpg/issues/776)) ([e2cc71d](https://github.com/dmnktoe/httpjpg/commit/e2cc71dc91dc65b9ac15bae5ea90cc80b9f4141b))
+
+
+### Changed
+
+* weekly cleanup for blok lightbox wiring, step input, and story content guards ([#787](https://github.com/dmnktoe/httpjpg/issues/787)) ([e9af35f](https://github.com/dmnktoe/httpjpg/commit/e9af35ff563898992c1b8d48a8e35442798026d6))
+
+
+### Dependencies
+
+* update dev dependencies ([#778](https://github.com/dmnktoe/httpjpg/issues/778)) ([5fa4756](https://github.com/dmnktoe/httpjpg/commit/5fa47561bb0969978005a97b4407ea2c30498e2f))
+* update production dependencies ([#779](https://github.com/dmnktoe/httpjpg/issues/779)) ([6411f77](https://github.com/dmnktoe/httpjpg/commit/6411f77e413bc54c602c2bca905fefcfe4998f74))
+
 ## [2.20.0](https://github.com/dmnktoe/httpjpg/compare/v2.19.3...v2.20.0) (2026-12-24)
 
 

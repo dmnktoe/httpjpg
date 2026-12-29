@@ -14,7 +14,7 @@ import {
   spacingStyle,
   widthStyle,
 } from "../../lib/use-blok";
-import { SbCaption, type SbCaptionProps } from "../caption/SbCaption";
+import { SbCaption } from "../caption/SbCaption";
 
 export interface SbImageComparisonProps {
   blok: SbImageComparisonData;
@@ -82,7 +82,7 @@ export const SbImageComparison = memo(function SbImageComparison({ blok }: SbIma
         aspectRatio={aspectRatio}
         onInteract={handleInteract}
       />
-      {!!caption?.content?.length && <SbCaption data={caption as SbCaptionProps["data"]} />}
+      <SbCaption data={caption} />
     </Box>
   );
 });

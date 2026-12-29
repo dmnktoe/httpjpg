@@ -1,6 +1,8 @@
 import { useId } from "react";
 import { css } from "styled-system/css";
 
+import { round } from "@/lib/dock-scene";
+
 export interface DvdMiniatureProps {
   poster?: string | null;
 }
@@ -246,10 +248,6 @@ function fan(from: number, colors: readonly string[]): (readonly [string, string
       `${round(DISC.x + DISC.r * Math.cos(angle))} ${round(DISC.y + DISC.r * Math.sin(angle))}`;
     return [`M${DISC.x} ${DISC.y}L${point(start)}A${DISC.r} ${DISC.r} 0 0 1 ${point(end)}Z`, color];
   });
-}
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 const DISC = { x: 93, y: 76, r: 32 } as const;

@@ -1,11 +1,36 @@
-import { render, screen } from "@testing-library/react";
+import { trackComparisonInteract } from "@httpjpg/analytics";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { SbImageComparison } from "./SbImageComparison";
+
+vi.mock("@httpjpg/analytics", () => ({ trackComparisonInteract: vi.fn() }));
 
 const before = "https://a.storyblok.com/f/1/before.jpg";
 const after = "https://a.storyblok.com/f/1/after.jpg";
 
 describe("SbImageComparison", () => {
+  it("reports the first move of the slider", () => {
+    render(
+      <SbImageComparison
+        blok={
+          {
+            _uid: "6",
+            component: "image_comparison",
+            before: { filename: before },
+            after: { filename: after },
+            orientation: "vertical",
+          } as never
+        }
+      />,
+    );
+    const slider = screen.getByRole("slider");
+    fireEvent.change(slider, { target: { value: "60" } });
+    fireEvent.change(slider, { target: { value: "70" } });
+
+    expect(trackComparisonInteract).toHaveBeenCalledTimes(1);
+    expect(trackComparisonInteract).toHaveBeenCalledWith({ orientation: "vertical" });
+  });
+
   it("returns null without both image filenames", () => {
     const { container } = render(
       <SbImageComparison

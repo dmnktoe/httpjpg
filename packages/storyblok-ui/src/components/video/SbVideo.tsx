@@ -3,21 +3,13 @@
 import { ConsentPlaceholder, useVendorConsent } from "@httpjpg/consent";
 import type { SbVideoData } from "@httpjpg/storyblok-utils";
 import { extractPlainText, toDimension } from "@httpjpg/storyblok-utils";
-import {
-  Box,
-  Lightbox,
-  type LightboxEntry,
-  LightboxTrigger,
-  useLightbox,
-  useLightboxEntry,
-  useLightboxGallery,
-  Video,
-} from "@httpjpg/ui";
+import { Box, type LightboxEntry, LightboxTrigger, Video } from "@httpjpg/ui";
 import { memo, useRef } from "react";
 
 import { filledFields } from "../../lib/blok-fields";
 import { editableAttrs, spacingStyle } from "../../lib/use-blok";
-import { SbCaption, type SbCaptionProps } from "../caption/SbCaption";
+import { useBlokLightbox } from "../../lib/use-blok-lightbox";
+import { SbCaption } from "../caption/SbCaption";
 
 export interface SbVideoProps {
   blok: SbVideoData;
@@ -53,17 +45,14 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
   const copyrightSource = video?.source;
   const editable = editableAttrs(blok);
   const consent = useVendorConsent(source === "youtube" || source === "vimeo" ? source : null);
-  const gallery = useLightboxGallery();
-  const viewer = useLightbox();
   const inlineRef = useRef<HTMLVideoElement | null>(null);
   const src = resolveSrc(blok);
   const resolvedAspectRatio = resolveOptionalString(aspectRatio);
   const mediaWidth = toDimension(video?.width);
   const mediaHeight = toDimension(video?.height);
-  const lightboxItem =
-    lightbox && src && consent ? lightboxItemFromVideo(blok._uid, blok, src) : null;
-
-  useLightboxEntry(lightboxItem);
+  const { openEntry, lightbox: viewer } = useBlokLightbox(
+    lightbox && src && consent ? [lightboxItemFromVideo(blok._uid, blok, src)] : [],
+  );
 
   if (!src) {
     return null;
@@ -102,25 +91,13 @@ export const SbVideo = memo(function SbVideo({ blok }: SbVideoProps) {
             label="Play the video at full size"
             onClick={() => {
               inlineRef.current?.pause();
-              if (gallery && lightboxItem) {
-                gallery.openAt(lightboxItem.id);
-                return;
-              }
-              viewer.openAt(0);
+              openEntry(blok._uid);
             }}
           />
         )}
       </Box>
-      {caption?.content?.length ? <SbCaption data={caption as SbCaptionProps["data"]} /> : null}
-      {lightbox && !gallery && lightboxItem && (
-        <Lightbox
-          open={viewer.open}
-          items={[lightboxItem]}
-          index={0}
-          onClose={viewer.close}
-          onIndexChange={viewer.setIndex}
-        />
-      )}
+      <SbCaption data={caption} />
+      {viewer}
     </Box>
   );
 });

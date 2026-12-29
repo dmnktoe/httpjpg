@@ -6,7 +6,6 @@ import {
   getYouTubeId,
   resolveAspectRatio,
   resolveMediaAspectRatio,
-  toDimension,
 } from "./lib";
 
 describe("getYouTubeId", () => {
@@ -79,19 +78,6 @@ describe("resolveAspectRatio", () => {
   it("returns trimmed ratios", () => {
     expect(resolveAspectRatio("16/9")).toBe("16/9");
     expect(resolveAspectRatio(" 21/9 ")).toBe("21/9");
-  });
-});
-
-describe("toDimension", () => {
-  it("accepts positive numbers and numeric strings", () => {
-    expect(toDimension(1920)).toBe(1920);
-    expect(toDimension("200")).toBe(200);
-  });
-
-  it("rejects invalid values", () => {
-    expect(toDimension(0)).toBeUndefined();
-    expect(toDimension("")).toBeUndefined();
-    expect(toDimension("abc")).toBeUndefined();
   });
 });
 

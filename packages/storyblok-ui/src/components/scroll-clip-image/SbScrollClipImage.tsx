@@ -12,7 +12,7 @@ import {
   spacingStyle,
   widthStyle,
 } from "../../lib/use-blok";
-import { SbCaption, type SbCaptionProps } from "../caption/SbCaption";
+import { SbCaption } from "../caption/SbCaption";
 
 export interface SbScrollClipImageProps {
   blok: SbScrollClipImageData;
@@ -77,7 +77,7 @@ export const SbScrollClipImage = memo(function SbScrollClipImage({ blok }: SbScr
         copyrightPosition={copyrightPosition}
         fetchPriority={fetchPriority}
       />
-      {!!caption?.content?.length && <SbCaption data={caption as SbCaptionProps["data"]} />}
+      <SbCaption data={caption} />
     </Box>
   );
 });

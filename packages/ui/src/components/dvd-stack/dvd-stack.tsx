@@ -1,8 +1,9 @@
 "use client";
 
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef, type WheelEvent } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { css } from "styled-system/css";
 
+import { useStepInput } from "../../lib/use-step-input";
 import { Box } from "../box/box";
 
 export interface DvdFilm {
@@ -24,7 +25,6 @@ export interface DvdStackProps {
 }
 
 export function DvdStack({ films, index, onIndexChange, loading = false }: DvdStackProps) {
-  const wheel = useRef({ delta: 0, until: 0 });
   const dvdCase = useRef<HTMLAnchorElement>(null);
   const caseHadFocus = useRef(false);
   const current = films[index];
@@ -45,35 +45,10 @@ export function DvdStack({ films, index, onIndexChange, loading = false }: DvdSt
     }
   };
 
-  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
-    const now = event.timeStamp;
-    if (now < wheel.current.until) {
-      return;
-    }
-    wheel.current.delta += event.deltaY;
-    if (Math.abs(wheel.current.delta) >= WHEEL_STEP) {
-      step(wheel.current.delta > 0 ? 1 : -1);
-      wheel.current = { delta: 0, until: now + WHEEL_PAUSE_MS };
-    }
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-      event.preventDefault();
-      step(1);
-    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      step(-1);
-    }
-  };
+  const stepInput = useStepInput(step);
 
   return (
-    <Box
-      data-dvd-stack=""
-      onWheel={handleWheel}
-      onKeyDown={handleKeyDown}
-      css={{ position: "relative", w: "16rem", pt: "0.5rem" }}
-    >
+    <Box data-dvd-stack="" {...stepInput} css={{ position: "relative", w: "16rem", pt: "0.5rem" }}>
       <fieldset data-dvd-stack-stage="" aria-label="Latest films" className={STAGE_CLASS}>
         {current && (
           <a
@@ -207,8 +182,6 @@ function stars(rating: number): string {
   return "★".repeat(whole) + (rating - whole >= 0.5 ? "½" : "");
 }
 
-const WHEEL_STEP = 40;
-const WHEEL_PAUSE_MS = 140;
 const SHIFTS = [0, 0.25, -0.125, 0.375, 0.0625, -0.1875, 0.3125, 0.125];
 const TILTS = [0, -0.6, 0.4, -0.3, 0.7, -0.5, 0.2, -0.4];
 

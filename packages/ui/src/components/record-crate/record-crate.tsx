@@ -1,8 +1,9 @@
 "use client";
 
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef, type WheelEvent } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { css } from "styled-system/css";
 
+import { useStepInput } from "../../lib/use-step-input";
 import { Box } from "../box/box";
 
 export interface CrateRecord {
@@ -21,7 +22,6 @@ export interface RecordCrateProps {
 }
 
 export function RecordCrate({ records, index, onIndexChange, loading = false }: RecordCrateProps) {
-  const wheel = useRef({ delta: 0, until: 0 });
   const stage = useRef<HTMLFieldSetElement>(null);
   const sleeveHadFocus = useRef(false);
   const current = records[index];
@@ -48,33 +48,12 @@ export function RecordCrate({ records, index, onIndexChange, loading = false }: 
     }
   };
 
-  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
-    const now = event.timeStamp;
-    if (now < wheel.current.until) {
-      return;
-    }
-    wheel.current.delta += event.deltaY;
-    if (Math.abs(wheel.current.delta) >= WHEEL_STEP) {
-      step(wheel.current.delta > 0 ? 1 : -1);
-      wheel.current = { delta: 0, until: now + WHEEL_PAUSE_MS };
-    }
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      step(1);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      step(-1);
-    }
-  };
+  const stepInput = useStepInput(step);
 
   return (
     <Box
       data-record-crate=""
-      onWheel={handleWheel}
-      onKeyDown={handleKeyDown}
+      {...stepInput}
       css={{ position: "relative", w: "15rem", pt: "1.25rem" }}
     >
       <fieldset
@@ -198,8 +177,6 @@ function Sleeve({ record }: { record: CrateRecord }) {
 const DEPTH = 5;
 const LEANS = [0.6, -1.4, 0.9, -0.5, 1.6, -1.1, 0.3, -1.8];
 const NUDGES = [0.0625, -0.1875, 0.125, 0.25, -0.125, 0.1875, -0.25, 0];
-const WHEEL_STEP = 40;
-const WHEEL_PAUSE_MS = 140;
 
 const STAGE_CLASS = css({
   position: "relative",
